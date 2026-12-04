@@ -1,0 +1,2890 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modulo 5 - Proprietà Tecnologiche dei Materiali (Odontotecnica)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-main: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    body {
+      font-family: var(--font-main);
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    /* Modalità Alta Leggibilità (DSA) */
+    body.dsa-mode {
+      --font-main: 'Atkinson Hyperlegible', Verdana, sans-serif;
+      background-color: #fdfbf7;
+      letter-spacing: 0.04em;
+      word-spacing: 0.12em;
+      line-height: 1.75;
+    }
+    body.dsa-mode p, body.dsa-mode li, body.dsa-mode label, body.dsa-mode input, body.dsa-mode textarea {
+      font-size: 1.06rem;
+    }
+    .nav-tab.active {
+      background-color: #0e7490;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(14, 116, 144, 0.35);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .mic-recording {
+      background-color: #dc2626 !important;
+      color: #ffffff !important;
+      border-color: #b91c1c !important;
+      animation: pulse-red 1.4s infinite;
+    }
+    @keyframes pulse-red {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+      50% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+    }
+    /* Stile celle cruciverba */
+    .cw-cell {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      position: relative;
+    }
+    .cw-input {
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      text-transform: uppercase;
+      font-weight: 800;
+      font-size: clamp(0.7rem, 1.8vw, 1.05rem);
+      border: 1px solid #94a3b8;
+      border-radius: 4px;
+      background: #ffffff;
+      color: #0f172a;
+      outline: none;
+    }
+    .cw-input:focus {
+      border-color: #0e7490;
+      background: #ecfeff;
+      box-shadow: inset 0 0 0 2px #0e7490;
+    }
+    .cw-num {
+      position: absolute;
+      top: 1px;
+      left: 2px;
+      font-size: 0.55rem;
+      font-weight: 800;
+      color: #0e7490;
+      pointer-events: none;
+      line-height: 1;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- HEADER & NAVIGATION -->
+  <header class="no-print bg-gradient-to-r from-[#082f49] via-[#0e4f63] to-[#0e7490] text-white shadow-lg sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-xl shadow-inner">
+          🦷
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">Modulo 5 · Proprietà Tecnologiche dei Materiali</h1>
+          <p class="text-[11px] sm:text-xs text-cyan-200">Scienza dei Materiali Dentali · Laboratorio Interattivo Odontotecnico</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-dsa" onclick="toggleDSA()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-xs font-bold transition flex items-center gap-1.5">
+          <span>👁️</span> <span id="dsa-label">Alta Leggibilità (DSA)</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 7-Tab Navigation Bar -->
+    <nav class="bg-[#0b3b49]/90 border-t border-white/10">
+      <div class="max-w-7xl mx-auto px-2 sm:px-4 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <button onclick="switchTab('glossario')" id="tab-glossario" class="nav-tab active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-cyan-100 hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+          <span>📖</span> 1. Glossario
+        </button>
+        <button onclick="switchTab('simulatore')" id="tab-simulatore" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-cyan-100 hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+          <span>⚙️</span> 2. Simulatore Prove
+        </button>
+        <button onclick="switchTab('laboratorio')" id="tab-laboratorio" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-cyan-100 hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+          <span>🦷</span> 3. Lab & Prova Rapida
+        </button>
+        <button onclick="switchTab('ruota')" id="tab-ruota" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-cyan-100 hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+          <span>🎡</span> 4. Ruota della Fortuna
+        </button>
+        <button onclick="switchTab('cruciverba')" id="tab-cruciverba" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-cyan-100 hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+          <span>🧩</span> 5. 5 Cruciverba
+        </button>
+        <button onclick="switchTab('valutatore')" id="tab-valutatore" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-cyan-100 hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+          <span>🧠</span> 6. Valutatore Orale/Scritto
+        </button>
+        <button onclick="switchTab('docente')" id="tab-docente" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-amber-200 hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5 ml-auto">
+          <span>🔒</span> 7. Guida Docente
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6">
+
+    <!-- ===================================================================== -->
+    <!-- SEZIONE 1: GLOSSARIO DELLE DEFINIZIONI                                -->
+    <!-- ===================================================================== -->
+    <section id="sec-glossario" class="tab-section space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-cyan-700 bg-cyan-50 px-2.5 py-1 rounded-full">Sintesi & Ripasso</span>
+            <h2 class="text-2xl font-extrabold text-slate-800 mt-1">Glossario delle Proprietà Tecnologiche</h2>
+            <p class="text-sm text-slate-600 mt-1">Tutte le definizioni del Modulo 5 con approfondimenti su <strong>metodi di fusione</strong>, <strong>tecniche di colata</strong> e <strong>brasatura</strong>.</p>
+          </div>
+          <button onclick="window.print()" class="no-print px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition flex items-center gap-2">
+            <span>🖨️</span> Stampa / Salva Glossario
+          </button>
+        </div>
+
+        <!-- Barra di ricerca e filtri -->
+        <div class="no-print flex flex-col md:flex-row gap-3 mb-6">
+          <div class="relative flex-1">
+            <input type="text" id="glossary-search" oninput="renderGlossary()" placeholder="Cerca un termine (es. brasatura, induzione, centrifugazione, Ra, laminazione...)" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:border-cyan-600 focus:ring-2 focus:ring-cyan-200 outline-none text-sm">
+            <span class="absolute left-3.5 top-2.5 text-slate-400">🔍</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="glossary-filters">
+            <button onclick="setGlossaryCat('Tutte')" class="gl-cat-btn px-3 py-2 rounded-xl text-xs font-bold bg-cyan-700 text-white transition" data-cat="Tutte">Tutte</button>
+            <button onclick="setGlossaryCat('Plasticità')" class="gl-cat-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition" data-cat="Plasticità">Plasticità</button>
+            <button onclick="setGlossaryCat('Fusibilità')" class="gl-cat-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition" data-cat="Fusibilità">Fusibilità</button>
+            <button onclick="setGlossaryCat('Saldatura')" class="gl-cat-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition" data-cat="Saldatura">Saldatura</button>
+            <button onclick="setGlossaryCat('Trattamenti & Finitura')" class="gl-cat-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition" data-cat="Trattamenti & Finitura">Trattamenti & Finitura</button>
+          </div>
+        </div>
+
+        <div id="glossary-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SEZIONE 2: SIMULATORE DI PROVE TECNOLOGICHE                           -->
+    <!-- ===================================================================== -->
+    <section id="sec-simulatore" class="tab-section hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-cyan-700 bg-cyan-50 px-2.5 py-1 rounded-full">Laboratorio Virtuale</span>
+            <h2 class="text-2xl font-extrabold text-slate-800 mt-1">Simulatore di Prove Tecnologiche</h2>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="sim-selector">
+            <button onclick="selectSim('laminazione')" data-sim="laminazione" class="sim-btn px-3 py-2 rounded-xl text-xs font-bold bg-cyan-700 text-white transition">1. Laminazione</button>
+            <button onclick="selectSim('trafilatura')" data-sim="trafilatura" class="sim-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">2. Trafilatura</button>
+            <button onclick="selectSim('fusione')" data-sim="fusione" class="sim-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">3. Fusione & Colata</button>
+            <button onclick="selectSim('saldatura')" data-sim="saldatura" class="sim-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">4. Saldatura & Brasatura</button>
+            <button onclick="selectSim('tempra')" data-sim="tempra" class="sim-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">5. Temprabilità</button>
+            <button onclick="selectSim('rugosita')" data-sim="rugosita" class="sim-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">6. Rugosimetro (Ra)</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <!-- Canvas Area -->
+          <div class="lg:col-span-7 bg-slate-900 rounded-2xl p-3 flex flex-col justify-between min-h-[320px] sm:min-h-[380px] relative overflow-hidden">
+            <canvas id="sim-canvas" class="w-full h-full rounded-xl block"></canvas>
+          </div>
+
+          <!-- Controls & Telemetry -->
+          <div class="lg:col-span-5 flex flex-col justify-between gap-4">
+            <div id="sim-controls" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-4"></div>
+            <div class="bg-cyan-50 border border-cyan-200 rounded-2xl p-4">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-cyan-900 mb-1">📊 Referto della Prova Tecnologica</div>
+              <div id="sim-output" class="text-sm text-slate-800 leading-relaxed"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SEZIONE 3: APPLICAZIONI IN LABORATORIO & PROVA RAPIDA                 -->
+    <!-- ===================================================================== -->
+    <section id="sec-laboratorio" class="tab-section hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+        <span class="text-xs font-bold uppercase tracking-wider text-cyan-700 bg-cyan-50 px-2.5 py-1 rounded-full">Dal Banco alla Clinica</span>
+        <h2 class="text-2xl font-extrabold text-slate-800 mt-1">Applicazioni in Laboratorio Odontotecnico</h2>
+        <p class="text-sm text-slate-600 mt-1 mb-5">Ogni proprietà tecnologica determina il successo o il fallimento di un dispositivo medico su misura.</p>
+        <div id="lab-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- Prova Rapida di Comprensione -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">Verifica Formativa Veloce</span>
+            <h3 class="text-xl font-extrabold text-slate-800 mt-1">Prova Rapida: Riconosci la Proprietà o la Conseguenza (8 Casi)</h3>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="quick-score-badge" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">Punteggio: 0 / 8</span>
+            <button onclick="resetQuickTest()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">↻ Ripeti Prova</button>
+          </div>
+        </div>
+        <div id="quick-test-container" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SEZIONE 4: RUOTA DELLA FORTUNA (24 SETTORI, 30 DOMANDE)               -->
+    <!-- ===================================================================== -->
+    <section id="sec-ruota" class="tab-section hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-purple-700 bg-purple-50 px-2.5 py-1 rounded-full">Gamification · 1 Giocatore</span>
+            <h2 class="text-2xl font-extrabold text-slate-800 mt-1">Ruota della Fortuna dei Materiali Dentali</h2>
+            <p class="text-sm text-slate-600">24 settori a colori unici (100–500 pt), mazzo da 30 domande e posizioni delle risposte sempre variate.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-extrabold">
+              🏆 Punti: <span id="wheel-score">0</span>
+            </div>
+            <div class="px-3.5 py-2 rounded-xl bg-cyan-50 border border-cyan-200 text-cyan-900 text-xs font-extrabold">
+              🃏 Mazzo: <span id="wheel-deck-left">30</span>/30
+            </div>
+            <button onclick="resetWheelGame()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">↻ Nuova Partita</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Wheel Column -->
+          <div class="lg:col-span-6 flex flex-col items-center">
+            <div class="relative w-full max-w-[420px] aspect-square flex items-center justify-center">
+              <!-- Freccia tarata perfettamente alle ore 12 -->
+              <div class="absolute -top-2 left-1/2 -translate-x-1/2 z-20 drop-shadow-md pointer-events-none">
+                <svg width="36" height="42" viewBox="0 0 36 42">
+                  <polygon points="18,40 3,6 33,6" fill="#dc2626" stroke="#ffffff" stroke-width="3"/>
+                  <circle cx="18" cy="10" r="4" fill="#ffffff"/>
+                </svg>
+              </div>
+              <canvas id="wheel-canvas" class="w-full h-full rounded-full shadow-xl"></canvas>
+            </div>
+            <div class="mt-5 flex items-center gap-3">
+              <button id="btn-spin" onclick="spinWheel()" class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-cyan-600 to-blue-700 hover:from-cyan-700 hover:to-blue-800 text-white font-extrabold text-base shadow-lg active:scale-95 transition">
+                🎡 GIRA LA RUOTA!
+              </button>
+            </div>
+            <div id="wheel-prize-banner" class="mt-3 text-sm font-bold text-slate-700 min-h-[24px] text-center">
+              Premi "GIRA LA RUOTA!" per pescare il valore in palio.
+            </div>
+          </div>
+
+          <!-- Question Column -->
+          <div class="lg:col-span-6">
+            <div id="wheel-q-card" class="bg-slate-50 border border-slate-200 rounded-2xl p-5 min-h-[340px] flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <span id="wheel-q-badge" class="text-xs font-extrabold uppercase px-2.5 py-1 rounded-full bg-slate-200 text-slate-700">In attesa del giro</span>
+                  <span id="wheel-q-stake" class="text-xs font-extrabold text-amber-700"></span>
+                </div>
+                <h3 id="wheel-q-text" class="text-base sm:text-lg font-extrabold text-slate-800 mb-4">
+                  Fai girare la ruota per visualizzare una domanda dal mazzo di 30 quesiti.
+                </h3>
+                <div id="wheel-options" class="space-y-2.5"></div>
+              </div>
+              <div id="wheel-feedback" class="hidden mt-4 p-3.5 rounded-xl text-sm font-semibold"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SEZIONE 5: 5 CRUCIVERBA INTERATTIVI                                   -->
+    <!-- ===================================================================== -->
+    <section id="sec-cruciverba" class="tab-section hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-full">Consolidamento Lessicale</span>
+            <h2 class="text-2xl font-extrabold text-slate-800 mt-1">5 Cruciverba sulle Proprietà Tecnologiche</h2>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="cw-selector">
+            <button onclick="loadCrossword(0)" data-cw="0" class="cw-tab-btn px-3 py-2 rounded-xl text-xs font-bold bg-indigo-700 text-white">1. Plasticità</button>
+            <button onclick="loadCrossword(1)" data-cw="1" class="cw-tab-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">2. Fusibilità</button>
+            <button onclick="loadCrossword(2)" data-cw="2" class="cw-tab-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">3. Saldatura</button>
+            <button onclick="loadCrossword(3)" data-cw="3" class="cw-tab-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">4. Tempra & Utensile</button>
+            <button onclick="loadCrossword(4)" data-cw="4" class="cw-tab-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">5. Rugosità</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-7 flex flex-col items-center">
+            <div id="cw-grid" class="w-full max-w-[490px] grid gap-1 bg-slate-800 p-2 rounded-2xl shadow-inner"></div>
+            <div class="flex flex-wrap justify-center gap-2 mt-4">
+              <button onclick="checkCrossword()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">✓ Verifica Griglia</button>
+              <button onclick="hintCrossword()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition">💡 Suggerisci Lettera</button>
+              <button onclick="solveCrossword()" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold transition">👁️ Mostra Soluzione</button>
+              <button onclick="clearCrossword()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition">🗑️ Svuota</button>
+            </div>
+            <div id="cw-status" class="mt-3 text-sm font-bold text-slate-700 min-h-[22px]"></div>
+          </div>
+
+          <div class="lg:col-span-5 bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-4">
+            <h3 id="cw-title" class="font-extrabold text-indigo-900 text-base"></h3>
+            <div>
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">Orizzontali</h4>
+              <ul id="cw-clues-across" class="space-y-1.5 text-xs sm:text-sm text-slate-700"></ul>
+            </div>
+            <div>
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">Verticali</h4>
+              <ul id="cw-clues-down" class="space-y-1.5 text-xs sm:text-sm text-slate-700"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SEZIONE 6: VALUTATORE INTELLIGENTE (25 DOMANDE + MICROFONO)           -->
+    <!-- ===================================================================== -->
+    <section id="sec-valutatore" class="tab-section hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-rose-700 bg-rose-50 px-2.5 py-1 rounded-full">Valutazione Semantica Online (Senza API Key)</span>
+            <h2 class="text-2xl font-extrabold text-slate-800 mt-1">Valutatore Intelligente Orale / Scritto</h2>
+            <p class="text-sm text-slate-600">Alterna 25 domande a risposta aperta con dettatura vocale o tastiera. Valuta il <strong>significato reale</strong> (riconoscendo sinonimi e parafrasi) e penalizza risposte assurde, telegrafiche o errate.</p>
+          </div>
+          <div id="neural-engine-status" class="px-3.5 py-2 rounded-xl bg-cyan-50 border border-cyan-200 text-cyan-900 text-xs font-bold flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse shrink-0"></span>
+            <span>Inizializzazione Rete Neurale Semantica Italiana...</span>
+          </div>
+        </div>
+
+        <!-- Setup Sessione -->
+        <div id="eval-setup" class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nome e Cognome Studente</label>
+              <input id="eval-student-name" type="text" placeholder="Es. Marco Rossi - 3ª Odontotecnico" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-cyan-600">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Numero di Domande da Estrarre (dal banco di 25)</label>
+              <select id="eval-num-q" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold outline-none focus:border-cyan-600">
+                <option value="5">5 Domande (Verifica Breve)</option>
+                <option value="10" selected>10 Domande (Interrogazione Standard)</option>
+                <option value="15">15 Domande (Verifica Approfondita)</option>
+                <option value="25">Tutte le 25 Domande (Esame Completo)</option>
+              </select>
+            </div>
+          </div>
+          <button onclick="startEvalSession()" class="px-6 py-3 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white font-extrabold text-sm shadow transition">
+            ▶ Inizia Sessione di Valutazione
+          </button>
+        </div>
+
+        <!-- Area Domanda Attiva -->
+        <div id="eval-active" class="hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-100 px-4 py-2.5 rounded-xl">
+            <span id="eval-progress" class="text-xs font-extrabold text-slate-700">Domanda 1 di 10</span>
+            <span id="eval-topic-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-cyan-100 text-cyan-800"></span>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5">
+            <h3 id="eval-question-text" class="text-base sm:text-lg font-extrabold text-slate-900 mb-4"></h3>
+
+            <div class="relative">
+              <textarea id="eval-answer-input" rows="5" placeholder="Scrivi qui la tua risposta in modo completo e preciso, oppure usa il pulsante Microfono per dettare a voce..." class="w-full p-4 rounded-xl border border-slate-300 focus:border-cyan-600 focus:ring-2 focus:ring-cyan-200 outline-none text-slate-800 text-sm sm:text-base resize-y"></textarea>
+            </div>
+
+            <!-- Anteprima live microfono -->
+            <div id="mic-live-box" class="hidden mt-2 px-3.5 py-2 rounded-xl bg-red-50 border border-red-200 text-xs text-red-800 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-red-600 animate-ping shrink-0"></span>
+              <span><strong>In ascolto:</strong> <span id="mic-live-text" class="italic text-red-700">parla pure, il testo verrà aggiunto automaticamente...</span></span>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 mt-4">
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="btn-mic" onclick="toggleSpeechRecognition()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm flex items-center gap-2 border border-slate-300 transition">
+                  <span>🎙️</span> <span id="mic-label">Avvia Dettatura</span>
+                </button>
+                <button onclick="clearEvalAnswer()" class="px-3 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-600 font-semibold text-xs border border-slate-300 transition">
+                  🗑️ Pulisci
+                </button>
+                <span id="mic-status" class="text-xs text-slate-500"></span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="btn-eval-submit" onclick="evaluateCurrentAnswer()" class="px-5 py-2.5 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white font-extrabold text-sm shadow transition">
+                  Valuta Risposta
+                </button>
+                <button id="btn-eval-next" onclick="nextEvalQuestion()" class="hidden px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-extrabold text-sm shadow transition">
+                  Prossima Domanda →
+                </button>
+              </div>
+            </div>
+
+            <!-- Feedback Analitico -->
+            <div id="eval-feedback-box" class="hidden mt-5 p-4 rounded-xl border space-y-3"></div>
+          </div>
+        </div>
+
+        <!-- Report Finale Stampabile -->
+        <div id="eval-report" class="hidden space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SEZIONE 7: GUIDA DOCENTE PROTETTA DA PASSWORD                         -->
+    <!-- ===================================================================== -->
+    <section id="sec-docente" class="tab-section hidden space-y-6">
+      <!-- Schermata di Login -->
+      <div id="teacher-lock" class="max-w-md mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-6 text-center space-y-4">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl">🔒</div>
+        <h2 class="text-xl font-extrabold text-slate-800">Area Riservata al Docente</h2>
+        <p class="text-xs sm:text-sm text-slate-600">Inserisci la password per accedere alla guida passo-passo della lezione, alle strategie DSA e alla rubrica di valutazione.</p>
+        <input id="teacher-pwd-input" type="password" onkeydown="if(event.key==='Enter') unlockTeacher()" placeholder="Inserisci password..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-center font-mono text-sm outline-none focus:border-amber-500">
+        <button onclick="unlockTeacher()" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-sm transition">
+          Sblocca Guida Docente
+        </button>
+        <div id="teacher-pwd-error" class="hidden text-xs font-bold text-red-600">Password non corretta. Riprova.</div>
+      </div>
+
+      <!-- Contenuto Guida Docente -->
+      <div id="teacher-content" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full">Guida Operativa · Modulo 5 U.D.1</span>
+            <h2 class="text-2xl font-extrabold text-slate-800 mt-1">Piano di Lezione Passo-Passo per il Docente</h2>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="window.print()" class="no-print px-3.5 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold">🖨️ Stampa Guida</button>
+            <button onclick="lockTeacher()" class="no-print px-3.5 py-2 rounded-xl bg-amber-100 text-amber-900 text-xs font-bold">🔒 Blocca</button>
+          </div>
+        </div>
+
+        <!-- Scansione Temporale Passo-Passo -->
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-800 mb-3">⏱️ Scansione Passo-Passo della Lezione (2-3 Ore)</h3>
+          <div class="space-y-3">
+            <div class="border-l-4 border-cyan-600 bg-slate-50 p-4 rounded-r-xl">
+              <div class="font-bold text-cyan-900">Fase 1 (35-45 min) · Glossario e Simulatore alla LIM</div>
+              <p class="text-sm text-slate-700 mt-1">Introduci i termini chiave con la sezione <strong>1. Glossario</strong> (stampabile per gli studenti), poi proietta il <strong>2. Simulatore Prove</strong>. Soffermati bene sui <strong>3 metodi di fusione</strong> (cannello, forno elettrico, induzione), sulle <strong>2 tecniche di colata</strong> (centrifugazione vs iniezione) e sulla differenza tra <strong>saldatura autogena e brasatura</strong> (lega d'apporto a T inferiore senza fondere i pezzi base).</p>
+            </div>
+            <div class="border-l-4 border-emerald-600 bg-slate-50 p-4 rounded-r-xl">
+              <div class="font-bold text-emerald-900">Fase 2 (20-25 min) · Laboratorio Odontotecnico & Prova Rapida</div>
+              <p class="text-sm text-slate-700 mt-1">Collega ogni proprietà a un manufatto reale (fili ortodontici, corone a cera persa, ponti brasati, lucidatura ceramica/metalli). Somministra collettivamente o su tablet la <strong>Prova Rapida (8 casi)</strong> per intercettare subito eventuali fraintendimenti.</p>
+            </div>
+            <div class="border-l-4 border-purple-600 bg-slate-50 p-4 rounded-r-xl">
+              <div class="font-bold text-purple-900">Fase 3 (25-30 min) · Consolidamento Ludico (Ruota + Cruciverba)</div>
+              <p class="text-sm text-slate-700 mt-1">Usa la <strong>Ruota della Fortuna</strong> alla LIM chiamando uno studente alla volta, oppure assegna i <strong>5 Cruciverba</strong> a coppie per fissare il lessico tecnico (<em>laminazione, trafilatura, colata, brasatura, rugosimetro, micrometri</em>).</p>
+            </div>
+            <div class="border-l-4 border-rose-600 bg-slate-50 p-4 rounded-r-xl">
+              <div class="font-bold text-rose-900">Fase 4 (30 min) · Verifica Finale con Valutatore Orale/Scritto</div>
+              <p class="text-sm text-slate-700 mt-1">Imposta 10 domande nel <strong>Valutatore</strong>. Gli studenti con dislessia/disgrafia possono rispondere usando il <strong>microfono</strong>. Il sistema penalizza risposte generiche o errori concettuali gravi (Red Flags) e produce un report stampabile da archiviare.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Errori Frequenti & Strategie DSA -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-red-50 border border-red-200 rounded-2xl p-4">
+            <h4 class="font-extrabold text-red-900 text-sm mb-2">⚠️ Errori Frequenti degli Studenti da Anticipare</h4>
+            <ul class="list-disc pl-4 space-y-1.5 text-xs sm:text-sm text-slate-700">
+              <li>Confondere <strong>malleabilità</strong> (compressione → lamine → laminazione) con <strong>duttilità</strong> (trazione → fili → trafilatura).</li>
+              <li>Credere che la <strong>tempra negativa</strong> sia "una tempra fatta male": chiarire che è un effetto voluto (diminuzione di durezza).</li>
+              <li>Pensare che nella <strong>brasatura</strong> si fondano i pezzi base: fonde solo la lega d'apporto a T inferiore!</li>
+              <li>Dimenticare le 4 conseguenze cliniche della <strong>rugosità</strong> (placca/tartaro, minor resistenza a fatica, usura ceramica, corrosione metalli).</li>
+            </ul>
+          </div>
+          <div class="bg-cyan-50 border border-cyan-200 rounded-2xl p-4">
+            <h4 class="font-extrabold text-cyan-900 text-sm mb-2">👁️ Strategie Inclusive e Supporto DSA</h4>
+            <ul class="list-disc pl-4 space-y-1.5 text-xs sm:text-sm text-slate-700">
+              <li>Attiva il pulsante <strong>Alta Leggibilità (DSA)</strong> in alto (font Atkinson Hyperlegible, interlinea ampia, sfondo avorio riposante).</li>
+              <li>Stampa il <strong>Glossario</strong> come mappa compensativa per la verifica.</li>
+              <li>Nel Valutatore, consenti la <strong>dettatura vocale</strong> per bypassare l'affaticamento nella scrittura e valutare la reale padronanza tecnica.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Rubrica di Valutazione -->
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-800 mb-3">📋 Rubrica di Valutazione (Scala 1–10)</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-800 text-white">
+                  <th class="p-3 rounded-tl-xl">Fascia Voto</th>
+                  <th class="p-3">Padronanza Concettuale</th>
+                  <th class="p-3 rounded-tr-xl">Lessico Tecnico & Clinica</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 border border-slate-200">
+                <tr class="bg-emerald-50/50">
+                  <td class="p-3 font-extrabold text-emerald-800">9 – 10</td>
+                  <td class="p-3">Definisce con rigore tutte le proprietà, i metodi di fusione/colata e la brasatura senza errori.</td>
+                  <td class="p-3">Usa terminologia appropriata (Ra, µm, capillarità, gas nobili) e collega sempre alla clinica.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-extrabold text-cyan-800">7 – 8</td>
+                  <td class="p-3">Espone correttamente i concetti principali con lievi omissioni su dettagli secondari.</td>
+                  <td class="p-3">Lessico tecnico adeguato e collegamenti pertinenti al laboratorio odontotecnico.</td>
+                </tr>
+                <tr class="bg-amber-50/50">
+                  <td class="p-3 font-extrabold text-amber-800">6</td>
+                  <td class="p-3">Riconosce le definizioni essenziali ma necessita di guida nei collegamenti applicativi.</td>
+                  <td class="p-3">Lessico semplice ma privo di confusioni gravi tra proprietà opposte.</td>
+                </tr>
+                <tr class="bg-red-50/50">
+                  <td class="p-3 font-extrabold text-red-800">&lt; 6</td>
+                  <td class="p-3">Risposte frammentarie o presenza di errori gravi (es. inversione duttilità/malleabilità).</td>
+                  <td class="p-3">Terminologia impropria e mancata comprensione delle ricadute cliniche.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* =========================================================================
+       0. NAVIGAZIONE, MODALITÀ DSA & GLOSSARIO
+    ========================================================================= */
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+      const sec = document.getElementById('sec-' + tabId);
+      const btn = document.getElementById('tab-' + tabId);
+      if (sec) sec.classList.remove('hidden');
+      if (btn) btn.classList.add('active');
+      if (tabId === 'simulatore') {
+        setTimeout(() => { resizeSimCanvas(); drawSim(); }, 50);
+      }
+      if (tabId === 'ruota') {
+        setTimeout(() => { drawWheel(); }, 50);
+      }
+    }
+
+    function toggleDSA() {
+      document.body.classList.toggle('dsa-mode');
+      const active = document.body.classList.contains('dsa-mode');
+      document.getElementById('dsa-label').textContent = active ? 'DSA Attivo ✓' : 'Alta Leggibilità (DSA)';
+    }
+
+    let activeGlossaryCat = 'Tutte';
+    const glossaryItems = [
+      {
+        cat: 'Plasticità',
+        term: 'Proprietà tecnologiche e Prove tecnologiche',
+        def: 'Le <strong>proprietà tecnologiche</strong> riguardano la <em>lavorabilità</em> dei materiali, cioè la loro attitudine a subire determinati tipi di lavorazioni. Vengono valutate tramite opportune prove chiamate <strong>prove tecnologiche</strong>.',
+        app: 'Orientano l’odontotecnico nella scelta della lega o della ceramica più adatta alla lavorazione prevista (fusione, fresatura, piegatura, saldatura).'
+      },
+      {
+        cat: 'Plasticità',
+        term: 'Plasticità',
+        def: 'Proprietà di un materiale di <strong>deformarsi plasticamente</strong> sotto l’azione di forze esterne e di mantenere <strong>permanentemente</strong> la forma acquisita senza subire fratture. Si divide in <em>malleabilità</em> e <em>duttilità</em>.',
+        app: 'Fondamentale per modellare e adattare metalli senza provocarne la rottura.'
+      },
+      {
+        cat: 'Plasticità',
+        term: 'Malleabilità e Laminazione',
+        def: 'La <strong>malleabilità</strong> è la proprietà di un materiale di lasciarsi ridurre in <strong>lamine</strong> sotto l’azione della <strong>compressione</strong> (più la lamina è sottile, più il materiale è malleabile). La lavorazione che produce lamiere/lamine è la <strong>laminazione</strong>.',
+        app: 'Produzione di lamine e foglie metalliche (es. oro) per matrici e basi protesiche.'
+      },
+      {
+        cat: 'Plasticità',
+        term: 'Duttilità e Trafilatura',
+        def: 'La <strong>duttilità</strong> è la proprietà di un materiale di farsi ridurre in <strong>fili</strong> sotto l’azione di una sollecitazione di <strong>trazione</strong> (maggiore è l’allungamento e l’assottigliamento, più è duttile). La lavorazione è detta <strong>trafilatura</strong>.',
+        app: 'Indispensabile in campo dentale per realizzare <strong>fili ortodontici</strong> e ganci a filo.'
+      },
+      {
+        cat: 'Fusibilità',
+        term: 'Fusibilità e Colata',
+        def: 'Proprietà di lasciarsi lavorare fondendo il materiale e colandolo allo stato liquido in apposite forme nelle quali, dopo solidificazione, ne acquista la configurazione. Richiede: <strong>elevata fluidità</strong> (per riempire tutti i dettagli), <strong>bassa contrazione</strong> dopo raffreddamento, temperatura di fusione non eccessiva e assenza di interazioni con l’esterno (meglio <strong>sottovuoto</strong> o in <strong>gas nobili</strong>). La discesa del metallo fuso nelle forme è detta <strong>colata</strong>.',
+        app: 'Tecnica della fusione a cera persa per corone, ponti e scheletrati.',
+        extra: `
+          <div class="mt-3 bg-orange-50 border border-orange-200 rounded-xl p-3 text-xs space-y-2">
+            <div class="font-extrabold text-orange-900 uppercase">🔥 Approfondimento: Metodi di Fusione</div>
+            <ul class="list-disc pl-4 space-y-1 text-slate-700">
+              <li><strong>Cannello (fiamma ossigas/propano-ossigeno):</strong> fusione manuale sfruttando la zona riducente della fiamma per evitare ossidazioni della lega.</li>
+              <li><strong>Forno elettrico (a resistenza):</strong> fusione in crogiolo con controllo accurato e costante della temperatura.</li>
+              <li><strong>Sistema di fusione ad induzione:</strong> utilizza campi elettromagnetici ad alta frequenza; garantisce fusione rapida, omogenea e pulita, spesso sottovuoto o in atmosfera di gas nobile (Argon).</li>
+            </ul>
+            <div class="font-extrabold text-orange-900 uppercase pt-1">💧 Approfondimento: Tecniche di Colata</div>
+            <ul class="list-disc pl-4 space-y-1 text-slate-700">
+              <li><strong>Colata per centrifugazione:</strong> la lega fusa viene spinta con forza nello stampo dalla forza centrifuga di una fonditrice rotante.</li>
+              <li><strong>Colata per iniezione (pressione/vuoto):</strong> la lega fusa viene forzata nello stampo tramite pressione di gas/aria e/o aspirazione sottovuoto.</li>
+            </ul>
+          </div>`
+      },
+      {
+        cat: 'Saldatura',
+        term: 'Saldabilità e Saldatura',
+        def: 'La <strong>saldabilità</strong> è l’attitudine dei materiali (soprattutto metallici) a subire procedimenti di saldatura, cioè il <strong>collegamento di due o più pezzi</strong> fra di loro mediante lo <strong>stesso materiale</strong> (es. saldatura autogena/laser) oppure un <strong>materiale diverso</strong>.',
+        app: 'Estremamente sfruttata in campo dentale per assemblare ponti, riparare scheletrati e unire dispositivi protesici.',
+        extra: `
+          <div class="mt-3 bg-cyan-50 border border-cyan-200 rounded-xl p-3 text-xs space-y-1">
+            <div class="font-extrabold text-cyan-900 uppercase">⚡ Approfondimento: Brasatura (Saldobrasatura)</div>
+            <p class="text-slate-700">Tecnica di giunzione di due parti metalliche mediante una <strong>lega d’apporto (saldante)</strong> con <strong>punto di fusione inferiore</strong> a quello dei pezzi base da unire. La lega fusa penetra per <em>capillarità</em> unendo saldamente i lembi <strong>senza fonderli</strong>; molto usata in laboratorio odontotecnico per unire ponti, ganci e strutture protesiche.</p>
+          </div>`
+      },
+      {
+        cat: 'Trattamenti & Finitura',
+        term: 'Temprabilità (Tempra Positiva e Negativa)',
+        def: 'Lavorazione tipica dei materiali metallici: un materiale è temprabile se <strong>modifica la sua durezza</strong> a seguito di un riscaldamento ad opportuna temperatura seguito da un <strong>brusco raffreddamento</strong>. Può dare: <strong>Tempra positiva</strong> (aumento di durezza) o <strong>Tempra negativa</strong> (diminuzione di durezza).',
+        app: 'Trattamenti termici su leghe metalliche dentali per indurire strutture o ammorbidire leghe auree prima della lavorazione.'
+      },
+      {
+        cat: 'Trattamenti & Finitura',
+        term: 'Lavorabilità all’utensile',
+        def: 'Attitudine dei materiali ad essere lavorati facilmente mediante <strong>asportazione di truciolo</strong>, ottenendo superfici dotate di un buon grado di finitura.',
+        app: 'Fresatura CAD/CAM di dischi in lega/zirconia e rifinitura manuale con frese e gommini.'
+      },
+      {
+        cat: 'Trattamenti & Finitura',
+        term: 'Rugosità delle superfici (Ra) e Rugosimetro',
+        def: 'Irregolarità microgeometrica presentata dalla superficie di un materiale; verifica il grado di finitura/levigatezza. Si indica con <strong>Ra</strong>, si misura con il <strong>rugosimetro</strong> ed è espressa come valore medio delle oscillazioni in <strong>micrometri (µm)</strong>.',
+        app: 'In campo dentale i restauri devono essere più levigati possibile perché <strong>maggiore rugosità</strong> comporta: 1) maggiore accumulo di placca batterica e tartaro; 2) minore resistenza a fatica; 3) maggiore pericolo di usura nei materiali duri (ceramica); 4) maggiore tendenza alla corrosione nei restauri metallici.'
+      }
+    ];
+
+    function setGlossaryCat(cat) {
+      activeGlossaryCat = cat;
+      document.querySelectorAll('.gl-cat-btn').forEach(b => {
+        if (b.dataset.cat === cat) {
+          b.className = 'gl-cat-btn px-3 py-2 rounded-xl text-xs font-bold bg-cyan-700 text-white transition';
+        } else {
+          b.className = 'gl-cat-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+        }
+      });
+      renderGlossary();
+    }
+
+    function renderGlossary() {
+      const q = (document.getElementById('glossary-search')?.value || '').toLowerCase().trim();
+      const list = document.getElementById('glossary-list');
+      if (!list) return;
+      const filtered = glossaryItems.filter(item => {
+        const matchCat = activeGlossaryCat === 'Tutte' || item.cat === activeGlossaryCat;
+        const text = (item.term + ' ' + item.def + ' ' + item.app + ' ' + (item.extra || '')).toLowerCase();
+        return matchCat && (!q || text.includes(q));
+      });
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="col-span-full text-center py-8 text-slate-500 text-sm">Nessun termine trovato per "<strong>${q}</strong>".</div>`;
+        return;
+      }
+      list.innerHTML = filtered.map(item => `
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col justify-between ${item.extra ? 'md:col-span-2 bg-white shadow-sm' : ''}">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <h3 class="font-extrabold text-slate-800 text-base">${item.term}</h3>
+              <span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-cyan-100 text-cyan-800 shrink-0">${item.cat}</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${item.def}</p>
+            ${item.extra || ''}
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-slate-200 text-xs text-slate-600">
+            <strong class="text-cyan-800">🦷 Applicazione odontotecnica:</strong> ${item.app}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /* =========================================================================
+       1. SIMULATORE DI PROVE TECNOLOGICHE (CANVAS ANIMATO)
+    ========================================================================= */
+    let currentSim = 'laminazione';
+    let simAnimPhase = 0;
+    const simState = {
+      laminazione: { force: 55, material: 'oro' },
+      trafilatura: { force: 55, material: 'acciaio' },
+      fusione: { temp: 1100, atmo: 'sottovuoto', fluidity: 85, method: 'induzione', casting: 'centrifugazione' },
+      saldatura: { type: 'autogena', clean: 90 },
+      tempra: { alloy: 'positiva', cooling: 'brusco' },
+      rugosita: { tool: 'sgrossatura' }
+    };
+
+    function resizeSimCanvas() {
+      const canvas = document.getElementById('sim-canvas');
+      if (!canvas || !canvas.parentElement) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = Math.max(300, Math.floor(rect.width - 24));
+      canvas.height = Math.max(280, Math.floor(rect.height - 24));
+    }
+
+    function selectSim(simId) {
+      currentSim = simId;
+      document.querySelectorAll('.sim-btn').forEach(b => {
+        if (b.dataset.sim === simId) {
+          b.className = 'sim-btn px-3 py-2 rounded-xl text-xs font-bold bg-cyan-700 text-white transition';
+        } else {
+          b.className = 'sim-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+        }
+      });
+      renderSimControls();
+      updateSimOutput();
+    }
+
+    function renderSimControls() {
+      const c = document.getElementById('sim-controls');
+      if (!c) return;
+      if (currentSim === 'laminazione') {
+        const s = simState.laminazione;
+        c.innerHTML = `
+          <h3 class="font-extrabold text-slate-800 text-base">🔨 Prova di Laminazione (Malleabilità)</h3>
+          <p class="text-xs text-slate-600">Applica una forza di compressione tra i rulli per ridurre il materiale in lamine sottili.</p>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Materiale</label>
+            <select onchange="simState.laminazione.material=this.value; updateSimOutput();" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold">
+              <option value="oro" ${s.material==='oro'?'selected':''}>Oro (Altissima malleabilità)</option>
+              <option value="rame" ${s.material==='rame'?'selected':''}>Lega Metallica Media</option>
+              <option value="ceramica" ${s.material==='ceramica'?'selected':''}>Ceramica (Fragile, non malleabile)</option>
+            </select>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+              <span>Forza di Compressione</span>
+              <span id="val-lam-force">${s.force}%</span>
+            </div>
+            <input type="range" min="10" max="100" value="${s.force}" oninput="simState.laminazione.force=+this.value; document.getElementById('val-lam-force').textContent=this.value+'%'; updateSimOutput();" class="w-full accent-cyan-700">
+          </div>`;
+      } else if (currentSim === 'trafilatura') {
+        const s = simState.trafilatura;
+        c.innerHTML = `
+          <h3 class="font-extrabold text-slate-800 text-base">🧵 Prova di Trafilatura (Duttilità)</h3>
+          <p class="text-xs text-slate-600">Applica una sollecitazione di trazione attraverso la filiera per ottenere fili ortodontici.</p>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Materiale</label>
+            <select onchange="simState.trafilatura.material=this.value; updateSimOutput();" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold">
+              <option value="acciaio" ${s.material==='acciaio'?'selected':''}>Acciaio Ortodontico (Elevata duttilità)</option>
+              <option value="lega" ${s.material==='lega'?'selected':''}>Lega Media</option>
+              <option value="ceramica" ${s.material==='ceramica'?'selected':''}>Ceramica (Fragile, si spezza a trazione)</option>
+            </select>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+              <span>Sollecitazione di Trazione</span>
+              <span id="val-traf-force">${s.force}%</span>
+            </div>
+            <input type="range" min="10" max="100" value="${s.force}" oninput="simState.trafilatura.force=+this.value; document.getElementById('val-traf-force').textContent=this.value+'%'; updateSimOutput();" class="w-full accent-cyan-700">
+          </div>`;
+      } else if (currentSim === 'fusione') {
+        const s = simState.fusione;
+        c.innerHTML = `
+          <h3 class="font-extrabold text-slate-800 text-base">🔥 Prova di Fusione e Colata (Fusibilità)</h3>
+          <p class="text-xs text-slate-600">Seleziona il metodo di fusione, l'atmosfera e la tecnica di colata per valutare qualità e riempimento.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Metodo di Fusione</label>
+              <select onchange="simState.fusione.method=this.value; updateSimOutput();" class="w-full p-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">
+                <option value="cannello" ${s.method==='cannello'?'selected':''}>Cannello (Fiamma)</option>
+                <option value="forno" ${s.method==='forno'?'selected':''}>Forno Elettrico</option>
+                <option value="induzione" ${s.method==='induzione'?'selected':''}>Fusione ad Induzione</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Tecnica di Colata</label>
+              <select onchange="simState.fusione.casting=this.value; updateSimOutput();" class="w-full p-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">
+                <option value="centrifugazione" ${s.casting==='centrifugazione'?'selected':''}>Centrifugazione</option>
+                <option value="iniezione" ${s.casting==='iniezione'?'selected':''}>Iniezione (Pressione/Vuoto)</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Atmosfera di Fusione</label>
+            <select onchange="simState.fusione.atmo=this.value; updateSimOutput();" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold">
+              <option value="sottovuoto" ${s.atmo==='sottovuoto'?'selected':''}>Sottovuoto (Ottimale - nessuna ossidazione)</option>
+              <option value="argon" ${s.atmo==='argon'?'selected':''}>Gas Nobili - Argon (Ottimale - protetto)</option>
+              <option value="aria" ${s.atmo==='aria'?'selected':''}>Aria Libera (Rischio ossidazione e bolle)</option>
+            </select>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+              <span>Fluidità allo stato liquido</span>
+              <span id="val-fus-fluid">${s.fluidity}%</span>
+            </div>
+            <input type="range" min="20" max="100" value="${s.fluidity}" oninput="simState.fusione.fluidity=+this.value; document.getElementById('val-fus-fluid').textContent=this.value+'%'; updateSimOutput();" class="w-full accent-orange-600">
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+              <span>Temperatura di Fusione</span>
+              <span id="val-fus-temp">${s.temp} °C</span>
+            </div>
+            <input type="range" min="800" max="1500" step="50" value="${s.temp}" oninput="simState.fusione.temp=+this.value; document.getElementById('val-fus-temp').textContent=this.value+' °C'; updateSimOutput();" class="w-full accent-red-600">
+          </div>`;
+      } else if (currentSim === 'saldatura') {
+        const s = simState.saldatura;
+        c.innerHTML = `
+          <h3 class="font-extrabold text-slate-800 text-base">⚡ Prova di Saldatura e Brasatura</h3>
+          <p class="text-xs text-slate-600">Collegamento di due pezzi metallici con lo stesso materiale (autogena) o con lega d'apporto a T inferiore (brasatura).</p>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Tecnica di Giunzione</label>
+            <select onchange="simState.saldatura.type=this.value; updateSimOutput();" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold">
+              <option value="autogena" ${s.type==='autogena'?'selected':''}>Saldatura Autogena / Laser (Stesso materiale)</option>
+              <option value="brasatura" ${s.type==='brasatura'?'selected':''}>Brasatura (Lega d'apporto a T inferiore, senza fondere i pezzi)</option>
+            </select>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+              <span>Pulizia e preparazione giunto</span>
+              <span id="val-sald-clean">${s.clean}%</span>
+            </div>
+            <input type="range" min="20" max="100" value="${s.clean}" oninput="simState.saldatura.clean=+this.value; document.getElementById('val-sald-clean').textContent=this.value+'%'; updateSimOutput();" class="w-full accent-cyan-700">
+          </div>`;
+      } else if (currentSim === 'tempra') {
+        const s = simState.tempra;
+        c.innerHTML = `
+          <h3 class="font-extrabold text-slate-800 text-base">❄️ Prova di Temprabilità</h3>
+          <p class="text-xs text-slate-600">Riscaldamento ad opportuna temperatura seguito da raffreddamento brusco o lento.</p>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Tipo di Lega Metallica</label>
+            <select onchange="simState.tempra.alloy=this.value; updateSimOutput();" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold">
+              <option value="positiva" ${s.alloy==='positiva'?'selected':''}>Acciaio / Lega a Tempra Positiva</option>
+              <option value="negativa" ${s.alloy==='negativa'?'selected':''}>Lega Aurea a Tempra Negativa</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Modalità di Raffreddamento</label>
+            <select onchange="simState.tempra.cooling=this.value; updateSimOutput();" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold">
+              <option value="brusco" ${s.cooling==='brusco'?'selected':''}>Raffreddamento Brusco (Acqua/Olio)</option>
+              <option value="lento" ${s.cooling==='lento'?'selected':''}>Raffreddamento Lento in Aria</option>
+            </select>
+          </div>`;
+      } else if (currentSim === 'rugosita') {
+        const s = simState.rugosita;
+        c.innerHTML = `
+          <h3 class="font-extrabold text-slate-800 text-base">🔬 Rugosimetro & Grado di Finitura (Ra)</h3>
+          <p class="text-xs text-slate-600">Scegli la fase di lavorazione all'utensile e osserva il profilo microgeometrico in micrometri (µm).</p>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Fase di Lavorazione / Finitura</label>
+            <select onchange="simState.rugosita.tool=this.value; updateSimOutput();" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold">
+              <option value="sgrossatura" ${s.tool==='sgrossatura'?'selected':''}>Fresa da Sgrossatura (Superficie ruvida)</option>
+              <option value="finitura" ${s.tool==='finitura'?'selected':''}>Fresa da Finitura fine</option>
+              <option value="lucidatura" ${s.tool==='lucidatura'?'selected':''}>Lucidatura a Specchio (Gommini e paste)</option>
+            </select>
+          </div>`;
+      }
+    }
+
+    function updateSimOutput() {
+      const out = document.getElementById('sim-output');
+      if (!out) return;
+      if (currentSim === 'laminazione') {
+        const { force, material } = simState.laminazione;
+        if (material === 'ceramica' && force > 30) {
+          out.innerHTML = `<span class="text-red-700 font-bold">FRATTURA!</span> La ceramica è fragile e non possiede malleabilità: sotto compressione si rompe anziché ridursi in lamina.`;
+        } else {
+          const spessore = Math.max(0.1, (3.0 - (force / 100) * (material === 'oro' ? 2.8 : 1.9))).toFixed(2);
+          out.innerHTML = `Spessore lamina ottenuto: <strong>${spessore} mm</strong>. ` +
+            (material === 'oro' ? '<span class="text-emerald-700 font-bold">Ottima malleabilità!</span> Deformazione plastica permanente senza fratture.' : 'Discreta riduzione in lamina per compressione.');
+        }
+      } else if (currentSim === 'trafilatura') {
+        const { force, material } = simState.trafilatura;
+        if (material === 'ceramica' && force > 25) {
+          out.innerHTML = `<span class="text-red-700 font-bold">ROTTURA A TRAZIONE!</span> Materiale non duttile: impossibile da trafilare in fili.`;
+        } else {
+          const diam = Math.max(0.25, (2.2 - (force / 100) * (material === 'acciaio' ? 1.85 : 1.2))).toFixed(2);
+          out.innerHTML = `Diametro filo ottenuto: <strong>${diam} mm</strong>. ` +
+            (material === 'acciaio' ? '<span class="text-emerald-700 font-bold">Elevata duttilità!</span> Ideale per fili ortodontici e ganci.' : 'Allungamento moderato sotto trazione.');
+        }
+      } else if (currentSim === 'fusione') {
+        const { temp, atmo, fluidity, method, casting } = simState.fusione;
+        const mLabel = method === 'induzione' ? 'Induzione (rapida e omogenea)' : (method === 'forno' ? 'Forno elettrico (T controllata)' : 'Cannello (fiamma riducente)');
+        const cLabel = casting === 'centrifugazione' ? 'Colata per centrifugazione' : 'Colata per iniezione (pressione/vuoto)';
+        let msgs = [`<strong>${mLabel}</strong> + <strong>${cLabel}</strong>.`];
+        if (atmo === 'aria') msgs.push('<span class="text-red-700 font-bold">Difetto: Ossidazione e bolle di gas</span> (meglio sottovuoto o gas nobili).');
+        else msgs.push('<span class="text-emerald-700 font-bold">Atmosfera protetta ottimale</span>.');
+        if (fluidity < 55) msgs.push('<span class="text-amber-700 font-bold">Riempimento incompleto</span>: bassa fluidità.');
+        if (temp > 1350) msgs.push('<span class="text-amber-700 font-bold">Temperatura eccessiva</span>: rischio contrazione elevata.');
+        out.innerHTML = msgs.join(' ');
+      } else if (currentSim === 'saldatura') {
+        const { type, clean } = simState.saldatura;
+        const ok = clean >= 60;
+        out.innerHTML = `<strong>${type === 'autogena' ? 'Saldatura Autogena (stesso materiale)' : 'Brasatura (lega d’apporto a punto di fusione inferiore che penetra per capillarità senza fondere i pezzi base)'}</strong>: ` +
+          (ok ? '<span class="text-emerald-700 font-bold">Giunzione protesica solida e precisa!</span>' : '<span class="text-red-700 font-bold">Giunto debole: impurità e ossidi compromettono la saldabilità.</span>');
+      } else if (currentSim === 'tempra') {
+        const { alloy, cooling } = simState.tempra;
+        if (cooling === 'lento') {
+          out.innerHTML = `Con raffreddamento lento non si realizza la tempra vera e propria: la durezza resta quasi invariata.`;
+        } else if (alloy === 'positiva') {
+          out.innerHTML = `<span class="text-emerald-700 font-bold">TEMPRA POSITIVA:</span> il brusco raffreddamento provoca un <strong>aumento di durezza</strong> del metallo.`;
+        } else {
+          out.innerHTML = `<span class="text-cyan-800 font-bold">TEMPRA NEGATIVA:</span> il brusco raffreddamento provoca una <strong>diminuzione di durezza</strong> (lega più morbida e lavorabile).`;
+        }
+      } else if (currentSim === 'rugosita') {
+        const tool = simState.rugosita.tool;
+        if (tool === 'sgrossatura') {
+          out.innerHTML = `<strong>Ra = 3.80 µm (Alta rugosità)</strong> · <span class="text-red-700 font-bold">RISCHIO CLINICO ELEVATO:</span> forte accumulo di placca/tartaro, minor resistenza a fatica, usura ceramica e corrosione metallica.`;
+        } else if (tool === 'finitura') {
+          out.innerHTML = `<strong>Ra = 0.85 µm (Rugosità media)</strong> · <span class="text-amber-700 font-bold">ATTENZIONE:</span> superficie ancora da lucidare prima della consegna in bocca.`;
+        } else {
+          out.innerHTML = `<strong>Ra = 0.12 µm (Superficie levigata)</strong> · <span class="text-emerald-700 font-bold">OTTIMALE PER USO DENTALE:</span> minima placca, alta resistenza a fatica, bassa usura e minima corrosione.`;
+        }
+      }
+    }
+
+    function drawSim() {
+      const canvas = document.getElementById('sim-canvas');
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+        simAnimPhase += 0.04;
+
+        // Sfondo griglia tecnica
+        ctx.strokeStyle = 'rgba(148,163,184,0.12)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x < w; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+        for (let y = 0; y < h; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+        if (currentSim === 'laminazione') {
+          const { force, material } = simState.laminazione;
+          const broken = material === 'ceramica' && force > 30;
+          const inH = 60;
+          const outH = Math.max(8, inH - (force / 100) * (material === 'oro' ? 48 : 32));
+          const cy = h / 2;
+          const rx = w * 0.45;
+          const rRad = 36;
+          // Rulli
+          ctx.fillStyle = '#475569';
+          ctx.beginPath(); ctx.arc(rx, cy - outH / 2 - rRad, rRad, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(rx, cy + outH / 2 + rRad, rRad, 0, Math.PI * 2); ctx.fill();
+          // Raggi rotanti
+          ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3;
+          for (let dir of [-1, 1]) {
+            const ry = cy + dir * (outH / 2 + rRad);
+            const ang = simAnimPhase * dir;
+            ctx.beginPath();
+            ctx.moveTo(rx - Math.cos(ang) * 24, ry - Math.sin(ang) * 24);
+            ctx.lineTo(rx + Math.cos(ang) * 24, ry + Math.sin(ang) * 24);
+            ctx.stroke();
+          }
+          // Materiale in ingresso
+          ctx.fillStyle = material === 'oro' ? '#eab308' : (material === 'rame' ? '#d97706' : '#e2e8f0');
+          ctx.fillRect(20, cy - inH / 2, rx - 20, inH);
+          // Materiale in uscita
+          if (!broken) {
+            ctx.fillRect(rx, cy - outH / 2, w - rx - 20, outH);
+          } else {
+            for (let i = 0; i < 6; i++) {
+              ctx.fillRect(rx + 15 + i * 26, cy - 18 + (i % 2) * 18, 16, 12);
+            }
+            ctx.fillStyle = '#ef4444'; ctx.font = 'bold 16px Inter';
+            ctx.fillText('FRATTURA (FRAGILE)', rx + 20, cy - 45);
+          }
+          ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 13px Inter';
+          ctx.fillText('COMPRESSIONE → LAMINAZIONE', 20, 28);
+        } else if (currentSim === 'trafilatura') {
+          const { force, material } = simState.trafilatura;
+          const broken = material === 'ceramica' && force > 25;
+          const cy = h / 2;
+          const dx = w * 0.46;
+          const outH = Math.max(5, 34 - (force / 100) * 26);
+          // Filiera
+          ctx.fillStyle = '#334155';
+          ctx.beginPath(); ctx.moveTo(dx - 30, cy - 65); ctx.lineTo(dx + 25, cy - outH / 2 - 4); ctx.lineTo(dx + 25, cy - 65); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(dx - 30, cy + 65); ctx.lineTo(dx + 25, cy + outH / 2 + 4); ctx.lineTo(dx + 25, cy + 65); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = material === 'acciaio' ? '#94a3b8' : (material === 'lega' ? '#cbd5e1' : '#f1f5f9');
+          ctx.fillRect(20, cy - 18, dx - 20, 36);
+          if (!broken) {
+            ctx.fillRect(dx, cy - outH / 2, w - dx - 40, outH);
+            // Freccia trazione
+            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(w - 35, cy); ctx.lineTo(w - 10, cy); ctx.stroke();
+          } else {
+            ctx.fillStyle = '#ef4444'; ctx.font = 'bold 16px Inter';
+            ctx.fillText('ROTTURA A TRAZIONE', dx + 20, cy - 35);
+          }
+          ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 13px Inter';
+          ctx.fillText('TRAZIONE → TRAFILATURA (FILI)', 20, 28);
+        } else if (currentSim === 'fusione') {
+          const { atmo, fluidity, method, casting } = simState.fusione;
+          // Atmosfera
+          ctx.fillStyle = atmo === 'aria' ? 'rgba(239,68,68,0.12)' : 'rgba(16,185,129,0.12)';
+          ctx.fillRect(16, 42, w - 32, h - 58);
+          // Crogiolo
+          ctx.fillStyle = '#475569';
+          ctx.fillRect(w * 0.25, 65, 90, 50);
+          // Metallo fuso
+          ctx.fillStyle = '#f97316';
+          ctx.fillRect(w * 0.25 + 10, 78, 70, 30);
+          // Flusso colata
+          const streamW = Math.max(4, fluidity * 0.14);
+          ctx.fillStyle = '#fb923c';
+          ctx.fillRect(w * 0.25 + 45 - streamW / 2, 115, streamW, 90);
+          // Stampo corona dentale
+          ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3;
+          ctx.strokeRect(w * 0.25 - 10, 205, 110, 55);
+          const fillPct = fluidity / 100;
+          ctx.fillStyle = '#f97316';
+          ctx.fillRect(w * 0.25 - 7, 258 - 50 * fillPct, 104, 50 * fillPct);
+          if (atmo === 'aria') {
+            ctx.fillStyle = '#1e293b';
+            for (let i = 0; i < 6; i++) {
+              ctx.beginPath(); ctx.arc(w * 0.25 + 10 + i * 16, 240, 4, 0, Math.PI * 2); ctx.fill();
+            }
+          }
+          ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 13px Inter';
+          ctx.fillText(`METODO: ${method.toUpperCase()} | COLATA: ${casting.toUpperCase()}`, 20, 28);
+        } else if (currentSim === 'saldatura') {
+          const { type, clean } = simState.saldatura;
+          const cy = h / 2;
+          // Due pezzi metallici
+          ctx.fillStyle = '#94a3b8';
+          ctx.fillRect(30, cy - 26, w / 2 - 42, 52);
+          ctx.fillRect(w / 2 + 12, cy - 26, w / 2 - 42, 52);
+          // Giunto
+          ctx.fillStyle = type === 'brasatura' ? '#facc15' : '#38bdf8';
+          ctx.fillRect(w / 2 - 12, cy - 24, 24, 48);
+          // Scintilla animata
+          const r = 10 + Math.sin(simAnimPhase * 3) * 5;
+          ctx.fillStyle = 'rgba(253, 224, 71, 0.7)';
+          ctx.beginPath(); ctx.arc(w / 2, cy - 34, r, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 13px Inter';
+          ctx.fillText(type === 'brasatura' ? 'BRASATURA: LEGA D’APPORTO (T INFERIORE)' : 'SALDATURA AUTOGENA (STESSO MATERIALE)', 20, 28);
+          if (clean < 60) {
+            ctx.fillStyle = '#ef4444'; ctx.font = 'bold 13px Inter';
+            ctx.fillText('⚠ OSSIDI / IMPURITÀ NEL GIUNTO', w / 2 - 110, cy + 56);
+          }
+        } else if (currentSim === 'tempra') {
+          const { alloy, cooling } = simState.tempra;
+          const cy = h / 2;
+          // Vasca raffreddamento
+          ctx.fillStyle = cooling === 'brusco' ? 'rgba(56,189,248,0.35)' : 'rgba(148,163,184,0.15)';
+          ctx.fillRect(w * 0.2, cy - 10, w * 0.6, 110);
+          // Pezzo metallico
+          ctx.fillStyle = cooling === 'brusco' ? (alloy === 'positiva' ? '#38bdf8' : '#facc15') : '#f97316';
+          ctx.fillRect(w * 0.35, cy + 15, w * 0.3, 45);
+          ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 13px Inter';
+          ctx.fillText(cooling === 'brusco' ? (alloy === 'positiva' ? 'TEMPRA POSITIVA (+ DUREZZA)' : 'TEMPRA NEGATIVA (- DUREZZA)') : 'RAFFREDDAMENTO LENTO', 20, 28);
+        } else if (currentSim === 'rugosita') {
+          const tool = simState.rugosita.tool;
+          const amp = tool === 'sgrossatura' ? 38 : (tool === 'finitura' ? 14 : 3);
+          const cy = h * 0.58;
+          // Linea media
+          ctx.strokeStyle = '#38bdf8'; ctx.setLineDash([6, 4]); ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(20, cy); ctx.lineTo(w - 20, cy); ctx.stroke();
+          ctx.setLineDash([]);
+          // Profilo superficie
+          ctx.strokeStyle = tool === 'sgrossatura' ? '#f87171' : (tool === 'finitura' ? '#fbbf24' : '#34d399');
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          for (let x = 20; x <= w - 20; x += 4) {
+            const y = cy + Math.sin(x * 0.14 + simAnimPhase) * amp * Math.cos(x * 0.05);
+            if (x === 20) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+          // Puntina rugosimetro
+          const px = w / 2;
+          const py = cy + Math.sin(px * 0.14 + simAnimPhase) * amp * Math.cos(px * 0.05);
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(px, 50); ctx.lineTo(px, py); ctx.stroke();
+          ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 13px Inter';
+          ctx.fillText(`RUGOSIMETRO · Ra = ${tool === 'sgrossatura' ? '3.80' : (tool === 'finitura' ? '0.85' : '0.12')} µm`, 20, 28);
+        }
+      }
+      requestAnimationFrame(drawSim);
+    }
+
+    /* =========================================================================
+       2. LABORATORIO ODONTOTECNICO & PROVA RAPIDA
+    ========================================================================= */
+    const labApplications = [
+      { icon: '🔨', title: 'Malleabilità → Laminazione', desc: 'Riduzione di metalli (come l’oro) in lamine sottilissime mediante compressione per realizzare matrici e basi metalliche.' },
+      { icon: '🧵', title: 'Duttilità → Trafilatura', desc: 'Riduzione di leghe metalliche in fili tramite trazione: applicazione fondamentale per fili ortodontici e ganci a filo.' },
+      { icon: '🔥', title: 'Fusibilità → Fusione & Colata', desc: 'Fusione (cannello, forno elettrico o induzione) e colata (centrifugazione o iniezione) sottovuoto o in gas nobili per corone e ponti.' },
+      { icon: '⚡', title: 'Saldabilità & Brasatura', desc: 'Unione di ponti, scheletrati e ganci tramite saldatura autogena/laser o brasatura con lega d’apporto a punto di fusione inferiore.' },
+      { icon: '❄️', title: 'Temprabilità (+ / -)', desc: 'Riscaldamento e brusco raffreddamento per aumentare la durezza (tempra positiva) o diminuirla (tempra negativa).' },
+      { icon: '⚙️', title: 'Lavorabilità all’Utensile', desc: 'Asportazione di truciolo tramite frese o sistemi CAD/CAM per modellare e rifinire dispositivi protesici.' },
+      { icon: '🔬', title: 'Rugosità Superficiale (Ra)', desc: 'Controllo al rugosimetro (in µm): superfici lisce evitano placca/tartaro, riducono usura ceramica, corrosione e rotture a fatica.' }
+    ];
+
+    const quickTestItems = [
+      { q: 'Realizzi un filo ortodontico in acciaio tirandolo attraverso una filiera. Quale proprietà stai sfruttando?', opts: ['Malleabilità', 'Duttilità', 'Fusibilità', 'Temprabilità'], ans: 1 },
+      { q: 'Quale lavorazione permette di ottenere lamine sottili sotto l’azione della compressione?', opts: ['Trafilatura', 'Colata', 'Laminazione', 'Brasatura'], ans: 2 },
+      { q: 'Per evitare ossidazioni durante la fusione di una lega dentale è preferibile operare:', opts: ['All’aria aperta', 'Sottovuoto o in presenza di gas nobili', 'In acqua fredda', 'A temperatura ambiente'], ans: 1 },
+      { q: 'Nella brasatura odontotecnica, la lega d’apporto (saldante) deve avere un punto di fusione:', opts: ['Superiore ai pezzi base', 'Identico ai pezzi base', 'Inferiore rispetto ai pezzi base da unire', 'Pari a 0 °C'], ans: 2 },
+      { q: 'Un metallo subisce riscaldamento e brusco raffreddamento e la sua durezza DIMINUISCE. Di cosa si tratta?', opts: ['Tempra positiva', 'Tempra negativa', 'Laminazione', 'Corrosione'], ans: 1 },
+      { q: 'Quale proprietà riguarda la facilità di lavorazione mediante asportazione di truciolo?', opts: ['Lavorabilità all’utensile', 'Saldabilità', 'Duttilità', 'Fusibilità'], ans: 0 },
+      { q: 'Con quale strumento e in quale unità di misura si rileva la rugosità superficiale Ra?', opts: ['Micrometro, in cm', 'Rugosimetro, in micrometri (µm)', 'Calibro, in gradi', 'Termometro, in mm'], ans: 1 },
+      { q: 'Una corona in ceramica lasciata molto rugosa comporta soprattutto:', opts: ['Aumento della resistenza a fatica', 'Minore accumulo di placca', 'Maggiore pericolo di usura e accumulo di placca', 'Tempra positiva'], ans: 2 }
+    ];
+    let quickScore = 0;
+
+    function initLabSection() {
+      const grid = document.getElementById('lab-cards-grid');
+      if (grid) {
+        grid.innerHTML = labApplications.map(a => `
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+            <div class="text-2xl mb-2">${a.icon}</div>
+            <h3 class="font-extrabold text-slate-800 text-sm sm:text-base mb-1">${a.title}</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${a.desc}</p>
+          </div>
+        `).join('');
+      }
+      resetQuickTest();
+    }
+
+    function resetQuickTest() {
+      quickScore = 0;
+      document.getElementById('quick-score-badge').textContent = `Punteggio: 0 / ${quickTestItems.length}`;
+      const cont = document.getElementById('quick-test-container');
+      if (!cont) return;
+      cont.innerHTML = quickTestItems.map((item, idx) => `
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4" id="qt-card-${idx}">
+          <div class="font-bold text-slate-800 text-sm mb-2.5">${idx + 1}. ${item.q}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${item.opts.map((opt, oIdx) => `
+              <button onclick="answerQuick(${idx}, ${oIdx}, this)" class="qt-btn-${idx} text-left px-3.5 py-2 rounded-xl bg-white hover:bg-cyan-50 border border-slate-300 text-xs sm:text-sm font-medium transition">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function answerQuick(qIdx, oIdx, btn) {
+      const btns = document.querySelectorAll(`.qt-btn-${qIdx}`);
+      btns.forEach(b => b.disabled = true);
+      const correct = quickTestItems[qIdx].ans;
+      if (oIdx === correct) {
+        btn.className = `qt-btn-${qIdx} text-left px-3.5 py-2 rounded-xl bg-emerald-100 border-2 border-emerald-600 text-emerald-900 text-xs sm:text-sm font-bold`;
+        quickScore++;
+        document.getElementById('quick-score-badge').textContent = `Punteggio: ${quickScore} / ${quickTestItems.length}`;
+      } else {
+        btn.className = `qt-btn-${qIdx} text-left px-3.5 py-2 rounded-xl bg-red-100 border-2 border-red-600 text-red-900 text-xs sm:text-sm font-bold`;
+        btns[correct].className = `qt-btn-${qIdx} text-left px-3.5 py-2 rounded-xl bg-emerald-100 border-2 border-emerald-600 text-emerald-900 text-xs sm:text-sm font-bold`;
+      }
+    }
+
+    /* =========================================================================
+       3. RUOTA DELLA FORTUNA (24 SETTORI UNICI, 30 DOMANDE)
+    ========================================================================= */
+    const wheelColors = [
+      '#e11d48','#2563eb','#16a34a','#d97706','#7c3aed','#0891b2',
+      '#dc2626','#0284c7','#65a30d','#ea580c','#9333ea','#0d9488',
+      '#be123c','#1d4ed8','#15803d','#ca8a04','#6d28d9','#0e7490',
+      '#b91c1c','#0369a1','#4d7c0f','#c2410c','#a21caf','#0f766e'
+    ];
+    const wheelScores = [
+      100,200,300,400,500,200,300,100,400,500,200,300,
+      100,400,200,500,300,100,400,200,500,300,100,400
+    ];
+
+    const wheelDeckMaster = [
+      { q: 'Cosa riguardano le proprietà tecnologiche dei materiali?', c: 'La loro lavorabilità, cioè l’attitudine a subire lavorazioni', w: ['Solo il colore del materiale', 'La massa atomica', 'Il costo sul mercato'] },
+      { q: 'Come vengono valutate le proprietà tecnologiche?', c: 'Tramite opportune prove tecnologiche', w: ['Solo ad occhio nudo', 'Con la bilancia analitica', 'Con il termometro clinico'] },
+      { q: 'Cos’è la plasticità di un materiale?', c: 'Deformarsi permanentemente sotto forze esterne senza fratturarsi', w: ['Ritornare sempre alla forma iniziale', 'Fondere a bassa temperatura', 'Resistere alla corrosione'] },
+      { q: 'In quali due proprietà si divide la plasticità?', c: 'Malleabilità e duttilità', w: ['Fusibilità e saldabilità', 'Tempra positiva e negativa', 'Rugosità e durezza'] },
+      { q: 'La malleabilità è la proprietà di ridursi in lamine sotto l’azione della:', c: 'Compressione', w: ['Trazione', 'Fusione', 'Corrosione'] },
+      { q: 'Come si chiama la lavorazione che produce lamiere e lamine?', c: 'Laminazione', w: ['Trafilatura', 'Colata', 'Brasatura'] },
+      { q: 'La duttilità è la proprietà di farsi ridurre in fili sotto sollecitazione di:', c: 'Trazione', w: ['Compressione', 'Torsione termica', 'Asportazione di truciolo'] },
+      { q: 'Come si chiama la lavorazione che riduce i materiali in fili?', c: 'Trafilatura', w: ['Laminazione', 'Tempra', 'Lucidatura'] },
+      { q: 'Qual è l’applicazione dentale tipica della duttilità?', c: 'I fili ortodontici', w: ['Le ceramiche feldspatiche', 'I gessi dentali', 'Le resine acriliche'] },
+      { q: 'Cosa si intende per fusibilità?', c: 'Attitudine a essere fusi e colati in forme per acquisirne la configurazione', w: ['Attitudine a essere fresati a freddo', 'Capacità di piegarsi senza rompersi', 'Grado di levigatezza'] },
+      { q: 'Come deve essere un materiale con buona fusibilità allo stato liquido?', c: 'Notevolmente fluido per riempire tutti i dettagli', w: ['Molto viscoso e denso', 'Pieno di bolle d’aria', 'Altamente ossidabile'] },
+      { q: 'Dopo il raffreddamento, un materiale con buona fusibilità non deve subire:', c: 'Eccessive contrazioni', w: ['Solidificazione', 'Raffreddamento', 'Lucidatura'] },
+      { q: 'In quale ambiente è meglio condurre la fusione delle leghe dentali?', c: 'Sottovuoto o in presenza di gas nobili', w: ['All’aria umida', 'In presenza di acidi', 'Sotto pressione d’acqua'] },
+      { q: 'Come si definisce l’operazione in cui il materiale fuso scende nelle forme?', c: 'Colata', w: ['Laminazione', 'Trafilatura', 'Tempra'] },
+      { q: 'Quali sono i 3 principali metodi di fusione in laboratorio odontotecnico?', c: 'Cannello, forno elettrico e fusione ad induzione', w: ['Laminazione, trafilatura e fresatura', 'Acqua, olio e aria', 'Rugosimetro, calibro e micrometro'] },
+      { q: 'Quali sono le due principali tecniche di colata?', c: 'Centrifugazione e iniezione (pressione/vuoto)', w: ['Trafilatura e laminazione', 'Tempra positiva e negativa', 'Sgrossatura e lucidatura'] },
+      { q: 'Cos’è la saldabilità?', c: 'Attitudine a collegare due o più pezzi con lo stesso materiale o uno diverso', w: ['Capacità di ridursi in lamine', 'Asportazione di truciolo', 'Irregolarità microgeometrica'] },
+      { q: 'Quali materiali riguarda soprattutto la saldabilità in campo dentale?', c: 'I materiali metallici', w: ['I gessi', 'Le cere', 'Gli alginati'] },
+      { q: 'Nella brasatura, come deve essere il punto di fusione della lega d’apporto?', c: 'Inferiore rispetto a quello dei pezzi base da unire', w: ['Molto superiore ai pezzi base', 'Uguale a zero', 'Irrilevante'] },
+      { q: 'Nella brasatura i pezzi base da collegare vengono fusi?', c: 'No, fonde solo la lega d’apporto che penetra per capillarità', w: ['Sì, devono liquefarsi completamente', 'Sì, a oltre 2000 °C', 'Solo se sono in plastica'] },
+      { q: 'Quando un materiale metallico si dice temprabile?', c: 'Se modifica la sua durezza dopo riscaldamento e brusco raffreddamento', w: ['Se cambia colore al sole', 'Se si riduce in fili', 'Se si scioglie in acqua'] },
+      { q: 'Cosa produce la tempra positiva?', c: 'Aumento di durezza', w: ['Diminuzione di durezza', 'Riduzione in lamine', 'Aumento della rugosità'] },
+      { q: 'Cosa produce la tempra negativa?', c: 'Diminuzione di durezza', w: ['Aumento di durezza', 'Rottura del metallo', 'Ossidazione immediata'] },
+      { q: 'Cosa si intende per lavorabilità all’utensile?', c: 'Attitudine a essere lavorati facilmente mediante asportazione di truciolo', w: ['Capacità di fondere sottovuoto', 'Capacità di unirsi per capillarità', 'Deformazione elastica'] },
+      { q: 'Cosa si intende per rugosità delle superfici?', c: 'L’irregolarità microgeometrica della superficie di un materiale', w: ['Il peso specifico del metallo', 'La temperatura di colata', 'La resistenza alla trazione'] },
+      { q: 'Con quale simbolo si indica la rugosità superficiale?', c: 'Ra', w: ['Rm', 'Tg', 'pH'] },
+      { q: 'Quale apparecchio si usa per misurare la rugosità?', c: 'Il rugosimetro', w: ['La fonditrice', 'Il laminatoio', 'Il cannello'] },
+      { q: 'In quale unità di misura è espressa la rugosità Ra?', c: 'In micrometri (µm)', w: ['In chilometri', 'In chilogrammi', 'In gradi Celsius'] },
+      { q: 'Cosa succede alla resistenza a fatica se aumenta la rugosità?', c: 'Diminuisce (< resistenza a fatica)', w: ['Aumenta sensibilmente', 'Resta sempre invariata', 'Diventa infinita'] },
+      { q: 'Quale problema clinico provoca una superficie metallica molto rugosa?', c: 'Maggiore tendenza a subire corrosione e accumulo di placca', w: ['Maggiore lucentezza estetica', 'Assenza di tartaro', 'Aumento della duttilità'] }
+    ];
+
+    let wheelAngle = 0; // radianti
+    let wheelSpinning = false;
+    let wheelScore = 0;
+    let wheelDeck = [];
+    let currentWheelStake = 0;
+    let lastCorrectPos = -1;
+
+    function resetWheelGame() {
+      wheelScore = 0;
+      wheelDeck = [...wheelDeckMaster].sort(() => Math.random() - 0.5);
+      lastCorrectPos = -1;
+      currentWheelStake = 0;
+      document.getElementById('wheel-score').textContent = '0';
+      document.getElementById('wheel-deck-left').textContent = wheelDeck.length;
+      document.getElementById('wheel-prize-banner').textContent = 'Premi "GIRA LA RUOTA!" per pescare il valore in palio.';
+      document.getElementById('wheel-q-badge').textContent = 'In attesa del giro';
+      document.getElementById('wheel-q-stake').textContent = '';
+      document.getElementById('wheel-q-text').textContent = 'Fai girare la ruota per visualizzare una domanda dal mazzo di 30 quesiti.';
+      document.getElementById('wheel-options').innerHTML = '';
+      document.getElementById('wheel-feedback').classList.add('hidden');
+      document.getElementById('btn-spin').disabled = false;
+      drawWheel();
+    }
+
+    function drawWheel() {
+      const canvas = document.getElementById('wheel-canvas');
+      if (!canvas) return;
+      const size = Math.min(420, canvas.parentElement.clientWidth || 360);
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const cx = size / 2;
+      const cy = size / 2;
+      const radius = size / 2 - 8;
+      const numSectors = 24;
+      const arc = (Math.PI * 2) / numSectors;
+
+      ctx.clearRect(0, 0, size, size);
+      for (let i = 0; i < numSectors; i++) {
+        const start = wheelAngle + i * arc;
+        const end = start + arc;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, start, end);
+        ctx.closePath();
+        ctx.fillStyle = wheelColors[i];
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + arc / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `bold ${Math.max(10, Math.floor(size * 0.032))}px Inter`;
+        ctx.fillText(wheelScores[i], radius - 12, 4);
+        ctx.restore();
+      }
+      // Mozzo centrale
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius * 0.14, 0, Math.PI * 2);
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+
+    function spinWheel() {
+      if (wheelSpinning) return;
+      if (wheelDeck.length === 0) {
+        document.getElementById('wheel-prize-banner').innerHTML = `<span class="text-emerald-700">Mazzo esaurito! Punteggio finale: ${wheelScore} pt. Premi "Nuova Partita".</span>`;
+        return;
+      }
+      wheelSpinning = true;
+      document.getElementById('btn-spin').disabled = true;
+      document.getElementById('wheel-feedback').classList.add('hidden');
+
+      const spinDuration = 2200; // rotazione rapida
+      const startAngle = wheelAngle;
+      const totalRotation = (Math.PI * 2) * (6 + Math.random() * 4);
+      const startTime = performance.now();
+
+      function animateSpin(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / spinDuration);
+        const easeOut = 1 - Math.pow(1 - t, 3);
+        wheelAngle = startAngle + totalRotation * easeOut;
+        drawWheel();
+        if (t < 1) {
+          requestAnimationFrame(animateSpin);
+        } else {
+          wheelSpinning = false;
+          // Calcolo matematico ESATTO del settore sotto la freccia alle ore 12 (-PI/2)
+          const numSectors = 24;
+          const arc = (Math.PI * 2) / numSectors;
+          const pointerAngle = (3 * Math.PI) / 2; // ore 12
+          const normalized = ((pointerAngle - (wheelAngle % (Math.PI * 2))) + Math.PI * 4) % (Math.PI * 2);
+          const sectorIdx = Math.floor(normalized / arc) % numSectors;
+          currentWheelStake = wheelScores[sectorIdx];
+          document.getElementById('wheel-prize-banner').innerHTML =
+            `🎯 Settore indicato: <span class="px-2.5 py-0.5 rounded-lg text-white font-extrabold" style="background:${wheelColors[sectorIdx]}">+${currentWheelStake} punti</span>`;
+          showWheelQuestion();
+        }
+      }
+      requestAnimationFrame(animateSpin);
+    }
+
+    function showWheelQuestion() {
+      const item = wheelDeck.pop();
+      document.getElementById('wheel-deck-left').textContent = wheelDeck.length;
+      document.getElementById('wheel-q-badge').textContent = `Domanda #${30 - wheelDeck.length}`;
+      document.getElementById('wheel-q-stake').textContent = `In palio: +${currentWheelStake} pt`;
+      document.getElementById('wheel-q-text').textContent = item.q;
+
+      // Posizione della risposta corretta SEMPRE diversa dalla precedente
+      let newPos;
+      do {
+        newPos = Math.floor(Math.random() * 4);
+      } while (newPos === lastCorrectPos);
+      lastCorrectPos = newPos;
+
+      const wrongShuffled = [...item.w].sort(() => Math.random() - 0.5);
+      const options = [];
+      let wIdx = 0;
+      for (let i = 0; i < 4; i++) {
+        if (i === newPos) options.push({ text: item.c, isCorrect: true });
+        else options.push({ text: wrongShuffled[wIdx++], isCorrect: false });
+      }
+
+      const letters = ['A', 'B', 'C', 'D'];
+      document.getElementById('wheel-options').innerHTML = options.map((opt, idx) => `
+        <button onclick="answerWheel(${opt.isCorrect}, ${newPos}, this)" class="wheel-opt-btn w-full text-left px-4 py-3 rounded-xl bg-white hover:bg-cyan-50 border border-slate-300 text-sm font-semibold text-slate-800 transition flex items-center gap-3">
+          <span class="w-6 h-6 rounded-lg bg-slate-200 text-slate-700 font-extrabold text-xs flex items-center justify-center shrink-0">${letters[idx]}</span>
+          <span>${opt.text}</span>
+        </button>
+      `).join('');
+    }
+
+    function answerWheel(isCorrect, correctIdx, btn) {
+      const btns = document.querySelectorAll('.wheel-opt-btn');
+      btns.forEach(b => b.disabled = true);
+      const fb = document.getElementById('wheel-feedback');
+      fb.classList.remove('hidden');
+
+      if (isCorrect) {
+        wheelScore += currentWheelStake;
+        document.getElementById('wheel-score').textContent = wheelScore;
+        btn.classList.add('bg-emerald-100', 'border-emerald-600', 'text-emerald-900');
+        fb.className = 'mt-4 p-3.5 rounded-xl text-sm font-bold bg-emerald-50 border border-emerald-200 text-emerald-800';
+        fb.textContent = `✅ Esatto! Hai guadagnato +${currentWheelStake} punti. Gira di nuovo la ruota!`;
+      } else {
+        btn.classList.add('bg-red-100', 'border-red-600', 'text-red-900');
+        btns[correctIdx].classList.add('bg-emerald-100', 'border-emerald-600', 'text-emerald-900');
+        fb.className = 'mt-4 p-3.5 rounded-xl text-sm font-bold bg-red-50 border border-red-200 text-red-800';
+        fb.textContent = `❌ Risposta errata! La risposta corretta è evidenziata in verde. Riprova al prossimo giro!`;
+      }
+      document.getElementById('btn-spin').disabled = false;
+    }
+
+    /* =========================================================================
+       4. 5 CRUCIVERBA INTERATTIVI (GRIGLIE VERIFICATE SENZA CONFLITTI)
+    ========================================================================= */
+    const crosswords = [
+      {
+        title: 'Cruciverba 1 · Plasticità, Malleabilità e Duttilità',
+        size: 13,
+        words: [
+          { num: 1, dir: 'A', r: 1, c: 1, word: 'PLASTICITA', clue: 'Proprietà di deformarsi permanentemente senza fratturarsi' },
+          { num: 2, dir: 'D', r: 1, c: 2, word: 'LAMINAZIONE', clue: 'Lavorazione che produce lamiere e lamine per compressione' },
+          { num: 3, dir: 'D', r: 1, c: 9, word: 'TRAFILATURA', clue: 'Lavorazione che riduce un materiale in fili per trazione' },
+          { num: 4, dir: 'A', r: 4, c: 9, word: 'FILI', clue: 'Manufatti ortodontici ottenuti sfruttando la duttilità' },
+          { num: 5, dir: 'A', r: 6, c: 1, word: 'LAMINA', clue: 'Foglio sottile ottenuto da un materiale malleabile' },
+          { num: 6, dir: 'A', r: 8, c: 6, word: 'DUTTILE', clue: 'Così si definisce un materiale che si allunga facilmente in fili' }
+        ]
+      },
+      {
+        title: 'Cruciverba 2 · Fusibilità, Metodi di Fusione e Colata',
+        size: 13,
+        words: [
+          { num: 1, dir: 'A', r: 1, c: 1, word: 'FUSIBILITA', clue: 'Proprietà di lasciarsi lavorare fondendo e colando in forme' },
+          { num: 2, dir: 'D', r: 1, c: 1, word: 'FLUIDITA', clue: 'Caratteristica allo stato liquido per riempire tutti i dettagli' },
+          { num: 3, dir: 'D', r: 1, c: 7, word: 'LIQUIDO', clue: 'Stato in cui viene colato il materiale fuso nello stampo' },
+          { num: 4, dir: 'A', r: 7, c: 6, word: 'COLATA', clue: 'Operazione in cui il materiale fuso scende nelle forme' },
+          { num: 5, dir: 'D', r: 7, c: 11, word: 'ARGON', clue: 'Gas nobile usato per proteggere la fusione dall’ossidazione' },
+          { num: 6, dir: 'A', r: 10, c: 7, word: 'VUOTO', clue: 'Ambiente privo d’aria ideale per condurre la fusione (sotto...)' }
+        ]
+      },
+      {
+        title: 'Cruciverba 3 · Saldabilità e Brasatura',
+        size: 13,
+        words: [
+          { num: 1, dir: 'A', r: 2, c: 1, word: 'SALDABILITA', clue: 'Attitudine a subire procedimenti di collegamento tra pezzi' },
+          { num: 2, dir: 'D', r: 2, c: 1, word: 'SALDATURA', clue: 'Procedimento molto sfruttato in campo dentale per protesi' },
+          { num: 3, dir: 'D', r: 2, c: 6, word: 'BRASATURA', clue: 'Giunzione con lega d’apporto a T inferiore senza fondere i pezzi base' },
+          { num: 4, dir: 'A', r: 4, c: 1, word: 'LEGA', clue: 'Materiale metallico usato come saldante o struttura protesica' },
+          { num: 5, dir: 'A', r: 6, c: 6, word: 'APPORTO', clue: 'Tipo di lega saldante usata nella brasatura (lega d’...)' },
+          { num: 6, dir: 'A', r: 8, c: 6, word: 'UNIONE', clue: 'Sinonimo di collegamento tra due o più pezzi metallici' },
+          { num: 7, dir: 'A', r: 10, c: 6, word: 'ACCIAIO', clue: 'Lega metallica spesso saldata o brasata in ortodonzia' }
+        ]
+      },
+      {
+        title: 'Cruciverba 4 · Temprabilità e Lavorabilità all’Utensile',
+        size: 13,
+        words: [
+          { num: 1, dir: 'A', r: 1, c: 1, word: 'TEMPRABILITA', clue: 'Attitudine a modificare la durezza dopo riscaldamento e raffreddamento' },
+          { num: 2, dir: 'D', r: 1, c: 1, word: 'TEMPRA', clue: 'Trattamento termico tipico dei materiali metallici' },
+          { num: 3, dir: 'D', r: 1, c: 4, word: 'POSITIVA', clue: 'Tempra che provoca un aumento di durezza' },
+          { num: 4, dir: 'D', r: 1, c: 11, word: 'TRUCIOLO', clue: 'Materiale asportato durante la lavorazione all’utensile' },
+          { num: 5, dir: 'A', r: 6, c: 6, word: 'BRUSCO', clue: 'Così deve essere il raffreddamento nella tempra' },
+          { num: 6, dir: 'A', r: 8, c: 4, word: 'ACQUA', clue: 'Mezzo liquido tipico usato per il raffreddamento rapido' }
+        ]
+      },
+      {
+        title: 'Cruciverba 5 · Rugosità Superficiale e Clinica',
+        size: 13,
+        words: [
+          { num: 1, dir: 'A', r: 2, c: 0, word: 'RUGOSIMETRO', clue: 'Apparecchio utilizzato per misurare la rugosità Ra' },
+          { num: 2, dir: 'D', r: 2, c: 0, word: 'RUGOSITA', clue: 'Irregolarità microgeometrica della superficie di un materiale' },
+          { num: 3, dir: 'D', r: 2, c: 6, word: 'MICROMETRI', clue: 'Unità di misura in cui è espressa la rugosità' },
+          { num: 4, dir: 'A', r: 5, c: 3, word: 'USURA', clue: 'Pericolo che aumenta se una ceramica dura è rugosa' },
+          { num: 5, dir: 'A', r: 9, c: 6, word: 'TARTARO', clue: 'Si forma più facilmente insieme alla placca su superfici rugose' },
+          { num: 6, dir: 'D', r: 4, c: 10, word: 'PLACCA', clue: 'Biofilm batterico che si accumula sulle irregolarità dei restauri' }
+        ]
+      }
+    ];
+
+    let currentCwIdx = 0;
+    let cwSolutionMap = {};
+
+    function loadCrossword(idx) {
+      currentCwIdx = idx;
+      document.querySelectorAll('.cw-tab-btn').forEach(b => {
+        if (+b.dataset.cw === idx) b.className = 'cw-tab-btn px-3 py-2 rounded-xl text-xs font-bold bg-indigo-700 text-white';
+        else b.className = 'cw-tab-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700';
+      });
+      const cw = crosswords[idx];
+      document.getElementById('cw-title').textContent = cw.title;
+      document.getElementById('cw-status').textContent = '';
+
+      cwSolutionMap = {};
+      const numMap = {};
+      cw.words.forEach(w => {
+        numMap[`${w.r},${w.c}`] = w.num;
+        for (let i = 0; i < w.word.length; i++) {
+          const rr = w.dir === 'A' ? w.r : w.r + i;
+          const cc = w.dir === 'A' ? w.c + i : w.c;
+          cwSolutionMap[`${rr},${cc}`] = w.word[i];
+        }
+      });
+
+      const grid = document.getElementById('cw-grid');
+      grid.style.gridTemplateColumns = `repeat(${cw.size}, minmax(0, 1fr))`;
+      let html = '';
+      for (let r = 0; r < cw.size; r++) {
+        for (let c = 0; c < cw.size; c++) {
+          const key = `${r},${c}`;
+          if (cwSolutionMap[key]) {
+            html += `<div class="cw-cell">
+              ${numMap[key] ? `<span class="cw-num">${numMap[key]}</span>` : ''}
+              <input id="cw-${r}-${c}" data-r="${r}" data-c="${c}" maxlength="1" class="cw-input" oninput="cwOnInput(this)" onkeydown="cwOnKey(event, ${r}, ${c})">
+            </div>`;
+          } else {
+            html += `<div class="cw-cell bg-slate-900/80 rounded"></div>`;
+          }
+        }
+      }
+      grid.innerHTML = html;
+
+      document.getElementById('cw-clues-across').innerHTML = cw.words.filter(w => w.dir === 'A')
+        .map(w => `<li><strong class="text-indigo-700">${w.num}.</strong> ${w.clue} <span class="text-slate-400">(${w.word.length})</span></li>`).join('');
+      document.getElementById('cw-clues-down').innerHTML = cw.words.filter(w => w.dir === 'D')
+        .map(w => `<li><strong class="text-indigo-700">${w.num}.</strong> ${w.clue} <span class="text-slate-400">(${w.word.length})</span></li>`).join('');
+    }
+
+    function cwOnInput(el) {
+      el.value = el.value.toUpperCase().replace(/[^A-Z]/g, '');
+      el.style.backgroundColor = '#ffffff';
+    }
+
+    function cwOnKey(e, r, c) {
+      let nr = r, nc = c;
+      if (e.key === 'ArrowRight') nc++;
+      else if (e.key === 'ArrowLeft') nc--;
+      else if (e.key === 'ArrowDown') nr++;
+      else if (e.key === 'ArrowUp') nr--;
+      else return;
+      const next = document.getElementById(`cw-${nr}-${nc}`);
+      if (next) { e.preventDefault(); next.focus(); }
+    }
+
+    function checkCrossword() {
+      let total = 0, correct = 0;
+      Object.keys(cwSolutionMap).forEach(key => {
+        const [r, c] = key.split(',');
+        const el = document.getElementById(`cw-${r}-${c}`);
+        total++;
+        if (el.value.toUpperCase() === cwSolutionMap[key]) {
+          el.style.backgroundColor = '#dcfce7';
+          correct++;
+        } else {
+          el.style.backgroundColor = '#fee2e2';
+        }
+      });
+      const st = document.getElementById('cw-status');
+      st.textContent = correct === total ? '🎉 Perfetto! Cruciverba completato al 100%!' : `Lettere corrette: ${correct} su ${total}.`;
+    }
+
+    function hintCrossword() {
+      const empty = Object.keys(cwSolutionMap).filter(k => {
+        const [r, c] = k.split(',');
+        const el = document.getElementById(`cw-${r}-${c}`);
+        return el.value.toUpperCase() !== cwSolutionMap[k];
+      });
+      if (empty.length === 0) return;
+      const pick = empty[Math.floor(Math.random() * empty.length)];
+      const [r, c] = pick.split(',');
+      const el = document.getElementById(`cw-${r}-${c}`);
+      el.value = cwSolutionMap[pick];
+      el.style.backgroundColor = '#fef3c7';
+    }
+
+    function solveCrossword() {
+      Object.keys(cwSolutionMap).forEach(key => {
+        const [r, c] = key.split(',');
+        const el = document.getElementById(`cw-${r}-${c}`);
+        el.value = cwSolutionMap[key];
+        el.style.backgroundColor = '#e0f2fe';
+      });
+      document.getElementById('cw-status').textContent = 'Soluzione visualizzata.';
+    }
+
+    function clearCrossword() {
+      Object.keys(cwSolutionMap).forEach(key => {
+        const [r, c] = key.split(',');
+        const el = document.getElementById(`cw-${r}-${c}`);
+        el.value = '';
+        el.style.backgroundColor = '#ffffff';
+      });
+      document.getElementById('cw-status').textContent = '';
+    }
+
+    /* =========================================================================
+       5. VALUTATORE INTELLIGENTE (25 DOMANDE APERTE + MICROFONO FIXED)
+    ========================================================================= */
+    const evalQuestionsBank = [
+      {
+        id: 1,
+        topic: 'Definizione Generale',
+        allowedClusters: ['PLASTICITA', 'MALLEABILITA', 'DUTTILITA', 'FUSIBILITA', 'SALDABILITA', 'TEMPRABILITA', 'LAVORABILITA_UTENSILE', 'RUGOSITA'],
+        q: 'Cosa si intende per proprietà tecnologiche dei materiali e come vengono valutate?',
+        references: [
+          'Le proprietà tecnologiche riguardano la lavorabilità dei materiali, cioè la loro attitudine a subire determinati tipi di lavorazioni, e vengono valutate tramite opportune prove tecnologiche.',
+          'Sono le caratteristiche che indicano quanto un materiale si lascia lavorare facilmente nei vari processi produttivi e si misurano eseguendo specifiche prove tecnologiche.',
+          'Indicano la predisposizione di un materiale a essere trasformato e lavorato in laboratorio e si verificano attraverso appositi test chiamati prove tecnologiche.'
+        ],
+        distractors: [
+          'Riguardano il peso specifico, il colore e la conducibilità elettrica del materiale misurati con la bilancia.',
+          'Sono le proprietà chimiche che determinano il sapore e la tossicità dei metalli in bocca.'
+        ],
+        concepts: [
+          { label: 'Lavorabilità / attitudine a subire lavorazioni', weight: 6, roots: ['lavorabilit', 'lavorazion', 'attitudin', 'trasform', 'lavorat', 'predisposizion'] },
+          { label: 'Valutate tramite prove tecnologiche', weight: 4, roots: ['prove tecnolog', 'prova tecnolog', 'test tecnolog', 'opportune prove', 'specifiche prove'] }
+        ],
+        misconceptions: [],
+        model: 'Le proprietà tecnologiche riguardano la lavorabilità dei materiali, cioè la loro attitudine a subire determinati tipi di lavorazioni, e sono valutate tramite opportune prove tecnologiche.'
+      },
+      {
+        id: 2,
+        topic: 'Elenco Proprietà',
+        allowedClusters: ['PLASTICITA', 'MALLEABILITA', 'DUTTILITA', 'FUSIBILITA', 'SALDABILITA', 'TEMPRABILITA', 'LAVORABILITA_UTENSILE', 'RUGOSITA'],
+        q: 'Elenca le principali proprietà tecnologiche dei materiali studiate nel Modulo 5 e la caratteristica superficiale associata.',
+        references: [
+          'Le principali proprietà tecnologiche sono plasticità, fusibilità, saldabilità, temprabilità e lavorabilità all’utensile; una caratteristica importante collegata è la rugosità.',
+          'Tra le proprietà tecnologiche troviamo la plasticità con malleabilità e duttilità, la fusibilità, la saldabilità, la temprabilità e la lavorabilità alle macchine utensili, oltre alla rugosità delle superfici.',
+          'Sono plasticità, fusibilità, saldabilità, temprabilità, lavorabilità all’utensile e infine la rugosità superficiale.'
+        ],
+        distractors: [
+          'Le proprietà tecnologiche sono elasticità, trasparenza, magnetismo, radioattività e solubilità in acqua.',
+          'Sono il punto di ebollizione, la densità, il calore specifico e la viscosità dei liquidi.'
+        ],
+        concepts: [
+          { label: 'Plasticità e fusibilità', weight: 3.5, roots: ['plasticit', 'fusibilit', 'malleabilit', 'duttilit'] },
+          { label: 'Saldabilità e temprabilità', weight: 3.5, roots: ['saldabilit', 'temprabilit', 'tempr', 'saldatur'] },
+          { label: 'Lavorabilità all’utensile e rugosità', weight: 3, roots: ['utensil', 'rugosit', 'truciol'] }
+        ],
+        misconceptions: [],
+        model: 'Le principali proprietà tecnologiche sono plasticità, fusibilità, saldabilità, temprabilità e lavorabilità all’utensile; una caratteristica importante collegata è la rugosità.'
+      },
+      {
+        id: 3,
+        topic: 'Plasticità',
+        allowedClusters: ['PLASTICITA', 'MALLEABILITA', 'DUTTILITA'],
+        q: 'Definisci la plasticità e indica in quali due proprietà specifiche si suddivide.',
+        references: [
+          'La plasticità è la proprietà di deformarsi plasticamente sotto forze esterne mantenendo permanentemente la forma acquisita senza fratturarsi. Si divide in malleabilità e duttilità.',
+          'È la capacità di un materiale di cambiare forma in modo definitivo quando viene sottoposto a una forza esterna senza rompersi o spezzarsi, e comprende malleabilità e duttilità.',
+          'Consiste nel subire una deformazione permanente senza rottura sotto l’azione di sollecitazioni esterne; si suddivide in duttilità e malleabilità.'
+        ],
+        distractors: [
+          'La plasticità è la capacità di un materiale di deformarsi sotto una forza e tornare esattamente alla forma iniziale quando la forza cessa.',
+          'È la proprietà dei materiali di fondere al calore e di solidificare in uno stampo.'
+        ],
+        concepts: [
+          { label: 'Deformazione permanente sotto forze esterne', weight: 4, roots: ['deform', 'permanent', 'definitiv', 'cambia form', 'mantiene la form', 'conserva la form'] },
+          { label: 'Senza subire fratture', weight: 2.5, roots: ['senza frattur', 'senza romper', 'non si romp', 'senza spezz', 'non si spezz', 'senza rottur'] },
+          { label: 'Divisione in malleabilità e duttilità', weight: 3.5, roots: ['malleabilit', 'duttilit'] }
+        ],
+        misconceptions: [
+          { pattern: /ritorn.{0,20}forma iniziale|torna.{0,20}forma (iniziale|originaria|di partenza)/i, msg: 'Errore grave: ritornare alla forma iniziale è elasticità, non plasticità!' }
+        ],
+        model: 'La plasticità è la proprietà di deformarsi plasticamente sotto forze esterne mantenendo permanentemente la forma acquisita senza fratturarsi. Si divide in malleabilità e duttilità.'
+      },
+      {
+        id: 4,
+        topic: 'Malleabilità',
+        allowedClusters: ['PLASTICITA', 'MALLEABILITA'],
+        q: 'Cos’è la malleabilità, sotto quale sollecitazione agisce e come si chiama la lavorazione corrispondente?',
+        references: [
+          'La malleabilità è la proprietà di lasciarsi ridurre in lamine sotto l’azione della compressione; la lavorazione corrispondente è la laminazione.',
+          'È l’attitudine di un materiale a essere schiacciato e appiattito in fogli o lamiere sottili tramite compressione, attraverso il processo chiamato laminazione.',
+          'Indica la capacità di ottenere lamine sottili comprimendo il materiale tra rulli nella lavorazione detta laminazione.'
+        ],
+        distractors: [
+          'La malleabilità è la proprietà di ridursi in fili sottili sotto l’azione della trazione tramite la lavorazione chiamata trafilatura.',
+          'È la capacità di un metallo di aumentare la propria durezza dopo un brusco raffreddamento in acqua.'
+        ],
+        concepts: [
+          { label: 'Ridursi in lamine/lamiere', weight: 3.5, roots: ['lamin', 'lamier', 'fogli', 'sfogli', 'appiatt'] },
+          { label: 'Sollecitazione di compressione', weight: 3.5, roots: ['compression', 'comprim', 'schiacc', 'press'] },
+          { label: 'Lavorazione detta laminazione', weight: 3, roots: ['laminazion'] }
+        ],
+        misconceptions: [
+          { pattern: /trazion/i, msg: 'Errore grave: la malleabilità agisce per compressione, non per trazione!' },
+          { pattern: /in fili|ridursi in fili/i, msg: 'Errore grave: la riduzione in fili riguarda la duttilità, non la malleabilità!' }
+        ],
+        model: 'La malleabilità è la proprietà di lasciarsi ridurre in lamine sotto l’azione della compressione; la lavorazione corrispondente è la laminazione.'
+      },
+      {
+        id: 5,
+        topic: 'Duttilità',
+        allowedClusters: ['PLASTICITA', 'DUTTILITA'],
+        q: 'Definisci la duttilità, indica la lavorazione corrispondente e la sua importanza in campo dentale.',
+        references: [
+          'La duttilità è la proprietà di farsi ridurre in fili sotto sollecitazione di trazione (trafilatura). In campo dentale è fondamentale per i fili ortodontici.',
+          'È la capacità di un metallo di allungarsi e assottigliarsi fino a diventare un filo quando viene tirato, tramite trafilatura; in odontotecnica serve per produrre i fili per ortodonzia e ganci.',
+          'Consiste nel lasciarsi tirare in fili sottili senza spezzarsi durante la trafilatura, lavorazione essenziale per realizzare gli archi e i fili ortodontici.'
+        ],
+        distractors: [
+          'La duttilità è la capacità di ridursi in lamine sottili sotto compressione tramite laminazione per fare basi protesiche.',
+          'È la proprietà di fondere facilmente a bassa temperatura per essere colati negli stampi.'
+        ],
+        concepts: [
+          { label: 'Ridursi in fili sotto trazione', weight: 4, roots: ['fil', 'trazion', 'tirat', 'allung', 'assottigl'] },
+          { label: 'Lavorazione detta trafilatura', weight: 3, roots: ['trafilatur', 'filier'] },
+          { label: 'Applicazione dentale: fili ortodontici', weight: 3, roots: ['ortodont', 'ganc', 'arch'] }
+        ],
+        misconceptions: [
+          { pattern: /compression/i, msg: 'Errore grave: la duttilità agisce per trazione, non per compressione!' },
+          { pattern: /in lamine|laminazione/i, msg: 'Errore grave: lamine e laminazione riguardano la malleabilità!' }
+        ],
+        model: 'La duttilità è la proprietà di farsi ridurre in fili sotto sollecitazione di trazione (trafilatura). In campo dentale è fondamentale per i fili ortodontici.'
+      },
+      {
+        id: 6,
+        topic: 'Confronto Malleabilità/Duttilità',
+        allowedClusters: ['PLASTICITA', 'MALLEABILITA', 'DUTTILITA'],
+        q: 'Spiega la differenza esatta tra malleabilità e duttilità indicando sollecitazione e prodotto ottenuto.',
+        references: [
+          'La malleabilità sfrutta la compressione per ottenere lamine (laminazione), mentre la duttilità sfrutta la trazione per ottenere fili (trafilatura).',
+          'Mentre un materiale malleabile viene compresso e schiacciato per ricavare lamine sottili, un materiale duttile viene tirato per allungarlo e ridurlo in fili.',
+          'La differenza sta nella forza applicata e nella forma finale: compressione per fare lamine nella malleabilità, trazione per fare fili nella duttilità.'
+        ],
+        distractors: [
+          'La malleabilità usa la trazione per fare fili, mentre la duttilità usa la compressione per fare lamine.',
+          'Sono due sinonimi che indicano entrambi la resistenza alla corrosione dei metalli.'
+        ],
+        concepts: [
+          { label: 'Malleabilità: compressione → lamine', weight: 5, roots: ['compression', 'comprim', 'schiacc', 'lamin', 'lamier', 'fogli'] },
+          { label: 'Duttilità: trazione → fili', weight: 5, roots: ['trazion', 'tir', 'allung', 'fil'] }
+        ],
+        misconceptions: [
+          { pattern: /malleabilit.{0,25}trazion|duttilit.{0,25}compression/i, msg: 'Errore grave: hai invertito le sollecitazioni di malleabilità e duttilità!' }
+        ],
+        model: 'La malleabilità sfrutta la compressione per ottenere lamine (laminazione), mentre la duttilità sfrutta la trazione per ottenere fili (trafilatura).'
+      },
+      {
+        id: 7,
+        topic: 'Fusibilità',
+        allowedClusters: ['FUSIBILITA'],
+        q: 'Definisci la fusibilità e spiega cos’è l’operazione di colata.',
+        references: [
+          'La fusibilità è la proprietà di lasciarsi fondere e colare allo stato liquido in forme dove, dopo solidificazione, il materiale ne acquista la configurazione. La discesa del metallo fuso nelle forme è la colata.',
+          'È l’attitudine di un materiale a passare allo stato liquido tramite riscaldamento per essere versato in uno stampo e prenderne la forma raffreddandosi; il trasferimento del liquido nello stampo si chiama colata.',
+          'Consiste nella possibilità di lavorare un materiale portandolo a fusione e facendolo scendere liquido nella forma (operazione di colata) fino alla solidificazione.'
+        ],
+        distractors: [
+          'La fusibilità è la capacità di un materiale di essere fresato a freddo asportando trucioli.',
+          'È la proprietà di unire due pezzi metallici senza portarli allo stato liquido.'
+        ],
+        concepts: [
+          { label: 'Fondere e colare allo stato liquido in forme', weight: 5, roots: ['fonder', 'fus', 'liquid', 'form', 'stamp', 'cilindr'] },
+          { label: 'Solidificazione e acquisizione forma', weight: 2.5, roots: ['solidific', 'configurazion', 'raffredd', 'prende la form', 'acquista'] },
+          { label: 'Colata = discesa materiale fuso nelle forme', weight: 2.5, roots: ['colat', 'scend', 'versat', 'riemp'] }
+        ],
+        misconceptions: [],
+        model: 'La fusibilità è la proprietà di lasciarsi fondere e colare allo stato liquido in forme dove, dopo solidificazione, il materiale ne acquista la configurazione. La discesa del metallo fuso nelle forme è la colata.'
+      },
+      {
+        id: 8,
+        topic: 'Requisiti Fusibilità',
+        allowedClusters: ['FUSIBILITA'],
+        q: 'Quali caratteristiche deve possedere un materiale con buona fusibilità riguardo fluidità, contrazione e temperatura?',
+        references: [
+          'Deve essere notevolmente fluido allo stato liquido per riempire accuratamente tutti i dettagli, non subire eccessive contrazioni dopo il raffreddamento e fondere a temperatura non eccessivamente elevata.',
+          'Occorre che da fuso scorra molto bene nei minimi dettagli dello stampo, che si ritiri pochissimo raffreddandosi e che abbia un punto di fusione non troppo alto.',
+          'Richiede alta fluidità allo stato fuso, minimo ritiro o contrazione in solidificazione e temperatura di fusione contenuta.'
+        ],
+        distractors: [
+          'Deve essere molto denso e viscoso allo stato liquido, contrarsi molto durante il raffreddamento e fondere a temperature altissime.',
+          'Deve ossidarsi rapidamente all’aria e rimanere gommoso dopo il raffreddamento.'
+        ],
+        concepts: [
+          { label: 'Elevata fluidità per riempire i dettagli', weight: 4, roots: ['fluid', 'dettagl', 'riempir', 'scorr', 'margin'] },
+          { label: 'Bassa contrazione dopo raffreddamento', weight: 3.5, roots: ['contrazion', 'ritir', 'non contrar', 'poca contrazion'] },
+          { label: 'Temperatura di fusione non eccessiva', weight: 2.5, roots: ['temperatur', 'non eccessiv', 'non troppo alt', 'contenut', 'bassa'] }
+        ],
+        misconceptions: [
+          { pattern: /(deve|essere).{0,15}(viscos|dens|poco fluid|molta contrazion|elevata contrazion)/i, msg: 'Errore: un materiale fusibile deve essere fluido e avere BASSA contrazione!' }
+        ],
+        model: 'Deve essere notevolmente fluido allo stato liquido per riempire accuratamente tutti i dettagli, non subire eccessive contrazioni dopo il raffreddamento e fondere a temperatura non eccessivamente elevata.'
+      },
+      {
+        id: 9,
+        topic: 'Atmosfera di Fusione',
+        allowedClusters: ['FUSIBILITA'],
+        q: 'Perché la fusione dei metalli dentali non deve interagire con l’esterno e in quali condizioni è meglio condurla?',
+        references: [
+          'Il metallo fuso non deve interagire con l’esterno (ossidandosi); per questo la fusione è meglio condurla sottovuoto o in presenza di gas nobili.',
+          'A contatto con l’ossigeno dell’aria la lega calda si ossida e ingloba gas creando porosità, quindi conviene fondere in assenza d’aria sottovuoto oppure in atmosfera protettiva di gas nobili come l’Argon.',
+          'Per evitare reazioni chimiche e ossidazioni con l’ambiente esterno durante la fusione, si opera sottovuoto o sotto gas nobili.'
+        ],
+        distractors: [
+          'È meglio fondere all’aria aperta sofflando ossigeno puro sul crogiolo per accelerare l’ossidazione.',
+          'La fusione va condotta immersa in acqua distillata per mantenere costante la temperatura.'
+        ],
+        concepts: [
+          { label: 'Evitare interazioni/ossidazioni con l’esterno', weight: 4, roots: ['interagir', 'estern', 'ossid', 'aria', 'ossigen', 'porosit', 'inquin'] },
+          { label: 'Condurla sottovuoto', weight: 3, roots: ['sottovuot', 'vuot', 'assenza di aria'] },
+          { label: 'Oppure in presenza di gas nobili (es. Argon)', weight: 3, roots: ['gas nobil', 'argon', 'gas inert'] }
+        ],
+        misconceptions: [],
+        model: 'Il metallo fuso non deve interagire con l’esterno (ossidandosi); per questo la fusione è meglio condurla sottovuoto o in presenza di gas nobili.'
+      },
+      {
+        id: 10,
+        topic: 'Saldabilità',
+        allowedClusters: ['SALDABILITA'],
+        q: 'Definisci la saldabilità e spiega perché è così importante in campo odontotecnico.',
+        references: [
+          'La saldabilità è l’attitudine dei materiali (soprattutto metallici) al collegamento di due o più pezzi mediante lo stesso materiale o uno diverso; è molto usata in campo dentale per protesi e dispositivi vari.',
+          'Indica la capacità dei metalli di essere uniti saldamente tra loro tramite saldatura, ed è indispensabile in laboratorio odontotecnico per assemblare ponti, riparare scheletrati e costruire dispositivi protesici.',
+          'È la predisposizione a collegare più parti metalliche con materiale uguale o d’apporto diverso, fondamentale per realizzare e riparare protesi dentali.'
+        ],
+        distractors: [
+          'La saldabilità è la capacità di un materiale di ridursi in fili sottili sotto trazione per fare archi ortodontici.',
+          'È il grado di levigatezza superficiale misurato con il rugosimetro in micrometri.'
+        ],
+        concepts: [
+          { label: 'Collegamento di due o più pezzi', weight: 4, roots: ['collegament', 'unir', 'union', 'pezz', 'part', 'giunzion', 'assembl'] },
+          { label: 'Mediante stesso materiale o materiale diverso', weight: 3, roots: ['stess', 'divers', 'apporto', 'ugual'] },
+          { label: 'Metalli per realizzazione protesi e dispositivi', weight: 3, roots: ['metall', 'protes', 'dispositiv', 'pont', 'scheletrat'] }
+        ],
+        misconceptions: [],
+        model: 'La saldabilità è l’attitudine dei materiali (soprattutto metallici) al collegamento di due o più pezzi mediante lo stesso materiale o uno diverso; è molto usata in campo dentale per protesi e dispositivi vari.'
+      },
+      {
+        id: 11,
+        topic: 'Temprabilità',
+        allowedClusters: ['TEMPRABILITA'],
+        q: 'Quando un materiale metallico si dice temprabile? Descrivi il processo termico.',
+        references: [
+          'Un materiale metallico è temprabile se modifica la sua durezza a seguito di un riscaldamento ad opportuna temperatura seguito da un brusco raffreddamento.',
+          'Si definisce temprabile un metallo che cambia la propria durezza quando viene scaldato fino a una precisa temperatura e poi raffreddato rapidamente di colpo.',
+          'È la capacità di una lega metallica di variare la durezza tramite trattamento termico di riscaldamento e successivo raffreddamento brusco.'
+        ],
+        distractors: [
+          'Un materiale è temprabile se cambia colore quando viene immerso in acido cloridrico a temperatura ambiente.',
+          'Si dice temprabile un metallo che si lascia ridurre in lamine sottili sotto la pressione dei rulli.'
+        ],
+        concepts: [
+          { label: 'Modifica della durezza', weight: 4, roots: ['durezz', 'modific', 'cambi', 'varia'] },
+          { label: 'Riscaldamento ad opportuna temperatura', weight: 3, roots: ['riscaldament', 'riscald', 'scald', 'temperatur'] },
+          { label: 'Seguito da brusco raffreddamento', weight: 3, roots: ['brusc', 'rapid', 'improvvis', 'di colp', 'raffreddament', 'raffreddat'] }
+        ],
+        misconceptions: [
+          { pattern: /raffreddamento lento|raffreddat.{0,15}lentamente/i, msg: 'Errore: la tempra richiede un raffreddamento BRUSCO, non lento!' }
+        ],
+        model: 'Un materiale metallico è temprabile se modifica la sua durezza a seguito di un riscaldamento ad opportuna temperatura seguito da un brusco raffreddamento.'
+      },
+      {
+        id: 12,
+        topic: 'Tempra Positiva e Negativa',
+        allowedClusters: ['TEMPRABILITA'],
+        q: 'Quali sono i due possibili effetti della tempra sui materiali metallici?',
+        references: [
+          'La tempra può dare due effetti: tempra positiva (aumento di durezza) e tempra negativa (diminuzione di durezza).',
+          'A seconda del tipo di lega metallica, il brusco raffreddamento può indurire il materiale, detta tempra positiva, oppure ammorbidirlo riducendone la durezza, detta tempra negativa.',
+          'I due effetti possibili sono l’incremento di durezza nella tempra positiva e il calo di durezza nella tempra negativa.'
+        ],
+        distractors: [
+          'La tempra positiva significa che il trattamento è riuscito bene, mentre la tempra negativa significa che il metallo si è rotto.',
+          'La tempra positiva fonde il metallo mentre la tempra negativa lo trasforma in ceramica.'
+        ],
+        concepts: [
+          { label: 'Tempra positiva: aumento di durezza', weight: 5, roots: ['positiv', 'aument', 'indur', 'increment', 'piu dur'] },
+          { label: 'Tempra negativa: diminuzione di durezza', weight: 5, roots: ['negativ', 'diminuzion', 'riduzion', 'ammorbid', 'men dur', 'cal'] }
+        ],
+        misconceptions: [
+          { pattern: /positiva.{0,25}(diminui|riduc|ammorbid)|negativa.{0,25}(aument|indur)/i, msg: 'Errore grave: hai invertito tempra positiva e negativa!' },
+          { pattern: /negativa.{0,25}(fatta male|sbagliata|non riuscita|fallita)/i, msg: 'Errore concettuale: la tempra negativa non è un errore, ma la diminuzione voluta di durezza!' }
+        ],
+        model: 'La tempra può dare due effetti: tempra positiva (aumento di durezza) e tempra negativa (diminuzione di durezza).'
+      },
+      {
+        id: 13,
+        topic: 'Lavorabilità all’Utensile',
+        allowedClusters: ['LAVORABILITA_UTENSILE', 'RUGOSITA'],
+        q: 'Cos’è la lavorabilità all’utensile e cosa si ottiene con questa lavorazione?',
+        references: [
+          'È l’attitudine dei materiali a essere lavorati facilmente mediante asportazione di truciolo, ottenendo superfici dotate di un buon grado di finitura.',
+          'Indica quanto facilmente un materiale può essere fresato o tagliato dagli utensili asportando trucioli di materiale per ricavare superfici ben rifinite.',
+          'Consiste nella facilità di lavorazione per rimozione meccanica di truciolo con frese o utensili, producendo superfici con buona finitura.'
+        ],
+        distractors: [
+          'È la capacità di un metallo di essere colato allo stato liquido dentro uno stampo refrattario.',
+          'Indica la deformazione plastica ottenuta tirando il filo attraverso una filiera.'
+        ],
+        concepts: [
+          { label: 'Lavorazione facile per asportazione di truciolo', weight: 6, roots: ['asportazion', 'truciol', 'fres', 'tagl', 'utensil'] },
+          { label: 'Superfici con buon grado di finitura', weight: 4, roots: ['finitur', 'superfic', 'rifinit', 'levigat'] }
+        ],
+        misconceptions: [],
+        model: 'È l’attitudine dei materiali a essere lavorati facilmente mediante asportazione di truciolo, ottenendo superfici dotate di un buon grado di finitura.'
+      },
+      {
+        id: 14,
+        topic: 'Definizione Rugosità',
+        allowedClusters: ['RUGOSITA', 'LAVORABILITA_UTENSILE'],
+        q: 'Definisci la rugosità superficiale e spiega cosa si verifica misurandola.',
+        references: [
+          'La rugosità è l’irregolarità microgeometrica presentata dalla superficie di un materiale; misurandola si verifica il grado di finitura (levigatezza) della superficie stessa.',
+          'Rappresenta l’insieme dei micro-solchi e delle piccole irregolarità presenti sulla superficie di un oggetto e serve a controllare quanto la superficie sia liscia e ben lucidata.',
+          'È la micro-irregolarità superficiale di un materiale la cui misurazione permette di valutare il livello di levigatezza e finitura.'
+        ],
+        distractors: [
+          'La rugosità è la temperatura alla quale un metallo passa dallo stato solido allo stato liquido.',
+          'Indica il peso complessivo di una protesi dentale misurato con la bilancia.'
+        ],
+        concepts: [
+          { label: 'Irregolarità microgeometrica della superficie', weight: 6, roots: ['irregolarit', 'microgeometr', 'microsolch', 'solch', 'superfic', 'ruvid'] },
+          { label: 'Verifica del grado di finitura / levigatezza', weight: 4, roots: ['finitur', 'levigatezz', 'lisci', 'lucidatur'] }
+        ],
+        misconceptions: [],
+        model: 'La rugosità è l’irregolarità microgeometrica presentata dalla superficie di un materiale; misurandola si verifica il grado di finitura (levigatezza) della superficie stessa.'
+      },
+      {
+        id: 15,
+        topic: 'Misura della Rugosità',
+        allowedClusters: ['RUGOSITA'],
+        q: 'Con quale simbolo si indica la rugosità, quale strumento la misura e in quale unità di misura è espressa?',
+        references: [
+          'La rugosità si indica con il simbolo Ra, si misura con i rugosimetri ed è espressa come valore medio delle oscillazioni in micrometri (µm).',
+          'Il parametro si chiama Ra, viene rilevato tramite uno strumento detto rugosimetro e si esprime in micrometri.',
+          'Si indica con Ra, si valuta con il rugosimetro e l’unità di misura è il micrometro (millesimo di millimetro).'
+        ],
+        distractors: [
+          'Si indica con pH, si misura con il termometro ed è espressa in gradi Celsius.',
+          'Si indica con Kg, si misura con il calibro e si esprime in litri o centimetri quadrati.'
+        ],
+        concepts: [
+          { label: 'Simbolo Ra', weight: 3, roots: ['ra'] },
+          { label: 'Strumento: rugosimetro', weight: 3.5, roots: ['rugosimetr'] },
+          { label: 'Valore medio oscillazioni in micrometri (µm)', weight: 3.5, roots: ['micrometr', 'oscillazion', 'medi', 'micron'] }
+        ],
+        misconceptions: [
+          { pattern: /(litri|grammi|chilogrammi|gradi|volt|newton)/i, msg: 'Errore grave: la rugosità Ra si misura in micrometri (µm), non nell’unità indicata!' }
+        ],
+        model: 'La rugosità si indica con il simbolo Ra, si misura con i rugosimetri ed è espressa come valore medio delle oscillazioni in micrometri (µm).'
+      },
+      {
+        id: 16,
+        topic: 'Rugosità e Placca',
+        allowedClusters: ['RUGOSITA'],
+        q: 'Perché i restauri dentali devono essere il più levigati possibile dal punto di vista batterico?',
+        references: [
+          'Più una superficie è rugosa, maggiore è la tendenza all’accumulo di placca batterica e alla formazione di tartaro.',
+          'Le micro-irregolarità trattengono facilmente i batteri del cavo orale, favorendo il deposito di placca batterica e la successiva mineralizzazione in tartaro.',
+          'Una superficie ruvida facilita l’adesione della placca batterica e la formazione di tartaro rispetto a una superficie perfettamente lucida.'
+        ],
+        distractors: [
+          'Perché i batteri scivolano via meglio sulle superfici molto ruvide e porose.',
+          'Perché una superficie ruvida scioglie lo smalto dei denti antagonisti per reazione acida.'
+        ],
+        concepts: [
+          { label: 'Maggiore rugosità → maggiore accumulo di placca batterica', weight: 6, roots: ['placc', 'batter', 'biofilm', 'adesion'] },
+          { label: 'Formazione di tartaro', weight: 4, roots: ['tartar'] }
+        ],
+        misconceptions: [],
+        model: 'Più una superficie è rugosa, maggiore è la tendenza all’accumulo di placca batterica e alla formazione di tartaro.'
+      },
+      {
+        id: 17,
+        topic: 'Rugosità e Fatica',
+        allowedClusters: ['RUGOSITA'],
+        q: 'Che relazione esiste tra rugosità superficiale e resistenza a fatica di un manufatto dentale?',
+        references: [
+          'Maggiore è la rugosità superficiale, minore è la resistenza a fatica del manufatto (le microirregolarità favoriscono l’innesco di fratture).',
+          'Esiste una relazione inversa: aumentando la rugosità diminuisce la resistenza a fatica perché i micro-solchi fungono da punti di innesco per le cricche.',
+          'Più una superficie è rugosa e meno resiste alle sollecitazioni ripetute nel tempo, quindi cala la resistenza a fatica.'
+        ],
+        distractors: [
+          'Maggiore è la rugosità superficiale, maggiore diventa la resistenza a fatica del dispositivo.',
+          'La rugosità non ha alcuna influenza sulla resistenza meccanica o sulla durata nel tempo.'
+        ],
+        concepts: [
+          { label: 'Relazione inversa: maggiore rugosità → minore resistenza a fatica', weight: 10, roots: ['minor', 'diminui', 'fatic', 'riduc', 'cal', 'invers', 'meno resist'] }
+        ],
+        misconceptions: [
+          { pattern: /(maggiore|aumenta|piu alta).{0,25}resistenza a fatica/i, msg: 'Errore grave: maggiore rugosità RIDUCE la resistenza a fatica!' }
+        ],
+        model: 'Maggiore è la rugosità superficiale, minore è la resistenza a fatica del manufatto (le microirregolarità favoriscono l’innesco di fratture).'
+      },
+      {
+        id: 18,
+        topic: 'Rugosità della Ceramica',
+        allowedClusters: ['RUGOSITA'],
+        q: 'Quale pericolo comporta un’elevata rugosità su un materiale duro come la ceramica?',
+        references: [
+          'Una maggiore rugosità di un materiale duro come la ceramica comporta un maggiore pericolo di usura.',
+          'Se la ceramica dentale resta ruvida e non ben lucidata o glassata, aumenta notevolmente il rischio di usura (sia a carico della ceramica stessa che dei denti antagonisti).',
+          'Nella ceramica, materiale molto duro, l’elevata rugosità superficiale provoca un maggior pericolo di usura.'
+        ],
+        distractors: [
+          'Comporta che la ceramica si pieghi plasticamente come un filo ortodontico.',
+          'Provoca la tempra negativa della ceramica rendendola morbida come la cera.'
+        ],
+        concepts: [
+          { label: 'Materiale duro (ceramica)', weight: 3, roots: ['ceramic', 'dur'] },
+          { label: 'Maggiore pericolo di usura', weight: 7, roots: ['usur', 'abrasion', 'consum'] }
+        ],
+        misconceptions: [],
+        model: 'Una maggiore rugosità di un materiale duro come la ceramica comporta un maggiore pericolo di usura.'
+      },
+      {
+        id: 19,
+        topic: 'Rugosità dei Metalli',
+        allowedClusters: ['RUGOSITA'],
+        q: 'Qual è la conseguenza specifica di un’elevata rugosità sulla superficie di un restauro metallico?',
+        references: [
+          'Una maggiore rugosità della superficie di un restauro metallico aumenta la tendenza del metallo a subire corrosione.',
+          'Nei manufatti metallici in bocca, una superficie ruvida favorisce il ristagno di fluidi e sali causando una maggiore propensione alla corrosione.',
+          'Più un restauro metallico è rugoso, più facilmente subisce fenomeni di corrosione.'
+        ],
+        distractors: [
+          'Un metallo rugoso diventa più duttile e più facile da laminare.',
+          'La rugosità impedisce al metallo di ossidarsi nel cavo orale.'
+        ],
+        concepts: [
+          { label: 'Restauro metallico', weight: 3, roots: ['metall', 'leg'] },
+          { label: 'Maggiore tendenza a subire corrosione', weight: 7, roots: ['corrosion', 'corroder', 'ossidazion'] }
+        ],
+        misconceptions: [],
+        model: 'Una maggiore rugosità della superficie di un restauro metallico aumenta la tendenza del metallo a subire corrosione.'
+      },
+      {
+        id: 20,
+        topic: 'Quadro Clinico Rugosità',
+        allowedClusters: ['RUGOSITA'],
+        q: 'Riassumi tutte e 4 le conseguenze cliniche di una superficie dentale troppo rugosa.',
+        references: [
+          'Una superficie rugosa comporta: 1) maggiore accumulo di placca e tartaro; 2) minore resistenza a fatica; 3) maggiore pericolo di usura per la ceramica; 4) maggiore tendenza alla corrosione per i metalli.',
+          'Le quattro conseguenze sono: accumulo di placca batterica e tartaro, diminuzione della resistenza a fatica, maggior rischio di usura della ceramica e maggior corrosione dei restauri metallici.',
+          'Provoca deposito di placca e tartaro, calo della resistenza a fatica, usura sui materiali duri ceramici e corrosione sulle superfici metalliche.'
+        ],
+        distractors: [
+          'Aumenta la lucentezza, migliora la fusibilità, incrementa la resistenza a fatica e riduce la placca.',
+          'Provoca malleabilità, duttilità, trafilatura e tempra positiva.'
+        ],
+        concepts: [
+          { label: 'Placca batterica e tartaro', weight: 2.5, roots: ['placc', 'tartar'] },
+          { label: 'Minore resistenza a fatica', weight: 2.5, roots: ['fatic'] },
+          { label: 'Maggiore usura (ceramica)', weight: 2.5, roots: ['usur', 'ceramic'] },
+          { label: 'Maggiore corrosione (metalli)', weight: 2.5, roots: ['corrosion', 'metall'] }
+        ],
+        misconceptions: [],
+        model: 'Una superficie rugosa comporta: 1) maggiore accumulo di placca e tartaro; 2) minore resistenza a fatica; 3) maggiore pericolo di usura per la ceramica; 4) maggiore tendenza alla corrosione per i metalli.'
+      },
+      {
+        id: 21,
+        topic: 'Caso Clinico Filo Ortodontico',
+        allowedClusters: ['PLASTICITA', 'DUTTILITA'],
+        q: 'Se un filo ortodontico si spezza durante la trafilatura, quale proprietà tecnologica è carente e perché?',
+        references: [
+          'Il materiale ha scarsa duttilità: non riesce a subire l’allungamento e l’assottigliamento sotto trazione senza fratturarsi.',
+          'È carente la duttilità (e la plasticità), perché il metallo non sopporta la sollecitazione di trazione necessaria per ridursi in filo sottile e si rompe.',
+          'Manca una sufficiente duttilità, cioè l’attitudine a deformarsi permanentemente in fili quando viene tirato nella filiera.'
+        ],
+        distractors: [
+          'È carente la fusibilità perché il filo non è stato colato sottovuoto.',
+          'Manca la rugosità superficiale misurata con il rugosimetro.'
+        ],
+        concepts: [
+          { label: 'Carenza di duttilità (e plasticità)', weight: 6, roots: ['duttilit', 'plasticit', 'duttil'] },
+          { label: 'Non sopporta l’allungamento/assottigliamento a trazione', weight: 4, roots: ['trazion', 'allungament', 'assottigliament', 'tirat', 'fil'] }
+        ],
+        misconceptions: [
+          { pattern: /malleabilit/i, msg: 'Attenzione: per i fili a trazione la proprietà specifica è la DUTTILITÀ, non la malleabilità!' }
+        ],
+        model: 'Il materiale ha scarsa duttilità: non riesce a subire l’allungamento e l’assottigliamento sotto trazione senza fratturarsi.'
+      },
+      {
+        id: 22,
+        topic: 'Caso Clinico Fusione Difettosa',
+        allowedClusters: ['FUSIBILITA'],
+        q: 'Una corona fusa presenta margini incompleti e porosità. Quali errori legati alla fusibilità possono essersi verificati?',
+        references: [
+          'I margini incompleti derivano da scarsa fluidità allo stato liquido, mentre porosità e difetti dipendono da fusione condotta senza sottovuoto/gas nobili o da eccessiva contrazione.',
+          'La lega fusa era poco fluida e non ha riempito i dettagli marginali, inoltre l’assenza di vuoto o gas nobili ha causato ossidazioni e bolle di gas, oltre a possibile ritiro eccessivo.',
+          'Si sono verificati problemi di bassa fluidità del fuso e di interazione con l’aria per mancata protezione sottovuoto o con gas nobili.'
+        ],
+        distractors: [
+          'La corona non è stata trafilata correttamente tra i rulli di laminazione.',
+          'È stata eseguita una tempra negativa che ha sciolto la ceramica.'
+        ],
+        concepts: [
+          { label: 'Bassa fluidità allo stato liquido', weight: 5, roots: ['fluid', 'dettagl', 'margin', 'riempir', 'temperatur'] },
+          { label: 'Interazione con l’aria (mancato vuoto/gas nobili) o contrazione', weight: 5, roots: ['vuot', 'gas nobil', 'aria', 'ossid', 'contrazion', 'argon', 'ritir'] }
+        ],
+        misconceptions: [],
+        model: 'I margini incompleti derivano da scarsa fluidità allo stato liquido, mentre porosità e difetti dipendono da fusione condotta senza sottovuoto/gas nobili o da eccessiva contrazione.'
+      },
+      {
+        id: 23,
+        topic: 'Metodi di Fusione e Colata',
+        allowedClusters: ['FUSIBILITA'],
+        q: 'Quali sono i principali metodi di fusione e le due tecniche di colata usati in laboratorio odontotecnico?',
+        references: [
+          'I principali metodi di fusione sono il cannello (fiamma), il forno elettrico (a resistenza) e il sistema di fusione ad induzione. Le due tecniche di colata principali sono la colata per centrifugazione e la colata per iniezione (pressione/vuoto).',
+          'In laboratorio si fonde con cannello a fiamma, forno elettrico o fonditrice ad induzione elettromagnetica; il metallo fuso viene poi colato nello stampo per centrifugazione oppure per iniezione sotto pressione e vuoto.',
+          'Metodi di fusione: cannello, forno elettrico e induzione. Tecniche di colata: centrifugazione e iniezione.'
+        ],
+        distractors: [
+          'I metodi di fusione sono laminazione e trafilatura, mentre le tecniche di colata sono tempra positiva e tempra negativa.',
+          'Si fonde con il rugosimetro e si cola con il micrometro.'
+        ],
+        concepts: [
+          { label: 'Metodi di fusione: cannello, forno elettrico, induzione', weight: 5, roots: ['cannell', 'forno elettric', 'induzion'] },
+          { label: 'Tecniche di colata: centrifugazione e iniezione (pressione/vuoto)', weight: 5, roots: ['centrifugazion', 'centrifug', 'iniezion', 'pression'] }
+        ],
+        misconceptions: [],
+        model: 'I principali metodi di fusione sono il cannello (fiamma), il forno elettrico (a resistenza) e il sistema di fusione ad induzione. Le due tecniche di colata principali sono la colata per centrifugazione e la colata per iniezione (pressione/vuoto).'
+      },
+      {
+        id: 24,
+        topic: 'Saldatura e Brasatura',
+        allowedClusters: ['SALDABILITA'],
+        q: 'Spiega cos’è la brasatura (saldobrasatura) e in cosa si differenzia dalla saldatura autogena.',
+        references: [
+          'La brasatura è una tecnica di giunzione che utilizza una lega d’apporto con punto di fusione inferiore a quello dei pezzi da unire: la lega fusa penetra per capillarità unendo i lembi senza fonderli, a differenza della saldatura autogena.',
+          'Nella brasatura si usa un metallo saldante che fonde a temperatura più bassa rispetto alle parti da collegare, unendole per capillarità senza portare a fusione i pezzi base; nella saldatura autogena invece si fondono i lembi stessi con lo stesso materiale.',
+          'Si differenzia dalla saldatura autogena perché i pezzi base restano solidi e viene fusa soltanto una lega d’apporto a punto di fusione inferiore.'
+        ],
+        distractors: [
+          'Nella brasatura si fondono completamente i due pezzi base ad altissima temperatura senza usare alcuna lega d’apporto.',
+          'La brasatura usa una lega d’apporto con punto di fusione molto più alto dei pezzi base.'
+        ],
+        concepts: [
+          { label: 'Uso di lega d’apporto (saldante) diversa dai pezzi base', weight: 3.5, roots: ['apporto', 'saldant', 'divers', 'lega'] },
+          { label: 'Punto di fusione inferiore rispetto ai pezzi da unire', weight: 3.5, roots: ['inferior', 'piu bass', 'temperatur', 'minore'] },
+          { label: 'Unione senza fondere i pezzi base (per capillarità)', weight: 3, roots: ['senza fonder', 'non fond', 'restano solid', 'capillarit'] }
+        ],
+        misconceptions: [
+          { pattern: /(fonde|fondono).{0,20}(pezzi base|parti da unire|lembi)/i, msg: 'Errore grave: nella brasatura i pezzi base NON vengono fusi, fonde solo la lega d’apporto!' },
+          { pattern: /(punto di fusione|temperatura).{0,20}(superiore|piu alt)/i, msg: 'Errore grave: la lega d’apporto nella brasatura deve avere punto di fusione INFERIORE ai pezzi base!' }
+        ],
+        model: 'La brasatura è una tecnica di giunzione che utilizza una lega d’apporto con punto di fusione inferiore a quello dei pezzi da unire: la lega fusa penetra per capillarità unendo i lembi senza fonderli, a differenza della saldatura autogena.'
+      },
+      {
+        id: 25,
+        topic: 'Sintesi Finitura e Prove',
+        allowedClusters: ['LAVORABILITA_UTENSILE', 'RUGOSITA'],
+        q: 'Collega il concetto di lavorabilità all’utensile con quello di rugosità superficiale.',
+        references: [
+          'La lavorabilità all’utensile riguarda l’asportazione di truciolo per ottenere superfici finite; per valutare l’entità delle irregolarità generate dalle diverse lavorazioni si utilizza la misura della rugosità superficiale (Ra).',
+          'Ogni lavorazione meccanica con frese o utensili lascia micro-irregolarità sulla superficie: la rugosità Ra serve proprio a misurare e controllare il grado di finitura raggiunto dopo la lavorazione all’utensile.',
+          'Mentre la lavorabilità all’utensile indica la facilità di modellare per asportazione di truciolo, la rugosità quantifica la levigatezza finale ottenuta.'
+        ],
+        distractors: [
+          'La lavorabilità all’utensile serve a fondere i metalli sottovuoto, mentre la rugosità serve a raffreddarli bruscamente.',
+          'Non esiste alcun collegamento tra le lavorazioni meccaniche e la qualità della superficie.'
+        ],
+        concepts: [
+          { label: 'Lavorabilità all’utensile per asportazione di truciolo', weight: 5, roots: ['truciol', 'utensil', 'asportazion', 'fres'] },
+          { label: 'La rugosità valuta le irregolarità generate dalle lavorazioni', weight: 5, roots: ['rugosit', 'irregolarit', 'finitur', 'levigatezz', 'valutar'] }
+        ],
+        misconceptions: [],
+        model: 'La lavorabilità all’utensile riguarda l’asportazione di truciolo per ottenere superfici finite; per valutare l’entità delle irregolarità generate dalle diverse lavorazioni si utilizza la misura della rugosità superficiale (Ra).'
+      }
+    ];
+
+    /* -------------------------------------------------------------------------
+       ONTOLOGIA DEL DOMINIO (RILEVAZIONE CONTAMINAZIONI E FALSE EQUIVALENZE)
+    ------------------------------------------------------------------------- */
+    const domainOntology = {
+      PLASTICITA: {
+        name: 'Plasticità',
+        roots: ['plasticit']
+      },
+      MALLEABILITA: {
+        name: 'Malleabilità / Laminazione',
+        roots: ['malleabilit', 'laminazion', 'lamier']
+      },
+      DUTTILITA: {
+        name: 'Duttilità / Trafilatura',
+        roots: ['duttilit', 'trafilatur', 'filier']
+      },
+      FUSIBILITA: {
+        name: 'Fusibilità / Colata',
+        roots: ['fusibilit', 'colat', 'crogiol', 'sottovuot', 'gas nobil', 'argon', 'centrifugazion', 'forno elettric', 'induzion', 'cannell']
+      },
+      SALDABILITA: {
+        name: 'Saldabilità / Brasatura',
+        roots: ['saldabilit', 'saldatur', 'brasatur', 'saldobrasatur', 'lega d\'apporto', 'lega di apporto', 'capillarit']
+      },
+      TEMPRABILITA: {
+        name: 'Temprabilità / Trattamento termico',
+        roots: ['temprabilit', 'tempr', 'tempra positiva', 'tempra negativa', 'brusco raffreddament']
+      },
+      LAVORABILITA_UTENSILE: {
+        name: 'Lavorabilità all’utensile',
+        roots: ['truciol', 'asportazione di truciolo']
+      },
+      RUGOSITA: {
+        name: 'Rugosità superficiale (Ra)',
+        roots: ['rugosit', 'rugosimetr', 'micrometr', 'micron', 'tartar', 'placca batteric']
+      },
+      PROPRIETA_FISICHE: {
+        name: 'Proprietà fisiche (non tecnologiche)',
+        roots: ['massa volumic', 'peso specific', 'densit', 'conducibilit', 'dilatazion', 'calore specific', 'ebollizion', 'magnetism', 'trasparenz', 'opacit']
+      },
+      PROPRIETA_MECCANICHE: {
+        name: 'Proprietà meccaniche (non tecnologiche)',
+        roots: ['elasticit', 'modulo di young', 'modulo elastic', 'resilien', 'tenacit', 'snervament', 'vickers', 'brinell', 'rockwell', 'knoop']
+      },
+      PROPRIETA_CHIMICHE_BIO: {
+        name: 'Proprietà chimico-biologiche (non tecnologiche)',
+        roots: ['biocompatibilit', 'tossicit', 'solubilit', 'galvanism']
+      }
+    };
+
+    /* -------------------------------------------------------------------------
+       MOTORE NEURALE SEMANTICO ONLINE SENZA API KEY (Transformers.js)
+       + AUDIT FRASE PER FRASE ANTI-FESSERIE & ANTI-CONTAMINAZIONE
+    ------------------------------------------------------------------------- */
+    let neuralExtractor = null;
+    let neuralReady = false;
+    const embeddingCache = new Map();
+
+    async function initNeuralEvaluator() {
+      const badge = document.getElementById('neural-engine-status');
+      try {
+        const transformers = await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2');
+        transformers.env.allowLocalModels = false;
+        transformers.env.useBrowserCache = false;
+        if (transformers.env.backends && transformers.env.backends.onnx && transformers.env.backends.onnx.wasm) {
+          transformers.env.backends.onnx.wasm.proxy = false;
+          transformers.env.backends.onnx.wasm.numThreads = 1;
+        }
+        neuralExtractor = await transformers.pipeline(
+          'feature-extraction',
+          'Xenova/paraphrase-multilingual-MiniLM-L12-v2',
+          { quantized: true }
+        );
+        neuralReady = true;
+        if (badge) {
+          badge.className = 'px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold flex items-center gap-2';
+          badge.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-600 shrink-0"></span><span>🧠 Rete Neurale Semantica + Audit Frase-per-Frase Attivi</span>`;
+        }
+      } catch (err) {
+        neuralReady = false;
+        if (badge) {
+          badge.className = 'px-3.5 py-2 rounded-xl bg-cyan-50 border border-cyan-200 text-cyan-900 text-xs font-bold flex items-center gap-2';
+          badge.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-cyan-600 shrink-0"></span><span>⚡ Motore Semantico & Audit Ontologico Frase-per-Frase Attivo</span>`;
+        }
+      }
+    }
+
+    async function getSentenceEmbedding(text) {
+      if (!neuralReady || !neuralExtractor) return null;
+      const key = text.trim().toLowerCase();
+      if (embeddingCache.has(key)) return embeddingCache.get(key);
+      const out = await neuralExtractor(text, { pooling: 'mean', normalize: true });
+      const vec = out.data;
+      embeddingCache.set(key, vec);
+      return vec;
+    }
+
+    function cosineDot(vecA, vecB) {
+      if (!vecA || !vecB || vecA.length !== vecB.length) return 0;
+      let sum = 0;
+      for (let i = 0; i < vecA.length; i++) sum += vecA[i] * vecB[i];
+      return sum;
+    }
+
+    function ngramSimilarity(strA, strB) {
+      const a = normalizeText(strA).replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+      const b = normalizeText(strB).replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+      if (!a || !b) return 0;
+      const getGrams = (s) => {
+        const set = new Set();
+        for (let i = 0; i <= s.length - 3; i++) set.add(s.slice(i, i + 3));
+        return set;
+      };
+      const gA = getGrams(a);
+      const gB = getGrams(b);
+      if (gA.size === 0 || gB.size === 0) return 0;
+      let inter = 0;
+      gA.forEach(g => { if (gB.has(g)) inter++; });
+      return (2 * inter) / (gA.size + gB.size);
+    }
+
+    function detectClustersInSentence(normSent) {
+      const found = [];
+      Object.entries(domainOntology).forEach(([clusterKey, info]) => {
+        const matched = info.roots.some(r => {
+          const nr = normalizeText(r);
+          // Evita falsi positivi su radici brevi (es. 'tempr' deve stare a inizio parola)
+          const re = new RegExp(`\\b${nr}`, 'i');
+          return re.test(normSent);
+        });
+        if (matched) found.push(clusterKey);
+      });
+      return found;
+    }
+
+    const italianStopwords = new Set([
+      'anche', 'essere', 'sono', 'siano', 'fosse', 'possono', 'potrebbero', 'deve', 'devono',
+      'come', 'dove', 'quando', 'quale', 'quali', 'quanto', 'quanta', 'quanti', 'quante',
+      'della', 'dello', 'degli', 'delle', 'nella', 'nello', 'negli', 'nelle', 'sulla', 'sullo',
+      'alla', 'allo', 'agli', 'alle', 'dalla', 'dallo', 'dagli', 'dalle', 'questo', 'questa',
+      'questi', 'queste', 'quello', 'quella', 'quelli', 'quelle', 'loro', 'nostro', 'vostro',
+      'inoltre', 'quindi', 'perche', 'perciò', 'ossia', 'cioe', 'oppure', 'mentre', 'invece',
+      'molto', 'poco', 'tanto', 'piu', 'meno', 'bene', 'male', 'cosi', 'solo', 'soltanto',
+      'tramite', 'mediante', 'attraverso', 'verso', 'senza', 'sotto', 'sopra', 'dopo', 'prima',
+      'importante', 'importanti', 'funzione', 'sistema', 'modo', 'tipo', 'tipi', 'parte', 'parti',
+      'campo', 'dentale', 'odontotecnico', 'laboratorio', 'materiale', 'materiali', 'lega', 'leghe'
+    ]);
+
+    function extractContentStems(text) {
+      return normalizeText(text)
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .split(/\s+/)
+        .filter(w => w.length >= 4 && !italianStopwords.has(w))
+        .map(w => w.slice(0, Math.min(w.length, 6)));
+    }
+
+    // Corregge gli omofoni tipici della dettatura vocale (Speech-to-Text italiano)
+    function cleanSpeechArtifacts(str) {
+      return str
+        .replace(/\ball['’]attrazion[ei]\b/gi, 'alla trazione')
+        .replace(/\battrazion[ei]\b/gi, 'trazione')
+        .replace(/\b(formazione di|ridursi in|in|fare i) fini\b/gi, '$1 fili')
+        .replace(/\ba forma di plasticit[aà]\b/gi, 'è una forma di plasticità')
+        .replace(/\bmicro\s*metr[io]\b/gi, 'micrometri')
+        .replace(/\berre\s+a\b/gi, 'ra');
+    }
+
+    // Riunisce i micro-frammenti spezzati dalla punteggiatura automatica del microfono
+    function mergeSttFragments(rawText) {
+      const rawParts = rawText.split(/[.!?;]+/).map(s => s.trim()).filter(Boolean);
+      const merged = [];
+      let buffer = '';
+      for (const part of rawParts) {
+        const combined = buffer ? `${buffer} ${part}` : part;
+        const wc = combined.split(/\s+/).filter(Boolean).length;
+        if (wc < 5) {
+          buffer = combined;
+        } else {
+          merged.push(combined);
+          buffer = '';
+        }
+      }
+      if (buffer) {
+        if (merged.length > 0) merged[merged.length - 1] += ' ' + buffer;
+        else merged.push(buffer);
+      }
+      return merged;
+    }
+
+    // Analizza OGNI SINGOLA FRASE per scovare fesserie, divagazioni fuori tema e false equivalenze
+    async function auditSentences(rawAns, normAns, words, qObj) {
+      const alerts = [];
+      let cap = 10;
+      let offTopicCount = 0;
+
+      // 1. Espressioni esplicite di non conoscenza o riempitivi
+      const cluelessRegex = /\b(non lo so|non saprei|boh|a caso|non ricordo|niente|nessuna idea|bla bla|asdf|qwerty|supercazzola)\b/i;
+      if (cluelessRegex.test(normAns)) {
+        alerts.push('Hai inserito espressioni evasive o riempitivi non pertinenti alla verifica.');
+        cap = Math.min(cap, 1.5);
+      }
+
+      // 2. Parole assurde / fuori contesto
+      const absurdWords = [
+        'pizza', 'spaghetti', 'pasta', 'pomodoro', 'mozzarella', 'calcio', 'pallone',
+        'bicicletta', 'automobile', 'cane', 'gatto', 'elefante', 'banana', 'cioccolato',
+        'colla vinilica', 'scotch', 'legno', 'cartone', 'carta stagnola', 'cucina', 'fornelli',
+        'marmellata', 'nutella', 'patate', 'frigorifero', 'lavatrice', 'astronave'
+      ];
+      const foundAbsurd = absurdWords.filter(w => normAns.includes(w));
+      if (foundAbsurd.length > 0) {
+        alerts.push(`Contenuto assurdo o fuori contesto rilevato ("${foundAbsurd.join(', ')}"): inserire parole chiave in una frase priva di senso scientifico non è valido.`);
+        cap = Math.min(cap, 2.0);
+      }
+
+      // Vocabolario atteso ampliato con tutte le radici ontologiche ammesse per la domanda
+      const allowed = new Set(qObj.allowedClusters || []);
+      const allowedOntologyRoots = [];
+      allowed.forEach(cKey => {
+        if (domainOntology[cKey]) {
+          domainOntology[cKey].roots.forEach(r => allowedOntologyRoots.push(normalizeText(r).slice(0, 6)));
+        }
+      });
+      const expectedStems = new Set([
+        ...extractContentStems(qObj.q),
+        ...qObj.references.flatMap(r => extractContentStems(r)),
+        ...qObj.concepts.flatMap(c => c.roots.map(r => normalizeText(r).slice(0, 6))),
+        ...allowedOntologyRoots
+      ]);
+
+      // 3. Audit FRASE PER FRASE (dopo aver ricomposto i micro-frammenti del microfono)
+      const clauses = mergeSttFragments(rawAns);
+      const equivRegex = /(assimilabil|ugual|identic|sinonim|coincid|corrispond|equivale|stessa cosa|un tipo di|una forma di|fa parte dell|si chiama anche|detta anche|e come un|e una specie di)/i;
+      const contrastRegex = /\b(oppost\w*|contrari\w*|differenz\w*|divers\w*|mentre|invece|rispetto a|non e)\b/i;
+
+      for (const sent of clauses) {
+        const normSent = normalizeText(sent);
+        const sWords = normSent.split(/\s+/).filter(Boolean);
+        if (sWords.length < 3) continue;
+
+        const clusters = detectClustersInSentence(normSent);
+        const alienClusters = clusters.filter(c => !allowed.has(c));
+        const hasTargetConceptInSent = qObj.concepts.some(c =>
+          c.roots.some(r => normSent.includes(normalizeText(r)))
+        );
+        const isValidContrast = contrastRegex.test(normSent);
+
+        // Caso A: La frase afferma una falsa equivalenza tra due concetti distinti
+        if (equivRegex.test(normSent) && clusters.length >= 2 && alienClusters.length > 0 && !isValidContrast) {
+          offTopicCount++;
+          const names = clusters.map(c => domainOntology[c].name).join(' ↔ ');
+          alerts.push(`Falsa equivalenza rilevata nella frase: «${sent}» — hai equiparato concetti distinti (${names}).`);
+          cap = Math.min(cap, 4.5);
+          continue;
+        }
+
+        // Caso B: Divagazione fuori tema (introduce proprietà estranee senza esprimere concetti chiave del quesito e senza fare un confronto)
+        if (alienClusters.length > 0 && !hasTargetConceptInSent && !isValidContrast) {
+          offTopicCount++;
+          const alienNames = alienClusters.map(c => domainOntology[c].name).join(', ');
+          alerts.push(`Divagazione / affermazione non pertinente nella frase: «${sent}» — hai introdotto concetti estranei al quesito (${alienNames}).`);
+          cap = Math.min(cap, offTopicCount >= 2 ? 4.0 : 5.0);
+          continue;
+        }
+
+        // Caso C: Verifica pertinenza della singola frase
+        const sentStems = extractContentStems(sent);
+        const hasLexicalOverlap = hasTargetConceptInSent || sentStems.some(st => expectedStems.has(st));
+
+        if (!hasLexicalOverlap && sWords.length >= 4) {
+          if (neuralReady && neuralExtractor) {
+            const sVec = await getSentenceEmbedding(sent);
+            const qVec = await getSentenceEmbedding(qObj.q);
+            let maxSRef = 0;
+            for (const ref of qObj.references) {
+              const rVec = await getSentenceEmbedding(ref);
+              const sim = cosineDot(sVec, rVec);
+              if (sim > maxSRef) maxSRef = sim;
+            }
+            const simQ = cosineDot(sVec, qVec);
+            if (maxSRef < 0.42 && simQ < 0.44) {
+              offTopicCount++;
+              alerts.push(`Frase fuori tema o scollegata dal quesito: «${sent}».`);
+              cap = Math.min(cap, offTopicCount >= 2 ? 4.0 : 5.0);
+            }
+          } else if (sentStems.length >= 2) {
+            offTopicCount++;
+            alerts.push(`Frase fuori tema o non pertinente al quesito: «${sent}».`);
+            cap = Math.min(cap, offTopicCount >= 2 ? 4.0 : 5.0);
+          }
+        }
+      }
+
+      // 4. Copiatura della domanda (Question Echo)
+      const qWords = new Set(normalizeText(qObj.q).replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter(w => w.length > 3));
+      const newContentWords = words.filter(w => w.length > 3 && !qWords.has(w));
+      if (words.length >= 4 && newContentWords.length <= 1) {
+        alerts.push('Hai quasi soltanto ripetuto le parole della domanda senza aggiungere la spiegazione tecnica.');
+        cap = Math.min(cap, 2.5);
+      }
+
+      // 5. Verifica struttura frasale / verbi esplicativi (anti keyword-stuffing)
+      const verbRoots = [
+        'e ', 'sono', 'riguard', 'permett', 'consent', 'avvien', 'subisc', 'serv',
+        'riduc', 'aument', 'fond', 'colleg', 'misur', 'indic', 'provoc', 'comport',
+        'signific', 'consist', 'lasc', 'mantien', 'modific', 'vien', 'otten', 'ottien',
+        'usat', 'utilizz', 'trasform', 'deform', 'colat', 'solidific', 'raffredd',
+        'riscald', 'penet', 'unisc', 'favor', 'imped', 'evit', 'significa', 'vuol dire', 'va a', 'porta'
+      ];
+      const paddedNorm = ' ' + normAns + ' ';
+      const hasVerb = verbRoots.some(v => paddedNorm.includes(v));
+      if (words.length >= 4 && !hasVerb) {
+        alerts.push('Elenco telegrafico di parole chiave senza verbi né spiegazione logica: articola una frase compiuta.');
+        cap = Math.min(cap, 4.5);
+      }
+
+      return { alerts, cap, offTopicCount };
+    }
+
+    let evalSessionQuestions = [];
+    let evalCurrentIdx = 0;
+    let evalResults = [];
+    let recognition = null;
+    let isRecording = false;
+    let shouldKeepRecording = false;
+    let committedText = '';
+    let lastInterimText = '';
+
+    function startEvalSession() {
+      const count = +document.getElementById('eval-num-q').value;
+      evalSessionQuestions = [...evalQuestionsBank].sort(() => Math.random() - 0.5).slice(0, count);
+      evalCurrentIdx = 0;
+      evalResults = [];
+      document.getElementById('eval-setup').classList.add('hidden');
+      document.getElementById('eval-report').classList.add('hidden');
+      document.getElementById('eval-active').classList.remove('hidden');
+      renderEvalQuestion();
+    }
+
+    function renderEvalQuestion() {
+      if (isRecording || shouldKeepRecording) stopSpeechRecognition();
+      const q = evalSessionQuestions[evalCurrentIdx];
+      document.getElementById('eval-progress').textContent = `Domanda ${evalCurrentIdx + 1} di ${evalSessionQuestions.length}`;
+      document.getElementById('eval-topic-badge').textContent = q.topic;
+      document.getElementById('eval-question-text').textContent = q.q;
+      const inp = document.getElementById('eval-answer-input');
+      inp.value = '';
+      committedText = '';
+      lastInterimText = '';
+      inp.disabled = false;
+      document.getElementById('eval-feedback-box').classList.add('hidden');
+      document.getElementById('btn-eval-submit').classList.remove('hidden');
+      document.getElementById('btn-eval-next').classList.add('hidden');
+    }
+
+    function clearEvalAnswer() {
+      const inp = document.getElementById('eval-answer-input');
+      if (inp.disabled) return;
+      inp.value = '';
+      committedText = '';
+      lastInterimText = '';
+      const liveText = document.getElementById('mic-live-text');
+      if (liveText) liveText.textContent = 'parla pure, il testo verrà aggiunto automaticamente...';
+    }
+
+    function normalizeText(str) {
+      return str.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    async function evaluateCurrentAnswer() {
+      if (isRecording || shouldKeepRecording) stopSpeechRecognition();
+      const inp = document.getElementById('eval-answer-input');
+      const submitBtn = document.getElementById('btn-eval-submit');
+      const rawAns = inp.value.trim();
+      const cleanedAns = cleanSpeechArtifacts(rawAns);
+      const normAns = normalizeText(cleanedAns);
+      const words = normAns.split(/\s+/).filter(Boolean);
+      const q = evalSessionQuestions[evalCurrentIdx];
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Analisi semantica...';
+
+      let score = 0;
+      let semanticPct = 0;
+      const hitConcepts = [];
+      const missedConcepts = [];
+      const redFlags = [];
+
+      if (words.length < 4) {
+        score = 1;
+        semanticPct = 5;
+        redFlags.push('Risposta troppo breve o assente: in sede di verifica è richiesta una frase completa e argomentata.');
+        q.concepts.forEach(c => missedConcepts.push(c.label));
+      } else {
+        // 1. Analisi concetti chiave + sinonimi ampliati
+        let conceptScore = 0;
+        q.concepts.forEach(c => {
+          const matched = c.roots.some(r => normAns.includes(normalizeText(r)));
+          if (matched) {
+            conceptScore += c.weight;
+            hitConcepts.push(c.label);
+          } else {
+            missedConcepts.push(c.label);
+          }
+        });
+
+        // 2. Analisi Semantica Multi-Parafrasi (Neurale se online, Ibrida N-grammi + Concetti se offline)
+        let semanticScore = 0;
+        let distractorPenalty = 0;
+
+        if (neuralReady && neuralExtractor) {
+          const ansVec = await getSentenceEmbedding(cleanedAns);
+          const qVec = await getSentenceEmbedding(q.q);
+          let maxRefSim = 0;
+          for (const ref of q.references) {
+            const refVec = await getSentenceEmbedding(ref);
+            const sim = cosineDot(ansVec, refVec);
+            if (sim > maxRefSim) maxRefSim = sim;
+          }
+          let maxDistSim = 0;
+          for (const dist of (q.distractors || [])) {
+            const distVec = await getSentenceEmbedding(dist);
+            const sim = cosineDot(ansVec, distVec);
+            if (sim > maxDistSim) maxDistSim = sim;
+          }
+          const qEchoSim = cosineDot(ansVec, qVec);
+          const calibrated = Math.max(0, Math.min(1, (maxRefSim - 0.42) / 0.43));
+          semanticScore = calibrated * 10;
+          semanticPct = Math.round(calibrated * 100);
+
+          if (maxDistSim > maxRefSim + 0.02 && maxDistSim > 0.62) {
+            distractorPenalty = 3.5;
+            redFlags.push('Il senso globale della risposta corrisponde a un concetto errato o confuso con un’altra proprietà.');
+          }
+          if (qEchoSim > maxRefSim + 0.06 && conceptScore < 4) {
+            semanticScore *= 0.5;
+          }
+        } else {
+          let maxNg = 0;
+          for (const ref of q.references) {
+            const sim = ngramSimilarity(cleanedAns, ref);
+            if (sim > maxNg) maxNg = sim;
+          }
+          const ngNorm = Math.max(0, Math.min(1, (maxNg - 0.14) / 0.34));
+          const conceptRatio = Math.min(1, conceptScore / 10);
+          const blended = Math.max(ngNorm, (ngNorm * 0.45) + (conceptRatio * 0.55));
+          semanticScore = blended * 10;
+          semanticPct = Math.round(blended * 100);
+        }
+
+        // 3. Fusione intelligente
+        if (semanticScore >= 7.0 && conceptScore >= 4) {
+          score = Math.max(conceptScore, semanticScore * 0.94);
+        } else {
+          score = (semanticScore * 0.52) + (conceptScore * 0.48);
+        }
+        score -= distractorPenalty;
+
+        // 4. Controllo contraddizioni specifiche (Misconceptions)
+        q.misconceptions.forEach(m => {
+          if (m.pattern.test(cleanedAns)) {
+            redFlags.push(m.msg);
+            score = Math.min(score, 4.0) - 1.5;
+          }
+        });
+
+        // 5. Audit Frase-per-Frase Anti-Fesserie, Contaminazioni Ontologiche e Struttura
+        const coh = await auditSentences(cleanedAns, normAns, words, q);
+        coh.alerts.forEach(a => redFlags.push(a));
+        if (coh.offTopicCount > 0) {
+          score -= coh.offTopicCount * 1.5;
+          semanticPct = Math.max(10, semanticPct - coh.offTopicCount * 22);
+        }
+        score = Math.min(score, coh.cap);
+
+        // Penalità se risposta molto corta (< 8 parole)
+        if (words.length < 8 && score > 7.5) {
+          score -= 1.0;
+          redFlags.push('Risposta piuttosto sintetica: arricchisci l’esposizione con maggiori dettagli tecnici.');
+        }
+
+        score = Math.max(1, Math.min(10, Math.round(score * 2) / 2));
+      }
+
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Valuta Risposta';
+      inp.disabled = true;
+      evalResults.push({ q: q.q, topic: q.topic, ans: rawAns || '(Nessuna risposta)', score, semanticPct, hitConcepts, missedConcepts, redFlags, model: q.model });
+
+      const fb = document.getElementById('eval-feedback-box');
+      const colorClass = score >= 8 ? 'bg-emerald-50 border-emerald-300' : (score >= 6 ? 'bg-amber-50 border-amber-300' : 'bg-red-50 border-red-300');
+      fb.className = `mt-5 p-4 rounded-xl border space-y-2.5 ${colorClass}`;
+      fb.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-slate-900">Valutazione Semantica:</span>
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-white/80 border border-slate-300 text-slate-700">Aderenza significato: ${semanticPct}%</span>
+          </div>
+          <span class="px-3 py-1 rounded-xl font-extrabold text-sm ${score >= 6 ? 'bg-emerald-600 text-white' : 'bg-red-600 text-white'}">${score.toFixed(1)} / 10</span>
+        </div>
+        ${hitConcepts.length ? `<div class="text-xs sm:text-sm text-emerald-900"><strong>✅ Concetti centrati:</strong> ${hitConcepts.join(' · ')}</div>` : ''}
+        ${missedConcepts.length ? `<div class="text-xs sm:text-sm text-amber-900"><strong>⚠️ Aspetti da integrare:</strong> ${missedConcepts.join(' · ')}</div>` : ''}
+        ${redFlags.length ? `<div class="text-xs sm:text-sm text-red-800 font-bold"><strong>🚨 Rilievi critici:</strong> ${redFlags.join(' ')}</div>` : ''}
+        <div class="text-xs sm:text-sm text-slate-700 pt-2 border-t border-slate-300/60">
+          <strong>📘 Risposta modello attesa:</strong> ${q.model}
+        </div>
+      `;
+      fb.classList.remove('hidden');
+      document.getElementById('btn-eval-submit').classList.add('hidden');
+      const nextBtn = document.getElementById('btn-eval-next');
+      nextBtn.textContent = evalCurrentIdx === evalSessionQuestions.length - 1 ? 'Vedi Report Finale →' : 'Prossima Domanda →';
+      nextBtn.classList.remove('hidden');
+    }
+
+    function nextEvalQuestion() {
+      evalCurrentIdx++;
+      if (evalCurrentIdx < evalSessionQuestions.length) {
+        renderEvalQuestion();
+      } else {
+        showEvalReport();
+      }
+    }
+
+    function showEvalReport() {
+      document.getElementById('eval-active').classList.add('hidden');
+      const reportDiv = document.getElementById('eval-report');
+      reportDiv.classList.remove('hidden');
+
+      const studentName = document.getElementById('eval-student-name').value.trim() || 'Studente';
+      const avgScore = (evalResults.reduce((acc, r) => acc + r.score, 0) / evalResults.length).toFixed(1);
+      const avgSem = Math.round(evalResults.reduce((acc, r) => acc + (r.semanticPct || 0), 0) / evalResults.length);
+      const passed = parseFloat(avgScore) >= 6.0;
+
+      reportDiv.innerHTML = `
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-cyan-700 bg-cyan-50 px-2.5 py-1 rounded-full">Verbale di Valutazione Semantica</span>
+              <h3 class="text-xl font-extrabold text-slate-900 mt-1">Esito Verifica: ${studentName}</h3>
+              <p class="text-xs text-slate-500">Data: ${new Date().toLocaleDateString('it-IT')} · Domande svolte: ${evalResults.length}</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="text-right">
+                <div class="text-xs font-bold text-slate-500">Aderenza Semantica Media</div>
+                <div class="text-sm font-extrabold text-cyan-800">${avgSem}%</div>
+              </div>
+              <div class="px-4 py-2.5 rounded-2xl text-white font-extrabold text-lg shadow ${passed ? 'bg-emerald-600' : 'bg-red-600'}">
+                Media: ${avgScore} / 10
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            ${evalResults.map((r, idx) => `
+              <div class="bg-white border border-slate-200 rounded-xl p-4 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold text-cyan-800 uppercase">#${idx + 1} · ${r.topic}</span>
+                  <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold ${r.score >= 6 ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}">
+                    Voto: ${r.score.toFixed(1)} / 10 (Senso: ${r.semanticPct}%)
+                  </span>
+                </div>
+                <div class="text-sm font-bold text-slate-800">${r.q}</div>
+                <div class="text-xs sm:text-sm text-slate-700 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                  <strong>Risposta data:</strong> ${r.ans}
+                </div>
+                ${r.redFlags.length ? `<div class="text-xs text-red-700 font-bold">🚨 ${r.redFlags.join(' ')}</div>` : ''}
+                <div class="text-xs text-slate-600"><strong>📘 Risposta attesa:</strong> ${r.model}</div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="no-print flex flex-wrap items-center justify-between gap-3 pt-2">
+            <button onclick="resetEvalToSetup()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold transition">
+              ↻ Nuova Verifica
+            </button>
+            <button onclick="window.print()" class="px-5 py-2.5 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white text-xs sm:text-sm font-bold transition">
+              🖨️ Stampa / Salva PDF Verbale
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function resetEvalToSetup() {
+      document.getElementById('eval-report').classList.add('hidden');
+      document.getElementById('eval-active').classList.add('hidden');
+      document.getElementById('eval-setup').classList.remove('hidden');
+    }
+
+    /* -------------------------------------------------------------------------
+       DETTATURA VOCALE (MICROFONO CON ACCUMULO CONTINUO)
+    ------------------------------------------------------------------------- */
+    function toggleSpeechRecognition() {
+      if (isRecording || shouldKeepRecording) {
+        stopSpeechRecognition();
+        return;
+      }
+
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const statusEl = document.getElementById('mic-status');
+      if (!SpeechRecognition) {
+        if (statusEl) statusEl.textContent = 'Riconoscimento vocale non supportato da questo browser (usa Chrome o Edge).';
+        return;
+      }
+
+      const inp = document.getElementById('eval-answer-input');
+      if (inp && inp.disabled) return;
+      committedText = (inp ? inp.value : '').trim();
+      lastInterimText = '';
+      shouldKeepRecording = true;
+
+      const startEngine = () => {
+        if (!shouldKeepRecording) return;
+        recognition = new SpeechRecognition();
+        recognition.lang = 'it-IT';
+        recognition.continuous = true;
+        recognition.interimResults = true;
+
+        recognition.onstart = () => {
+          isRecording = true;
+          const btn = document.getElementById('btn-mic');
+          const lbl = document.getElementById('mic-label');
+          const liveBox = document.getElementById('mic-live-box');
+          if (btn) btn.classList.add('mic-recording');
+          if (lbl) lbl.textContent = 'Ferma Dettatura';
+          if (liveBox) liveBox.classList.remove('hidden');
+          if (statusEl) statusEl.textContent = 'Microfono attivo...';
+        };
+
+        recognition.onresult = (event) => {
+          let finalChunk = '';
+          let interimChunk = '';
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const transcript = event.results[i][0].transcript;
+            if (event.results[i].isFinal) {
+              finalChunk += transcript + ' ';
+            } else {
+              interimChunk += transcript;
+            }
+          }
+          if (finalChunk.trim()) {
+            committedText = (committedText ? committedText + ' ' : '') + finalChunk.trim();
+            lastInterimText = '';
+          } else {
+            lastInterimText = interimChunk.trim();
+          }
+
+          const combined = (committedText + (lastInterimText ? (committedText ? ' ' : '') + lastInterimText : '')).trim();
+          if (inp) inp.value = combined;
+          const liveText = document.getElementById('mic-live-text');
+          if (liveText) {
+            liveText.textContent = lastInterimText || 'in ascolto...';
+          }
+        };
+
+        recognition.onerror = (e) => {
+          if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+            shouldKeepRecording = false;
+            if (statusEl) statusEl.textContent = 'Permesso microfono negato dal browser.';
+            stopSpeechRecognition();
+          }
+        };
+
+        recognition.onend = () => {
+          isRecording = false;
+          if (lastInterimText) {
+            committedText = (committedText ? committedText + ' ' : '') + lastInterimText;
+            lastInterimText = '';
+            if (inp) inp.value = committedText;
+          }
+          if (shouldKeepRecording) {
+            setTimeout(() => {
+              if (shouldKeepRecording) startEngine();
+            }, 150);
+          } else {
+            const btn = document.getElementById('btn-mic');
+            const lbl = document.getElementById('mic-label');
+            const liveBox = document.getElementById('mic-live-box');
+            if (btn) btn.classList.remove('mic-recording');
+            if (lbl) lbl.textContent = 'Avvia Dettatura';
+            if (liveBox) liveBox.classList.add('hidden');
+            if (statusEl) statusEl.textContent = 'Dettatura terminata.';
+          }
+        };
+
+        try {
+          recognition.start();
+        } catch (err) {
+          isRecording = false;
+        }
+      };
+
+      startEngine();
+    }
+
+    function stopSpeechRecognition() {
+      shouldKeepRecording = false;
+      isRecording = false;
+      if (lastInterimText) {
+        committedText = (committedText ? committedText + ' ' : '') + lastInterimText;
+        lastInterimText = '';
+        const inp = document.getElementById('eval-answer-input');
+        if (inp) inp.value = committedText;
+      }
+      if (recognition) {
+        try {
+          recognition.stop();
+        } catch (e) {}
+      }
+      const btn = document.getElementById('btn-mic');
+      const lbl = document.getElementById('mic-label');
+      const liveBox = document.getElementById('mic-live-box');
+      const statusEl = document.getElementById('mic-status');
+      if (btn) btn.classList.remove('mic-recording');
+      if (lbl) lbl.textContent = 'Avvia Dettatura';
+      if (liveBox) liveBox.classList.add('hidden');
+      if (statusEl) statusEl.textContent = '';
+    }
+
+    /* -------------------------------------------------------------------------
+       6. GUIDA DOCENTE PROTETTA DA PASSWORD
+    ------------------------------------------------------------------------- */
+    function unlockTeacher() {
+      const pwd = document.getElementById('teacher-pwd-input').value.trim();
+      const err = document.getElementById('teacher-pwd-error');
+      if (pwd === 'brina1234567') {
+        err.classList.add('hidden');
+        document.getElementById('teacher-lock').classList.add('hidden');
+        document.getElementById('teacher-content').classList.remove('hidden');
+      } else {
+        err.classList.remove('hidden');
+      }
+    }
+
+    function lockTeacher() {
+      document.getElementById('teacher-pwd-input').value = '';
+      document.getElementById('teacher-content').classList.add('hidden');
+      document.getElementById('teacher-lock').classList.remove('hidden');
+    }
+
+    window.onload = function () {
+      renderGlossary();
+      resizeSimCanvas();
+      selectSim('laminazione');
+      drawSim();
+      initLabSection();
+      resetWheelGame();
+      loadCrossword(0);
+      initNeuralEvaluator();
+
+      const evalInp = document.getElementById('eval-answer-input');
+      if (evalInp) {
+        evalInp.addEventListener('input', () => {
+          if (!isRecording) committedText = evalInp.value.trim();
+        });
+      }
+    };
+  </script>
+</body>
+</html>
