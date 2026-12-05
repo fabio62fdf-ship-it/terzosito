@@ -1,0 +1,2548 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAD/CAM MasterLab 4.0 — Odontotecnico Digitale</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --font-main: 'Inter', sans-serif;
+            --font-dsa: 'Atkinson Hyperlegible', sans-serif;
+        }
+        body {
+            font-family: var(--font-main);
+            background-color: #F1F5F9;
+            color: #0F172A;
+            transition: background-color 0.25s ease;
+        }
+        body.dsa-mode {
+            font-family: var(--font-dsa);
+            letter-spacing: 0.045em;
+            word-spacing: 0.14em;
+            line-height: 1.8;
+            background-color: #FDFBF7;
+        }
+        body.dsa-mode p, body.dsa-mode span, body.dsa-mode li, body.dsa-mode td, body.dsa-mode th, body.dsa-mode button {
+            line-height: 1.75;
+        }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+        .canvas-box {
+            position: relative;
+            width: 100%;
+            background: #0B1120;
+            border-radius: 1rem;
+            overflow: hidden;
+            border: 1px solid #1E293B;
+        }
+        canvas { display: block; width: 100%; height: auto; }
+
+        /* Crossword cells */
+        .cw-grid {
+            display: grid;
+            grid-template-columns: repeat(14, minmax(22px, 38px));
+            gap: 3px;
+            justify-content: center;
+        }
+        .cw-cell {
+            aspect-ratio: 1 / 1;
+            position: relative;
+            border-radius: 6px;
+        }
+        .cw-input {
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            font-weight: 800;
+            text-transform: uppercase;
+            font-size: 0.95rem;
+            border-radius: 6px;
+            border: 2px solid #CBD5E1;
+            background: #FFFFFF;
+            color: #0F172A;
+            outline: none;
+            transition: all 0.15s;
+        }
+        .cw-input:focus {
+            border-color: #0284C7;
+            background: #E0F2FE;
+            box-shadow: 0 0 0 2px rgba(2,132,199,0.25);
+        }
+        .cw-num {
+            position: absolute;
+            top: 1px;
+            left: 3px;
+            font-size: 9px;
+            font-weight: 800;
+            color: #0369A1;
+            pointer-events: none;
+            line-height: 1;
+        }
+
+        /* Monopoly 6x6 Perimeter Board (20 tiles) */
+        .monopoly-board {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            grid-template-rows: repeat(6, minmax(84px, auto));
+            gap: 6px;
+        }
+        .monopoly-center {
+            grid-column: 2 / 6;
+            grid-row: 2 / 6;
+        }
+        @keyframes diceSpin {
+            0% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(180deg) scale(1.18); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+        .dice-anim { animation: diceSpin 0.45s ease-in-out; }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { background: #FFFFFF !important; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ==================== TOP HEADER BAR ==================== -->
+    <header class="bg-slate-950 text-white border-b border-slate-800 sticky top-0 z-40 shadow-lg no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-center justify-between py-3 gap-3">
+                <!-- Brand -->
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-cyan-500 via-sky-500 to-amber-400 p-0.5 shadow-lg">
+                        <div class="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center">
+                            <i class="fa-solid fa-microchip text-cyan-400 text-lg"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="font-black text-lg tracking-tight">CAD/CAM <span class="text-cyan-400">MasterLab 4.0</span></h1>
+                            <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">I.P.S.I.S. Gaslini Meucci</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400" data-i18n="headerSub">Flusso Digitale • L'Odontotecnico 4.0 e le Nuove Tecnologie</p>
+                    </div>
+                </div>
+
+                <!-- Controls: Language + DSA + Teacher Lock -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="flex items-center bg-slate-900 p-1 rounded-xl border border-slate-700">
+                        <button onclick="setLanguage('it')" class="lang-btn px-2.5 py-1 rounded-lg text-xs font-extrabold transition cursor-pointer" data-lang="it">🇮🇹 IT</button>
+                        <button onclick="setLanguage('en')" class="lang-btn px-2.5 py-1 rounded-lg text-xs font-extrabold transition cursor-pointer" data-lang="en">🇬🇧 EN</button>
+                        <button onclick="setLanguage('es')" class="lang-btn px-2.5 py-1 rounded-lg text-xs font-extrabold transition cursor-pointer" data-lang="es">🇪🇸 ES</button>
+                    </div>
+
+                    <button onclick="toggleDSA()" class="px-3 py-2 rounded-xl text-xs font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-universal-access"></i>
+                        <span id="dsa-btn-label">DSA: OFF</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 5 Main Tabs -->
+            <nav class="flex overflow-x-auto gap-1.5 pb-2.5 pt-1">
+                <button onclick="switchTab('labs')" id="tab-labs" class="main-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap transition cursor-pointer bg-cyan-600 text-white shadow">
+                    <span>🧪</span> <span data-i18n="tabLabs">Laboratori Virtuali (3)</span>
+                </button>
+                <button onclick="switchTab('crossword')" id="tab-crossword" class="main-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap transition cursor-pointer bg-slate-900 text-slate-300 hover:bg-slate-800">
+                    <span>🧩</span> <span data-i18n="tabCrossword">5 Cruciverba Tecnici</span>
+                </button>
+                <button onclick="switchTab('monopoly')" id="tab-monopoly" class="main-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap transition cursor-pointer bg-slate-900 text-slate-300 hover:bg-slate-800">
+                    <span>🎲</span> <span data-i18n="tabMonopoly">CAD/CAM Monopoly 4.0</span>
+                </button>
+                <button onclick="switchTab('glossary')" id="tab-glossary" class="main-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap transition cursor-pointer bg-slate-900 text-slate-300 hover:bg-slate-800">
+                    <span>📖</span> <span data-i18n="tabGlossary">Glossario Tecnico (24)</span>
+                </button>
+                <button onclick="switchTab('teacher')" id="tab-teacher" class="main-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap transition cursor-pointer bg-amber-950/60 text-amber-300 border border-amber-500/30 hover:bg-amber-900/60">
+                    <span id="teacher-tab-lock">🔐</span> <span>Guida Docente (IT)</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTAINER ==================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- =================================================================== -->
+        <!-- MODULE 1: 3 VIRTUAL LABORATORIES (CANVAS 2D)                        -->
+        <!-- =================================================================== -->
+        <section id="sec-labs" class="tab-section space-y-6">
+            <!-- Sub-tab selector -->
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 grid grid-cols-1 md:grid-cols-3 gap-3">
+                <button onclick="switchLab(1)" id="sublab-1" class="sublab-btn p-4 rounded-xl border-2 border-cyan-600 bg-cyan-50 text-left transition cursor-pointer">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-extrabold uppercase text-cyan-700">Lab 1 • Fase 1 & 2</span>
+                        <i class="fa-solid fa-cubes text-cyan-600"></i>
+                    </div>
+                    <div class="font-extrabold text-slate-900 text-sm mt-1" data-i18n="lab1Name">Processo 3Shape (Scan, Matching & CAD)</div>
+                </button>
+                <button onclick="switchLab(2)" id="sublab-2" class="sublab-btn p-4 rounded-xl border-2 border-slate-200 bg-white hover:border-slate-300 text-left transition cursor-pointer">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-extrabold uppercase text-amber-700">Lab 2 • Fase 3 Sottrazione</span>
+                        <i class="fa-solid fa-gears text-amber-600"></i>
+                    </div>
+                    <div class="font-extrabold text-slate-900 text-sm mt-1" data-i18n="lab2Name">Fresatura CNC 5 Assi & Nesting</div>
+                </button>
+                <button onclick="switchLab(3)" id="sublab-3" class="sublab-btn p-4 rounded-xl border-2 border-slate-200 bg-white hover:border-slate-300 text-left transition cursor-pointer">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-extrabold uppercase text-indigo-700">Lab 3 • Fase 3 Addizione (AM)</span>
+                        <i class="fa-solid fa-bolt text-indigo-600"></i>
+                    </div>
+                    <div class="font-extrabold text-slate-900 text-sm mt-1" data-i18n="lab3Name">Laser Sintering (DMLS) & Melting (SLM)</div>
+                </button>
+            </div>
+
+            <!-- ==================== LAB 1: 3SHAPE WORKFLOW ==================== -->
+            <div id="lab-panel-1" class="lab-panel grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-5 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-5">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase px-2.5 py-1 rounded-lg bg-cyan-100 text-cyan-900">3Shape Dental System</span>
+                        <h2 class="text-lg font-extrabold text-slate-900 mt-2" data-i18n="l1Title">Simulatore Flusso 3Shape: Scan → Matching → CAD</h2>
+                    </div>
+
+                    <!-- Step Switcher -->
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="setL1Step(1)" id="l1-step-1" class="l1-step-btn py-2 px-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white cursor-pointer">1. Scan</button>
+                        <button onclick="setL1Step(2)" id="l1-step-2" class="l1-step-btn py-2 px-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 cursor-pointer">2. Matching</button>
+                        <button onclick="setL1Step(3)" id="l1-step-3" class="l1-step-btn py-2 px-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 cursor-pointer">3. CAD Design</button>
+                    </div>
+
+                    <!-- Step 1 Controls: Acquisition -->
+                    <div id="l1-ctrl-1" class="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <div class="text-xs font-bold text-slate-700 uppercase" data-i18n="l1AcqChoose">Tipo di Acquisizione Dati:</div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="setL1Scanner('intra')" id="l1-scan-intra" class="p-3 rounded-xl border-2 border-cyan-600 bg-cyan-50 text-left cursor-pointer">
+                                <div class="font-extrabold text-xs text-cyan-950" data-i18n="l1Intra">Scanner Intraorale</div>
+                                <div class="text-[11px] text-cyan-700 mono mt-0.5">STL • PLY • DCM/RST</div>
+                            </button>
+                            <button onclick="setL1Scanner('extra')" id="l1-scan-extra" class="p-3 rounded-xl border-2 border-slate-200 bg-white text-left cursor-pointer">
+                                <div class="font-extrabold text-xs text-slate-800" data-i18n="l1Extra">Extraorale + CBCT</div>
+                                <div class="text-[11px] text-slate-500 mono mt-0.5">STL • DICOM</div>
+                            </button>
+                        </div>
+                        <div>
+                            <div class="text-[11px] font-bold text-slate-600 uppercase mb-1.5" data-i18n="l1FormatChoose">Formato File (clicca per vedere il cambio):</div>
+                            <div class="grid grid-cols-4 gap-1.5">
+                                <button onclick="setL1Format('STL')" id="l1-fmt-STL" class="l1-fmt-btn py-1.5 rounded-lg text-xs font-extrabold bg-cyan-600 text-white cursor-pointer">STL</button>
+                                <button onclick="setL1Format('PLY')" id="l1-fmt-PLY" class="l1-fmt-btn py-1.5 rounded-lg text-xs font-extrabold bg-slate-200 text-slate-700 cursor-pointer">PLY</button>
+                                <button onclick="setL1Format('DCM')" id="l1-fmt-DCM" class="l1-fmt-btn py-1.5 rounded-lg text-xs font-extrabold bg-slate-200 text-slate-700 cursor-pointer">DCM/RST</button>
+                                <button onclick="setL1Format('DICOM')" id="l1-fmt-DICOM" class="l1-fmt-btn py-1.5 rounded-lg text-xs font-extrabold bg-slate-200 text-slate-700 cursor-pointer">DICOM</button>
+                            </div>
+                        </div>
+                        <button onclick="triggerL1ScanSweep()" class="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-cyan-400 text-xs font-extrabold cursor-pointer flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-barcode"></i> <span data-i18n="l1StartScan">Avvia Scansione Laser</span>
+                        </button>
+                        <p id="l1-scan-info" class="text-xs text-slate-600 leading-relaxed"></p>
+                    </div>
+
+                    <!-- Step 2 Controls: Matching ("Mecciaggio") -->
+                    <div id="l1-ctrl-2" class="hidden space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-extrabold text-slate-800">Matching <span class="text-cyan-700">("Mecciaggio")</span></span>
+                            <span id="l1-match-badge" class="mono text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">Score: 45%</span>
+                        </div>
+                        <p class="text-xs text-slate-600" data-i18n="l1MatchHint">Allinea la mesh magenta (STL) con il riferimento ciano (DICOM/Modello) fino a raggiungere ≥ 95%.</p>
+                        <div class="space-y-2.5 text-xs">
+                            <div>
+                                <div class="flex justify-between font-bold text-slate-700"><span>Offset X</span><span id="l1-mx-val" class="mono">-45 px</span></div>
+                                <input type="range" id="l1-mx" min="-80" max="80" value="-45" oninput="updateL1Matching()" class="w-full accent-cyan-600 cursor-pointer">
+                            </div>
+                            <div>
+                                <div class="flex justify-between font-bold text-slate-700"><span>Offset Y</span><span id="l1-my-val" class="mono">30 px</span></div>
+                                <input type="range" id="l1-my" min="-60" max="60" value="30" oninput="updateL1Matching()" class="w-full accent-cyan-600 cursor-pointer">
+                            </div>
+                            <div>
+                                <div class="flex justify-between font-bold text-slate-700"><span>Rotation (°)</span><span id="l1-mr-val" class="mono">22°</span></div>
+                                <input type="range" id="l1-mr" min="-45" max="45" value="22" oninput="updateL1Matching()" class="w-full accent-cyan-600 cursor-pointer">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="resetL1Matching()" class="py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold cursor-pointer">Reset</button>
+                            <button onclick="autoMatchL1()" class="py-2 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold cursor-pointer" data-i18n="l1AutoMatch">Auto-Best-Fit (AI)</button>
+                        </div>
+                    </div>
+
+                    <!-- Step 3 Controls: CAD Design -->
+                    <div id="l1-ctrl-3" class="hidden space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs">
+                        <div class="flex items-center justify-between p-2 rounded-lg bg-white border border-slate-200">
+                            <label class="font-bold text-slate-800 cursor-pointer" for="l1-margin">1. Margin Line (Linea di Chiusura)</label>
+                            <input type="checkbox" id="l1-margin" checked onchange="highlightL1Param('margin'); drawLab1()" class="w-4 h-4 accent-emerald-600 cursor-pointer">
+                        </div>
+                        <div class="p-2 rounded-lg bg-white border border-slate-200 space-y-1">
+                            <div class="flex justify-between font-bold text-slate-700"><span>2. Undercut Blockout (Sottosquadri)</span><span id="l1-block-val" class="mono text-indigo-700">70%</span></div>
+                            <input type="range" id="l1-block" min="0" max="100" step="5" value="70" oninput="document.getElementById('l1-block-val').textContent=this.value+'%'; highlightL1Param('blockout'); drawLab1()" class="w-full accent-indigo-600 cursor-pointer">
+                        </div>
+                        <div class="p-2 rounded-lg bg-white border border-slate-200 space-y-1">
+                            <div class="flex justify-between font-bold text-slate-700"><span>3. Cement Gap (Spazio Cemento)</span><span id="l1-gap-val" class="mono text-amber-700">60 µm</span></div>
+                            <input type="range" id="l1-gap" min="20" max="120" step="5" value="60" oninput="document.getElementById('l1-gap-val').textContent=this.value+' µm'; highlightL1Param('gap'); drawLab1()" class="w-full accent-amber-500 cursor-pointer">
+                        </div>
+                        <div class="p-2 rounded-lg bg-white border border-slate-200 space-y-1">
+                            <div class="flex justify-between font-bold text-slate-700"><span>4. Min. Thickness (Spessore Min.)</span><span id="l1-thick-val" class="mono text-cyan-700">0.9 mm</span></div>
+                            <input type="range" id="l1-thick" min="0.3" max="1.5" step="0.1" value="0.9" oninput="document.getElementById('l1-thick-val').textContent=parseFloat(this.value).toFixed(1)+' mm'; highlightL1Param('thick'); drawLab1()" class="w-full accent-cyan-600 cursor-pointer">
+                        </div>
+                        <button onclick="exportL1STL()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold shadow cursor-pointer flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-file-export"></i> <span data-i18n="l1ExportBtn">Esporta STL per Produzione CAM</span>
+                        </button>
+                        <div id="l1-export-msg" class="hidden p-2.5 rounded-lg bg-emerald-100 text-emerald-900 font-bold text-center"></div>
+                    </div>
+                </div>
+
+                <!-- Lab 1 Canvas -->
+                <div class="lg:col-span-7 bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between">
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="text-xs font-extrabold uppercase text-slate-700"><i class="fa-solid fa-display text-cyan-600 mr-1.5"></i> 3Shape 3D Viewport (Live Visual Feedback)</span>
+                        <span id="l1-canvas-tag" class="mono text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-900 text-cyan-400">STEP 1: SCAN (STL)</span>
+                    </div>
+                    <div class="canvas-box">
+                        <canvas id="canvas-lab1" width="700" height="420"></canvas>
+                    </div>
+                    <div class="mt-3 flex flex-wrap gap-2 text-[11px] text-slate-500 mono">
+                        <span class="px-2 py-1 rounded bg-slate-100">STL = Mesh Triangolare</span>
+                        <span class="px-2 py-1 rounded bg-slate-100">PLY = Colore Realistico</span>
+                        <span class="px-2 py-1 rounded bg-slate-100">DCM = Mappa Occlusale</span>
+                        <span class="px-2 py-1 rounded bg-slate-100">DICOM = Sezione CBCT</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== LAB 2: CNC 5-AXIS MILLING & NESTING ==================== -->
+            <div id="lab-panel-2" class="lab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-5 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900">CAM Sottrazione • hyperDENT / SUM3D / MillBox</span>
+                        <h2 class="text-lg font-extrabold text-slate-900 mt-2" data-i18n="l2Title">Nesting, ISO G-Code & Fresatore CNC 5 Assi</h2>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5" data-i18n="l2MatLabel">Semilavorato (Blank / Puck):</label>
+                        <select id="l2-material" onchange="updateLab2Config()" class="w-full p-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-slate-50 outline-none focus:ring-2 focus:ring-amber-500">
+                            <option value="zirconia">Zirconia (Dry • Contrazione ~20%)</option>
+                            <option value="disilicate">Disilicato di Litio (Wet • Blocco)</option>
+                            <option value="feldspathic">Ceramiche Feldespatiche (Wet)</option>
+                            <option value="pmma">PMMA Resina Acrilica (Dry)</option>
+                            <option value="composite">Compositi Microriempiti (Dry/Wet)</option>
+                            <option value="fiber">Fibra di Vetro / Carbonio (Dry)</option>
+                            <option value="graphene">Graphene (Dry)</option>
+                            <option value="titanium">Titanio (Wet • 5 Assi)</option>
+                            <option value="crco">Cromo-Cobalto Cr-Co (Wet • 5 Assi)</option>
+                        </select>
+                    </div>
+
+                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2.5 text-xs">
+                        <div class="flex justify-between items-center">
+                            <span class="font-bold text-slate-800">Nesting ("Nestaggio") — Elementi nel Disco:</span>
+                            <span id="l2-eff-badge" class="mono font-extrabold text-emerald-700">Eff: 78%</span>
+                        </div>
+                        <input type="range" id="l2-units" min="2" max="8" value="5" oninput="updateLab2Config()" class="w-full accent-amber-600 cursor-pointer">
+                        <div class="flex justify-between text-[11px] text-slate-500">
+                            <span>Sprues / Connectors: <strong class="text-slate-800">Auto (Ø 2.2 mm)</strong></span>
+                            <span id="l2-coolant-badge" class="font-bold text-amber-700">DRY MILLING</span>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic ISO G-Code Preview -->
+                    <div class="bg-slate-950 text-emerald-400 p-3.5 rounded-xl border border-slate-800 mono text-[11px] leading-relaxed max-h-36 overflow-y-auto" id="l2-gcode-box"></div>
+
+                    <div class="flex gap-2">
+                        <button onclick="startCNCAnimation()" id="l2-start-btn" class="flex-1 py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs shadow transition cursor-pointer">
+                            <i class="fa-solid fa-play mr-1"></i> <span data-i18n="l2StartBtn">Avvia Fresatore CNC 5 Assi</span>
+                        </button>
+                        <button onclick="resetCNCAnimation()" class="px-4 py-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs cursor-pointer">
+                            <i class="fa-solid fa-rotate-right"></i>
+                        </button>
+                    </div>
+                    <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
+                        <div id="l2-progress" class="bg-amber-500 h-full transition-all duration-150" style="width:0%"></div>
+                    </div>
+                </div>
+
+                <!-- Lab 2 Canvas -->
+                <div class="lg:col-span-7 bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between">
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="text-xs font-extrabold uppercase text-slate-700"><i class="fa-solid fa-gear text-amber-600 mr-1.5"></i> CNC 5-Axis Continuous Milling & Nesting View</span>
+                        <span id="l2-status-tag" class="mono text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-900 text-amber-400">IDLE • 0%</span>
+                    </div>
+                    <div class="canvas-box">
+                        <canvas id="canvas-lab2" width="640" height="380"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== LAB 3: DMLS / SLM ADDITIVE MANUFACTURING ==================== -->
+            <div id="lab-panel-3" class="lab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-5 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-900">AM • Additive Manufacturing</span>
+                        <h2 class="text-lg font-extrabold text-slate-900 mt-2" data-i18n="l3Title">Laser Sintering (DMLS) vs Laser Melting (SLM)</h2>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="setL3Mode('dmls')" id="l3-btn-dmls" class="p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-left cursor-pointer">
+                            <div class="font-extrabold text-xs text-indigo-950">DMLS / SLS</div>
+                            <div class="text-[11px] text-indigo-700">Laser Sintering</div>
+                        </button>
+                        <button onclick="setL3Mode('slm')" id="l3-btn-slm" class="p-3 rounded-xl border-2 border-slate-200 bg-white text-left cursor-pointer">
+                            <div class="font-extrabold text-xs text-slate-800">SLM</div>
+                            <div class="text-[11px] text-slate-500">Laser Melting (99.9%)</div>
+                        </button>
+                    </div>
+
+                    <div id="l3-mode-desc" class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200 text-xs text-slate-800 leading-relaxed"></div>
+
+                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2.5 text-xs">
+                        <div>
+                            <div class="flex justify-between font-bold text-slate-700"><span>Laser Power (W)</span><span id="l3-pow-val" class="mono text-indigo-700">200 W</span></div>
+                            <input type="range" id="l3-pow" min="100" max="400" step="20" value="200" oninput="document.getElementById('l3-pow-val').textContent=this.value+' W'" class="w-full accent-indigo-600 cursor-pointer">
+                        </div>
+                        <div>
+                            <div class="flex justify-between font-bold text-slate-700"><span>Layer Thickness (µm)</span><span id="l3-lay-val" class="mono text-indigo-700">30 µm</span></div>
+                            <input type="range" id="l3-lay" min="20" max="50" step="5" value="30" oninput="document.getElementById('l3-lay-val').textContent=this.value+' µm'" class="w-full accent-indigo-600 cursor-pointer">
+                        </div>
+                        <div class="flex justify-between items-center pt-1">
+                            <span class="font-bold text-slate-700">Atmosfera Inerte:</span>
+                            <select id="l3-gas" class="px-2 py-1 rounded-lg border border-slate-300 font-bold bg-white">
+                                <option value="Argon">Argon (Ar) — Titanio</option>
+                                <option value="Azoto">Azoto (N₂) — Cr-Co</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <button onclick="startAMAnimation()" class="flex-1 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow cursor-pointer">
+                            <i class="fa-solid fa-fire-flame-curved mr-1"></i> <span data-i18n="l3StartBtn">Avvia Camera Laser (Polveri)</span>
+                        </button>
+                        <button onclick="resetAMAnimation()" class="px-4 py-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs cursor-pointer">
+                            <i class="fa-solid fa-rotate-right"></i>
+                        </button>
+                    </div>
+
+                    <!-- Quick 3D Printer Polymer Box -->
+                    <div class="p-3 rounded-xl bg-slate-900 text-slate-200 text-[11px] leading-relaxed">
+                        <strong class="text-cyan-400">Stampanti 3D Polimeri (SLA / DLP / FDM / FFF):</strong> Polimeri fotosensibili, resine dentali, compositi, modelli da scansione intraorale e Zirconia (I Gen.).
+                    </div>
+                </div>
+
+                <!-- Lab 3 Canvas -->
+                <div class="lg:col-span-7 bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between">
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="text-xs font-extrabold uppercase text-slate-700"><i class="fa-solid fa-layer-group text-indigo-600 mr-1.5"></i> Powder Bed Chamber (Recoater + Laser + Build Plate)</span>
+                        <span id="l3-status-tag" class="mono text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-900 text-cyan-400">LAYER 0 / 12</span>
+                    </div>
+                    <div class="canvas-box">
+                        <canvas id="canvas-lab3" width="640" height="380"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- MODULE 2: 5 INTERACTIVE CAD/CAM TECHNICAL CROSSWORDS                -->
+        <!-- =================================================================== -->
+        <section id="sec-crossword" class="tab-section hidden space-y-6">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                <!-- 5 Crossword Selector Bar -->
+                <div id="cw-selector-bar" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 mb-5"></div>
+
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-puzzle-piece text-cyan-600"></i> <span id="cw-active-title">Cruciverba 1: Flusso Digitale & File</span>
+                        </h2>
+                        <p class="text-xs text-slate-600 mt-0.5" data-i18n="cwSub">Clicca una casella e digita le lettere. Completa tutti e 5 i cruciverba tematici!</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="checkCrossword()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow cursor-pointer" data-i18n="cwCheck">Verifica</button>
+                        <button onclick="hintCrossword()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold shadow cursor-pointer" data-i18n="cwHint">Suggerisci Lettera</button>
+                        <button onclick="solveCrossword()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold cursor-pointer" data-i18n="cwSolve">Soluzione</button>
+                        <button onclick="resetCrossword()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold cursor-pointer" data-i18n="cwReset">Ricomincia</button>
+                    </div>
+                </div>
+
+                <div id="cw-score-banner" class="hidden mb-4 p-3 rounded-xl text-xs font-extrabold text-center"></div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <div class="lg:col-span-7 bg-slate-100 p-4 rounded-2xl border border-slate-200 overflow-x-auto">
+                        <div id="cw-grid" class="cw-grid"></div>
+                    </div>
+                    <div class="lg:col-span-5 space-y-4">
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                            <h3 class="font-extrabold text-xs uppercase text-cyan-800 mb-2.5" data-i18n="cwAcross">Orizzontali</h3>
+                            <ul id="cw-clues-across" class="space-y-2 text-xs text-slate-700"></ul>
+                        </div>
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                            <h3 class="font-extrabold text-xs uppercase text-amber-800 mb-2.5" data-i18n="cwDown">Verticali</h3>
+                            <ul id="cw-clues-down" class="space-y-2 text-xs text-slate-700"></ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- MODULE 3: CAD/CAM MONOPOLY 4.0 (2 PLAYERS / VS CPU)                 -->
+        <!-- =================================================================== -->
+        <section id="sec-monopoly" class="tab-section hidden space-y-6">
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-dice text-amber-500"></i> <span data-i18n="monoTitle">CAD/CAM Monopoly 4.0 — Gestione Laboratorio Digitale</span>
+                        </h2>
+                        <p class="text-xs text-slate-600 mt-0.5" data-i18n="monoSub">Acquista scanner, software CAD/CAM, fresatori CNC e sistemi DMLS/SLM. Potenzia in 4.0 e manda in bancarotta l'avversario!</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="openMonopolyRules()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold shadow cursor-pointer flex items-center gap-1.5">
+                            <span>📜</span> <span data-i18n="monoRulesBtn">Regolamento</span>
+                        </button>
+                        <select id="mono-mode" onchange="resetMonopoly()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-slate-50">
+                            <option value="pvp">Lab Alpha vs Lab Beta (2P)</option>
+                            <option value="cpu">Lab Alpha vs CPU 4.0</option>
+                        </select>
+                        <button onclick="resetMonopoly()" class="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold cursor-pointer">
+                            <i class="fa-solid fa-rotate-right mr-1"></i> Reset
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 20-Tile Perimeter Monopoly Board -->
+                <div id="monopoly-board" class="monopoly-board">
+                    <!-- Tiles injected by JS, Center Hub below -->
+                    <div class="monopoly-center bg-slate-950 text-white rounded-2xl p-4 sm:p-5 flex flex-col justify-between border-2 border-slate-800 shadow-inner">
+                        <!-- Player Balances -->
+                        <div class="grid grid-cols-2 gap-3">
+                            <div id="mono-card-0" class="p-3 rounded-xl bg-cyan-950/70 border-2 border-cyan-500">
+                                <div class="flex justify-between items-center">
+                                    <span class="font-extrabold text-xs text-cyan-300">🔵 Lab Alpha</span>
+                                    <span id="mono-jail-0" class="hidden text-[10px] bg-rose-600 px-1.5 py-0.5 rounded font-bold">STOP</span>
+                                </div>
+                                <div id="mono-cash-0" class="mono text-xl font-black text-white mt-1">1500 €</div>
+                            </div>
+                            <div id="mono-card-1" class="p-3 rounded-xl bg-slate-900 border-2 border-slate-700">
+                                <div class="flex justify-between items-center">
+                                    <span class="font-extrabold text-xs text-amber-300">🟠 Lab Beta</span>
+                                    <span id="mono-jail-1" class="hidden text-[10px] bg-rose-600 px-1.5 py-0.5 rounded font-bold">STOP</span>
+                                </div>
+                                <div id="mono-cash-1" class="mono text-xl font-black text-white mt-1">1500 €</div>
+                            </div>
+                        </div>
+
+                        <!-- Dice & Action Controls -->
+                        <div class="my-3 flex flex-col items-center gap-2.5">
+                            <div class="text-xs font-bold text-slate-300">
+                                Turn: <span id="mono-turn-label" class="text-cyan-400 font-extrabold">Lab Alpha</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div id="mono-dice" class="w-12 h-12 rounded-xl bg-white text-slate-950 flex items-center justify-center text-2xl font-black shadow-lg mono">🎲</div>
+                                <button id="mono-roll-btn" onclick="rollMonopolyDice()" class="px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-sky-500 hover:from-cyan-400 hover:to-sky-400 text-slate-950 font-black text-xs shadow-lg transition cursor-pointer flex items-center gap-2">
+                                    <i class="fa-solid fa-dice"></i> <span data-i18n="monoRoll">Lancia Dado</span>
+                                </button>
+                            </div>
+                            <div id="mono-action-bar" class="flex flex-wrap justify-center gap-2 min-h-[30px]"></div>
+                        </div>
+
+                        <!-- Activity Log -->
+                        <div id="mono-log" class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 text-[11px] mono text-slate-300 h-24 overflow-y-auto space-y-1"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Monopoly Quick Quiz Modal (With Explicit Green/Red Feedback & Explanation) -->
+            <div id="mono-quiz-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4">
+                <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border-2 border-cyan-500 max-h-[90vh] overflow-y-auto">
+                    <span id="mq-badge" class="text-[11px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-cyan-100 text-cyan-900">QUIZ LAMPO CAD/CAM</span>
+                    <h3 id="mq-question" class="text-base font-extrabold text-slate-900 mt-3 mb-4"></h3>
+                    <div id="mq-options" class="space-y-2.5"></div>
+                    <div id="mq-feedback" class="hidden mt-4 p-4 rounded-2xl border-2 text-xs leading-relaxed"></div>
+                    <button id="mq-continue-btn" onclick="continueAfterMonoQuiz()" class="hidden mt-4 w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm shadow cursor-pointer" data-i18n="monoContinue">
+                        Continua →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Monopoly Game Rules Modal (Trilingual) -->
+            <div id="mono-rules-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4">
+                <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border-2 border-amber-500 max-h-[90vh] overflow-y-auto">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-black text-slate-900 flex items-center gap-2"><span>📜</span> <span id="mr-title">Regolamento — CAD/CAM Monopoly 4.0</span></h3>
+                        <button onclick="closeMonopolyRules()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer">✕</button>
+                    </div>
+                    <div id="mr-body" class="space-y-3 text-xs text-slate-700 leading-relaxed"></div>
+                    <button onclick="closeMonopolyRules()" class="mt-5 w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs cursor-pointer" data-i18n="monoCloseRules">Ho capito, giochiamo!</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- MODULE 4: TECHNICAL GLOSSARY (24 TERMS: EN + ITALIAN LAB JARGON)    -->
+        <!-- =================================================================== -->
+        <section id="sec-glossary" class="tab-section hidden space-y-6">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-book-bookmark text-cyan-600"></i> <span data-i18n="glossTitle">Glossario Tecnico CAD/CAM (EN + Gergo Italiano)</span>
+                        </h2>
+                        <p class="text-xs text-slate-600 mt-0.5" data-i18n="glossSub">24 termini essenziali con dicitura inglese internazionale e variazione reale usata nei laboratori italiani.</p>
+                    </div>
+                    <div class="relative w-full md:w-72">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="text" id="gloss-search" oninput="renderGlossary()" placeholder="Cerca / Search..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold outline-none focus:ring-2 focus:ring-cyan-600">
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="setGlossCat('all')" class="gcat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white cursor-pointer" data-cat="all" data-i18n="catAll">Tutti (24)</button>
+                    <button onclick="setGlossCat('acq')" class="gcat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 cursor-pointer" data-cat="acq" data-i18n="catAcq">Acquisizione</button>
+                    <button onclick="setGlossCat('cad')" class="gcat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 cursor-pointer" data-cat="cad">CAD</button>
+                    <button onclick="setGlossCat('cam_sub')" class="gcat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 cursor-pointer" data-cat="cam_sub" data-i18n="catSub">CAM Sottrazione</button>
+                    <button onclick="setGlossCat('cam_add')" class="gcat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 cursor-pointer" data-cat="cam_add" data-i18n="catAdd">CAM Addizione (AM)</button>
+                    <button onclick="setGlossCat('fin')" class="gcat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 cursor-pointer" data-cat="fin" data-i18n="catFin">Finalizzazione & 4.0</button>
+                </div>
+            </div>
+
+            <div id="gloss-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- MODULE 5: TEACHER GUIDE (ITALIAN ONLY, PASSWORD: brina1234567)      -->
+        <!-- =================================================================== -->
+        <section id="sec-teacher" class="tab-section hidden space-y-6">
+            <!-- Password Gate -->
+            <div id="teacher-lock-screen" class="max-w-md mx-auto bg-white p-8 rounded-3xl shadow-lg border-2 border-slate-200 text-center my-8">
+                <div class="w-16 h-16 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-3xl mx-auto mb-4">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <h2 class="text-xl font-extrabold text-slate-900">Area Riservata Docente</h2>
+                <p class="text-xs text-slate-600 mt-1 mb-5">Inserisci la password per sbloccare la Guida Didattica (esclusivamente in italiano), la rubrica di valutazione e le soluzioni.</p>
+                <form onsubmit="unlockTeacherGuide(event)" class="space-y-3 text-left">
+                    <div class="relative">
+                        <input type="password" id="teacher-pwd" placeholder="Password docente..." class="w-full pl-4 pr-10 py-3 rounded-xl border border-slate-300 text-sm font-semibold outline-none focus:ring-2 focus:ring-amber-500">
+                        <button type="button" onclick="togglePwdView()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer">
+                            <i id="pwd-eye" class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                    <p id="teacher-pwd-err" class="hidden text-xs font-bold text-rose-600"><i class="fa-solid fa-circle-exclamation mr-1"></i> Password errata. Riprova.</p>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm shadow cursor-pointer">
+                        <i class="fa-solid fa-unlock-keyhole mr-1.5"></i> Sblocca Guida Docente
+                    </button>
+                </form>
+            </div>
+
+            <!-- Unlocked Teacher Content (Italian Only) -->
+            <div id="teacher-unlocked-content" class="hidden space-y-6">
+                <div class="bg-gradient-to-r from-slate-900 via-cyan-950 to-slate-900 text-white p-6 rounded-2xl shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <span class="text-[11px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Accesso Sbloccato • Lingua Italiana</span>
+                        <h2 class="text-2xl font-black mt-2">Guida Docente — Flusso Digitale & Odontotecnico 4.0</h2>
+                        <p class="text-xs text-slate-300 mt-1">Percorso didattico per 3°, 4° e 5° anno IP Odontotecnico basato sul materiale I.P.S.I.S. Gaslini Meucci.</p>
+                    </div>
+                    <button onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-white text-slate-900 font-extrabold text-xs shadow hover:bg-slate-100 cursor-pointer no-print self-start md:self-center">
+                        <i class="fa-solid fa-print mr-1.5"></i> Stampa / PDF Guida
+                    </button>
+                </div>
+
+                <!-- 1. Mappa Didattica + Industria 1.0 -> 4.0 -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+                        <h3 class="font-extrabold text-slate-900 text-base flex items-center gap-2"><i class="fa-solid fa-diagram-project text-cyan-600"></i> 1. Mappa del Flusso Digitale & Rivoluzioni Industriali</h3>
+                        <p class="text-xs text-slate-700 leading-relaxed">
+                            Collega le <strong>4 fasi del Flusso Digitale</strong> (1. Acquisizione Intra/Extraorale → 2. Progettazione CAD → 3. Produzione CAM Sottrazione/Addizione → 4. Finalizzazione Odontotecnica) all'evoluzione storica:
+                        </p>
+                        <ul class="text-xs text-slate-700 space-y-1.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                            <li><strong>1ª Rivoluzione (fine '700):</strong> Macchine meccaniche e potenza a vapore.</li>
+                            <li><strong>2ª Rivoluzione (inizio '900):</strong> Elettricità, chimica, petrolio, produzione di massa.</li>
+                            <li><strong>3ª Rivoluzione (anni '70):</strong> Elettronica, IT, primi computer e robot industriali.</li>
+                            <li><strong>4ª Rivoluzione (Oggi — Odontotecnico 4.0):</strong> Interconnessione fisico-digitale, Big Data, adattamenti real-time, macchine CNC/AM intelligenti.</li>
+                        </ul>
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                                <div class="font-extrabold text-emerald-900 mb-1">Vantaggi Digitale</div>
+                                Comfort ambientale e paziente, velocità di progetto/produzione, riproducibilità, controllo del progetto, nuovi materiali.
+                            </div>
+                            <div class="p-3 rounded-xl bg-rose-50 border border-rose-200">
+                                <div class="font-extrabold text-rose-900 mb-1">Sfide & Svantaggi</div>
+                                Formazione continua, costi di gestione ancora elevati, dilemma strategico: <em>"Artigiano o Imprenditore?"</em>.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Protocollo Flipped Classroom & Nota CLIL -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+                        <h3 class="font-extrabold text-slate-900 text-base flex items-center gap-2"><i class="fa-solid fa-chalkboard-user text-amber-600"></i> 2. Protocollo Flipped Classroom (3 Fasi) & Nota CLIL</h3>
+                        <ol class="list-decimal pl-4 text-xs text-slate-700 space-y-2">
+                            <li><strong>Pre-Classe (a casa, 40 min):</strong> Gli studenti esplorano i 3 Laboratori Virtuali dell'app e studiano il Glossario Tecnico bilingue (EN + gergo italiano).</li>
+                            <li><strong>In Classe (90 min):</strong> Riscaldamento a squadre con il <em>Cruciverba Tecnico</em> (20 min), seguito dal torneo <em>CAD/CAM Monopoly 4.0</em> (50 min) per simulare scelte di investimento (fresatore CNC vs stampante AM) e gestione dei costi.</li>
+                            <li><strong>Esposizione & Debriefing (50 min):</strong> Ogni gruppo presenta un caso clinico completo dalla scansione STL/DICOM fino alla finalizzazione (microstratificazione e forni di sinterizzazione).</li>
+                        </ol>
+                        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950">
+                            <strong><i class="fa-solid fa-language mr-1"></i> Nota Linguistica (CLIL / Gergo di Laboratorio):</strong> Nei laboratori odontotecnici italiani gli anglicismi tecnici vengono spesso italianizzati (es. <em>matching → mecciaggio</em>, <em>nesting → nestaggio</em>, <em>milling → millaggio</em>). Abitua gli studenti a riconoscere il gergo operativo quotidiano, ma esigi il termine inglese corretto o la traduzione tecnica rigorosa in sede di Esame di Stato.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Rubrica Analitica Stampabile -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                    <h3 class="font-extrabold text-slate-900 text-base mb-3 flex items-center gap-2"><i class="fa-solid fa-table-list text-emerald-600"></i> 3. Rubrica di Valutazione Analitica (Esame / Laboratorio)</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-100 border-b border-slate-300">
+                                    <th class="p-3 font-extrabold">Criterio</th>
+                                    <th class="p-3 font-bold text-rose-700">Base (6)</th>
+                                    <th class="p-3 font-bold text-amber-700">Intermedio (7-8)</th>
+                                    <th class="p-3 font-bold text-blue-700">Avanzato (9)</th>
+                                    <th class="p-3 font-bold text-emerald-700">Eccellente (10)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200">
+                                <tr>
+                                    <td class="p-3 font-bold">Padronanza Flusso Digitale</td>
+                                    <td class="p-3">Elenca le 4 fasi in modo mnemonico.</td>
+                                    <td class="p-3">Distingue acquisizione intra/extraorale e file STL/DICOM.</td>
+                                    <td class="p-3">Collega correttamente CAD, parametri (margin line, cement gap) e CAM.</td>
+                                    <td class="p-3">Padroneggia l'intero workflow integrando finalizzazione e controllo qualità.</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 font-bold">Terminologia Tecnica EN/IT</td>
+                                    <td class="p-3">Usa solo termini generici o gergo impreciso.</td>
+                                    <td class="p-3">Conosce i principali termini (STL, CNC, nesting).</td>
+                                    <td class="p-3">Usa correttamente termini inglesi e relative traduzioni tecniche.</td>
+                                    <td class="p-3">Padronanza CLIL impeccabile (matching, undercut, toolpath, DMLS/SLM).</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 font-bold">Scelta Strategia CAM</td>
+                                    <td class="p-3">Confonde sottrazione e addizione.</td>
+                                    <td class="p-3">Distingue fresatura CNC e stampa 3D.</td>
+                                    <td class="p-3">Abbina correttamente materiali (Zirconia, Ti, Cr-Co) a fresatura dry/wet o DMLS/SLM.</td>
+                                    <td class="p-3">Giustifica scelte su contrazione (20%), porosità, trattamenti termici e sprues.</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 font-bold">Visione Imprenditoriale 4.0</td>
+                                    <td class="p-3">Non considera costi o tempi di produzione.</td>
+                                    <td class="p-3">Riconosce i vantaggi in velocità e comfort.</td>
+                                    <td class="p-3">Valuta efficienza di nesting e investimenti tecnologici.</td>
+                                    <td class="p-3">Argomenta in modo critico il ruolo "Artigiano o Imprenditore" nell'Industria 4.0.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 4. Chiavi di Correzione -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                        <h3 class="font-extrabold text-slate-900 text-sm mb-3"><i class="fa-solid fa-key text-cyan-600 mr-1.5"></i> Soluzioni dei 5 Cruciverba Tecnici</h3>
+                        <div id="teacher-cw-keys" class="space-y-3 text-xs max-h-96 overflow-y-auto pr-1"></div>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                        <h3 class="font-extrabold text-slate-900 text-sm mb-3"><i class="fa-solid fa-dice text-amber-600 mr-1.5"></i> Soluzioni Quiz Lampo Monopoly 4.0</h3>
+                        <div id="teacher-mono-keys" class="space-y-2 text-xs max-h-96 overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-slate-950 text-slate-400 py-4 px-4 text-center text-xs border-t border-slate-800 no-print">
+        CAD/CAM MasterLab 4.0 • Trilingual Educational Platform (IT / EN / ES) • Flusso Digitale Odontotecnico
+    </footer>
+
+    <!-- ==================== APPLICATION SCRIPT ==================== -->
+    <script>
+        /* =========================================================================
+           1. TRILINGUAL DICTIONARY (IT / EN / ES) - TEACHER GUIDE STAYS ITALIAN
+           ========================================================================= */
+        let currentLang = 'it';
+        const i18n = {
+            it: {
+                headerSub: "Flusso Digitale • L'Odontotecnico 4.0 e le Nuove Tecnologie",
+                tabLabs: "Laboratori Virtuali (3)",
+                tabCrossword: "5 Cruciverba Tecnici",
+                tabMonopoly: "CAD/CAM Monopoly 4.0",
+                tabGlossary: "Glossario Tecnico (24)",
+                lab1Name: "Processo 3Shape (Scan, Matching & CAD)",
+                lab2Name: "Fresatura CNC 5 Assi & Nesting",
+                lab3Name: "Laser Sintering (DMLS) & Melting (SLM)",
+                l1Title: "Simulatore Flusso 3Shape: Scan → Matching → CAD",
+                l1AcqChoose: "Tipo di Acquisizione Dati:",
+                l1Intra: "Scanner Intraorale",
+                l1Extra: "Extraorale + CBCT",
+                l1FormatChoose: "Formato File (clicca per vedere il cambio):",
+                l1StartScan: "Avvia Scansione Laser",
+                l1MatchHint: "Allinea la mesh magenta (STL) con il riferimento ciano (DICOM/Modello) fino a raggiungere ≥ 95%.",
+                l1AutoMatch: "Auto-Best-Fit (AI)",
+                l1ExportBtn: "Esporta STL per Produzione CAM",
+                l2Title: "Nesting, ISO G-Code & Fresatore CNC 5 Assi",
+                l2MatLabel: "Semilavorato (Blank / Puck):",
+                l2StartBtn: "Avvia Fresatore CNC 5 Assi",
+                l3Title: "Laser Sintering (DMLS) vs Laser Melting (SLM)",
+                l3StartBtn: "Avvia Camera Laser (Polveri)",
+                cwSub: "Clicca una casella e digita le lettere. Completa tutti e 5 i cruciverba tematici!",
+                cwCheck: "Verifica",
+                cwHint: "Suggerisci Lettera",
+                cwSolve: "Soluzione",
+                cwReset: "Ricomincia",
+                cwAcross: "Orizzontali",
+                cwDown: "Verticali",
+                monoTitle: "CAD/CAM Monopoly 4.0 — Gestione Laboratorio Digitale",
+                monoSub: "Acquista scanner, software CAD/CAM, fresatori CNC e sistemi DMLS/SLM. Potenzia in 4.0 e manda in bancarotta l'avversario!",
+                monoRoll: "Lancia Dado",
+                monoRulesBtn: "Regolamento",
+                monoContinue: "Continua →",
+                monoCloseRules: "Ho capito, giochiamo!",
+                glossTitle: "Glossario Tecnico CAD/CAM (EN + Gergo Italiano)",
+                glossSub: "24 termini essenziali con dicitura inglese internazionale e variazione reale usata nei laboratori italiani.",
+                catAll: "Tutti (24)",
+                catAcq: "Acquisizione",
+                catSub: "CAM Sottrazione",
+                catAdd: "CAM Addizione (AM)",
+                catFin: "Finalizzazione & 4.0"
+            },
+            en: {
+                headerSub: "Digital Workflow • Dental Technician 4.0 & New Technologies",
+                tabLabs: "Virtual Labs (3)",
+                tabCrossword: "5 Technical Crosswords",
+                tabMonopoly: "CAD/CAM Monopoly 4.0",
+                tabGlossary: "Technical Glossary (24)",
+                lab1Name: "3Shape Process (Scan, Matching & CAD)",
+                lab2Name: "5-Axis CNC Milling & Nesting",
+                lab3Name: "Laser Sintering (DMLS) & Melting (SLM)",
+                l1Title: "3Shape Workflow Simulator: Scan → Matching → CAD",
+                l1AcqChoose: "Data Acquisition Mode:",
+                l1Intra: "Intraoral Scanner",
+                l1Extra: "Extraoral + CBCT",
+                l1FormatChoose: "File Format (click to see live change):",
+                l1StartScan: "Start Laser Scan Sweep",
+                l1MatchHint: "Align the magenta mesh (STL) with the cyan reference (DICOM/Model) until Alignment reaches ≥ 95%.",
+                l1AutoMatch: "Auto-Best-Fit (AI)",
+                l1ExportBtn: "Export STL for CAM Manufacturing",
+                l2Title: "Nesting, ISO G-Code & 5-Axis CNC Mill",
+                l2MatLabel: "Semi-finished Blank / Puck:",
+                l2StartBtn: "Start 5-Axis CNC Milling",
+                l3Title: "Laser Sintering (DMLS) vs Laser Melting (SLM)",
+                l3StartBtn: "Start Laser Powder Chamber",
+                cwSub: "Click any cell and type letters. Complete all 5 thematic crosswords!",
+                cwCheck: "Check Answers",
+                cwHint: "Hint Letter",
+                cwSolve: "Show Solution",
+                cwReset: "Reset",
+                cwAcross: "Across",
+                cwDown: "Down",
+                monoTitle: "CAD/CAM Monopoly 4.0 — Digital Lab Management",
+                monoSub: "Buy scanners, CAD/CAM software, CNC mills, and DMLS/SLM printers. Upgrade to 4.0 and bankrupt your rival!",
+                monoRoll: "Roll Dice",
+                monoRulesBtn: "Game Rules",
+                monoContinue: "Continue →",
+                monoCloseRules: "Got it, let's play!",
+                glossTitle: "CAD/CAM Technical Glossary (EN + Italian Lab Jargon)",
+                glossSub: "24 key terms with standard international English and real Italian dental lab slang.",
+                catAll: "All (24)",
+                catAcq: "Acquisition",
+                catSub: "Subtractive CAM",
+                catAdd: "Additive CAM (AM)",
+                catFin: "Finalization & 4.0"
+            },
+            es: {
+                headerSub: "Flujo Digital • Protésico Dental 4.0 y Nuevas Tecnologías",
+                tabLabs: "Laboratorios Virtuales (3)",
+                tabCrossword: "5 Crucigramas Técnicos",
+                tabMonopoly: "CAD/CAM Monopoly 4.0",
+                tabGlossary: "Glosario Técnico (24)",
+                lab1Name: "Proceso 3Shape (Escaneo, Matching y CAD)",
+                lab2Name: "Fresado CNC 5 Ejes y Nesting",
+                lab3Name: "Laser Sintering (DMLS) y Melting (SLM)",
+                l1Title: "Simulador Flujo 3Shape: Escaneo → Matching → CAD",
+                l1AcqChoose: "Tipo de Adquisición de Datos:",
+                l1Intra: "Escáner Intraoral",
+                l1Extra: "Extraoral + CBCT",
+                l1FormatChoose: "Formato de Archivo (haz clic para ver el cambio):",
+                l1StartScan: "Iniciar Barrido Láser",
+                l1MatchHint: "Alinea la malla magenta (STL) con la referencia cian (DICOM/Modelo) hasta alcanzar ≥ 95%.",
+                l1AutoMatch: "Auto-Best-Fit (IA)",
+                l1ExportBtn: "Exportar STL para Producción CAM",
+                l2Title: "Nesting, G-Code ISO y Fresadora CNC 5 Ejes",
+                l2MatLabel: "Semielaborado (Disco / Blank):",
+                l2StartBtn: "Iniciar Fresadora CNC 5 Ejes",
+                l3Title: "Laser Sintering (DMLS) vs Laser Melting (SLM)",
+                l3StartBtn: "Iniciar Cámara Láser (Polvos)",
+                cwSub: "Haz clic en una casilla y escribe. ¡Completa los 5 crucigramas temáticos!",
+                cwCheck: "Verificar",
+                cwHint: "Sugerir Letra",
+                cwSolve: "Solución",
+                cwReset: "Reiniciar",
+                cwAcross: "Horizontales",
+                cwDown: "Verticales",
+                monoTitle: "CAD/CAM Monopoly 4.0 — Gestión de Laboratorio Digital",
+                monoSub: "Compra escáneres, software CAD/CAM, fresadoras CNC y sistemas DMLS/SLM. ¡Actualiza a 4.0 y vence a tu rival!",
+                monoRoll: "Lanzar Dado",
+                monoRulesBtn: "Reglamento",
+                monoContinue: "Continuar →",
+                monoCloseRules: "¡Entendido, a jugar!",
+                glossTitle: "Glosario Técnico CAD/CAM (EN + Jerga Italiana)",
+                glossSub: "24 términos esenciales con inglés técnico internacional y variación de laboratorio italiano.",
+                catAll: "Todos (24)",
+                catAcq: "Adquisición",
+                catSub: "CAM Sustractivo",
+                catAdd: "CAM Aditivo (AM)",
+                catFin: "Finalización y 4.0"
+            }
+        };
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            document.querySelectorAll('.lang-btn').forEach(b => {
+                if (b.dataset.lang === lang) {
+                    b.classList.add('bg-cyan-600', 'text-white');
+                    b.classList.remove('text-slate-300', 'hover:bg-slate-800');
+                } else {
+                    b.classList.remove('bg-cyan-600', 'text-white');
+                    b.classList.add('text-slate-300', 'hover:bg-slate-800');
+                }
+            });
+            const d = i18n[lang];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const k = el.getAttribute('data-i18n');
+                if (d[k]) el.textContent = d[k];
+            });
+            setL1Scanner(l1State.scanner);
+            setL3Mode(l3State.mode);
+            renderCrosswordSelector();
+            renderCrosswordClues();
+            renderGlossary();
+            renderMonopolyBoard();
+        }
+
+        let isDSA = false;
+        function toggleDSA() {
+            isDSA = !isDSA;
+            document.body.classList.toggle('dsa-mode', isDSA);
+            document.getElementById('dsa-btn-label').textContent = isDSA ? 'DSA: ON' : 'DSA: OFF';
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+            document.getElementById('sec-' + tab).classList.remove('hidden');
+            document.querySelectorAll('.main-tab').forEach(b => {
+                b.classList.remove('bg-cyan-600', 'text-white', 'shadow');
+                if (b.id === 'tab-teacher') b.classList.add('bg-amber-950/60', 'text-amber-300');
+                else b.classList.add('bg-slate-900', 'text-slate-300');
+            });
+            const active = document.getElementById('tab-' + tab);
+            active.classList.remove('bg-slate-900', 'text-slate-300', 'bg-amber-950/60', 'text-amber-300');
+            active.classList.add('bg-cyan-600', 'text-white', 'shadow');
+            if (tab === 'labs') { drawLab1(); drawLab2(); drawLab3(); }
+        }
+
+        function switchLab(num) {
+            document.querySelectorAll('.lab-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById('lab-panel-' + num).classList.remove('hidden');
+            document.querySelectorAll('.sublab-btn').forEach(b => {
+                b.classList.remove('border-cyan-600', 'bg-cyan-50');
+                b.classList.add('border-slate-200', 'bg-white');
+            });
+            const active = document.getElementById('sublab-' + num);
+            active.classList.remove('border-slate-200', 'bg-white');
+            active.classList.add('border-cyan-600', 'bg-cyan-50');
+            if (num === 1) drawLab1();
+            if (num === 2) drawLab2();
+            if (num === 3) drawLab3();
+        }
+
+        /* =========================================================================
+           2. LAB 1: 3SHAPE WORKFLOW — HIGH-VISIBILITY CANVAS FEEDBACK
+           ========================================================================= */
+        const l1State = {
+            step: 1,
+            scanner: 'intra',
+            format: 'STL',
+            mx: -45,
+            my: 30,
+            mr: 22,
+            scanProgress: 100,
+            scanning: false,
+            activeParam: null,
+            activeParamTimer: null
+        };
+
+        function highlightL1Param(param) {
+            l1State.activeParam = param;
+            clearTimeout(l1State.activeParamTimer);
+            l1State.activeParamTimer = setTimeout(() => { l1State.activeParam = null; drawLab1(); }, 1800);
+        }
+
+        function setL1Step(s) {
+            l1State.step = s;
+            [1,2,3].forEach(i => {
+                document.getElementById('l1-ctrl-' + i).classList.toggle('hidden', i !== s);
+                const btn = document.getElementById('l1-step-' + i);
+                btn.className = i === s
+                    ? 'l1-step-btn py-2 px-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white cursor-pointer'
+                    : 'l1-step-btn py-2 px-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 cursor-pointer';
+            });
+            const tags = { 1: `STEP 1: SCAN (${l1State.format})`, 2: 'STEP 2: MATCHING (MECCIAGGIO)', 3: 'STEP 3: 3SHAPE CAD DESIGN' };
+            document.getElementById('l1-canvas-tag').textContent = tags[s];
+            drawLab1();
+        }
+
+        function setL1Scanner(type) {
+            l1State.scanner = type;
+            document.getElementById('l1-scan-intra').className = type === 'intra'
+                ? 'p-3 rounded-xl border-2 border-cyan-600 bg-cyan-50 text-left cursor-pointer'
+                : 'p-3 rounded-xl border-2 border-slate-200 bg-white text-left cursor-pointer';
+            document.getElementById('l1-scan-extra').className = type === 'extra'
+                ? 'p-3 rounded-xl border-2 border-cyan-600 bg-cyan-50 text-left cursor-pointer'
+                : 'p-3 rounded-xl border-2 border-slate-200 bg-white text-left cursor-pointer';
+            if (type === 'extra' && (l1State.format === 'PLY' || l1State.format === 'DCM')) setL1Format('DICOM');
+            else if (type === 'intra' && l1State.format === 'DICOM') setL1Format('STL');
+            updateL1ScanInfo();
+            drawLab1();
+        }
+
+        function setL1Format(fmt) {
+            l1State.format = fmt;
+            ['STL', 'PLY', 'DCM', 'DICOM'].forEach(f => {
+                const b = document.getElementById('l1-fmt-' + f);
+                if (b) {
+                    b.className = f === fmt
+                        ? 'l1-fmt-btn py-1.5 rounded-lg text-xs font-extrabold bg-cyan-600 text-white shadow cursor-pointer'
+                        : 'l1-fmt-btn py-1.5 rounded-lg text-xs font-extrabold bg-slate-200 text-slate-700 hover:bg-slate-300 cursor-pointer';
+                }
+            });
+            if (l1State.step === 1) document.getElementById('l1-canvas-tag').textContent = `STEP 1: SCAN (${fmt})`;
+            updateL1ScanInfo();
+            drawLab1();
+        }
+
+        function updateL1ScanInfo() {
+            const info = {
+                STL: { it: 'STL (Standard Triangular Language): Mesh geometrica pura composta da triangoli e vertici (senza colore).', en: 'STL (Standard Triangular Language): Pure geometric mesh of triangles and vertices (no color).', es: 'STL (Standard Triangular Language): Malla geométrica pura de triángulos y vértices.' },
+                PLY: { it: 'PLY (Polygon File Format): Mesh 3D con texture colore realistica (gengive rosa, smalto dentale).', en: 'PLY (Polygon File Format): 3D mesh with realistic color texture (pink gums, tooth enamel).', es: 'PLY (Polygon File Format): Malla 3D con textura de color realista (encías y esmalte).' },
+                DCM: { it: 'DCM / RST (3Shape): File proprietario con mappa dei contatti occlusali (blu=leggero, verde=ottimale, rosso=precontatto).', en: 'DCM / RST (3Shape): Proprietary file with occlusal contact map (blue=light, green=ideal, red=heavy).', es: 'DCM / RST (3Shape): Archivo propietario con mapa de contactos oclusales.' },
+                DICOM: { it: 'DICOM (CBCT / TAC): Sezione radiografica volumetrica in scala di grigi (osso mandibolare, radici, canale nervoso).', en: 'DICOM (CBCT / CT): Grayscale volumetric radiographic cross-section (jawbone, roots, nerve canal).', es: 'DICOM (CBCT / TAC): Sección radiográfica volumétrica en escala de grises.' }
+            };
+            document.getElementById('l1-scan-info').textContent = info[l1State.format][currentLang];
+        }
+
+        function triggerL1ScanSweep() {
+            l1State.scanning = true;
+            l1State.scanProgress = 0;
+            const iv = setInterval(() => {
+                l1State.scanProgress += 4;
+                drawLab1();
+                if (l1State.scanProgress >= 100) {
+                    clearInterval(iv);
+                    l1State.scanning = false;
+                    drawLab1();
+                }
+            }, 35);
+        }
+
+        function updateL1Matching() {
+            l1State.mx = parseInt(document.getElementById('l1-mx').value, 10);
+            l1State.my = parseInt(document.getElementById('l1-my').value, 10);
+            l1State.mr = parseInt(document.getElementById('l1-mr').value, 10);
+            document.getElementById('l1-mx-val').textContent = l1State.mx + ' px';
+            document.getElementById('l1-my-val').textContent = l1State.my + ' px';
+            document.getElementById('l1-mr-val').textContent = l1State.mr + '°';
+
+            const err = Math.abs(l1State.mx) / 80 * 40 + Math.abs(l1State.my) / 60 * 35 + Math.abs(l1State.mr) / 45 * 25;
+            const score = Math.max(0, Math.round(100 - err));
+            const badge = document.getElementById('l1-match-badge');
+            if (score >= 95) {
+                badge.textContent = `✅ Matching OK (${score}%)`;
+                badge.className = 'mono text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+            } else {
+                badge.textContent = `Score: ${score}%`;
+                badge.className = 'mono text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
+            }
+            drawLab1();
+        }
+
+        function resetL1Matching() {
+            document.getElementById('l1-mx').value = -45;
+            document.getElementById('l1-my').value = 30;
+            document.getElementById('l1-mr').value = 22;
+            updateL1Matching();
+        }
+
+        function autoMatchL1() {
+            document.getElementById('l1-mx').value = 0;
+            document.getElementById('l1-my').value = 0;
+            document.getElementById('l1-mr').value = 0;
+            updateL1Matching();
+        }
+
+        function exportL1STL() {
+            const gap = document.getElementById('l1-gap').value;
+            const th = parseFloat(document.getElementById('l1-thick').value).toFixed(1);
+            const blk = document.getElementById('l1-block').value;
+            const msg = document.getElementById('l1-export-msg');
+            msg.classList.remove('hidden');
+            msg.textContent = `✅ Exported: crown_3shape_gap${gap}um_min${th}mm_blk${blk}%.stl → Ready for CAM!`;
+        }
+
+        function drawArchShape(ctx, cx, cy, fill, stroke, dashed = false) {
+            ctx.save();
+            if (dashed) ctx.setLineDash([7, 5]);
+            ctx.beginPath();
+            ctx.moveTo(cx - 115, cy + 85);
+            ctx.bezierCurveTo(cx - 125, cy - 95, cx + 125, cy - 95, cx + 115, cy + 85);
+            ctx.lineTo(cx + 68, cy + 85);
+            ctx.bezierCurveTo(cx + 72, cy - 35, cx - 72, cy - 35, cx - 68, cy + 85);
+            ctx.closePath();
+            ctx.fillStyle = fill;
+            ctx.fill();
+            ctx.strokeStyle = stroke;
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawLab1() {
+            const canvas = document.getElementById('canvas-lab1');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width, h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            // Dark CAD Grid
+            ctx.fillStyle = '#070D19';
+            ctx.fillRect(0, 0, w, h);
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+            ctx.lineWidth = 1;
+            for (let x = 0; x < w; x += 35) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+            for (let y = 0; y < h; y += 35) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+            if (l1State.step === 1) {
+                const fmt = l1State.format;
+                const cx = w / 2, cy = h / 2 + 15;
+                if (fmt === 'STL') {
+                    drawArchShape(ctx, cx, cy, 'rgba(14, 165, 233, 0.16)', '#38bdf8', false);
+                    // Crisp Triangulated Wireframe + Vertices
+                    ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+                    ctx.lineWidth = 1;
+                    for (let i = -95; i <= 95; i += 24) {
+                        const ty = cy - 45 + Math.abs(i) * 0.95;
+                        ctx.beginPath();
+                        ctx.moveTo(cx + i, ty);
+                        ctx.lineTo(cx + i + 18, ty + 28);
+                        ctx.lineTo(cx + i - 18, ty + 28);
+                        ctx.closePath();
+                        ctx.stroke();
+                        ctx.fillStyle = '#7dd3fc';
+                        ctx.beginPath(); ctx.arc(cx + i, ty, 2.5, 0, Math.PI * 2); ctx.fill();
+                    }
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.font = 'bold 12px JetBrains Mono, monospace';
+                    ctx.fillText('STL MESH | Vertices: 14,820 | Triangles: 29,640 | Color: NONE', 18, 28);
+                } else if (fmt === 'PLY') {
+                    // Realistic Pink Gums + Ivory Teeth
+                    drawArchShape(ctx, cx, cy, '#f472b6', '#ec4899', false);
+                    for (let a = -2.4; a <= -0.7; a += 0.28) {
+                        const tx = cx + Math.cos(a) * 92;
+                        const ty = cy + 68 + Math.sin(a) * 115;
+                        ctx.fillStyle = '#fef9c3';
+                        ctx.strokeStyle = '#ca8a04';
+                        ctx.lineWidth = 1.5;
+                        ctx.beginPath(); ctx.ellipse(tx, ty, 15, 11, a + Math.PI/2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                    }
+                    ctx.fillStyle = '#f472b6';
+                    ctx.font = 'bold 12px JetBrains Mono, monospace';
+                    ctx.fillText('PLY COLOR MESH | Realistic Gingiva + Enamel RGB Texture', 18, 28);
+                } else if (fmt === 'DCM') {
+                    // 3Shape Occlusal Contact Map
+                    drawArchShape(ctx, cx, cy, '#334155', '#94a3b8', false);
+                    const contacts = [
+                        { x: cx - 78, y: cy + 30, c: '#ef4444', r: 10 },
+                        { x: cx - 55, y: cy - 18, c: '#22c55e', r: 12 },
+                        { x: cx, y: cy - 42, c: '#3b82f6', r: 11 },
+                        { x: cx + 55, y: cy - 18, c: '#22c55e', r: 12 },
+                        { x: cx + 78, y: cy + 30, c: '#ef4444', r: 10 }
+                    ];
+                    contacts.forEach(pt => {
+                        ctx.fillStyle = pt.c;
+                        ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
+                    });
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.font = 'bold 12px JetBrains Mono, monospace';
+                    ctx.fillText('3SHAPE DCM/RST | Occlusion Map: RED=Precontact, GREEN=Ideal, BLUE=Light', 18, 28);
+                } else {
+                    // DICOM Radiographic Grayscale CBCT Cross-Section
+                    ctx.fillStyle = '#020617';
+                    ctx.fillRect(40, 48, w - 80, h - 75);
+                    ctx.strokeStyle = '#475569';
+                    ctx.strokeRect(40, 48, w - 80, h - 75);
+                    // Jawbone silhouette
+                    ctx.fillStyle = '#64748b';
+                    ctx.beginPath(); ctx.ellipse(cx, cy + 55, 195, 70, 0, 0, Math.PI * 2); ctx.fill();
+                    // Tooth roots (bright white)
+                    ctx.fillStyle = '#f8fafc';
+                    [-100, -35, 35, 100].forEach(dx => {
+                        ctx.beginPath();
+                        ctx.moveTo(cx + dx - 16, cy - 40);
+                        ctx.lineTo(cx + dx + 16, cy - 40);
+                        ctx.lineTo(cx + dx + 8, cy + 55);
+                        ctx.lineTo(cx + dx - 8, cy + 55);
+                        ctx.closePath();
+                        ctx.fill();
+                    });
+                    // Inferior alveolar nerve canal (red dashed)
+                    ctx.strokeStyle = '#ef4444';
+                    ctx.lineWidth = 3;
+                    ctx.setLineDash([6, 4]);
+                    ctx.beginPath(); ctx.moveTo(cx - 170, cy + 80); ctx.quadraticCurveTo(cx, cy + 100, cx + 170, cy + 80); ctx.stroke();
+                    ctx.setLineDash([]);
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.font = 'bold 12px JetBrains Mono, monospace';
+                    ctx.fillText('CBCT DICOM | Hounsfield Scale: -1000 Air | +400 Bone | +2000 Enamel', 18, 28);
+                }
+
+                // Animated laser sweep bar
+                if (l1State.scanning) {
+                    const lx = (l1State.scanProgress / 100) * w;
+                    ctx.strokeStyle = '#22d3ee';
+                    ctx.lineWidth = 4;
+                    ctx.beginPath(); ctx.moveTo(lx, 40); ctx.lineTo(lx, h - 20); ctx.stroke();
+                    ctx.fillStyle = 'rgba(34, 211, 238, 0.14)';
+                    ctx.fillRect(0, 40, lx, h - 60);
+                }
+            } else if (l1State.step === 2) {
+                const cx = w / 2, cy = h / 2 + 20;
+                const err = Math.abs(l1State.mx) / 80 * 40 + Math.abs(l1State.my) / 60 * 35 + Math.abs(l1State.mr) / 45 * 25;
+                const score = Math.max(0, Math.round(100 - err));
+                const matched = score >= 95;
+
+                // Fixed Reference Scan (Cyan or Emerald when matched)
+                drawArchShape(ctx, cx, cy, matched ? 'rgba(16,185,129,0.28)' : 'rgba(6,182,212,0.22)', matched ? '#10b981' : '#22d3ee', false);
+                // Fixed Crosshair
+                ctx.strokeStyle = matched ? '#10b981' : '#22d3ee';
+                ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(cx - 12, cy); ctx.lineTo(cx + 12, cy); ctx.moveTo(cx, cy - 12); ctx.lineTo(cx, cy + 12); ctx.stroke();
+
+                // Moving STL Scan (Magenta/Orange dashed, snaps to Emerald when matched)
+                const mcx = cx + l1State.mx, mcy = cy + l1State.my;
+                ctx.save();
+                ctx.translate(mcx, mcy);
+                ctx.rotate(l1State.mr * Math.PI / 180);
+                drawArchShape(ctx, 0, 0, matched ? 'rgba(16,185,129,0.22)' : 'rgba(244,63,94,0.25)', matched ? '#34d399' : '#f43f5e', !matched);
+                ctx.strokeStyle = matched ? '#34d399' : '#fb7185';
+                ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(10, 0); ctx.moveTo(0, -10); ctx.lineTo(0, 10); ctx.stroke();
+                ctx.restore();
+
+                // Yellow Alignment Error Vector
+                if (!matched) {
+                    ctx.strokeStyle = '#facc15';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(mcx, mcy); ctx.stroke();
+                }
+
+                // Live Canvas HUD
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(16, 12, w - 32, 42);
+                ctx.strokeStyle = matched ? '#10b981' : '#334155';
+                ctx.strokeRect(16, 12, w - 32, 42);
+                ctx.fillStyle = matched ? '#34d399' : '#f8fafc';
+                ctx.font = 'bold 12px JetBrains Mono, monospace';
+                ctx.fillText(`ΔX: ${l1State.mx}px  |  ΔY: ${l1State.my}px  |  Δθ: ${l1State.mr}°  |  ALIGNMENT: ${score}%`, 28, 38);
+
+                if (matched) {
+                    ctx.fillStyle = '#059669';
+                    ctx.fillRect(w/2 - 175, h - 54, 350, 36);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 14px Inter, sans-serif';
+                    ctx.fillText('✅ MATCHING / MECCIAGGIO RIUSCITO!', w/2 - 145, h - 31);
+                }
+            } else {
+                // STEP 3: HIGH-VISIBILITY MAGNIFIED CAD CROSS-SECTION
+                const showMargin = document.getElementById('l1-margin').checked;
+                const blockPct = parseInt(document.getElementById('l1-block').value, 10);
+                const gapUm = parseInt(document.getElementById('l1-gap').value, 10);
+                const thickMm = parseFloat(document.getElementById('l1-thick').value);
+
+                const cx = w / 2 - 40, baseY = 345;
+                const gapPx = (gapUm / 120) * 18; // unmistakable gap thickness
+                const wallPx = (thickMm / 1.5) * 44; // unmistakable crown wall thickness
+                const thinWarn = thickMm < 0.6;
+
+                // 1. Prepared Tooth Die (Gray/Slate) with concave Undercut Pockets on sides
+                ctx.fillStyle = '#64748b';
+                ctx.beginPath();
+                ctx.moveTo(cx - 88, baseY);
+                ctx.lineTo(cx - 64, 240); // left undercut concavity
+                ctx.lineTo(cx - 72, 165);
+                ctx.lineTo(cx + 72, 165);
+                ctx.lineTo(cx + 64, 240); // right undercut concavity
+                ctx.lineTo(cx + 88, baseY);
+                ctx.closePath();
+                ctx.fill();
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                // 2. RED Undercut Pockets + BLUE/VIOLET Blockout Wax filling them from bottom to top
+                const drawPocket = (side) => {
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.moveTo(cx + side * 88, baseY);
+                    ctx.lineTo(cx + side * 64, 240);
+                    ctx.lineTo(cx + side * 88, 240);
+                    ctx.closePath();
+                    ctx.fillStyle = 'rgba(239, 68, 68, 0.7)'; // Red undercut
+                    ctx.fill();
+                    // Fill with Blue/Violet Virtual Blockout Wax proportional to blockPct
+                    if (blockPct > 0) {
+                        const fillH = (blockPct / 100) * (baseY - 240);
+                        ctx.clip();
+                        ctx.fillStyle = 'rgba(99, 102, 241, 0.92)';
+                        ctx.fillRect(cx + side * 95 - (side > 0 ? 35 : 0), baseY - fillH, 35, fillH);
+                    }
+                    ctx.restore();
+                };
+                drawPocket(-1);
+                drawPocket(1);
+
+                // 3. YELLOW/AMBER Glowing Cement Gap Layer
+                ctx.strokeStyle = '#facc15';
+                ctx.lineWidth = Math.max(3, gapPx);
+                ctx.beginPath();
+                ctx.moveTo(cx - 88 - gapPx/2, baseY - 12);
+                ctx.lineTo(cx - 76 - gapPx/2, 160 - gapPx/2);
+                ctx.lineTo(cx + 76 + gapPx/2, 160 - gapPx/2);
+                ctx.lineTo(cx + 88 + gapPx/2, baseY - 12);
+                ctx.stroke();
+
+                // 4. IVORY/WHITE Outer CAD Crown Wall (thickens/thins visibly)
+                ctx.fillStyle = thinWarn ? 'rgba(254, 202, 202, 0.95)' : 'rgba(248, 250, 252, 0.95)';
+                ctx.strokeStyle = thinWarn ? '#ef4444' : '#38bdf8';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                // Outer contour
+                ctx.moveTo(cx - 94 - gapPx, baseY);
+                ctx.quadraticCurveTo(cx - 115 - wallPx/2, 210, cx - 78 - wallPx/2, 145 - wallPx);
+                ctx.quadraticCurveTo(cx - 35, 115 - wallPx, cx, 148 - wallPx * 0.7);
+                ctx.quadraticCurveTo(cx + 35, 115 - wallPx, cx + 78 + wallPx/2, 145 - wallPx);
+                ctx.quadraticCurveTo(cx + 115 + wallPx/2, 210, cx + 94 + gapPx, baseY);
+                // Inner intaglio cutback
+                ctx.lineTo(cx + 88 + gapPx, baseY - 12);
+                ctx.lineTo(cx + 76 + gapPx, 160 - gapPx);
+                ctx.lineTo(cx - 76 - gapPx, 160 - gapPx);
+                ctx.lineTo(cx - 88 - gapPx, baseY - 12);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Red fracture warning hotspots if < 0.6 mm
+                if (thinWarn) {
+                    ctx.fillStyle = '#ef4444';
+                    ctx.beginPath(); ctx.arc(cx - 50, 145 - wallPx, 9, 0, Math.PI * 2); ctx.fill();
+                    ctx.beginPath(); ctx.arc(cx + 50, 145 - wallPx, 9, 0, Math.PI * 2); ctx.fill();
+                }
+
+                // 5. NEON-GREEN Pulsing Margin Line with Control Nodes
+                if (showMargin) {
+                    ctx.strokeStyle = '#22c55e';
+                    ctx.lineWidth = 5;
+                    ctx.beginPath();
+                    ctx.moveTo(cx - 96 - gapPx, baseY);
+                    ctx.quadraticCurveTo(cx, baseY + 14, cx + 96 + gapPx, baseY);
+                    ctx.stroke();
+                    [-90, -45, 0, 45, 90].forEach(dx => {
+                        ctx.fillStyle = '#86efac';
+                        ctx.beginPath(); ctx.arc(cx + dx, baseY + (dx === 0 ? 7 : 3), 5, 0, Math.PI * 2); ctx.fill();
+                    });
+                }
+
+                // Live Magnified Callout Labels on Right
+                const drawCallout = (y, text, color, isActive) => {
+                    ctx.fillStyle = isActive ? color : '#0f172a';
+                    ctx.fillRect(465, y, 222, 34);
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = isActive ? 3 : 1.5;
+                    ctx.strokeRect(465, y, 222, 34);
+                    ctx.fillStyle = isActive ? '#0f172a' : '#f8fafc';
+                    ctx.font = 'bold 11px JetBrains Mono, monospace';
+                    ctx.fillText(text, 474, y + 21);
+                };
+                drawCallout(65, thinWarn ? `⚠️ Spessore: ${thickMm.toFixed(1)}mm (RISCHIO!)` : `Spessore Min: ${thickMm.toFixed(1)} mm`, thinWarn ? '#ef4444' : '#38bdf8', l1State.activeParam === 'thick');
+                drawCallout(125, `Cement Gap: ${gapUm} µm`, '#facc15', l1State.activeParam === 'gap');
+                drawCallout(185, `Blockout: ${blockPct}%`, '#818cf8', l1State.activeParam === 'blockout');
+                drawCallout(245, `Margin Line: ${showMargin ? 'ON (Neon)' : 'OFF'}`, '#22c55e', l1State.activeParam === 'margin');
+            }
+        }
+
+        /* =========================================================================
+           3. LAB 2: CNC 5-AXIS MILLING & NESTING
+           ========================================================================= */
+        const l2Materials = {
+            zirconia:    { name: 'Zirconia (ZrO₂)', coolant: 'DRY MILLING',  color: '#f8fafc', ring: '#cbd5e1', rpm: 45000, feed: 1800, shrink: '~20% Shrinkage' },
+            disilicate:  { name: 'Disilicato di Litio', coolant: 'WET MILLING', color: '#e9d5ff', ring: '#a855f7', rpm: 38000, feed: 1100, shrink: 'Crystallization' },
+            feldspathic: { name: 'Feldespatica', coolant: 'WET MILLING',  color: '#fef3c7', ring: '#f59e0b', rpm: 40000, feed: 1200, shrink: 'Glaze Firing' },
+            pmma:        { name: 'PMMA Resina', coolant: 'DRY MILLING',  color: '#fde68a', ring: '#d97706', rpm: 32000, feed: 2400, shrink: '0% Shrinkage' },
+            composite:   { name: 'Composito', coolant: 'DRY / WET',    color: '#fef9c3', ring: '#ca8a04', rpm: 35000, feed: 1600, shrink: 'Light Polish' },
+            fiber:       { name: 'Fibra Vetro/Carb.', coolant: 'DRY MILLING', color: '#475569', ring: '#94a3b8', rpm: 30000, feed: 1500, shrink: '0% Shrinkage' },
+            graphene:    { name: 'Graphene PMMA', coolant: 'DRY MILLING', color: '#334155', ring: '#64748b', rpm: 34000, feed: 2000, shrink: '0% Shrinkage' },
+            titanium:    { name: 'Titanio Gr. 5', coolant: 'WET MILLING', color: '#94a3b8', ring: '#cbd5e1', rpm: 28000, feed: 650,  shrink: '5-Axis Metal' },
+            crco:        { name: 'Cromo-Cobalto', coolant: 'WET MILLING', color: '#64748b', ring: '#94a3b8', rpm: 25000, feed: 550,  shrink: '5-Axis Metal' }
+        };
+
+        const l2State = {
+            material: 'zirconia',
+            units: 5,
+            progress: 0,
+            running: false,
+            timer: null,
+            angle: 0
+        };
+
+        function updateLab2Config() {
+            const matEl = document.getElementById('l2-material');
+            const unitsEl = document.getElementById('l2-units');
+            if (!matEl || !unitsEl) return;
+
+            l2State.material = matEl.value;
+            l2State.units = parseInt(unitsEl.value, 10);
+            const cfg = l2Materials[l2State.material] || l2Materials.zirconia;
+            const eff = Math.min(94, 42 + l2State.units * 7);
+
+            document.getElementById('l2-eff-badge').textContent = `Eff: ${eff}% (${l2State.units} u.)`;
+            const coolBadge = document.getElementById('l2-coolant-badge');
+            coolBadge.textContent = cfg.coolant;
+            coolBadge.className = cfg.coolant.includes('WET')
+                ? 'font-bold text-cyan-700'
+                : 'font-bold text-amber-700';
+
+            const gcode = [
+                `% O5001 (CADCAM_MASTERLAB_5AXIS)`,
+                `N10 G21 G90 G54 (METRIC / ABS / BLANK Ø98.5)`,
+                `N20 T01 M06 (BALL MILL Ø2.0mm - ${cfg.name})`,
+                `N30 S${cfg.rpm} M03 (${cfg.coolant})`,
+                `N40 ${cfg.coolant.includes('WET') ? 'M08 (COOLANT ON)' : 'M09 (DRY AIR BLAST)'}`,
+                `N50 G00 X-18.40 Y12.10 Z25.00 A15.0 B-12.5`,
+                `N60 G01 Z-4.20 F${cfg.feed} (ROUGHING ${l2State.units} UNITS)`,
+                `N70 G01 X14.80 Y-9.60 A-18.0 B14.0 (${cfg.shrink})`,
+                `N80 M05 M30 (END PROGRAM)`
+            ].join('<br>');
+            document.getElementById('l2-gcode-box').innerHTML = gcode;
+            drawLab2();
+        }
+
+        function startCNCAnimation() {
+            if (l2State.running) return;
+            l2State.running = true;
+            if (l2State.progress >= 100) l2State.progress = 0;
+            clearInterval(l2State.timer);
+            l2State.timer = setInterval(() => {
+                l2State.progress = Math.min(100, l2State.progress + 2);
+                l2State.angle += 0.35;
+                document.getElementById('l2-progress').style.width = l2State.progress + '%';
+                document.getElementById('l2-status-tag').textContent =
+                    l2State.progress < 100 ? `MILLING 5-AXIS • ${l2State.progress}%` : 'COMPLETE • 100%';
+                drawLab2();
+                if (l2State.progress >= 100) {
+                    clearInterval(l2State.timer);
+                    l2State.running = false;
+                }
+            }, 55);
+        }
+
+        function resetCNCAnimation() {
+            clearInterval(l2State.timer);
+            l2State.running = false;
+            l2State.progress = 0;
+            l2State.angle = 0;
+            document.getElementById('l2-progress').style.width = '0%';
+            document.getElementById('l2-status-tag').textContent = 'IDLE • 0%';
+            drawLab2();
+        }
+
+        function drawLab2() {
+            const canvas = document.getElementById('canvas-lab2');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width, h = canvas.height;
+            const cfg = l2Materials[l2State.material] || l2Materials.zirconia;
+
+            ctx.fillStyle = '#070D19';
+            ctx.fillRect(0, 0, w, h);
+
+            // Subtle machine bed grid
+            ctx.strokeStyle = 'rgba(148,163,184,0.08)';
+            ctx.lineWidth = 1;
+            for (let x = 0; x < w; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+            for (let y = 0; y < h; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+            // Blank / Puck (Ø 98.5 mm)
+            const cx = 230, cy = 200, R = 132;
+            ctx.beginPath();
+            ctx.arc(cx, cy, R + 12, 0, Math.PI * 2);
+            ctx.fillStyle = '#1e293b';
+            ctx.fill();
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, R, 0, Math.PI * 2);
+            ctx.fillStyle = cfg.color;
+            ctx.fill();
+            ctx.strokeStyle = cfg.ring;
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // Nested restorations + Sprues / Connectors
+            const count = l2State.units;
+            const ringR = count <= 4 ? 62 : 76;
+            const milledCount = Math.floor((l2State.progress / 100) * count);
+            let activeX = cx, activeY = cy;
+
+            for (let i = 0; i < count; i++) {
+                const a = (i / count) * Math.PI * 2 - Math.PI / 2;
+                const ux = cx + Math.cos(a) * ringR;
+                const uy = cy + Math.sin(a) * ringR;
+                const done = i < milledCount || l2State.progress === 100;
+                const current = i === milledCount && l2State.running;
+
+                // Cavity around unit
+                ctx.beginPath();
+                ctx.arc(ux, uy, 24, 0, Math.PI * 2);
+                ctx.fillStyle = done ? '#0f172a' : (current ? '#1e293b' : 'rgba(15,23,42,0.25)');
+                ctx.fill();
+
+                // Sprues / Connectors
+                ctx.strokeStyle = '#f59e0b';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(ux + Math.cos(a) * 14, uy + Math.sin(a) * 14);
+                ctx.lineTo(ux + Math.cos(a) * 26, uy + Math.sin(a) * 26);
+                ctx.stroke();
+
+                // Milled Crown shape
+                ctx.beginPath();
+                ctx.arc(ux, uy, 14, 0, Math.PI * 2);
+                ctx.fillStyle = done ? '#22c55e' : (current ? '#f59e0b' : '#38bdf8');
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                if (current) {
+                    activeX = ux + Math.cos(l2State.angle * 3) * 10;
+                    activeY = uy + Math.sin(l2State.angle * 3) * 10;
+                }
+            }
+
+            // 5-Axis Spindle Head & Toolpath
+            const spX = l2State.running ? activeX : cx;
+            const spY = l2State.running ? activeY : cy - 10;
+            const tilt = l2State.running ? Math.sin(l2State.angle) * 16 : 0;
+
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(spX + tilt, spY - 68);
+            ctx.lineTo(spX, spY);
+            ctx.stroke();
+
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 2;
+            ctx.fillRect(spX + tilt - 14, spY - 96, 28, 30);
+            ctx.strokeRect(spX + tilt - 14, spY - 96, 28, 30);
+
+            // Coolant / Dust spray particles when running
+            if (l2State.running) {
+                const isWet = cfg.coolant.includes('WET');
+                ctx.fillStyle = isWet ? '#38bdf8' : '#fde047';
+                for (let k = 0; k < 8; k++) {
+                    const pa = l2State.angle * 2 + k * 0.8;
+                    ctx.beginPath();
+                    ctx.arc(spX + Math.cos(pa) * 14, spY + Math.sin(pa) * 14, 2.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            // Right-side Telemetry Card
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(410, 40, 210, 300);
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(410, 40, 210, 300);
+
+            ctx.fillStyle = '#f59e0b';
+            ctx.font = 'bold 12px JetBrains Mono, monospace';
+            ctx.fillText('5-AXIS CNC TELEMETRY', 426, 68);
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = '11px JetBrains Mono, monospace';
+            ctx.fillText(`Blank: ${cfg.name}`, 426, 102);
+            ctx.fillText(`Mode:  ${cfg.coolant}`, 426, 128);
+            ctx.fillText(`RPM:   ${cfg.rpm}`, 426, 154);
+            ctx.fillText(`Feed:  ${cfg.feed} mm/min`, 426, 180);
+            ctx.fillText(`Units: ${count} nested`, 426, 206);
+            ctx.fillText(`Axis A: ${(tilt * 1.2).toFixed(1)}°`, 426, 232);
+            ctx.fillText(`Axis B: ${(-tilt * 0.9).toFixed(1)}°`, 426, 258);
+            ctx.fillStyle = '#34d399';
+            ctx.fillText(`Note:  ${cfg.shrink}`, 426, 294);
+        }
+
+        /* =========================================================================
+           4. LAB 3: DMLS / SLM ADDITIVE MANUFACTURING
+           ========================================================================= */
+        const l3State = {
+            mode: 'dmls',
+            layer: 0,
+            maxLayers: 12,
+            running: false,
+            timer: null,
+            laserX: 160,
+            recoaterX: 70,
+            phase: 'idle'
+        };
+
+        function setL3Mode(mode) {
+            l3State.mode = mode;
+            document.getElementById('l3-btn-dmls').className = mode === 'dmls'
+                ? 'p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-left cursor-pointer'
+                : 'p-3 rounded-xl border-2 border-slate-200 bg-white text-left cursor-pointer';
+            document.getElementById('l3-btn-slm').className = mode === 'slm'
+                ? 'p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-left cursor-pointer'
+                : 'p-3 rounded-xl border-2 border-slate-200 bg-white text-left cursor-pointer';
+
+            const descs = {
+                dmls: {
+                    it: '<strong>DMLS (Direct Metal Laser Sintering):</strong> Il laser sinterizza localmente le polveri metalliche (Cr-Co, Titanio) consolidando strati da 20–50 µm senza fusione totale del bagno.',
+                    en: '<strong>DMLS (Direct Metal Laser Sintering):</strong> The laser locally sinters metal powders (Cr-Co, Titanium) layer-by-layer (20–50 µm) without full melt-pool liquefaction.',
+                    es: '<strong>DMLS (Direct Metal Laser Sintering):</strong> El láser sinteriza localmente polvos metálicos (Cr-Co, Titanio) capa a capa (20–50 µm).'
+                },
+                slm: {
+                    it: '<strong>SLM (Selective Laser Melting):</strong> Fusione completa delle polveri metalliche in atmosfera inerte (Argon/Azoto) con densità finale fino al 99,9% e successiva distensione termica.',
+                    en: '<strong>SLM (Selective Laser Melting):</strong> Complete melting of metal powders in an inert atmosphere (Argon/Nitrogen) reaching up to 99.9% density, followed by stress-relief heat treatment.',
+                    es: '<strong>SLM (Selective Laser Melting):</strong> Fusión completa de polvos metálicos en atmósfera inerte (Argón/Nitrógeno) con densidad hasta 99,9%.'
+                }
+            };
+            document.getElementById('l3-mode-desc').innerHTML = descs[mode][currentLang];
+            drawLab3();
+        }
+
+        function startAMAnimation() {
+            if (l3State.running) return;
+            l3State.running = true;
+            if (l3State.layer >= l3State.maxLayers) l3State.layer = 0;
+            l3State.phase = 'recoat';
+            l3State.recoaterX = 80;
+            l3State.laserX = 200;
+
+            clearInterval(l3State.timer);
+            l3State.timer = setInterval(() => {
+                if (l3State.phase === 'recoat') {
+                    l3State.recoaterX += 22;
+                    if (l3State.recoaterX >= 540) {
+                        l3State.phase = 'laser';
+                        l3State.laserX = 210;
+                    }
+                } else if (l3State.phase === 'laser') {
+                    l3State.laserX += 18;
+                    if (l3State.laserX >= 430) {
+                        l3State.layer++;
+                        document.getElementById('l3-status-tag').textContent = `LAYER ${l3State.layer} / ${l3State.maxLayers}`;
+                        if (l3State.layer >= l3State.maxLayers) {
+                            l3State.phase = 'done';
+                            l3State.running = false;
+                            clearInterval(l3State.timer);
+                        } else {
+                            l3State.phase = 'recoat';
+                            l3State.recoaterX = 80;
+                        }
+                    }
+                }
+                drawLab3();
+            }, 50);
+        }
+
+        function resetAMAnimation() {
+            clearInterval(l3State.timer);
+            l3State.running = false;
+            l3State.layer = 0;
+            l3State.phase = 'idle';
+            l3State.recoaterX = 80;
+            document.getElementById('l3-status-tag').textContent = `LAYER 0 / ${l3State.maxLayers}`;
+            drawLab3();
+        }
+
+        function drawLab3() {
+            const canvas = document.getElementById('canvas-lab3');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width, h = canvas.height;
+            const pow = document.getElementById('l3-pow') ? document.getElementById('l3-pow').value : 200;
+            const lay = document.getElementById('l3-lay') ? document.getElementById('l3-lay').value : 30;
+            const gas = document.getElementById('l3-gas') ? document.getElementById('l3-gas').value : 'Argon';
+
+            ctx.fillStyle = '#070D19';
+            ctx.fillRect(0, 0, w, h);
+
+            // Inert Chamber Frame
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(30, 30, w - 60, h - 60);
+
+            // Gas HUD
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = 'bold 11px JetBrains Mono, monospace';
+            ctx.fillText(`MODE: ${l3State.mode.toUpperCase()} | POWER: ${pow}W | LAYER: ${lay}µm | GAS: ${gas}`, 46, 52);
+
+            // Laser Optical Scanner Head
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(w / 2 - 42, 62, 84, 24);
+            ctx.strokeStyle = '#818cf8';
+            ctx.strokeRect(w / 2 - 42, 62, 84, 24);
+            ctx.fillStyle = '#c7d2fe';
+            ctx.font = 'bold 10px JetBrains Mono, monospace';
+            ctx.fillText('FIBER LASER', w / 2 - 34, 78);
+
+            // Powder Bed & Build Plate
+            const bedTop = 210;
+            const bedH = 120;
+            ctx.fillStyle = '#334155';
+            ctx.fillRect(150, bedTop, 340, bedH);
+
+            // Build Plate piston
+            const plateY = bedTop + 18 + l3State.layer * 7;
+            ctx.fillStyle = '#64748b';
+            ctx.fillRect(160, Math.min(bedTop + bedH - 14, plateY), 320, 14);
+
+            // Sintered / Melted Bridge Layers
+            const layerH = 7;
+            for (let i = 0; i < l3State.layer; i++) {
+                const ly = Math.min(bedTop + bedH - 14, plateY) - (i + 1) * layerH;
+                ctx.fillStyle = l3State.mode === 'slm' ? '#e2e8f0' : '#94a3b8';
+                // Left abutment, pontic, right abutment
+                ctx.fillRect(210, ly, 48, layerH - 1);
+                ctx.fillRect(382, ly, 48, layerH - 1);
+                if (i >= 4) ctx.fillRect(258, ly, 124, layerH - 1);
+            }
+
+            // Recoater Blade
+            ctx.fillStyle = '#f59e0b';
+            ctx.fillRect(l3State.recoaterX - 6, bedTop - 26, 12, 26);
+
+            // Active Laser Beam
+            if (l3State.phase === 'laser') {
+                const targetY = Math.min(bedTop + bedH - 14, plateY) - (l3State.layer + 1) * layerH;
+                ctx.strokeStyle = l3State.mode === 'slm' ? '#f43f5e' : '#38bdf8';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(w / 2, 86);
+                ctx.lineTo(l3State.laserX, Math.max(bedTop - 4, targetY));
+                ctx.stroke();
+
+                // Melt pool glow
+                ctx.fillStyle = '#facc15';
+                ctx.beginPath();
+                ctx.arc(l3State.laserX, Math.max(bedTop - 4, targetY), 6, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '10px JetBrains Mono, monospace';
+            ctx.fillText('POWDER BED (Cr-Co / Ti)', 155, bedTop + bedH + 16);
+        }
+
+        /* =========================================================================
+           5. MODULE 2: 5 INTERACTIVE CAD/CAM TECHNICAL CROSSWORDS
+           ========================================================================= */
+        const crosswords5 = [
+            {
+                title: { it: '1. Flusso Digitale & File', en: '1. Digital Workflow & Files', es: '1. Flujo Digital y Archivos' },
+                words: [
+                    { id: 1, dir: 'A', r: 1, c: 2, word: 'MATCHING', clue: { it: 'Allineamento tra STL e DICOM ("Mecciaggio")', en: 'Alignment between STL and DICOM', es: 'Alineación entre STL y DICOM' } },
+                    { id: 2, dir: 'D', r: 1, c: 2, word: 'MESH', clue: { it: 'Maglia poligonale di triangoli 3D', en: 'Polygonal network of 3D triangles', es: 'Malla poligonal de triángulos 3D' } },
+                    { id: 3, dir: 'D', r: 1, c: 5, word: 'CAD', clue: { it: 'Progettazione assistita dal computer', en: 'Computer-Aided Design', es: 'Diseño asistido por ordenador' } },
+                    { id: 4, dir: 'A', r: 3, c: 5, word: 'DICOM', clue: { it: 'Formato file volumetrico per TAC / CBCT', en: 'Volumetric file format for CT / CBCT', es: 'Formato volumétrico para TAC / CBCT' } },
+                    { id: 5, dir: 'D', r: 3, c: 9, word: 'MODEL', clue: { it: 'Modello digitale dell\'arcata dentale', en: 'Digital dental arch model', es: 'Modelo digital de la arcada dental' } },
+                    { id: 6, dir: 'A', r: 6, c: 4, word: 'SCANNER', clue: { it: 'Dispositivo intraorale o extraorale per acquisizione', en: 'Intraoral or extraoral data acquisition device', es: 'Dispositivo intraoral o extraoral de captura' } },
+                    { id: 7, dir: 'D', r: 6, c: 4, word: 'STL', clue: { it: 'Standard Triangular Language: formato mesh universale', en: 'Standard Triangular Language: universal mesh format', es: 'Standard Triangular Language: formato universal' } },
+                    { id: 8, dir: 'A', r: 8, c: 3, word: 'PLY', clue: { it: 'Formato mesh 3D che conserva il colore realistico', en: '3D mesh format preserving realistic color', es: 'Formato 3D que conserva el color realista' } }
+                ]
+            },
+            {
+                title: { it: '2. Progettazione CAD 3Shape', en: '2. 3Shape CAD Design', es: '2. Diseño CAD 3Shape' },
+                words: [
+                    { id: 1, dir: 'A', r: 1, c: 2, word: 'BLOCKOUT', clue: { it: 'Scarico digitale dei sottosquadri sul moncone', en: 'Digital blocking out of preparation undercuts', es: 'Bloqueo digital de socavados en el muñón' } },
+                    { id: 2, dir: 'D', r: 1, c: 5, word: 'CROWN', clue: { it: 'Corona protesica progettata in 3Shape', en: 'Prosthetic crown designed in 3Shape', es: 'Corona protésica diseñada en 3Shape' } },
+                    { id: 3, dir: 'A', r: 5, c: 0, word: 'MARGIN', clue: { it: 'Linea di chiusura cervicale del restauro', en: 'Cervical finish line of the restoration', es: 'Línea de terminación cervical' } },
+                    { id: 4, dir: 'D', r: 1, c: 8, word: 'UNDERCUT', clue: { it: 'Sottosquadro che ostacola l\'inserzione', en: 'Retentive area blocking insertion path', es: 'Socavado que impide la inserción' } },
+                    { id: 5, dir: 'A', r: 6, c: 8, word: 'CEMENT', clue: { it: 'Materiale fissante per cui si lascia lo spazio gap', en: 'Luting agent accommodated by the internal gap', es: 'Material fijador para el cual se deja espacio' } },
+                    { id: 6, dir: 'D', r: 5, c: 3, word: 'GAP', clue: { it: 'Spazio micrometrico interno (es. 60 µm)', en: 'Micrometric internal space (e.g. 60 µm)', es: 'Espacio micrométrico interno (ej. 60 µm)' } },
+                    { id: 7, dir: 'A', r: 8, c: 6, word: 'FIT', clue: { it: 'Precisione di calzata della protesi sul moncone', en: 'Seating precision of the prosthesis on the die', es: 'Ajuste preciso de la prótesis en el muñón' } },
+                    { id: 8, dir: 'D', r: 2, c: 11, word: 'OFFSET', clue: { it: 'Scostamento interno impostato nel software CAD', en: 'Internal clearance set in CAD software', es: 'Separación interna ajustada en CAD' } }
+                ]
+            },
+            {
+                title: { it: '3. CAM Sottrazione & CNC', en: '3. Subtractive CAM & CNC', es: '3. CAM Sustractivo y CNC' },
+                words: [
+                    { id: 1, dir: 'A', r: 1, c: 2, word: 'NESTING', clue: { it: 'Posizionamento dei restauri nel disco ("Nestaggio")', en: 'Positioning restorations in a blank', es: 'Colocación de piezas en el disco' } },
+                    { id: 2, dir: 'D', r: 0, c: 2, word: 'CNC', clue: { it: 'Controllo Numerico Computerizzato del fresatore', en: 'Computer Numerical Control of the mill', es: 'Control Numérico Computarizado' } },
+                    { id: 3, dir: 'D', r: 1, c: 5, word: 'TOOLPATH', clue: { it: 'Percorso utensile calcolato dal CAM', en: 'Bur trajectory calculated by CAM software', es: 'Trayectoria de fresa calculada por CAM' } },
+                    { id: 4, dir: 'D', r: 1, c: 8, word: 'GRAPHENE', clue: { it: 'Materiale innovativo fresabile a secco (PMMA + grafene)', en: 'Innovative dry-millable graphene-reinforced material', es: 'Material innovador fresable en seco' } },
+                    { id: 5, dir: 'A', r: 4, c: 2, word: 'MILL', clue: { it: 'Fresatore a 5 assi per produzione sottrattiva', en: '5-axis subtractive milling unit', es: 'Fresadora sustractiva de 5 ejes' } },
+                    { id: 6, dir: 'A', r: 4, c: 8, word: 'PMMA', clue: { it: 'Resina acrilica fresabile per provvisori', en: 'Millable acrylic resin for provisionals', es: 'Resina acrílica fresable para provisionales' } },
+                    { id: 7, dir: 'A', r: 8, c: 5, word: 'HYPERDENT', clue: { it: 'Celebre software CAM dentale per nesting e G-code', en: 'Leading dental CAM software for nesting & G-code', es: 'Reconocido software CAM dental' } },
+                    { id: 8, dir: 'D', r: 8, c: 10, word: 'DRY', clue: { it: 'Fresatura a secco (tipica di Zirconia e PMMA)', en: 'Dry milling strategy (Zirconia and PMMA)', es: 'Fresado en seco (Circonio y PMMA)' } }
+                ]
+            },
+            {
+                title: { it: '4. CAM Addizione (DMLS/SLM)', en: '4. Additive CAM (DMLS/SLM)', es: '4. CAM Aditivo (DMLS/SLM)' },
+                words: [
+                    { id: 1, dir: 'A', r: 1, c: 2, word: 'SINTERING', clue: { it: 'Consolidamento laser di polveri (DMLS)', en: 'Laser consolidation of powders (DMLS)', es: 'Consolidación láser de polvos (DMLS)' } },
+                    { id: 2, dir: 'D', r: 1, c: 2, word: 'SLM', clue: { it: 'Selective Laser Melting (densità ~99,9%)', en: 'Selective Laser Melting (~99.9% density)', es: 'Selective Laser Melting (~99,9% densidad)' } },
+                    { id: 3, dir: 'D', r: 1, c: 7, word: 'RECOATER', clue: { it: 'Lama che stende uno strato uniforme di polvere', en: 'Blade spreading a uniform powder layer', es: 'Cuchilla que extiende la capa de polvo' } },
+                    { id: 4, dir: 'A', r: 3, c: 2, word: 'MELT', clue: { it: 'Fusione completa del metallo nel processo SLM', en: 'Complete metal melting in SLM process', es: 'Fusión completa del metal en SLM' } },
+                    { id: 5, dir: 'A', r: 5, c: 7, word: 'ARGON', clue: { it: 'Gas inerte usato nella camera laser per il Titanio', en: 'Inert gas used in laser chamber for Titanium', es: 'Gas inerte usado para imprimir Titanio' } },
+                    { id: 6, dir: 'A', r: 8, c: 2, word: 'POWDER', clue: { it: 'Letto di polvere metallica (Cr-Co o Titanio)', en: 'Metal powder bed (Cr-Co or Titanium)', es: 'Lecho de polvo metálico (Cr-Co o Titanio)' } },
+                    { id: 7, dir: 'D', r: 6, c: 2, word: 'DLP', clue: { it: 'Stampa 3D a resina con proiettore digitale', en: 'Digital Light Processing resin 3D printing', es: 'Impresión 3D de resina con proyector digital' } },
+                    { id: 8, dir: 'D', r: 8, c: 5, word: 'DMLS', clue: { it: 'Direct Metal Laser Sintering', en: 'Direct Metal Laser Sintering', es: 'Direct Metal Laser Sintering' } }
+                ]
+            },
+            {
+                title: { it: '5. Finalizzazione & 4.0', en: '5. Finalization & 4.0', es: '5. Finalización y 4.0' },
+                words: [
+                    { id: 1, dir: 'A', r: 1, c: 2, word: 'ZIRCONIA', clue: { it: 'Ceramica ad alta resistenza con contrazione ~20%', en: 'High-strength ceramic with ~20% sintering shrinkage', es: 'Cerámica de alta resistencia con contracción ~20%' } },
+                    { id: 2, dir: 'D', r: 1, c: 5, word: 'CERAMICA', clue: { it: 'Materiale usato nella microstratificazione estetica', en: 'Material used for aesthetic micro-layering (IT)', es: 'Material usado en la microestratificación (IT)' } },
+                    { id: 3, dir: 'A', r: 3, c: 3, word: 'FORNO', clue: { it: 'Apparecchiatura per sinterizzazione a 1450–1550°C', en: 'Furnace for 1450–1550°C sintering (IT)', es: 'Horno de sinterización a 1450–1550°C (IT)' } },
+                    { id: 4, dir: 'D', r: 1, c: 9, word: 'ARTIGIANO', clue: { it: 'Il dilemma dell\'Odontotecnico 4.0: "... o Imprenditore?"', en: 'Dental Tech 4.0 dilemma: "Artisan or Entrepreneur?" (IT)', es: 'Dilema 4.0: "¿Artesano o Empresario?" (IT)' } },
+                    { id: 5, dir: 'A', r: 8, c: 0, word: 'DIGITALE', clue: { it: 'Il flusso di lavoro moderno in 4 fasi', en: 'Modern 4-phase dental workflow (IT)', es: 'El flujo de trabajo moderno en 4 fases (IT)' } },
+                    { id: 6, dir: 'D', r: 2, c: 1, word: 'PROTESI', clue: { it: 'Dispositivo medico su misura finalizzato in Fase 4', en: 'Custom medical dental prosthesis (IT)', es: 'Prótesis dental a medida (IT)' } },
+                    { id: 7, dir: 'A', r: 7, c: 8, word: 'DATA', clue: { it: 'Big ____: pilastro informativo dell\'Industria 4.0', en: 'Big ____: information pillar of Industry 4.0', es: 'Big ____: pilar informativo de la Industria 4.0' } },
+                    { id: 8, dir: 'A', r: 9, c: 8, word: 'ROBOT', clue: { it: 'Automazione introdotta dalla 3ª e 4ª Rivoluzione', en: 'Automation introduced in 3rd and 4th Revolutions', es: 'Automatización de la 3ª y 4ª Revolución' } }
+                ]
+            }
+        ];
+
+        let currentCW = 0;
+        let cwSolutionMap = {};
+
+        function selectCrossword(idx) {
+            currentCW = idx;
+            buildCrossword();
+        }
+
+        function renderCrosswordSelector() {
+            const bar = document.getElementById('cw-selector-bar');
+            if (!bar) return;
+            bar.innerHTML = crosswords5.map((cw, idx) => `
+                <button onclick="selectCrossword(${idx})" class="px-3 py-2 rounded-xl text-xs font-extrabold border-2 transition cursor-pointer text-left truncate ${idx === currentCW ? 'border-cyan-600 bg-cyan-50 text-cyan-950 shadow-sm' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'}">
+                    ${cw.title[currentLang]}
+                </button>
+            `).join('');
+            const titleEl = document.getElementById('cw-active-title');
+            if (titleEl) titleEl.textContent = crosswords5[currentCW].title[currentLang];
+        }
+
+        function renderCrosswordClues() {
+            const cw = crosswords5[currentCW];
+            const acrossEl = document.getElementById('cw-clues-across');
+            const downEl = document.getElementById('cw-clues-down');
+            if (!acrossEl || !downEl) return;
+
+            acrossEl.innerHTML = cw.words.filter(w => w.dir === 'A').map(w => `
+                <li><span class="font-extrabold text-cyan-700">${w.id}.</span> ${w.clue[currentLang]} <span class="mono text-[10px] text-slate-400">(${w.word.length})</span></li>
+            `).join('');
+            downEl.innerHTML = cw.words.filter(w => w.dir === 'D').map(w => `
+                <li><span class="font-extrabold text-amber-700">${w.id}.</span> ${w.clue[currentLang]} <span class="mono text-[10px] text-slate-400">(${w.word.length})</span></li>
+            `).join('');
+        }
+
+        function buildCrossword() {
+            const cw = crosswords5[currentCW];
+            cwSolutionMap = {};
+            const numMap = {};
+            let maxRow = 9;
+
+            cw.words.forEach(w => {
+                for (let i = 0; i < w.word.length; i++) {
+                    const r = w.dir === 'A' ? w.r : w.r + i;
+                    const c = w.dir === 'A' ? w.c + i : w.c;
+                    if (r > maxRow) maxRow = r;
+                    const key = `${r}_${c}`;
+                    cwSolutionMap[key] = w.word[i];
+                    if (i === 0 && !numMap[key]) numMap[key] = w.id;
+                }
+            });
+
+            const rows = maxRow + 1;
+            const cols = 14;
+            const grid = document.getElementById('cw-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    const key = `${r}_${c}`;
+                    const cell = document.createElement('div');
+                    cell.className = 'cw-cell';
+                    if (cwSolutionMap[key]) {
+                        cell.innerHTML = `
+                            ${numMap[key] ? `<span class="cw-num">${numMap[key]}</span>` : ''}
+                            <input type="text" maxlength="1" id="cw_${key}" data-key="${key}" class="cw-input" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z]/g,'')">
+                        `;
+                    } else {
+                        cell.className += ' bg-slate-800/15';
+                    }
+                    grid.appendChild(cell);
+                }
+            }
+
+            const banner = document.getElementById('cw-score-banner');
+            if (banner) banner.classList.add('hidden');
+            renderCrosswordSelector();
+            renderCrosswordClues();
+        }
+
+        function checkCrossword() {
+            let total = 0, correct = 0;
+            Object.keys(cwSolutionMap).forEach(key => {
+                total++;
+                const inp = document.getElementById('cw_' + key);
+                if (!inp) return;
+                if (inp.value.toUpperCase() === cwSolutionMap[key]) {
+                    correct++;
+                    inp.style.borderColor = '#10b981';
+                    inp.style.backgroundColor = '#ecfdf5';
+                } else {
+                    inp.style.borderColor = '#f43f5e';
+                    inp.style.backgroundColor = '#fff1f2';
+                }
+            });
+            const banner = document.getElementById('cw-score-banner');
+            banner.classList.remove('hidden');
+            if (correct === total) {
+                banner.className = 'mb-4 p-3 rounded-xl text-xs font-extrabold text-center bg-emerald-100 text-emerald-900 border border-emerald-300';
+                banner.textContent = `🏆 100% (${correct}/${total}) — Perfetto!`;
+            } else {
+                banner.className = 'mb-4 p-3 rounded-xl text-xs font-extrabold text-center bg-amber-100 text-amber-900 border border-amber-300';
+                banner.textContent = `Score: ${correct} / ${total} (${Math.round((correct / total) * 100)}%)`;
+            }
+        }
+
+        function hintCrossword() {
+            const keys = Object.keys(cwSolutionMap).filter(k => {
+                const inp = document.getElementById('cw_' + k);
+                return inp && inp.value.toUpperCase() !== cwSolutionMap[k];
+            });
+            if (keys.length === 0) return;
+            const pick = keys[Math.floor(Math.random() * keys.length)];
+            const inp = document.getElementById('cw_' + pick);
+            inp.value = cwSolutionMap[pick];
+            inp.style.borderColor = '#f59e0b';
+            inp.style.backgroundColor = '#fef3c7';
+        }
+
+        function solveCrossword() {
+            Object.keys(cwSolutionMap).forEach(key => {
+                const inp = document.getElementById('cw_' + key);
+                if (inp) {
+                    inp.value = cwSolutionMap[key];
+                    inp.style.borderColor = '#0284c7';
+                    inp.style.backgroundColor = '#e0f2fe';
+                }
+            });
+        }
+
+        function resetCrossword() {
+            buildCrossword();
+        }
+
+        /* =========================================================================
+           6. MODULE 3: CAD/CAM MONOPOLY 4.0 (TILES & QUIZZES DATA)
+           ========================================================================= */
+        const monoTiles = [
+            { id: 0,  r: 1, c: 1, type: 'start',  color: 'bg-emerald-600', price: 0,   rent: 0,   name: { it: 'VIA (+200€)', en: 'GO (+200€)', es: 'SALIDA (+200€)' } },
+            { id: 1,  r: 1, c: 2, type: 'prop',   color: 'bg-cyan-600',    price: 160, rent: 45,  name: { it: 'Scanner Intraorale', en: 'Intraoral Scanner', es: 'Escáner Intraoral' } },
+            { id: 2,  r: 1, c: 3, type: 'prop',   color: 'bg-cyan-600',    price: 180, rent: 55,  name: { it: 'Scanner Extraorale', en: 'Extraoral Scanner', es: 'Escáner Extraoral' } },
+            { id: 3,  r: 1, c: 4, type: 'chance', color: 'bg-rose-600',    price: 0,   rent: 0,   name: { it: 'Imprevisto Lab', en: 'Lab Chance', es: 'Imprevisto Lab' } },
+            { id: 4,  r: 1, c: 5, type: 'prop',   color: 'bg-sky-600',     price: 220, rent: 70,  name: { it: '3Shape CAD', en: '3Shape CAD', es: '3Shape CAD' } },
+            { id: 5,  r: 1, c: 6, type: 'jail',   color: 'bg-slate-700',   price: 0,   rent: 0,   name: { it: 'Assistenza Tecnica', en: 'Tech Support', es: 'Asistencia Técnica' } },
+            { id: 6,  r: 2, c: 6, type: 'prop',   color: 'bg-sky-600',     price: 220, rent: 70,  name: { it: 'exocad DentalCAD', en: 'exocad DentalCAD', es: 'exocad DentalCAD' } },
+            { id: 7,  r: 3, c: 6, type: 'prop',   color: 'bg-amber-600',   price: 260, rent: 85,  name: { it: 'hyperDENT CAM', en: 'hyperDENT CAM', es: 'hyperDENT CAM' } },
+            { id: 8,  r: 4, c: 6, type: 'order',  color: 'bg-emerald-700', price: 0,   rent: 0,   name: { it: 'Ordine Clinico', en: 'Clinical Order', es: 'Pedido Clínico' } },
+            { id: 9,  r: 5, c: 6, type: 'prop',   color: 'bg-amber-600',   price: 240, rent: 80,  name: { it: 'MillBox / SUM3D', en: 'MillBox / SUM3D', es: 'MillBox / SUM3D' } },
+            { id: 10, r: 6, c: 6, type: 'prop',   color: 'bg-orange-600',  price: 300, rent: 100, name: { it: 'CNC 5 Assi Dry', en: '5-Axis Dry Mill', es: 'CNC 5 Ejes Seco' } },
+            { id: 11, r: 6, c: 5, type: 'prop',   color: 'bg-orange-600',  price: 340, rent: 115, name: { it: 'CNC 5 Assi Wet', en: '5-Axis Wet Mill', es: 'CNC 5 Ejes Húmedo' } },
+            { id: 12, r: 6, c: 4, type: 'chance', color: 'bg-rose-600',    price: 0,   rent: 0,   name: { it: 'Imprevisto Lab', en: 'Lab Chance', es: 'Imprevisto Lab' } },
+            { id: 13, r: 6, c: 3, type: 'prop',   color: 'bg-indigo-600',  price: 260, rent: 85,  name: { it: 'Stampante SLA/DLP', en: 'SLA/DLP 3D Printer', es: 'Impresora SLA/DLP' } },
+            { id: 14, r: 6, c: 2, type: 'prop',   color: 'bg-indigo-700',  price: 360, rent: 125, name: { it: 'Sistema DMLS', en: 'DMLS System', es: 'Sistema DMLS' } },
+            { id: 15, r: 6, c: 1, type: 'jail',   color: 'bg-slate-700',   price: 0,   rent: 0,   name: { it: 'Assistenza Tecnica', en: 'Tech Support', es: 'Asistencia Técnica' } },
+            { id: 16, r: 5, c: 1, type: 'prop',   color: 'bg-violet-700',  price: 400, rent: 140, name: { it: 'Sistema SLM Ti', en: 'SLM Titanium', es: 'Sistema SLM Ti' } },
+            { id: 17, r: 4, c: 1, type: 'order',  color: 'bg-emerald-700', price: 0,   rent: 0,   name: { it: 'Ordine Clinico', en: 'Clinical Order', es: 'Pedido Clínico' } },
+            { id: 18, r: 3, c: 1, type: 'prop',   color: 'bg-teal-600',    price: 280, rent: 95,  name: { it: 'Forno Sinterizz.', en: 'Sintering Furnace', es: 'Horno Sinteriz.' } },
+            { id: 19, r: 2, c: 1, type: 'prop',   color: 'bg-teal-700',    price: 320, rent: 110, name: { it: 'Microstratific. 4.0', en: 'Micro-Layering 4.0', es: 'Microestratif. 4.0' } }
+        ];
+
+        const monoQuizzes = [
+            {
+                q: { it: 'Quale formato file descrive una mesh 3D pura composta da triangoli (senza colore)?', en: 'Which file format describes a pure 3D triangular mesh without color?', es: '¿Qué formato describe una malla 3D pura de triángulos sin color?' },
+                opts: ['STL (Standard Triangular Language)', 'DICOM', 'PDF', 'MP3'],
+                ans: 0,
+                explain: { it: 'STL è lo standard aperto universale che descrive le superfici 3D tramite triangoli e vertici.', en: 'STL is the universal open standard describing 3D surfaces via triangles and vertices.', es: 'STL es el estándar abierto universal de superficies 3D con triángulos.' }
+            },
+            {
+                q: { it: 'Cosa significa "Matching" ("Mecciaggio") nel flusso digitale 3Shape?', en: 'What does "Matching" mean in the 3Shape digital workflow?', es: '¿Qué significa "Matching" en el flujo digital 3Shape?' },
+                opts: ['Sinterizzare la Zirconia a 1500°C', 'Allineare la scansione STL con il file DICOM o antagonista', 'Tagliare i perni di sostegno (sprues)', 'Lucidare la corona in PMMA'],
+                ans: 1,
+                explain: { it: 'Il Matching sovrappone e allinea con precisione mesh STL e volumi DICOM/CBCT.', en: 'Matching accurately aligns STL surface meshes with DICOM/CBCT volumes.', es: 'El Matching alinea con precisión mallas STL y volúmenes DICOM/CBCT.' }
+            },
+            {
+                q: { it: 'Di quanto si contrae circa la Zirconia presinterizzata durante la cottura in forno?', en: 'Approximately how much does presintered Zirconia shrink during furnace sintering?', es: '¿Cuánto se contrae aproximadamente el Circonio presinterizado al sinterizar?' },
+                opts: ['0% (nessuna contrazione)', '~2% (come i metalli)', '~20% (compensata automaticamente dal CAM)', '~60%'],
+                ans: 2,
+                explain: { it: 'La Zirconia subisce una contrazione volumetrica di circa il 20%, maggiorata dal software CAM prima della fresatura.', en: 'Zirconia shrinks by ~20% during sintering; CAM software automatically enlarges the design before milling.', es: 'El Circonio se contrae un ~20%, compensado automáticamente por el CAM.' }
+            },
+            {
+                q: { it: 'Quale strategia di fresatura CNC si usa tipicamente per Titanio e Disilicato di Litio?', en: 'Which CNC milling strategy is typically used for Titanium and Lithium Disilicate?', es: '¿Qué estrategia de fresado CNC se usa para Titanio y Disilicato de Litio?' },
+                opts: ['Wet Milling (a umido con refrigerante)', 'Dry Milling (a secco senza aria)', 'Stampa FDM a filamento', 'Fusione a cera persa'],
+                ans: 0,
+                explain: { it: 'Titanio, Cr-Co e vetroceramiche richiedono refrigerazione a umido (Wet Milling) per dissipare il calore.', en: 'Titanium, Cr-Co, and glass-ceramics require wet milling coolant to dissipate heat.', es: 'Titanio, Cr-Co y disilicato requieren fresado húmedo para disipar calor.' }
+            },
+            {
+                q: { it: 'Cosa indica il termine "Nesting" ("Nestaggio") in hyperDENT o MillBox?', en: 'What does "Nesting" refer to in hyperDENT or MillBox?', es: '¿Qué significa "Nesting" en hyperDENT o MillBox?' },
+                opts: ['Posizionare i restauri nel disco (puck) per ottimizzare gli scarti', 'Disegnare la linea di chiusura cervicale', 'Scansionare un impianto con scanbody', 'Applicare la glasura in forno'],
+                ans: 0,
+                explain: { it: 'Il Nesting ottimizza la disposizione dei restauri e degli sprues nel disco semilavorato.', en: 'Nesting optimizes restoration and sprue placement inside the milling blank.', es: 'El Nesting optimiza la colocación de restauraciones y conectores en el disco.' }
+            },
+            {
+                q: { it: 'Qual è la differenza chiave della tecnologia SLM rispetto a DMLS?', en: 'What is the key feature of SLM compared to DMLS?', es: '¿Cuál es la característica clave de SLM frente a DMLS?' },
+                opts: ['SLM usa solo cera', 'SLM fonde completamente le polveri raggiungendo densità ~99,9%', 'SLM non utilizza alcun laser', 'SLM lavora senza atmosfera inerte'],
+                ans: 1,
+                explain: { it: 'SLM (Selective Laser Melting) fonde totalmente le polveri metalliche in gas inerte (Argon/Azoto) fino al 99,9% di densità.', en: 'SLM fully melts metal powders in inert gas (Argon/Nitrogen) reaching up to 99.9% density.', es: 'SLM funde totalmente los polvos metálicos en gas inerte alcanzando 99,9% de densidad.' }
+            },
+            {
+                q: { it: 'A cosa serve lo "Scanbody" nel flusso implantoprotesico digitale?', en: 'What is the purpose of a "Scanbody" in digital implant prosthodontics?', es: '¿Para qué sirve el "Scanbody" en implantoprótesis digital?' },
+                opts: ['Rilevare la posizione 3D esatta dell\'impianto durante la scansione', 'Fresare i sottosquadri del moncone', 'Stendere la polvere metallica nella stampante AM', 'Cementare la corona in Zirconia'],
+                ans: 0,
+                explain: { it: 'Lo Scanbody sostituisce il transfer tradizionale trasmettendo al CAD l\'esatta geometria dell\'impianto.', en: 'The scanbody replaces conventional impression copings to capture exact implant 3D coordinates.', es: 'El scanbody sustituye al transfer tradicional para capturar la posición 3D exacta del implante.' }
+            },
+            {
+                q: { it: 'Quale parametro CAD previene che i sottosquadri impediscano l\'inserzione della corona?', en: 'Which CAD parameter prevents undercuts from blocking crown insertion?', es: '¿Qué parámetro CAD evita que los socavados impidan la inserción de la corona?' },
+                opts: ['Undercut Blockout (scarico sottosquadri)', 'G-Code ISO', 'Recoater', 'Shrinkage'],
+                ans: 0,
+                explain: { it: 'Il Blockout virtuale scarica automaticamente le zone retentive lungo l\'asse di inserzione.', en: 'Virtual blockout automatically relieves retentive undercuts along the insertion axis.', es: 'El Blockout virtual alivia automáticamente los socavados según el eje de inserción.' }
+            }
+        ];
+
+        let monoPendingQuiz = null;
+
+        let mono = {
+            players: [
+                { name: 'Lab Alpha', pos: 0, cash: 1500, jail: false },
+                { name: 'Lab Beta', pos: 0, cash: 1500, jail: false }
+            ],
+            turn: 0,
+            owners: {},
+            upgrades: {},
+            logs: [],
+            gameOver: false
+        };
+
+        function resetMonopoly() {
+            const isCPU = document.getElementById('mono-mode').value === 'cpu';
+            mono = {
+                players: [
+                    { name: 'Lab Alpha', pos: 0, cash: 1500, jail: false },
+                    { name: isCPU ? 'CPU 4.0' : 'Lab Beta', pos: 0, cash: 1500, jail: false }
+                ],
+                turn: 0,
+                owners: {},
+                upgrades: {},
+                logs: ['🚀 CAD/CAM Monopoly 4.0 started! Each lab begins with 1500 €.'],
+                gameOver: false
+            };
+            monoPendingQuiz = null;
+            const bar = document.getElementById('mono-action-bar');
+            if (bar) bar.innerHTML = '';
+            const diceEl = document.getElementById('mono-dice');
+            if (diceEl) diceEl.textContent = '🎲';
+            renderMonopolyBoard();
+        }
+
+        function addMonoLog(msg) {
+            mono.logs.unshift(msg);
+            if (mono.logs.length > 25) mono.logs.pop();
+            const logEl = document.getElementById('mono-log');
+            if (logEl) {
+                logEl.innerHTML = mono.logs.map(l => `<div>${l}</div>`).join('');
+            }
+        }
+
+        function renderMonopolyBoard() {
+            const board = document.getElementById('monopoly-board');
+            if (!board) return;
+            // Remove previously rendered tiles while keeping .monopoly-center intact
+            board.querySelectorAll('.mono-tile').forEach(el => el.remove());
+
+            monoTiles.forEach(t => {
+                const owner = mono.owners[t.id];
+                const upg = mono.upgrades[t.id];
+                const p0Here = mono.players[0].pos === t.id;
+                const p1Here = mono.players[1].pos === t.id;
+
+                let ownerRing = 'border-slate-300';
+                let ownerBadge = '';
+                if (owner === 0) {
+                    ownerRing = 'border-cyan-500 ring-2 ring-cyan-400/50';
+                    ownerBadge = `<span class="text-[9px] font-black px-1 rounded bg-cyan-600 text-white">🔵${upg ? '★' : ''}</span>`;
+                } else if (owner === 1) {
+                    ownerRing = 'border-amber-500 ring-2 ring-amber-400/50';
+                    ownerBadge = `<span class="text-[9px] font-black px-1 rounded bg-amber-500 text-slate-950">🟠${upg ? '★' : ''}</span>`;
+                }
+
+                const div = document.createElement('div');
+                div.className = `mono-tile rounded-xl border-2 ${ownerRing} bg-white overflow-hidden flex flex-col justify-between shadow-sm text-[10px]`;
+                div.style.gridRow = t.r;
+                div.style.gridColumn = t.c;
+                div.innerHTML = `
+                    <div class="${t.color} text-white px-1.5 py-1 font-extrabold flex items-center justify-between gap-1">
+                        <span class="truncate">${t.name[currentLang]}</span>
+                        ${ownerBadge}
+                    </div>
+                    <div class="p-1.5 flex flex-col justify-between flex-1">
+                        <div class="text-slate-600 font-bold mono text-[10px]">
+                            ${t.type === 'prop' ? `${t.price}€ • Rent ${upg ? t.rent * 2 : t.rent}€` : '&nbsp;'}
+                        </div>
+                        <div class="flex items-center gap-1 mt-1 min-h-[16px]">
+                            ${p0Here ? '<span class="w-4 h-4 rounded-full bg-cyan-500 border-2 border-white shadow inline-block" title="Lab Alpha"></span>' : ''}
+                            ${p1Here ? '<span class="w-4 h-4 rounded-full bg-amber-500 border-2 border-white shadow inline-block" title="Lab Beta"></span>' : ''}
+                        </div>
+                    </div>
+                `;
+                board.appendChild(div);
+            });
+
+            // Update Center Hub HUD
+            document.getElementById('mono-cash-0').textContent = mono.players[0].cash + ' €';
+            document.getElementById('mono-cash-1').textContent = mono.players[1].cash + ' €';
+            document.getElementById('mono-jail-0').classList.toggle('hidden', !mono.players[0].jail);
+            document.getElementById('mono-jail-1').classList.toggle('hidden', !mono.players[1].jail);
+
+            document.getElementById('mono-card-0').className = mono.turn === 0
+                ? 'p-3 rounded-xl bg-cyan-950/70 border-2 border-cyan-500'
+                : 'p-3 rounded-xl bg-slate-900 border-2 border-slate-700';
+            document.getElementById('mono-card-1').className = mono.turn === 1
+                ? 'p-3 rounded-xl bg-amber-950/60 border-2 border-amber-400'
+                : 'p-3 rounded-xl bg-slate-900 border-2 border-slate-700';
+
+            const turnLbl = document.getElementById('mono-turn-label');
+            if (turnLbl) {
+                turnLbl.textContent = mono.players[mono.turn].name;
+                turnLbl.className = mono.turn === 0 ? 'text-cyan-400 font-extrabold' : 'text-amber-400 font-extrabold';
+            }
+
+            const logEl = document.getElementById('mono-log');
+            if (logEl) {
+                logEl.innerHTML = mono.logs.map(l => `<div>${l}</div>`).join('');
+            }
+        }
+
+        function rollMonopolyDice() {
+            if (mono.gameOver) return;
+            const p = mono.players[mono.turn];
+            const isCPU = document.getElementById('mono-mode').value === 'cpu' && mono.turn === 1;
+
+            if (p.jail) {
+                if (isCPU) {
+                    p.jail = false;
+                    addMonoLog(`🔧 ${p.name} finished Tech Support and skips 1 turn.`);
+                    nextMonoTurn();
+                } else {
+                    openMonoQuiz('jail');
+                }
+                return;
+            }
+
+            const diceEl = document.getElementById('mono-dice');
+            diceEl.classList.add('dice-anim');
+            const roll = Math.floor(Math.random() * 6) + 1;
+            setTimeout(() => {
+                diceEl.classList.remove('dice-anim');
+                diceEl.textContent = roll;
+
+                const oldPos = p.pos;
+                p.pos = (p.pos + roll) % 20;
+                if (p.pos < oldPos) {
+                    p.cash += 200;
+                    addMonoLog(`💰 ${p.name} passed VIA (+200 €)`);
+                }
+                const tile = monoTiles[p.pos];
+                addMonoLog(`🎲 ${p.name} rolled ${roll} → ${tile.name[currentLang]}`);
+                handleMonoTile(tile, p);
+                renderMonopolyBoard();
+            }, 450);
+        }
+
+        function handleMonoTile(tile, p) {
+            const bar = document.getElementById('mono-action-bar');
+            bar.innerHTML = '';
+            const isCPU = document.getElementById('mono-mode').value === 'cpu' && mono.turn === 1;
+
+            if (tile.type === 'prop') {
+                const owner = mono.owners[tile.id];
+                if (owner === undefined) {
+                    if (isCPU) {
+                        if (p.cash >= tile.price) {
+                            p.cash -= tile.price;
+                            mono.owners[tile.id] = mono.turn;
+                            addMonoLog(`🏭 ${p.name} bought ${tile.name[currentLang]} (-${tile.price}€)`);
+                        }
+                        nextMonoTurn();
+                    } else {
+                        bar.innerHTML = `
+                            <button onclick="buyMonoProp(${tile.id}, 1)" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">Buy (${tile.price}€)</button>
+                            <button onclick="openMonoQuiz('discount', ${tile.id})" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer">Quiz -30%</button>
+                            <button onclick="nextMonoTurn()" class="px-3 py-1.5 rounded-lg bg-slate-700 text-white text-xs font-bold cursor-pointer">Skip</button>
+                        `;
+                    }
+                } else if (owner === mono.turn) {
+                    if (!mono.upgrades[tile.id] && p.cash >= 100 && !isCPU) {
+                        bar.innerHTML = `
+                            <button onclick="upgradeMonoProp(${tile.id})" class="px-3 py-1.5 rounded-lg bg-cyan-500 text-slate-950 text-xs font-extrabold cursor-pointer">Upgrade 4.0 (-100€ / 2x Rent)</button>
+                            <button onclick="nextMonoTurn()" class="px-3 py-1.5 rounded-lg bg-slate-700 text-white text-xs font-bold cursor-pointer">End Turn</button>
+                        `;
+                    } else {
+                        nextMonoTurn();
+                    }
+                } else {
+                    const rent = mono.upgrades[tile.id] ? tile.rent * 2 : tile.rent;
+                    p.cash -= rent;
+                    mono.players[owner].cash += rent;
+                    addMonoLog(`💸 ${p.name} paid ${rent}€ royalty to ${mono.players[owner].name}`);
+                    checkMonoBankrupt();
+                    if (!mono.gameOver) nextMonoTurn();
+                }
+            } else if (tile.type === 'chance') {
+                const loss = 100;
+                p.cash -= loss;
+                addMonoLog(`⚠️ Nesting Error / Broken Bur! ${p.name} pays -${loss}€`);
+                checkMonoBankrupt();
+                if (!mono.gameOver) nextMonoTurn();
+            } else if (tile.type === 'order') {
+                const gain = 200;
+                p.cash += gain;
+                addMonoLog(`🦷 Urgent SLM Toronto Bridge! ${p.name} earns +${gain}€`);
+                nextMonoTurn();
+            } else if (tile.type === 'jail') {
+                p.jail = true;
+                addMonoLog(`🔧 ${p.name} stopped at Tech Support (1 turn or Quiz).`);
+                nextMonoTurn();
+            } else {
+                nextMonoTurn();
+            }
+        }
+
+        function buyMonoProp(tileId, factor) {
+            const p = mono.players[mono.turn];
+            const tile = monoTiles[tileId];
+            const cost = Math.round(tile.price * factor);
+            if (p.cash >= cost) {
+                p.cash -= cost;
+                mono.owners[tileId] = mono.turn;
+                addMonoLog(`🏭 ${p.name} bought ${tile.name[currentLang]} (-${cost}€)`);
+            }
+            document.getElementById('mono-action-bar').innerHTML = '';
+            nextMonoTurn();
+        }
+
+        function upgradeMonoProp(tileId) {
+            const p = mono.players[mono.turn];
+            if (p.cash >= 100) {
+                p.cash -= 100;
+                mono.upgrades[tileId] = true;
+                addMonoLog(`⚡ ${p.name} upgraded ${monoTiles[tileId].name[currentLang]} to 4.0★!`);
+            }
+            document.getElementById('mono-action-bar').innerHTML = '';
+            nextMonoTurn();
+        }
+
+        function openMonoQuiz(reason, tileId = null) {
+            const q = monoQuizzes[Math.floor(Math.random() * monoQuizzes.length)];
+            monoPendingQuiz = { q, reason, tileId, answered: false, correct: false };
+            document.getElementById('mq-question').textContent = q.q[currentLang];
+            document.getElementById('mq-feedback').classList.add('hidden');
+            document.getElementById('mq-continue-btn').classList.add('hidden');
+            document.getElementById('mq-options').innerHTML = q.opts.map((o, idx) => `
+                <button id="mq-opt-${idx}" onclick="answerMonoQuiz(${idx})" class="w-full text-left p-3.5 rounded-xl border-2 border-slate-200 hover:border-cyan-600 text-xs font-bold transition cursor-pointer">${o}</button>
+            `).join('');
+            const m = document.getElementById('mono-quiz-modal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+        }
+
+        function answerMonoQuiz(chosenIdx) {
+            if (!monoPendingQuiz || monoPendingQuiz.answered) return;
+            monoPendingQuiz.answered = true;
+            const { q } = monoPendingQuiz;
+            const isCorrect = chosenIdx === q.ans;
+            monoPendingQuiz.correct = isCorrect;
+
+            // Disable all buttons and highlight Correct (Green) / Wrong (Red)
+            q.opts.forEach((_, idx) => {
+                const btn = document.getElementById('mq-opt-' + idx);
+                btn.disabled = true;
+                btn.classList.remove('hover:border-cyan-600', 'border-slate-200');
+                if (idx === q.ans) {
+                    btn.classList.add('bg-emerald-100', 'border-emerald-600', 'text-emerald-950');
+                    btn.innerHTML = '✅ ' + btn.textContent;
+                } else if (idx === chosenIdx && !isCorrect) {
+                    btn.classList.add('bg-rose-100', 'border-rose-600', 'text-rose-950');
+                    btn.innerHTML = '❌ ' + btn.textContent;
+                } else {
+                    btn.classList.add('opacity-50', 'border-slate-200');
+                }
+            });
+
+            const fb = document.getElementById('mq-feedback');
+            fb.classList.remove('hidden');
+            if (isCorrect) {
+                const okTitle = { it: '✅ RISPOSTA CORRETTA!', en: '✅ CORRECT ANSWER!', es: '✅ ¡RESPUESTA CORRECTA!' }[currentLang];
+                fb.className = 'mt-4 p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-950 text-xs leading-relaxed';
+                fb.innerHTML = `<div class="font-black text-sm mb-1">${okTitle}</div><div>${q.explain[currentLang]}</div>`;
+            } else {
+                const koTitle = { it: '❌ RISPOSTA SBAGLIATA — Ecco perché:', en: '❌ WRONG ANSWER — Here is why:', es: '❌ RESPUESTA INCORRECTA — Por qué:' }[currentLang];
+                fb.className = 'mt-4 p-4 rounded-2xl border-2 border-rose-500 bg-rose-50 text-rose-950 text-xs leading-relaxed';
+                fb.innerHTML = `<div class="font-black text-sm mb-1">${koTitle}</div><div>${q.explain[currentLang]}</div>`;
+            }
+            document.getElementById('mq-continue-btn').classList.remove('hidden');
+        }
+
+        function continueAfterMonoQuiz() {
+            if (!monoPendingQuiz) return;
+            const { correct, reason, tileId } = monoPendingQuiz;
+            const m = document.getElementById('mono-quiz-modal');
+            m.classList.add('hidden'); m.classList.remove('flex');
+            const p = mono.players[mono.turn];
+            if (reason === 'jail') {
+                p.jail = false;
+                addMonoLog(correct ? `✅ Quiz OK! ${p.name} exits Tech Support free!` : `❌ Wrong! ${p.name} waits 1 turn.`);
+                if (!correct) nextMonoTurn(); else renderMonopolyBoard();
+            } else if (reason === 'discount') {
+                if (correct) {
+                    addMonoLog(`✅ Quiz OK! 30% Discount applied!`);
+                    buyMonoProp(tileId, 0.7);
+                } else {
+                    addMonoLog(`❌ Wrong! Full price applies.`);
+                    buyMonoProp(tileId, 1);
+                }
+            }
+            monoPendingQuiz = null;
+        }
+
+        function openMonopolyRules() {
+            const rules = {
+                it: {
+                    title: 'Regolamento — CAD/CAM Monopoly 4.0',
+                    body: `
+                        <p><strong>1. Obiettivo:</strong> Gestisci il tuo laboratorio digitale partendo con <strong>1500 €</strong>. Acquista scanner, software CAD/CAM, fresatori CNC 5 assi e sistemi DMLS/SLM per incassare royalty e mandare in bancarotta l'avversario.</p>
+                        <p><strong>2. Turni e VIA (+200 €):</strong> Lancia il dado per muoverti sulle 20 caselle. Ogni volta che superi il VIA incassi <strong>+200 €</strong>.</p>
+                        <p><strong>3. Acquisti e Upgrade 4.0:</strong> Su una tecnologia libera puoi acquistarla subito o tentare il <strong>Quiz -30%</strong>. Se capiti su una tua proprietà puoi potenziarla in <strong>4.0★ (-100 €)</strong> per raddoppiare la royalty.</p>
+                        <p><strong>4. Quiz Tecnici con Spiegazione:</strong> Se rispondi correttamente ottieni lo sconto del 30% o esci subito dall'Assistenza Tecnica. Se sbagli, la risposta corretta viene evidenziata in verde con la spiegazione tecnica dettagliata.</p>
+                        <p><strong>5. Caselle Speciali:</strong> <em>Imprevisto Lab</em> (-100 €), <em>Ordine Clinico</em> (+200 €), <em>Assistenza Tecnica</em> (fermo 1 turno o esci con un Quiz).</p>
+                    `
+                },
+                en: {
+                    title: 'Game Rules — CAD/CAM Monopoly 4.0',
+                    body: `
+                        <p><strong>1. Goal:</strong> Manage your digital lab starting with <strong>1500 €</strong>. Buy scanners, CAD/CAM software, 5-axis CNC mills, and DMLS/SLM systems to collect royalties and bankrupt your opponent.</p>
+                        <p><strong>2. Turns & GO (+200 €):</strong> Roll the dice to move around the 20 spaces. Passing GO awards <strong>+200 €</strong>.</p>
+                        <p><strong>3. Purchases & 4.0 Upgrades:</strong> Buy free tech assets at full price or try the <strong>-30% Quiz</strong>. Landing on your own asset lets you upgrade it to <strong>4.0★ (-100 €)</strong> for 2x rent.</p>
+                        <p><strong>4. Technical Quizzes with Feedback:</strong> Correct answers grant discounts or free exit from Tech Support. Wrong answers highlight the right choice in green and explain the technical reason.</p>
+                        <p><strong>5. Special Spaces:</strong> <em>Lab Chance</em> (-100 €), <em>Clinical Order</em> (+200 €), <em>Tech Support</em> (wait 1 turn or answer a Quiz).</p>
+                    `
+                },
+                es: {
+                    title: 'Reglamento — CAD/CAM Monopoly 4.0',
+                    body: `
+                        <p><strong>1. Objetivo:</strong> Gestiona tu laboratorio digital con <strong>1500 €</strong> iniciales. Compra escáneres, software CAD/CAM, fresadoras CNC y sistemas DMLS/SLM para cobrar regalías y vencer a tu rival.</p>
+                        <p><strong>2. Turnos y SALIDA (+200 €):</strong> Lanza el dado para avanzar por las 20 casillas. Al pasar por SALIDA cobras <strong>+200 €</strong>.</p>
+                        <p><strong>3. Compras y Mejora 4.0:</strong> Compra tecnologías libres o intenta el <strong>Quiz -30%</strong>. En tus propiedades puedes mejorar a <strong>4.0★ (-100 €)</strong> para duplicar el alquiler.</p>
+                        <p><strong>4. Quiz Técnicos con Explicación:</strong> Acertar da descuentos o salida gratis de Asistencia Técnica. Si fallas, verás la respuesta correcta en verde y la explicación técnica.</p>
+                        <p><strong>5. Casillas Especiales:</strong> <em>Imprevisto Lab</em> (-100 €), <em>Pedido Clínico</em> (+200 €), <em>Asistencia Técnica</em> (1 turno o Quiz).</p>
+                    `
+                }
+            };
+            document.getElementById('mr-title').textContent = rules[currentLang].title;
+            document.getElementById('mr-body').innerHTML = rules[currentLang].body;
+            const m = document.getElementById('mono-rules-modal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+        }
+
+        function closeMonopolyRules() {
+            const m = document.getElementById('mono-rules-modal');
+            m.classList.add('hidden'); m.classList.remove('flex');
+        }
+
+        function resolveMonoQuiz(ok, reason, tileId) {
+            const m = document.getElementById('mono-quiz-modal');
+            m.classList.add('hidden'); m.classList.remove('flex');
+            const p = mono.players[mono.turn];
+            if (reason === 'jail') {
+                p.jail = false;
+                addMonoLog(ok ? `✅ Quiz OK! ${p.name} exits Tech Support free!` : `❌ Wrong! ${p.name} waits 1 turn.`);
+                if (!ok) nextMonoTurn(); else renderMonopolyBoard();
+            } else if (reason === 'discount') {
+                if (ok) {
+                    addMonoLog(`✅ Quiz OK! 30% Discount applied!`);
+                    buyMonoProp(tileId, 0.7);
+                } else {
+                    addMonoLog(`❌ Wrong! Full price applies.`);
+                    buyMonoProp(tileId, 1);
+                }
+            }
+        }
+
+        function checkMonoBankrupt() {
+            mono.players.forEach((pl, idx) => {
+                if (pl.cash < 0) {
+                    mono.gameOver = true;
+                    const winner = mono.players[idx === 0 ? 1 : 0];
+                    addMonoLog(`🏆 ${winner.name} WINS CAD/CAM MONOPOLY 4.0!`);
+                }
+            });
+        }
+
+        function nextMonoTurn() {
+            mono.turn = mono.turn === 0 ? 1 : 0;
+            renderMonopolyBoard();
+            if (!mono.gameOver && document.getElementById('mono-mode').value === 'cpu' && mono.turn === 1) {
+                setTimeout(rollMonopolyDice, 850);
+            }
+        }
+
+        /* =========================================================================
+           7. MODULE 4: 24-TERM TECHNICAL GLOSSARY (EN + ITALIAN LAB JARGON)
+           ========================================================================= */
+        const glossary24 = [
+            { cat: 'acq', en: 'Matching', itJargon: 'Mecciaggio', def: { it: 'Allineamento digitale tra scansione intraorale STL e file DICOM o antagonista.', en: 'Digital alignment between intraoral STL scan and DICOM or opposing arch.', es: 'Alineación digital entre escaneo intraoral STL y archivo DICOM o antagonista.' }, tip: { it: 'Fondamentale in 3Shape per evitare errori occlusali.', en: 'Essential in 3Shape to avoid occlusal discrepancies.', es: 'Fundamental en 3Shape para evitar errores oclusales.' } },
+            { cat: 'cam_sub', en: 'Nesting', itJargon: 'Nestaggio / Ottimizzazione disco', def: { it: 'Posizionamento dei restauri nel semilavorato (puck) per minimizzare gli scarti.', en: 'Positioning restorations inside a blank/puck to minimize material waste.', es: 'Colocación de restauraciones en el disco para minimizar desperdicio.' } , tip: { it: 'Si esegue in hyperDENT, SUM3D o MillBox.', en: 'Performed in hyperDENT, SUM3D, or MillBox.', es: 'Se realiza en hyperDENT, SUM3D o MillBox.' } },
+            { cat: 'cam_sub', en: 'Milling', itJargon: 'Millaggio / Fresatura', def: { it: 'Produzione per sottrazione di materiale tramite frese rotanti a controllo numerico.', en: 'Subtractive manufacturing using CNC rotary burs.', es: 'Producción sustractiva mediante fresas rotatorias CNC.' }, tip: { it: 'A secco per Zirconia/PMMA, a umido per Titanio/Disilicato.', en: 'Dry for Zirconia/PMMA, wet for Titanium/Disilicate.', es: 'En seco para Circonio/PMMA, húmedo para Titanio/Disilicato.' } },
+            { cat: 'cam_sub', en: 'CNC', itJargon: 'Controllo Numerico Computerizzato', def: { it: 'Sistema elettronico che guida gli assi del fresatore tramite codice ISO.', en: 'Computer Numerical Control guiding milling machine axes via ISO code.', es: 'Control Numérico Computarizado que guía los ejes de la fresadora.' }, tip: { it: 'I fresatori dentali moderni operano a 5 assi continui.', en: 'Modern dental mills operate on 5 continuous axes.', es: 'Las fresadoras dentales modernas operan en 5 ejes continuos.' } },
+            { cat: 'acq', en: 'STL', itJargon: 'File Mesh Triangolare', def: { it: 'Standard Triangular Language: formato aperto che descrive superfici 3D con triangoli.', en: 'Standard Triangular Language: open format describing 3D surfaces via triangles.', es: 'Standard Triangular Language: formato abierto de superficies 3D con triángulos.' }, tip: { it: 'È il linguaggio universale tra scanner, CAD e CAM.', en: 'Universal bridge between scanners, CAD, and CAM.', es: 'Es el lenguaje universal entre escáner, CAD y CAM.' } },
+            { cat: 'acq', en: 'DICOM', itJargon: 'File TAC / CBCT', def: { it: 'Standard per immagini radiografiche volumetriche 3D (ossa e impianti).', en: 'Standard format for 3D volumetric radiographic imaging (CBCT/CT).', es: 'Estándar para imágenes radiográficas volumétricas 3D (CBCT/TAC).' }, tip: { it: 'Si abbina allo STL tramite matching per la chirurgia guidata.', en: 'Matched with STL files for guided implant surgery.', es: 'Se une al STL mediante matching para cirugía guiada.' } },
+            { cat: 'acq', en: 'Mesh', itJargon: 'Maglia di triangoli', def: { it: 'Rete poligonale di vertici e triangoli che compone il modello 3D digitale.', en: 'Polygonal network of vertices and triangles forming a 3D digital model.', es: 'Red poligonal de vértices y triángulos que forma el modelo 3D.' }, tip: { it: 'Più fitta è la mesh, maggiore è il dettaglio del margine.', en: 'Denser meshes yield higher margin detail.', es: 'Cuanto más densa la malla, mayor detalle del margen.' } },
+            { cat: 'cad', en: 'Undercut', itJargon: 'Sottosquadro', def: { it: 'Zona retentiva del moncone che impedirebbe l\'inserzione della protesi.', en: 'Retentive area on a preparation blocking prosthesis insertion.', es: 'Zona retentiva del muñón que impide la inserción de la prótesis.' }, tip: { it: 'Va scaricato automaticamente con il Blockout nel CAD.', en: 'Blocked out automatically in CAD software.', es: 'Se bloquea automáticamente con Blockout en el CAD.' } },
+            { cat: 'cad', en: 'Cement Gap / Offset', itJargon: 'Spazio cemento', def: { it: 'Distanza micrometrica (es. 30–80 µm) lasciata tra moncone e corona per il cemento.', en: 'Micrometric space (e.g., 30–80 µm) left between abutment and crown for cement.', es: 'Espacio micrométrico (30–80 µm) dejado entre muñón y corona para el cemento.' }, tip: { it: 'Parametro critico per la precisione di calzata.', en: 'Critical parameter for passive fit.', es: 'Parámetro crítico para el ajuste pasivo.' } },
+            { cat: 'cam_sub', en: 'Sprues / Connectors', itJargon: 'Perni di sostegno / Canali di tenuta', def: { it: 'Ponticelli che tengono ancorato il restauro al disco durante la fresatura.', en: 'Small bars holding the restoration attached to the blank during milling.', es: 'Puentes que sujetan la restauración al disco durante el fresado.' }, tip: { it: 'Vanno tagliati e rifiniti a mano in Fase 4.', en: 'Cut and finished manually in Phase 4.', es: 'Se cortan y pulen manualmente en la Fase 4.' } },
+            { cat: 'cam_sub', en: 'Toolpath', itJargon: 'Percorso utensile', def: { it: 'Traiettoria calcolata dal software CAM per le frese di sgrossatura e finitura.', en: 'Trajectory calculated by CAM software for roughing and finishing burs.', es: 'Trayectoria calculada por el CAM para fresas de desbaste y acabado.' }, tip: { it: 'Determina tempi di fresatura e qualità superficiale.', en: 'Determines milling time and surface smoothness.', es: 'Determina el tiempo de fresado y la calidad superficial.' } },
+            { cat: 'cam_sub', en: 'Blank / Puck', itJargon: 'Cialda / Disco semilavorato', def: { it: 'Disco industriale (tipicamente Ø 98,5 mm) pronto per il fresatore CNC.', en: 'Industrial disc (typically Ø 98.5 mm) ready for CNC milling.', es: 'Disco industrial (Ø 98,5 mm) listo para la fresadora CNC.' }, tip: { it: 'Disponibile in Zirconia, PMMA, Titanio, Cr-Co, Graphene.', en: 'Available in Zirconia, PMMA, Titanium, Cr-Co, Graphene.', es: 'Disponible en Circonio, PMMA, Titanio, Cr-Co, Grafeno.' } },
+            { cat: 'cam_sub', en: 'G-Code / ISO', itJargon: 'Codice Macchina ISO', def: { it: 'Linguaggio di programmazione numerico (G00, G01, M03) letto dal fresatore.', en: 'Numerical programming language (G00, G01, M03) executed by CNC mills.', es: 'Lenguaje de programación numérico (G00, G01, M03) leído por el CNC.' }, tip: { it: 'Generato automaticamente da hyperDENT/MillBox.', en: 'Auto-generated by hyperDENT/MillBox.', es: 'Generado automáticamente por hyperDENT/MillBox.' } },
+            { cat: 'cam_add', en: 'DMLS', itJargon: 'Sinterizzazione Laser Metalli', def: { it: 'Direct Metal Laser Sintering: consolidamento laser di polveri metalliche.', en: 'Direct Metal Laser Sintering: laser consolidation of metal powders.', es: 'Direct Metal Laser Sintering: consolidación láser de polvos metálicos.' }, tip: { it: 'Ideale per strutture Cr-Co e sottostrutture complesse.', en: 'Ideal for Cr-Co frameworks and complex substructures.', es: 'Ideal para estructuras de Cr-Co complejas.' } },
+            { cat: 'cam_add', en: 'SLM', itJargon: 'Fusione Laser Selettiva', def: { it: 'Selective Laser Melting: fusione completa delle polveri con densità ~99,9%.', en: 'Selective Laser Melting: complete powder melting with ~99.9% density.', es: 'Selective Laser Melting: fusión completa de polvos con densidad ~99,9%.' }, tip: { it: 'Richiede trattamento termico di distensione.', en: 'Requires stress-relief heat treatment.', es: 'Requiere tratamiento térmico de distensión.' } },
+            { cat: 'cam_add', en: 'SLA / DLP', itJargon: 'Stampa 3D a Resina', def: { it: 'Fotopolimerizzazione di resine liquide tramite laser (SLA) o proiettore (DLP).', en: 'Photopolymerization of liquid resins via laser (SLA) or projector (DLP).', es: 'Fotopolimerización de resinas líquidas mediante láser (SLA) o proyector (DLP).' }, tip: { it: 'Usata per modelli, dime chirurgiche e provvisori.', en: 'Used for models, surgical guides, and provisionals.', es: 'Usada para modelos, guías quirúrgicas y provisionales.' } },
+            { cat: 'cam_add', en: 'Recoater', itJargon: 'Lama stendi-polvere', def: { it: 'Rullo o lama che deposita uno strato uniforme (20–50 µm) di polvere metallica.', en: 'Blade or roller spreading a uniform 20–50 µm layer of metal powder.', es: 'Cuchilla que extiende una capa uniforme (20–50 µm) de polvo metálico.' }, tip: { it: 'Scorre ad ogni nuovo layer nella camera AM.', en: 'Sweeps before every new layer in the AM chamber.', es: 'Se desliza en cada nueva capa en la cámara AM.' } },
+            { cat: 'cam_add', en: 'Build Plate', itJargon: 'Piattaforma di stampa', def: { it: 'Piastra metallica su cui vengono ancorate le strutture durante la stampa AM.', en: 'Metal platform where structures are anchored during AM printing.', es: 'Plataforma metálica donde se anclan las estructuras durante la impresión.' }, tip: { it: 'Scende di uno step (layer) dopo ogni passata laser.', en: 'Lowers by one layer thickness after each laser pass.', es: 'Desciende un paso de capa tras cada pasada láser.' } },
+            { cat: 'fin', en: 'Sintering', itJargon: 'Sinterizzazione / Cottura', def: { it: 'Ciclo termico in forno che conferisce alla Zirconia la sua resistenza definitiva.', en: 'Furnace thermal cycle giving milled Zirconia its final strength.', es: 'Ciclo térmico en horno que otorga al Circonio su resistencia final.' }, tip: { it: 'Avviene intorno ai 1450–1550°C per la Zirconia.', en: 'Occurs around 1450–1550°C for Zirconia.', es: 'Ocurre alrededor de 1450–1550°C para el Circonio.' } },
+            { cat: 'fin', en: 'Shrinkage', itJargon: 'Contrazione volumetrica', def: { it: 'Riduzione di volume (~20%) della Zirconia presinterizzata durante la cottura.', en: 'Volume reduction (~20%) of presintered Zirconia during firing.', es: 'Reducción de volumen (~20%) del Circonio presinterizado al hornear.' }, tip: { it: 'Il CAM maggiora automaticamente il progetto prima di fresare.', en: 'CAM automatically enlarges the design before milling.', es: 'El CAM agranda automáticamente el diseño antes de fresar.' } },
+            { cat: 'acq', en: 'Scanbody', itJargon: 'Transfer digitale da scansione', def: { it: 'Cilindro avvitato sull\'impianto per rilevarne la posizione 3D esatta.', en: 'Cylinder screwed onto an implant to capture its exact 3D position.', es: 'Cilindro atornillado al implante para capturar su posición 3D exacta.' }, tip: { it: 'Sostituisce il transfer tradizionale da impronta.', en: 'Replaces conventional impression copings.', es: 'Sustituye al transfer de impresión tradicional.' } },
+            { cat: 'cad', en: 'Margin Line', itJargon: 'Linea di chiusura / Margine', def: { it: 'Confine cervicale disegnato nel CAD dove termina il restauro protesico.', en: 'Cervical boundary traced in CAD where the restoration terminates.', es: 'Límite cervical trazado en el CAD donde termina la restauración.' }, tip: { it: 'La precisione del margine previene infiltrazioni.', en: 'Margin accuracy prevents microleakage.', es: 'La precisión del margen previene filtraciones.' } },
+            { cat: 'cam_sub', en: '5-Axis Continuous', itJargon: '5 Assi Continui', def: { it: 'Fresatore capace di muoversi simultaneamente su X, Y, Z e 2 assi rotativi (A, B).', en: 'Mill capable of simultaneous movement on X, Y, Z and 2 rotary axes (A, B).', es: 'Fresadora con movimiento simultáneo en X, Y, Z y 2 ejes rotativos (A, B).' }, tip: { it: 'Permette di fresare sottosquadri e impianti inclinati.', en: 'Enables milling of undercuts and angled implants.', es: 'Permite fresar socavados e implantes angulados.' } },
+            { cat: 'fin', en: 'Additive vs Subtractive', itJargon: 'Addizione vs Sottrazione', def: { it: 'I due paradigmi CAM: costruire strato su strato (AM) oppure scavare dal pieno (CNC).', en: 'The two CAM paradigms: building layer-by-layer (AM) vs carving from solid (CNC).', es: 'Los dos paradigmas CAM: construir capa a capa (AM) o tallar desde bloque (CNC).' }, tip: { it: 'L\'odontotecnico 4.0 sceglie il metodo ottimale per ogni caso.', en: 'Dental Technician 4.0 selects the optimal workflow per case.', es: 'El protésico 4.0 elige el método óptimo para cada caso.' } }
+        ];
+
+        let currentGlossCat = 'all';
+        function setGlossCat(c) {
+            currentGlossCat = c;
+            document.querySelectorAll('.gcat-btn').forEach(b => {
+                b.className = b.dataset.cat === c
+                    ? 'gcat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white cursor-pointer'
+                    : 'gcat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 cursor-pointer';
+            });
+            renderGlossary();
+        }
+
+        function renderGlossary() {
+            const q = document.getElementById('gloss-search').value.toLowerCase().trim();
+            const list = glossary24.filter(g => {
+                const mc = currentGlossCat === 'all' || g.cat === currentGlossCat;
+                const txt = (g.en + ' ' + g.itJargon + ' ' + g.def[currentLang]).toLowerCase();
+                return mc && txt.includes(q);
+            });
+            const tipLabel = { it: 'In pratica in laboratorio:', en: 'In lab practice:', es: 'En la práctica del laboratorio:' }[currentLang];
+            document.getElementById('gloss-grid').innerHTML = list.map(g => `
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between hover:border-cyan-500 transition">
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
+                            <span class="font-black text-base text-slate-900">${g.en}</span>
+                            <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">IT Lab: ${g.itJargon}</span>
+                        </div>
+                        <p class="text-xs text-slate-700 leading-relaxed mb-3">${g.def[currentLang]}</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-cyan-50/70 border border-cyan-200 text-[11px] text-cyan-950">
+                        <strong class="block text-cyan-800 mb-0.5"><i class="fa-solid fa-wrench mr-1"></i> ${tipLabel}</strong>
+                        ${g.tip[currentLang]}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        /* =========================================================================
+           8. MODULE 5: TEACHER GUIDE PASSWORD GATE (brina1234567)
+           ========================================================================= */
+        function togglePwdView() {
+            const inp = document.getElementById('teacher-pwd');
+            inp.type = inp.type === 'password' ? 'text' : 'password';
+        }
+
+        function unlockTeacherGuide(e) {
+            e.preventDefault();
+            const val = document.getElementById('teacher-pwd').value;
+            if (val === 'brina1234567') {
+                document.getElementById('teacher-lock-screen').classList.add('hidden');
+                document.getElementById('teacher-unlocked-content').classList.remove('hidden');
+                document.getElementById('teacher-tab-lock').textContent = '🔓';
+                document.getElementById('teacher-pwd-err').classList.add('hidden');
+            } else {
+                document.getElementById('teacher-pwd-err').classList.remove('hidden');
+            }
+        }
+
+        function renderTeacherKeys() {
+            document.getElementById('teacher-cw-keys').innerHTML = crosswords5.map(cw => `
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                    <div class="font-extrabold text-slate-900 mb-1.5">${cw.title.it}</div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        ${cw.words.map(w => `<div><span class="font-bold text-cyan-800">${w.id}${w.dir}:</span> <span class="mono font-bold">${w.word}</span></div>`).join('')}
+                    </div>
+                </div>
+            `).join('');
+            document.getElementById('teacher-mono-keys').innerHTML = monoQuizzes.map((q, i) => `
+                <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                    <div class="font-bold text-slate-900">${i+1}. ${q.q.it}</div>
+                    <div class="text-emerald-700 font-extrabold mt-0.5">✅ ${q.opts[q.ans]}</div>
+                    <div class="text-slate-600 mt-0.5">${q.explain.it}</div>
+                </div>
+            `).join('');
+        }
+
+        /* =========================================================================
+           9. INITIALIZATION
+           ========================================================================= */
+        window.onload = function () {
+            buildCrossword();
+            resetMonopoly();
+            updateLab2Config();
+            renderTeacherKeys();
+            setLanguage('it');
+            setL1Step(1);
+            setL1Scanner('intra');
+            setL3Mode('dmls');
+            // Subtle animation loop for Lab 1 scan line
+            setInterval(() => {
+                if (l1State.step === 1 && !document.getElementById('sec-labs').classList.contains('hidden')) {
+                    drawLab1();
+                }
+            }, 60);
+        };
+    </script>
+</body>
+</html>
