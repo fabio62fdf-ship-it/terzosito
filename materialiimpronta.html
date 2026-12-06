@@ -1,0 +1,2713 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Materiali d'Impronta — Dental Lab App (ITA / ESP / ING)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Atkinson Hyperlegible (for Dyslexia/Accessibility mode) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-main: #f8fafc;
+      --bg-card: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    /* Dyslexia-Friendly / High-Legibility Mode */
+    body.dyslexia-mode {
+      font-family: 'Atkinson Hyperlegible', Verdana, Arial, sans-serif !important;
+      background-color: #fdf8ec !important;
+      letter-spacing: 0.05em;
+      word-spacing: 0.14em;
+      line-height: 1.75;
+    }
+    body.dyslexia-mode .bg-white {
+      background-color: #fffdf7 !important;
+    }
+    body.dyslexia-mode p, body.dyslexia-mode li, body.dyslexia-mode span, body.dyslexia-mode button, body.dyslexia-mode input, body.dyslexia-mode select {
+      letter-spacing: 0.04em;
+    }
+    /* Crossword styling */
+    .cw-cell {
+      width: 34px;
+      height: 34px;
+      position: relative;
+    }
+    @media (min-width: 640px) {
+      .cw-cell {
+        width: 40px;
+        height: 40px;
+      }
+    }
+    .cw-input {
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      font-weight: 700;
+      text-transform: uppercase;
+      border-radius: 0.375rem;
+      border: 2px solid #cbd5e1;
+      outline: none;
+      transition: all 0.15s;
+    }
+    .cw-input:focus {
+      border-color: #0d9488;
+      background-color: #f0fdfa;
+      box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.25);
+    }
+    .cw-num {
+      position: absolute;
+      top: 2px;
+      left: 3px;
+      font-size: 9px;
+      font-weight: 700;
+      color: #475569;
+      pointer-events: none;
+      line-height: 1;
+    }
+    /* Print styling for Teacher Report & Infographic */
+    @media print {
+      header, nav, .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      .print-break {
+        page-break-before: always;
+      }
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== TOP PERSISTENT NAVBAR ==================== -->
+  <header class="sticky top-0 z-40 bg-slate-900 text-white shadow-lg border-b border-teal-500/30 no-print">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="navigate('home')">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-400 to-cyan-600 flex items-center justify-center shadow-md shrink-0">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+          </svg>
+        </div>
+        <div>
+          <h1 id="brand-title" class="font-extrabold text-base sm:text-lg leading-tight tracking-tight">Materiali d'Impronta</h1>
+          <p id="brand-sub" class="text-xs text-teal-300 font-medium">Modulo 6 • Laboratorio Odontotecnico</p>
+        </div>
+      </div>
+
+      <!-- Controls: Accessibility + Language Switcher -->
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <!-- Dyslexia Toggle -->
+        <button id="btn-dyslexia" onclick="toggleDyslexia()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-200 flex items-center gap-1.5 transition" title="Modalità Alta Leggibilità / Dislessia">
+          <span>👁️</span>
+          <span id="lbl-dyslexia">DSA / Leggibilità</span>
+        </button>
+
+        <!-- Language Switcher -->
+        <div class="flex items-center bg-slate-800 rounded-xl p-1 border border-slate-700">
+          <button onclick="setLang('it')" id="lang-it" class="px-2.5 py-1 rounded-lg text-xs font-bold transition bg-teal-600 text-white">🇮🇹 ITA</button>
+          <button onclick="setLang('es')" id="lang-es" class="px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white">🇪🇸 ESP</button>
+          <button onclick="setLang('en')" id="lang-en" class="px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white">🇬🇧 ING</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-slate-800/90 border-t border-slate-700/80 overflow-x-auto">
+      <div id="nav-tabs" class="max-w-7xl mx-auto px-3 sm:px-6 flex items-center gap-1 py-1.5 whitespace-nowrap">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </nav>
+  </header>
+
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <main id="app-content" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6">
+    <!-- Dynamic Section Content -->
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-slate-900 text-slate-400 py-5 mt-10 border-t border-slate-800 no-print">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+      <p id="footer-text">Applicazione Didattica — Scienza dei Materiali Dentali &amp; Chimica (Modulo 6: Materiali da Impronta)</p>
+      <button onclick="navigate('infographic')" id="footer-cta" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-500 text-white font-semibold transition">
+        📊 Vai all'Infogramma Materiali Elastici
+      </button>
+    </div>
+  </footer>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl border border-teal-500/40 text-sm font-medium transition"></div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION ==================== -->
+  <script>
+    // =========================================================================
+    // 1. GLOBAL STATE
+    // =========================================================================
+    const state = {
+      lang: 'it', // 'it' | 'es' | 'en'
+      tab: 'home', // 'home' | 'glossary' | 'labs' | 'crossword' | 'escape' | 'quiz' | 'teacher' | 'infographic'
+      dyslexia: false,
+      glossaryFilter: 'all',
+      glossarySearch: '',
+      activeLab: 1,
+      // Lab 1 state
+      lab1: { temp: 22, ratio: 1, mixTime: 40 }, // ratio: 0=under, 1=optimal, 2=over
+      // Lab 2 state
+      lab2: { material: 'alginate', storage: 'air', delay: '24h' },
+      // Lab 3 state
+      lab3Answers: {},
+      labsCompleted: { 1: false, 2: false, 3: false },
+      // Crossword state
+      cwGrid: {}, // per-lang cell values
+      cwCompleted: false,
+      // Escape Room state
+      escape: {
+        started: false,
+        seconds: 0,
+        timerId: null,
+        unlocked: [true, false, false, false], // 4 rooms
+        digits: [null, null, null, null], // 4, 7, 2, 9
+        completed: false,
+        room2Matches: { alcohol: '', water: '', none: '', ring: '' }
+      },
+      // Quiz state
+      quiz: {
+        mode: 'study', // 'study' | 'exam'
+        current: 0,
+        answers: {}, // { qIndex: optionIndex }
+        submitted: false
+      },
+      // Teacher area
+      teacherUnlocked: false
+    };
+
+    // =========================================================================
+    // 2. UI TRANSLATIONS (ITA / ESP / ING)
+    // =========================================================================
+    const UI = {
+      it: {
+        brandTitle: "Materiali d'Impronta",
+        brandSub: "Modulo 6 • Laboratorio Odontotecnico",
+        dyslexia: "DSA / Leggibilità",
+        footerText: "Applicazione Didattica — Scienza dei Materiali Dentali & Chimica (Modulo 6: Materiali da Impronta)",
+        footerCta: "📊 Vai all'Infogramma Materiali Elastici",
+        nav: {
+          home: "🏠 Dashboard",
+          glossary: "📖 Glossario",
+          labs: "🧪 Laboratori",
+          crossword: "🧩 Cruciverba",
+          escape: "🔐 Escape Room",
+          quiz: "📝 Quiz (30)",
+          teacher: "🎓 Area Docente",
+          infographic: "📊 Infogramma"
+        },
+        home: {
+          welcome: "Benvenuto nel Laboratorio Virtuale sui Materiali d'Impronta",
+          desc: "Esplora la scienza dei materiali dentali del Modulo 6: dai materiali rigidi agli idrocolloidi fino agli elastomeri di precisione. Studia in 3 lingue, sperimenta nei laboratori virtuali, risolvi l'Escape Room e mettiti alla prova con i 30 quiz.",
+          progressTitle: "Il Tuo Progresso nella Sessione",
+          quizStat: "Quiz Completati",
+          escapeStat: "Escape Room",
+          labsStat: "Laboratori Esplorati",
+          cwStat: "Cruciverba",
+          completed: "Completata",
+          inProgress: "In corso",
+          notStarted: "Non iniziata",
+          solved: "Risolto",
+          openBtn: "Apri Sezione →",
+          cards: [
+            { tab: 'glossary', icon: '📖', title: 'Glossario Trilingue (24+ Termini)', desc: 'Definizioni tecniche con filtro per categoria e vista comparativa ITA / ESP / ING.' },
+            { tab: 'labs', icon: '🧪', title: '3 Laboratori Virtuali Interattivi', desc: 'Simulatore di miscelazione alginato, stabilità dimensionale e selettore clinico.' },
+            { tab: 'crossword', icon: '🧩', title: 'Cruciverba Tecnico Trilingue', desc: 'Griglia interattiva dedicata per ciascuna lingua con verifica e suggerimenti.' },
+            { tab: 'escape', icon: '🔐', title: 'Escape Room: Fuga dal Lab', desc: '4 stanze a tema chimico-clinico con timer e codice finale a 4 cifre.' },
+            { tab: 'quiz', icon: '📝', title: '30 Quiz a Risposta Multipla', desc: 'Modalità Studio con spiegazione immediata e Modalità Esame con report.' },
+            { tab: 'infographic', icon: '📊', title: 'Infogramma Materiali Elastici', desc: 'Mappa visiva comparativa di Idrocolloidi ed Elastomeri pronta per la stampa.' }
+          ]
+        },
+        glossary: {
+          title: "Glossario Trilingue dei Materiali d'Impronta",
+          subtitle: "Cerca, filtra per categoria e confronta la terminologia tecnica in Italiano, Spagnolo e Inglese.",
+          searchPlaceholder: "Cerca termine o definizione...",
+          compareAll: "Vista Comparativa 3 Lingue",
+          cats: {
+            all: "Tutti",
+            properties: "Proprietà",
+            rigid: "Rigidi / Non Elastici",
+            hydrocolloids: "Idrocolloidi",
+            elastomers: "Elastomeri",
+            techniques: "Tecniche & Clinica"
+          }
+        },
+        labs: {
+          title: "Laboratori Virtuali Interattivi",
+          subtitle: "Sperimenta in tempo reale le variabili chimico-fisiche che determinano il successo di un'impronta dentale.",
+          tab1: "1. Miscelazione Alginato",
+          tab2: "2. Stabilità Dimensionale",
+          tab3: "3. Selettore Clinico",
+          lab1: {
+            title: "Simulatore di Miscelazione dell'Alginato",
+            desc: "Regola temperatura dell'acqua, rapporto acqua/polvere e tempo di spatolazione per osservare l'effetto su consistenza, tempi di presa e resistenza allo strappo.",
+            temp: "Temperatura Acqua (°C)",
+            ratio: "Rapporto Acqua / Polvere (Rif: 40 ml / 15 g)",
+            ratioOpts: ["Poca acqua (Denso)", "Ottimale (40ml / 15g)", "Troppa acqua (Fluido)"],
+            mixTime: "Tempo di Spatolazione (secondi)",
+            workTime: "Tempo di Lavorazione",
+            setTime: "Tempo di Presa Totale",
+            tearStr: "Resistenza allo Strappo",
+            verdict: "Verdetto Clinico",
+            consist: "Consistenza del Gel"
+          },
+          lab2: {
+            title: "Laboratorio di Stabilità Dimensionale & Tempo di Colatura",
+            desc: "Seleziona materiale, ambiente di conservazione e ritardo prima della colatura in gesso per valutare sineresi, imbibizione o contrazione da polimerizzazione.",
+            material: "Materiale d'Impronta",
+            storage: "Condizione di Conservazione",
+            delay: "Ritardo Prima della Colatura",
+            mats: {
+              alginate: "Alginato (Idrocolloide Irreversibile)",
+              csilicone: "Silicone per Condensazione (C-Silicone)",
+              asilicone: "Silicone per Addizione (A-Silicone / PVS)",
+              polyether: "Polietere",
+              polysulfide: "Polisolfuro"
+            },
+            storages: {
+              air: "Aria secca (scoperto)",
+              water: "Immerso in acqua",
+              humid: "Ambiente umido 100% (busta sigillata)"
+            },
+            delays: {
+              '15m': "15 minuti",
+              '1h': "1 ora",
+              '24h': "24 ore",
+              '7d': "7 giorni"
+            },
+            gaugeTitle: "Variazione Dimensionale Stimata",
+            acceptable: "ACCETTABILE CLINICAMENTE",
+            rejected: "IMPRONTA SCARTATA / DISTORTA"
+          },
+          lab3: {
+            title: "Selettore Clinico — 4 Casi Reali",
+            desc: "Per ogni caso clinico, scegli il materiale ideale e la tecnica corretta per ricevere un feedback tecnico immediato.",
+            selectMat: "Scegli Materiale",
+            selectTech: "Scegli Tecnica",
+            verify: "Verifica Scelta"
+          }
+        },
+        cw: {
+          title: "Cruciverba Tecnico Interattivo",
+          subtitle: "Completa la griglia usando la terminologia odontotecnica della lingua selezionata.",
+          across: "Orizzontali",
+          down: "Verticali",
+          check: "Verifica",
+          hint: "Suggerimento",
+          reveal: "Mostra Soluzione",
+          reset: "Azzera",
+          solvedMsg: "🎉 Complimenti! Cruciverba completato correttamente!"
+        },
+        escape: {
+          title: "Escape Room: Fuga dal Laboratorio Odontotecnico",
+          subtitle: "Sei rimasto chiuso nel laboratorio dopo l'orario di chiusura! Risolvi i 4 enigmi tecnico-scientifici per ottenere le 4 cifre del codice di uscita.",
+          startBtn: "🚀 Inizia la Sfida",
+          timer: "Tempo",
+          codeLabel: "Codice Raccolto",
+          locked: "Stanza Bloccata — Completa la stanza precedente",
+          unlockedBadge: "SBLOCCATA",
+          solvedBadge: "RISOLTA",
+          verifyBtn: "Verifica Risposta",
+          victoryTitle: "🏆 FUGA RIUSCITA! CERTIFICATO DI COMPLETAMENTO",
+          victoryDesc: "Hai dimostrato piena padronanza chimico-clinica dei Materiali d'Impronta del Modulo 6.",
+          restartBtn: "Gioca di nuovo"
+        },
+        quiz: {
+          title: "Quiz di Verifica — 30 Domande a Risposta Multipla",
+          subtitle: "Copertura completa del Modulo 6: classificazione, paste termoplastiche, ZOE, idrocolloidi, elastomeri, proprietà e disinfezione.",
+          studyMode: "Modalità Studio (Feedback immediato)",
+          examMode: "Modalità Esame (Valutazione finale)",
+          question: "Domanda",
+          of: "di",
+          prev: "← Precedente",
+          next: "Successiva →",
+          submitExam: "Consegna Esame",
+          resetQuiz: "Ricomincia Quiz",
+          scoreTitle: "Risultato Finale",
+          correct: "Corrette",
+          wrong: "Errate",
+          explanation: "Spiegazione Tecnica:"
+        },
+        teacher: {
+          title: "Area Docente (Protetta da Password)",
+          loginDesc: "Inserisci la password docente per accedere alle chiavi di risposta complete, alla guida didattica, alla rubrica di valutazione e al report di sessione.",
+          passPlaceholder: "Inserisci password...",
+          unlockBtn: "Sblocca Area Docente",
+          wrongPass: "Password errata. Riprova.",
+          logoutBtn: "Blocca Area Docente",
+          printBtn: "🖨️ Stampa / Esporta Report",
+          tabKeys: "🔑 Chiavi di Risposta (30 Quiz + Cruciverba + Escape)",
+          tabGuide: "📅 Guida Didattica & Temporalizzazione",
+          tabRubric: "📋 Rubrica di Valutazione",
+          tabReport: "📊 Report Studente Live"
+        },
+        infographic: {
+          title: "Infogramma Comparativo: Principali Materiali Elastici da Impronta",
+          subtitle: "Sintesi visiva di Idrocolloidi (Agar, Alginati) ed Elastomeri (Polisolfuri, Siliconi C, Siliconi A/PVS, Polieteri).",
+          printBtn: "🖨️ Stampa Infogramma",
+          branchHydro: "IDROCOLLOIDI (Base Acquosa)",
+          branchElast: "ELASTOMERI (Gomme Sintetiche)",
+          matrixTitle: "Matrice Comparativa delle Proprietà Chimico-Cliniche"
+        }
+      },
+      es: {
+        brandTitle: "Materiales de Impresión",
+        brandSub: "Módulo 6 • Laboratorio de Prótesis Dental",
+        dyslexia: "Dislexia / Legibilidad",
+        footerText: "Aplicación Didáctica — Ciencia de los Materiales Dentales y Química (Módulo 6: Materiales de Impresión)",
+        footerCta: "📊 Ir a la Infografía de Materiales Elásticos",
+        nav: {
+          home: "🏠 Panel",
+          glossary: "📖 Glosario",
+          labs: "🧪 Laboratorios",
+          crossword: "🧩 Crucigrama",
+          escape: "🔐 Escape Room",
+          quiz: "📝 Test (30)",
+          teacher: "🎓 Área Docente",
+          infographic: "📊 Infografía"
+        },
+        home: {
+          welcome: "Bienvenido al Laboratorio Virtual de Materiales de Impresión",
+          desc: "Explora la ciencia de los materiales dentales del Módulo 6: desde materiales rígidos e hidrocoloides hasta elastómeros de alta precisión. Estudia en 3 idiomas, experimenta en los laboratorios virtuales, supera el Escape Room y resuelve el test de 30 preguntas.",
+          progressTitle: "Tu Progreso en la Sesión",
+          quizStat: "Preguntas Test",
+          escapeStat: "Escape Room",
+          labsStat: "Laboratorios Explorados",
+          cwStat: "Crucigrama",
+          completed: "Completada",
+          inProgress: "En curso",
+          notStarted: "No iniciada",
+          solved: "Resuelto",
+          openBtn: "Abrir Sección →",
+          cards: [
+            { tab: 'glossary', icon: '📖', title: 'Glosario Trilingüe (24+ Términos)', desc: 'Definiciones técnicas con filtro por categoría y vista comparativa ITA / ESP / ING.' },
+            { tab: 'labs', icon: '🧪', title: '3 Laboratorios Virtuales Interactivos', desc: 'Simulador de mezcla de alginato, estabilidad dimensional y selector clínico.' },
+            { tab: 'crossword', icon: '🧩', title: 'Crucigrama Técnico Trilingüe', desc: 'Cuadrícula interactiva dedicada para cada idioma con verificación y pistas.' },
+            { tab: 'escape', icon: '🔐', title: 'Escape Room: Fuga del Lab', desc: '4 salas químico-clínicas con cronómetro y código final de 4 dígitos.' },
+            { tab: 'quiz', icon: '📝', title: '30 Preguntas Tipo Test', desc: 'Modo Estudio con explicación inmediata y Modo Examen con desglose.' },
+            { tab: 'infographic', icon: '📊', title: 'Infografía Materiales Elásticos', desc: 'Mapa visual comparativo de Hidrocoloides y Elastómeros listo para imprimir.' }
+          ]
+        },
+        glossary: {
+          title: "Glosario Trilingüe de Materiales de Impresión",
+          subtitle: "Busca, filtra por categoría y compara la terminología técnica en Italiano, Español e Inglés.",
+          searchPlaceholder: "Buscar término o definición...",
+          compareAll: "Vista Comparativa 3 Idiomas",
+          cats: {
+            all: "Todos",
+            properties: "Propiedades",
+            rigid: "Rígidos / No Elásticos",
+            hydrocolloids: "Hidrocoloides",
+            elastomers: "Elastómeros",
+            techniques: "Técnicas y Clínica"
+          }
+        },
+        labs: {
+          title: "Laboratorios Virtuales Interactivos",
+          subtitle: "Experimenta en tiempo real las variables físico-químicas que determinan el éxito de una impresión dental.",
+          tab1: "1. Mezcla de Alginato",
+          tab2: "2. Estabilidad Dimensional",
+          tab3: "3. Selector Clínico",
+          lab1: {
+            title: "Simulador de Mezcla de Alginato",
+            desc: "Ajusta la temperatura del agua, la relación agua/polvo y el tiempo de espatulado para observar el efecto en consistencia, fraguado y resistencia al desgarro.",
+            temp: "Temperatura del Agua (°C)",
+            ratio: "Relación Agua / Polvo (Ref: 40 ml / 15 g)",
+            ratioOpts: ["Poca agua (Denso)", "Óptima (40ml / 15g)", "Demasiada agua (Fluido)"],
+            mixTime: "Tiempo de Espatulado (segundos)",
+            workTime: "Tiempo de Trabajo",
+            setTime: "Tiempo de Fraguado Total",
+            tearStr: "Resistencia al Desgarro",
+            verdict: "Veredicto Clínico",
+            consist: "Consistencia del Gel"
+          },
+          lab2: {
+            title: "Laboratorio de Estabilidad Dimensional y Tiempo de Vaciado",
+            desc: "Selecciona material, entorno de almacenamiento y retraso antes del vaciado en yeso para evaluar sinéresis, imbibición o contracción.",
+            material: "Material de Impresión",
+            storage: "Condición de Almacenamiento",
+            delay: "Retraso Antes del Vaciado",
+            mats: {
+              alginate: "Alginato (Hidrocoloide Irreversible)",
+              csilicone: "Silicona de Condensación (C-Silicona)",
+              asilicone: "Silicona de Adición (A-Silicona / PVS)",
+              polyether: "Poliéter",
+              polysulfide: "Polisulfuro"
+            },
+            storages: {
+              air: "Aire seco (descubierto)",
+              water: "Sumergido en agua",
+              humid: "Ambiente húmedo 100% (bolsa sellada)"
+            },
+            delays: {
+              '15m': "15 minutos",
+              '1h': "1 hora",
+              '24h': "24 horas",
+              '7d': "7 días"
+            },
+            gaugeTitle: "Variación Dimensional Estimada",
+            acceptable: "CLÍNICAMENTE ACEPTABLE",
+            rejected: "IMPRESIÓN RECHAZADA / DISTORSIONADA"
+          },
+          lab3: {
+            title: "Selector Clínico — 4 Casos Reales",
+            desc: "Para cada caso clínico, elige el material ideal y la técnica correcta para obtener retroalimentación técnica inmediata.",
+            selectMat: "Elegir Material",
+            selectTech: "Elegir Técnica",
+            verify: "Verificar Elección"
+          }
+        },
+        cw: {
+          title: "Crucigrama Técnico Interactivo",
+          subtitle: "Completa la cuadrícula usando la terminología protésica del idioma seleccionado.",
+          across: "Horizontales",
+          down: "Verticales",
+          check: "Verificar",
+          hint: "Pista",
+          reveal: "Mostrar Solución",
+          reset: "Reiniciar",
+          solvedMsg: "🎉 ¡Enhorabuena! ¡Crucigrama completado correctamente!"
+        },
+        escape: {
+          title: "Escape Room: Fuga del Laboratorio Dental",
+          subtitle: "¡Te has quedado encerrado en el laboratorio! Resuelve los 4 acertijos técnico-científicos para obtener los 4 dígitos del código de salida.",
+          startBtn: "🚀 Iniciar Desafío",
+          timer: "Tiempo",
+          codeLabel: "Código Recogido",
+          locked: "Sala Bloqueada — Completa la sala anterior",
+          unlockedBadge: "DESBLOQUEADA",
+          solvedBadge: "RESUELTA",
+          verifyBtn: "Verificar Respuesta",
+          victoryTitle: "🏆 ¡FUGA EXITOSA! CERTIFICADO DE FINALIZACIÓN",
+          victoryDesc: "Has demostrado pleno dominio químico-clínico de los Materiales de Impresión del Módulo 6.",
+          restartBtn: "Jugar de nuevo"
+        },
+        quiz: {
+          title: "Test de Evaluación — 30 Preguntas de Opción Múltiple",
+          subtitle: "Cobertura completa del Módulo 6: clasificación, pastas termoplásticas, ZOE, hidrocoloides, elastómeros, propiedades y desinfección.",
+          studyMode: "Modo Estudio (Feedback inmediato)",
+          examMode: "Modo Examen (Evaluación final)",
+          question: "Pregunta",
+          of: "de",
+          prev: "← Anterior",
+          next: "Siguiente →",
+          submitExam: "Entregar Examen",
+          resetQuiz: "Reiniciar Test",
+          scoreTitle: "Resultado Final",
+          correct: "Correctas",
+          wrong: "Incorrectas",
+          explanation: "Explicación Técnica:"
+        },
+        teacher: {
+          title: "Área Docente (Protegida por Contraseña)",
+          loginDesc: "Introduce la contraseña docente para acceder a las claves de respuesta completas, guía didáctica, rúbrica de evaluación e informe de sesión.",
+          passPlaceholder: "Introducir contraseña...",
+          unlockBtn: "Desbloquear Área Docente",
+          wrongPass: "Contraseña incorrecta. Inténtalo de nuevo.",
+          logoutBtn: "Bloquear Área Docente",
+          printBtn: "🖨️ Imprimir / Exportar Informe",
+          tabKeys: "🔑 Claves de Respuesta (30 Test + Crucigrama + Escape)",
+          tabGuide: "📅 Guía Didáctica y Temporalización",
+          tabRubric: "📋 Rúbrica de Evaluación",
+          tabReport: "📊 Informe Estudiante en Vivo"
+        },
+        infographic: {
+          title: "Infografía Comparativa: Principales Materiales Elásticos de Impresión",
+          subtitle: "Síntesis visual de Hidrocoloides (Agar, Alginatos) y Elastómeros (Polisulfuros, Siliconas C, Siliconas A/PVS, Poliéteres).",
+          printBtn: "🖨️ Imprimir Infografía",
+          branchHydro: "HIDROCOLOIDES (Base Acuosa)",
+          branchElast: "ELASTÓMEROS (Gomas Sintéticas)",
+          matrixTitle: "Matriz Comparativa de Propiedades Químico-Clínicas"
+        }
+      },
+      en: {
+        brandTitle: "Impression Materials",
+        brandSub: "Module 6 • Dental Technology Lab",
+        dyslexia: "Dyslexia / Readability",
+        footerText: "Educational Web App — Dental Materials Science & Chemistry (Module 6: Impression Materials)",
+        footerCta: "📊 Go to Elastic Materials Infographic",
+        nav: {
+          home: "🏠 Dashboard",
+          glossary: "📖 Glossary",
+          labs: "🧪 Virtual Labs",
+          crossword: "🧩 Crossword",
+          escape: "🔐 Escape Room",
+          quiz: "📝 Quiz (30)",
+          teacher: "🎓 Teacher Area",
+          infographic: "📊 Infographic"
+        },
+        home: {
+          welcome: "Welcome to the Virtual Dental Impression Materials Lab",
+          desc: "Explore Module 6 dental materials science: from rigid materials and hydrocolloids to high-precision elastomers. Study in 3 languages, experiment in virtual labs, beat the Escape Room, and master the 30-question quiz.",
+          progressTitle: "Your Session Progress",
+          quizStat: "Quiz Answered",
+          escapeStat: "Escape Room",
+          labsStat: "Labs Explored",
+          cwStat: "Crossword",
+          completed: "Completed",
+          inProgress: "In Progress",
+          notStarted: "Not Started",
+          solved: "Solved",
+          openBtn: "Open Section →",
+          cards: [
+            { tab: 'glossary', icon: '📖', title: 'Trilingual Glossary (24+ Terms)', desc: 'Technical definitions with category filters and side-by-side ITA / ESP / ING view.' },
+            { tab: 'labs', icon: '🧪', title: '3 Interactive Virtual Labs', desc: 'Alginate mixing simulator, dimensional stability lab, and clinical selector.' },
+            { tab: 'crossword', icon: '🧩', title: 'Trilingual Technical Crossword', desc: 'Dedicated interactive puzzle grid per language with check & hints.' },
+            { tab: 'escape', icon: '🔐', title: 'Escape Room: Lab Breakout', desc: '4 chemistry & clinical rooms with timer and 4-digit exit code.' },
+            { tab: 'quiz', icon: '📝', title: '30 Multiple-Choice Questions', desc: 'Study Mode with instant explanations and Exam Mode with score breakdown.' },
+            { tab: 'infographic', icon: '📊', title: 'Elastic Materials Infographic', desc: 'Visual comparison of Hydrocolloids & Elastomers ready for printing.' }
+          ]
+        },
+        glossary: {
+          title: "Trilingual Dental Impression Glossary",
+          subtitle: "Search, filter by category, and compare technical terminology in Italian, Spanish, and English.",
+          searchPlaceholder: "Search term or definition...",
+          compareAll: "3-Language Comparison View",
+          cats: {
+            all: "All",
+            properties: "Properties",
+            rigid: "Rigid / Non-Elastic",
+            hydrocolloids: "Hydrocolloids",
+            elastomers: "Elastomers",
+            techniques: "Techniques & Clinical"
+          }
+        },
+        labs: {
+          title: "Interactive Virtual Laboratories",
+          subtitle: "Experiment in real time with the physico-chemical variables that determine dental impression success.",
+          tab1: "1. Alginate Mixing",
+          tab2: "2. Dimensional Stability",
+          tab3: "3. Clinical Selector",
+          lab1: {
+            title: "Alginate Mixing Simulator",
+            desc: "Adjust water temperature, water/powder ratio, and spatulation time to see the impact on gel consistency, setting times, and tear strength.",
+            temp: "Water Temperature (°C)",
+            ratio: "Water / Powder Ratio (Ref: 40 ml / 15 g)",
+            ratioOpts: ["Under-watered (Thick)", "Optimal (40ml / 15g)", "Over-watered (Runny)"],
+            mixTime: "Spatulation Time (seconds)",
+            workTime: "Working Time",
+            setTime: "Total Setting Time",
+            tearStr: "Tear Strength",
+            verdict: "Clinical Verdict",
+            consist: "Gel Consistency"
+          },
+          lab2: {
+            title: "Dimensional Stability & Pouring Delay Lab",
+            desc: "Select material, storage environment, and gypsum pouring delay to evaluate syneresis, imbibition, or polymerization shrinkage.",
+            material: "Impression Material",
+            storage: "Storage Condition",
+            delay: "Delay Before Pouring",
+            mats: {
+              alginate: "Alginate (Irreversible Hydrocolloid)",
+              csilicone: "Condensation Silicone (C-Silicone)",
+              asilicone: "Addition Silicone (A-Silicone / PVS)",
+              polyether: "Polyether",
+              polysulfide: "Polysulfide"
+            },
+            storages: {
+              air: "Dry air (uncovered)",
+              water: "Immersed in water",
+              humid: "100% humidity (sealed bag)"
+            },
+            delays: {
+              '15m': "15 minutes",
+              '1h': "1 hour",
+              '24h': "24 hours",
+              '7d': "7 days"
+            },
+            gaugeTitle: "Estimated Dimensional Change",
+            acceptable: "CLINICALLY ACCEPTABLE",
+            rejected: "IMPRESSION REJECTED / DISTORTED"
+          },
+          lab3: {
+            title: "Clinical Case Selector — 4 Real Cases",
+            desc: "For each clinical case, choose the ideal material and impression technique to receive immediate technical feedback.",
+            selectMat: "Select Material",
+            selectTech: "Select Technique",
+            verify: "Verify Choice"
+          }
+        },
+        cw: {
+          title: "Interactive Technical Crossword",
+          subtitle: "Complete the grid using dental technology terminology in the currently selected language.",
+          across: "Across",
+          down: "Down",
+          check: "Check",
+          hint: "Hint",
+          reveal: "Reveal Solution",
+          reset: "Reset",
+          solvedMsg: "🎉 Congratulations! Crossword solved correctly!"
+        },
+        escape: {
+          title: "Escape Room: Dental Lab Breakout",
+          subtitle: "You are locked inside the dental lab after hours! Solve 4 technical-scientific puzzles to collect the 4 digits of the exit code.",
+          startBtn: "🚀 Start Challenge",
+          timer: "Time",
+          codeLabel: "Collected Code",
+          locked: "Room Locked — Complete the previous room",
+          unlockedBadge: "UNLOCKED",
+          solvedBadge: "SOLVED",
+          verifyBtn: "Verify Answer",
+          victoryTitle: "🏆 ESCAPE SUCCESSFUL! COMPLETION CERTIFICATE",
+          victoryDesc: "You have demonstrated full chemical and clinical mastery of Module 6 Impression Materials.",
+          restartBtn: "Play Again"
+        },
+        quiz: {
+          title: "Assessment Quiz — 30 Multiple-Choice Questions",
+          subtitle: "Full coverage of Module 6: classification, thermoplastic compounds, ZOE, hydrocolloids, elastomers, properties, and disinfection.",
+          studyMode: "Study Mode (Instant feedback)",
+          examMode: "Exam Mode (Final grading)",
+          question: "Question",
+          of: "of",
+          prev: "← Previous",
+          next: "Next →",
+          submitExam: "Submit Exam",
+          resetQuiz: "Restart Quiz",
+          scoreTitle: "Final Score",
+          correct: "Correct",
+          wrong: "Incorrect",
+          explanation: "Technical Explanation:"
+        },
+        teacher: {
+          title: "Teacher Area (Password Protected)",
+          loginDesc: "Enter the teacher password to access complete answer keys, lesson plan, assessment rubric, and live student report.",
+          passPlaceholder: "Enter password...",
+          unlockBtn: "Unlock Teacher Area",
+          wrongPass: "Incorrect password. Please try again.",
+          logoutBtn: "Lock Teacher Area",
+          printBtn: "🖨️ Print / Export Report",
+          tabKeys: "🔑 Answer Keys (30 Quiz + Crossword + Escape)",
+          tabGuide: "📅 Lesson Plan & Pacing",
+          tabRubric: "📋 Assessment Rubric",
+          tabReport: "📊 Live Student Report"
+        },
+        infographic: {
+          title: "Comparative Infographic: Main Elastic Impression Materials",
+          subtitle: "Visual summary of Hydrocolloids (Agar, Alginates) and Elastomers (Polysulfides, C-Silicones, A-Silicones/PVS, Polyethers).",
+          printBtn: "🖨️ Print Infographic",
+          branchHydro: "HYDROCOLLOIDS (Water-Based)",
+          branchElast: "ELASTOMERS (Synthetic Rubbers)",
+          matrixTitle: "Comparative Matrix of Physico-Chemical & Clinical Properties"
+        }
+      }
+    };
+
+    // =========================================================================
+    // 3. GLOSSARY DATA (24 KEY TERMS, TRILINGUAL)
+    // =========================================================================
+    const GLOSSARY = [
+      {
+        cat: 'hydrocolloids',
+        it: { term: "Alginato", def: "Idrocolloide irreversibile derivato dall'acido alginico di alghe brune. Fornito in polvere da miscelare con acqua; economico, elastico ma con bassa stabilità dimensionale." },
+        es: { term: "Alginato", def: "Hidrocoloide irreversible derivado del ácido algínico de algas pardas. Se suministra en polvo para mezclar con agua; económico y elástico pero con baja estabilidad dimensional." },
+        en: { term: "Alginate", def: "Irreversible hydrocolloid derived from alginic acid in brown algae. Supplied as powder mixed with water; economical and elastic but with low dimensional stability." }
+      },
+      {
+        cat: 'hydrocolloids',
+        it: { term: "Agar-Agar", def: "Idrocolloide reversibile che passa da sol a gel per variazione di temperatura (legami fisici deboli). Mostra isteresi: liquefazione a 90-100°C e gelificazione a 30-37°C." },
+        es: { term: "Agar-Agar", def: "Hidrocoloide reversible que pasa de sol a gel por cambio de temperatura (enlaces físicos débiles). Presenta histéresis: licuefacción a 90-100°C y gelificación a 30-37°C." },
+        en: { term: "Agar-Agar", def: "Reversible hydrocolloid transitioning between sol and gel via temperature changes (weak physical bonds). Shows hysteresis: liquefaction at 90–100°C and gelation at 30–37°C." }
+      },
+      {
+        cat: 'properties',
+        it: { term: "Sineresi", def: "Fenomeno per cui un gel (idrocolloide) esposto all'aria perde acqua per evaporazione o essudazione, contraendosi e riducendosi di volume." },
+        es: { term: "Sinéresis", def: "Fenómeno por el cual un gel (hidrocoloide) expuesto al aire pierde agua por evaporación o exudación, contrayéndose y reduciendo su volumen." },
+        en: { term: "Syneresis", def: "Phenomenon where a hydrocolloid gel exposed to air loses water through evaporation or exudation, causing shrinkage and volume loss." }
+      },
+      {
+        cat: 'properties',
+        it: { term: "Imbibizione", def: "Fenomeno per cui un gel (o un polietere) immerso in acqua assorbe liquido aumentando di volume e distorcendo l'impronta." },
+        es: { term: "Imbibición", def: "Fenómeno por el cual un gel (o un poliéter) sumergido en agua absorbe líquido, aumentando su volumen y distorsionando la impresión." },
+        en: { term: "Imbibition", def: "Phenomenon where a gel (or polyether) immersed in water absorbs liquid, swelling in volume and distorting the impression." }
+      },
+      {
+        cat: 'properties',
+        it: { term: "Tissotropia", def: "Proprietà di un materiale di rimanere fermo sul portaimpronte a riposo ma di fluire facilmente quando sottoposto a pressione (es. inserimento in bocca o siringa)." },
+        es: { term: "Tixotropía", def: "Propiedad de un material de mantenerse estable en la cubeta en reposo, pero fluir fácilmente al aplicar presión (p. ej., al insertarlo en boca o con jeringa)." },
+        en: { term: "Thixotropy", def: "Property of a material to remain stationary on the tray at rest yet flow readily when shear stress or pressure is applied (e.g., syringing or seating)." }
+      },
+      {
+        cat: 'elastomers',
+        it: { term: "Polivinilsilossano (PVS / Silicone A)", def: "Silicone per addizione privo di sottoprodotti di reazione. Offre massima stabilità dimensionale, ottimo recupero elastico e grande precisione." },
+        es: { term: "Polivinilsiloxano (PVS / Silicona A)", def: "Silicona de adición sin subproductos de reacción. Ofrece máxima estabilidad dimensional, excelente recuperación elástica y alta precisión." },
+        en: { term: "Polyvinyl Siloxane (PVS / A-Silicone)", def: "Addition silicone with no reaction byproducts. Provides superior dimensional stability, excellent elastic recovery, and high detail accuracy." }
+      },
+      {
+        cat: 'elastomers',
+        it: { term: "Silicone per Condensazione (Silicone C)", def: "Elastomero che polimerizza liberando alcol etilico come sottoprodotto, causando contrazione nel tempo; richiede colatura entro 30-60 minuti." },
+        es: { term: "Silicona de Condensación (Silicona C)", def: "Elastómero que polimeriza liberando alcohol etílico como subproducto, provocando contracción con el tiempo; requiere vaciado en 30-60 minutos." },
+        en: { term: "Condensation Silicone (C-Silicone)", def: "Elastomer that polymerizes releasing ethyl alcohol as a byproduct, causing shrinkage over time; requires pouring within 30–60 minutes." }
+      },
+      {
+        cat: 'elastomers',
+        it: { term: "Polietere", def: "Elastomero idrofilo che polimerizza per apertura d'anello cationica senza sottoprodotti. Elevata rigidità e ottima precisione, ideale per impianti, ma assorbe acqua se immerso." },
+        es: { term: "Poliéter", def: "Elastómero hidrófilo que polimeriza por apertura de anillo catiónica sin subproductos. Alta rigidez y precisión, ideal para implantes, pero absorbe agua si se sumerge." },
+        en: { term: "Polyether", def: "Hydrophilic elastomer curing via cationic ring-opening without byproducts. High rigidity and accuracy, ideal for implants, though it absorbs water if immersed." }
+      },
+      {
+        cat: 'elastomers',
+        it: { term: "Polisolfuro", def: "Elastomero (gomma al polisolfuro) che polimerizza per condensazione liberando acqua. Molto resistente allo strappo ma con odore sgradevole e tempi di presa lunghi." },
+        es: { term: "Polisulfuro", def: "Elastómero (goma de polisulfuro) que polimeriza por condensación liberando agua. Muy resistente al desgarro pero con olor desagradable y fraguado lento." },
+        en: { term: "Polysulfide", def: "Elastomer (polysulfide rubber) curing via condensation releasing water. High tear strength but unpleasant odor and long setting time." }
+      },
+      {
+        cat: 'rigid',
+        it: { term: "Gesso da Impronta", def: "Materiale rigido non elastico a base di solfato di calcio emiidrato che indurisce per reazione chimica. Non utilizzabile in presenza di sottosquadri." },
+        es: { term: "Yeso de Impresión", def: "Material rígido no elástico a base de sulfato de calcio hemihidrato que fragua por reacción química. No utilizable en presencia de socavados." },
+        en: { term: "Impression Plaster", def: "Rigid non-elastic material based on calcium sulfate hemihydrate setting via chemical reaction. Cannot be used in undercut areas." }
+      },
+      {
+        cat: 'rigid',
+        it: { term: "Pasta ZOE (Ossido di Zinco Eugenolo)", def: "Materiale rigido a due tubetti (base bianca ZnO 87% + reagente bruno con eugenolo 12%). Ottima stabilità dimensionale (contrazione ~0.1%), usato per arcate edentule." },
+        es: { term: "Pasta ZOE (Óxido de Zinc Eugenol)", def: "Material rígido de dos tubos (base blanca ZnO 87% + reactivo marrón con eugenol 12%). Gran estabilidad dimensional (contracción ~0.1%), usada en arcadas edéntulas." },
+        en: { term: "ZOE Paste (Zinc Oxide Eugenol)", def: "Rigid two-paste material (white base 87% ZnO + reddish-brown catalyst 12% eugenol). High dimensional stability (~0.1% shrinkage), used for edentulous arches." }
+      },
+      {
+        cat: 'rigid',
+        it: { term: "Pasta Termoplastica", def: "Materiale non elastico a base di resine, cere e riempitivi (es. gesso di Parigi) che rammollisce al calore (>85% fluidità a 45°C) e indurisce raffreddandosi." },
+        es: { term: "Pasta Termoplástica (Godiva)", def: "Material no elástico a base de resinas, ceras y rellenos (p. ej. yeso de París) que se reblandece con el calor (>85% fluidez a 45°C) y endurece al enfriarse." },
+        en: { term: "Thermoplastic Compound", def: "Non-elastic material made of resins, waxes, and fillers (e.g., Plaster of Paris) that softens with heat (>85% flow at 45°C) and hardens upon cooling." }
+      },
+      {
+        cat: 'properties',
+        it: { term: "Recupero Elastico", def: "Capacità di un materiale d'impronta elastico di ritornare alla forma originale dopo essere stato deformato durante la rimozione dai sottosquadri." },
+        es: { term: "Recuperación Elástica", def: "Capacidad de un material de impresión elástico de volver a su forma original tras deformarse al retirarlo de los socavados." },
+        en: { term: "Elastic Recovery", def: "Ability of an elastic impression material to return to its original dimensions after being deformed during removal from undercuts." }
+      },
+      {
+        cat: 'properties',
+        it: { term: "Stabilità Dimensionale", def: "Capacità dell'impronta di mantenere inalterate le proprie dimensioni nel tempo prima della colatura del modello in gesso." },
+        es: { term: "Estabilidad Dimensional", def: "Capacidad de la impresión para mantener inalteradas sus dimensiones a lo largo del tiempo antes del vaciado del modelo de yeso." },
+        en: { term: "Dimensional Stability", def: "Ability of an impression to maintain its accurate dimensions over time prior to pouring the gypsum cast." }
+      },
+      {
+        cat: 'properties',
+        it: { term: "Idrofilia", def: "Affinità del materiale verso l'acqua e i fluidi orali (basso angolo di contatto). Migliora la bagnabilità sia in bocca che durante la colatura del gesso." },
+        es: { term: "Hidrofilia", def: "Afinidad del material hacia el agua y los fluidos orales (bajo ángulo de contacto). Mejora la humectabilidad en boca y al vaciar el yeso." },
+        en: { term: "Hydrophilicity", def: "Affinity of a material for water and oral fluids (low contact angle). Improves wettability both intraorally and when pouring gypsum." }
+      },
+      {
+        cat: 'properties',
+        it: { term: "Tempo di Lavorazione", def: "Intervallo di tempo dall'inizio della miscelazione fino al momento in cui il materiale non può più essere manipolato e inserito in bocca senza distorsioni." },
+        es: { term: "Tiempo de Trabajo", def: "Intervalo desde el inicio de la mezcla hasta que el material ya no puede manipularse ni llevarse a boca sin distorsiones." },
+        en: { term: "Working Time", def: "Time elapsed from the start of mixing until the material can no longer be manipulated and seated intraorally without distortion." }
+      },
+      {
+        cat: 'properties',
+        it: { term: "Tempo di Presa", def: "Tempo totale necessario dall'inizio della miscelazione affinché il materiale raggiunga la completa polimerizzazione/gelificazione per essere rimosso." },
+        es: { term: "Tiempo de Fraguado", def: "Tiempo total desde el inicio de la mezcla hasta que el material alcanza la polimerización/gelificación completa para retirarse." },
+        en: { term: "Setting Time", def: "Total time from the start of mixing until the material completes polymerization/gelation and can be safely removed." }
+      },
+      {
+        cat: 'techniques',
+        it: { term: "Portaimpronte Individuale", def: "Supporto realizzato su misura sul modello preliminare (in resina acrilica/fotopolimerizzabile) per garantire spessore uniforme del materiale d'impronta." },
+        es: { term: "Cubeta Individual", def: "Soporte fabricado a medida sobre el modelo preliminar (en resina acrílica/fotopolimerizable) para asegurar un espesor uniforme del material." },
+        en: { term: "Custom Tray", def: "Tray fabricated specifically on a preliminary cast (using acrylic or light-cured resin) to ensure uniform thickness of the impression material." }
+      },
+      {
+        cat: 'techniques',
+        it: { term: "Sottosquadro", def: "Zona retentiva di un dente o tessuto (sotto la linea di massimo contorno) che richiede materiali elastici per l'estrazione senza fratture." },
+        es: { term: "Socavado (Retención)", def: "Zona retentiva de un diente o tejido (bajo el ecuador dentario) que exige materiales elásticos para su retirada sin fracturas." },
+        en: { term: "Undercut", def: "Retentive area of a tooth or tissue (below the height of contour) requiring elastic materials for removal without tearing or fracturing." }
+      },
+      {
+        cat: 'techniques',
+        it: { term: "Tecnica Monofase", def: "Tecnica d'impronta che utilizza un unico materiale a viscosità media (Regular Body) sia nel portaimpronte che nella siringa (tipica del Polietere)." },
+        es: { term: "Técnica Monofásica", def: "Técnica de impresión que emplea un único material de viscosidad media (Regular Body) tanto en cubeta como en jeringa (típica del Poliéter)." },
+        en: { term: "Monophase Technique", def: "Impression technique using a single medium-viscosity (Regular Body) material both in the tray and syringe (typical of Polyether)." }
+      },
+      {
+        cat: 'techniques',
+        it: { term: "Tecnica Bifase (Putty-Wash)", def: "Tecnica in due tempi (o doppia miscela) che combina uno stucco ad alta viscosità (Putty) come supporto e un fluido (Light Body) per i dettagli fini." },
+        es: { term: "Técnica Bifásica (Putty-Wash)", def: "Técnica en dos tiempos (o doble mezcla) que combina una masilla de alta viscosidad (Putty) como soporte y una fluida (Light Body) para detalles finos." },
+        en: { term: "Two-Step (Putty-Wash) Technique", def: "Technique combining a high-viscosity Putty as a rigid support with a low-viscosity Light Body wash to capture fine margins." }
+      },
+      {
+        cat: 'properties',
+        it: { term: "Reticolazione", def: "Formazione di legami chimici trasversali tra catene polimeriche che trasforma la pasta fluida in una gomma elastica tridimensionale." },
+        es: { term: "Reticulación (Cross-linking)", def: "Formación de enlaces químicos transversales entre cadenas poliméricas que transforma la pasta fluida en una goma elástica tridimensional." },
+        en: { term: "Cross-linking", def: "Formation of transverse chemical bonds between polymer chains, transforming a fluid paste into a three-dimensional elastic rubber." }
+      },
+      {
+        cat: 'properties',
+        it: { term: "Viscosità (Tipi 0–3)", def: "Resistenza allo scorrimento. Gli elastomeri si classificano in Tipo 0 (Putty/molto alta), Tipo 1 (Heavy/alta), Tipo 2 (Regular/media) e Tipo 3 (Light/bassa)." },
+        es: { term: "Viscosidad (Tipos 0–3)", def: "Resistencia al flujo. Los elastómeros se clasifican en Tipo 0 (Putty/muy alta), Tipo 1 (Heavy/alta), Tipo 2 (Regular/media) y Tipo 3 (Light/baja)." },
+        en: { term: "Viscosity (Types 0–3)", def: "Resistance to flow. Elastomers are classified as Type 0 (Putty/very high), Type 1 (Heavy/high), Type 2 (Regular/medium), and Type 3 (Light/low)." }
+      },
+      {
+        cat: 'techniques',
+        it: { term: "Disinfezione delle Impronte", def: "Procedura obbligatoria post-lavaggio per prevenire infezioni crociate verso l'odontotecnico. Si usano soluzioni come aldeide glutarica o ipoclorito di sodio." },
+        es: { term: "Desinfección de Impresiones", def: "Procedimiento obligatorio tras el lavado para evitar infecciones cruzadas hacia el protésico. Se usan soluciones como glutaraldehído o hipoclorito de sodio." },
+        en: { term: "Impression Disinfection", def: "Mandatory post-rinsing procedure to prevent cross-infection to lab technicians. Common disinfectants include glutaraldehyde and sodium hypochlorite." }
+      }
+    ];
+
+    // =========================================================================
+    // 4. CLINICAL CASES DATA (LAB 3)
+    // =========================================================================
+    const CLINICAL_CASES = [
+      {
+        id: 'c1',
+        it: {
+          title: "Caso 1: Impronta di Studio Ortodontica",
+          desc: "Paziente adolescente, arcate dentate con moderati sottosquadri. Serve un modello diagnostico rapido ed economico.",
+          mats: ["Alginato", "Pasta ZOE", "Gesso da impronta", "Polietere"],
+          techs: ["Monofase con portaimpronte standard", "Bifase Putty-Wash", "Riscaldamento in bagno termostatico"],
+          correctMat: 0, correctTech: 0,
+          ok: "Esatto! L'Alginato è economico, elastico (supera i sottosquadri) e ideale per modelli di studio con portaimpronte standard.",
+          ko: "Riprova: per modelli di studio ortodontici con sottosquadri serve un materiale elastico, rapido ed economico (Alginato) su portaimpronte standard."
+        },
+        es: {
+          title: "Caso 1: Impresión de Estudio Ortodóncico",
+          desc: "Paciente adolescente, arcadas dentadas con socavados moderados. Se requiere un modelo diagnóstico rápido y económico.",
+          mats: ["Alginato", "Pasta ZOE", "Yeso de impresión", "Poliéter"],
+          techs: ["Monofásica con cubeta estándar", "Bifásica Putty-Wash", "Calentamiento en baño termostático"],
+          correctMat: 0, correctTech: 0,
+          ok: "¡Exacto! El Alginato es económico, elástico (supera socavados) e ideal para modelos de estudio con cubeta estándar.",
+          ko: "Inténtalo de nuevo: para modelos de estudio con socavados se necesita un material elástico, rápido y económico (Alginato) con cubeta estándar."
+        },
+        en: {
+          title: "Case 1: Orthodontic Study Cast",
+          desc: "Teenage patient with dentate arches and moderate undercuts. A fast, cost-effective diagnostic cast is needed.",
+          mats: ["Alginate", "ZOE Paste", "Impression Plaster", "Polyether"],
+          techs: ["Single-step with stock tray", "Two-step Putty-Wash", "Thermostatic water bath heating"],
+          correctMat: 0, correctTech: 0,
+          ok: "Correct! Alginate is economical, elastic (clears undercuts), and ideal for orthodontic study casts using a stock tray.",
+          ko: "Try again: for orthodontic study casts with undercuts, you need an elastic, fast, economical material (Alginate) in a stock tray."
+        }
+      },
+      {
+        id: 'c2',
+        it: {
+          title: "Caso 2: Corona in Metallo-Ceramica con Sottosquadri",
+          desc: "Preparazione protesica fissa con margine sottogengivale. Richiesta altissima precisione e stabilità dimensionale per spedizione al laboratorio.",
+          mats: ["Alginato", "Silicone per Addizione (PVS)", "Pasta Termoplastica", "Gesso da impronta"],
+          techs: ["Bifase Putty-Wash (Putty + Light Body)", "Solo spatolazione manuale in ciotola", "Immersione in acqua 24h"],
+          correctMat: 1, correctTech: 0,
+          ok: "Perfetto! Il PVS (Silicone A) in tecnica Putty-Wash garantisce massima precisione dei margini, recupero elastico >99% e spedizione sicura.",
+          ko: "Riprova: per protesi fissa di precisione con invio al laboratorio, il PVS (Silicone per addizione) con tecnica Putty-Wash è lo standard d'elezione."
+        },
+        es: {
+          title: "Caso 2: Corona Metal-Cerámica con Socavados",
+          desc: "Preparación de prótesis fija con margen subgingival. Se exige máxima precisión y estabilidad dimensional para envío al laboratorio.",
+          mats: ["Alginato", "Silicona de Adición (PVS)", "Pasta Termoplástica", "Yeso de impresión"],
+          techs: ["Bifásica Putty-Wash (Putty + Light Body)", "Solo espatulado manual en taza", "Inmersión en agua 24h"],
+          correctMat: 1, correctTech: 0,
+          ok: "¡Perfecto! El PVS (Silicona A) en técnica Putty-Wash garantiza máxima precisión marginal, recuperación elástica >99% y envío seguro.",
+          ko: "Inténtalo de nuevo: para prótesis fija de precisión con envío al laboratorio, la Silicona de Adición (PVS) con técnica Putty-Wash es ideal."
+        },
+        en: {
+          title: "Case 2: Porcelain-Fused-to-Metal Crown with Undercuts",
+          desc: "Fixed prosthodontic prep with subgingival margin. Ultra-high accuracy and dimensional stability for lab shipping are required.",
+          mats: ["Alginate", "Addition Silicone (PVS)", "Thermoplastic Compound", "Impression Plaster"],
+          techs: ["Two-step Putty-Wash (Putty + Light Body)", "Bowl hand-spatulation only", "24h water immersion"],
+          correctMat: 1, correctTech: 0,
+          ok: "Spot on! Addition Silicone (PVS) using a Putty-Wash technique provides top marginal accuracy, >99% elastic recovery, and safe shipping.",
+          ko: "Try again: for precision fixed prosthodontics shipped to a lab, Addition Silicone (PVS) with Putty-Wash is the gold standard."
+        }
+      },
+      {
+        id: 'c3',
+        it: {
+          title: "Caso 3: Impronta su Impianti Multipli",
+          desc: "Riabilitazione implanto-protesica con 4 transfer. Occorre un materiale rigido dopo la presa, molto preciso e idrofilo per bloccare i transfer senza spostamenti.",
+          mats: ["Alginato", "Polietere", "Pasta Termoplastica", "Silicone C"],
+          techs: ["Monofase con portaimpronte individuale aperto", "Solo pasta Putty", "Colatura immediata entro 2 min"],
+          correctMat: 1, correctTech: 0,
+          ok: "Ottimo! Il Polietere offre elevata rigidità (mantiene fermi i transfer), grande idrofilia e ottima precisione in tecnica monofase.",
+          ko: "Riprova: su impianti multipli il Polietere in tecnica monofase con portaimpronte individuale è ideale per rigidità e precisione."
+        },
+        es: {
+          title: "Caso 3: Impresión sobre Implantes Múltiples",
+          desc: "Rehabilitación implantoprotésica con 4 transfers. Se necesita un material rígido tras fraguar, muy preciso e hidrófilo para fijar los transfers.",
+          mats: ["Alginato", "Poliéter", "Pasta Termoplástica", "Silicona C"],
+          techs: ["Monofásica con cubeta individual abierta", "Solo masilla Putty", "Vaciado inmediato en 2 min"],
+          correctMat: 1, correctTech: 0,
+          ok: "¡Excelente! El Poliéter ofrece alta rigidez (estabiliza los transfers), gran hidrofilia y excelente precisión en técnica monofásica.",
+          ko: "Inténtalo de nuevo: en implantes múltiples, el Poliéter en técnica monofásica con cubeta individual es ideal por su rigidez y precisión."
+        },
+        en: {
+          title: "Case 3: Multiple Dental Implants Impression",
+          desc: "Implant-supported restoration with 4 copings. Requires a rigid-setting, highly accurate, hydrophilic material to lock transfer copings.",
+          mats: ["Alginate", "Polyether", "Thermoplastic Compound", "C-Silicone"],
+          techs: ["Monophase with open custom tray", "Putty only", "Immediate pouring within 2 min"],
+          correctMat: 1, correctTech: 0,
+          ok: "Excellent! Polyether offers high rigidity (prevents coping movement), strong hydrophilicity, and high accuracy in a monophase technique.",
+          ko: "Try again: for multiple implants, Polyether in a monophase technique with an open custom tray is ideal for rigidity and accuracy."
+        }
+      },
+      {
+        id: 'c4',
+        it: {
+          title: "Caso 4: Impronta Finale di Arcata Edentula (Protesi Totale)",
+          desc: "Paziente completamente edentulo senza sottosquadri ossei marcati. Si desidera un'impronta mucostatica ad alta stabilità dimensionale.",
+          mats: ["Pasta Ossido di Zinco Eugenolo (ZOE)", "Agar-Agar", "Alginato fluido", "Cera da articolazione"],
+          techs: ["Portaimpronte individuale in resina", "Portaimpronte standard metallico", "Siringa per idrocolloidi"],
+          correctMat: 0, correctTech: 0,
+          ok: "Esatto! Come indicato nel Modulo 6, la pasta ZOE su portaimpronte individuale in resina è classica per impronte finali di arcate edentule (contrazione ~0.1%).",
+          ko: "Riprova: per arcate edentule senza sottosquadri, la pasta Ossido di Zinco Eugenolo (ZOE) su portaimpronte individuale è la scelta classica."
+        },
+        es: {
+          title: "Caso 4: Impresión Final de Arcada Edéntula (Prótesis Total)",
+          desc: "Paciente totalmente edéntulo sin socavados óseos marcados. Se busca una impresión mucostática con alta estabilidad dimensional.",
+          mats: ["Pasta Óxido de Zinc Eugenol (ZOE)", "Agar-Agar", "Alginato fluido", "Cera de articulación"],
+          techs: ["Cubeta individual de resina", "Cubeta estándar metálica", "Jeringa para hidrocoloides"],
+          correctMat: 0, correctTech: 0,
+          ok: "¡Exacto! La pasta ZOE sobre cubeta individual de resina es clásica para impresiones definitivas de arcadas edéntulas (contracción ~0.1%).",
+          ko: "Inténtalo de nuevo: para arcadas edéntulas sin socavados, la pasta ZOE sobre cubeta individual de resina es la opción clásica."
+        },
+        en: {
+          title: "Case 4: Final Edentulous Arch Impression (Complete Denture)",
+          desc: "Completely edentulous patient without severe bony undercuts. A mucostatic impression with high dimensional stability is desired.",
+          mats: ["Zinc Oxide Eugenol (ZOE) Paste", "Agar-Agar", "Runny Alginate", "Articulating Wax"],
+          techs: ["Custom resin tray", "Stock metal tray", "Hydrocolloid syringe"],
+          correctMat: 0, correctTech: 0,
+          ok: "Correct! ZOE paste in a custom resin tray is the classic choice for final edentulous impressions (~0.1% shrinkage).",
+          ko: "Try again: for edentulous arches without undercuts, ZOE paste inside a custom resin tray is the classic choice."
+        }
+      }
+    ];
+
+    // =========================================================================
+    // 5. TRILINGUAL CROSSWORD DATA (MATHEMATICALLY VERIFIED INTERSECTIONS)
+    // =========================================================================
+    const CROSSWORDS = {
+      it: {
+        rows: 10, cols: 11,
+        words: [
+          { num: 1, dir: 'A', r: 1, c: 0, ans: 'ALGINATO', clue: "Idrocolloide irreversibile fornito in polvere da mescolare con acqua." },
+          { num: 2, dir: 'D', r: 0, c: 2, ans: 'AGAR', clue: "Idrocolloide reversibile che gelifica per raffreddamento." },
+          { num: 3, dir: 'D', r: 1, c: 3, ans: 'ISTERESI', clue: "Differenza tra temperatura di liquefazione e di gelificazione nell'agar." },
+          { num: 4, dir: 'A', r: 4, c: 2, ans: 'GESSO', clue: "Materiale da impronta rigido o usato per colare il modello positivo." },
+          { num: 5, dir: 'D', r: 4, c: 6, ans: 'OSSIDO', clue: "Quello di zinco (87%) è il componente principale della pasta base ZOE." },
+          { num: 6, dir: 'A', r: 7, c: 3, ans: 'SILICONE', clue: "Elastomero sintetico disponibile per condensazione (C) o addizione (A)." },
+          { num: 7, dir: 'D', r: 6, c: 8, ans: 'ZOE', clue: "Sigla delle paste rigide a base di ossido di zinco ed eugenolo." },
+          { num: 8, dir: 'A', r: 9, c: 5, ans: 'SOL', clue: "Stato fluido di un idrocolloide prima della trasformazione in gel." }
+        ]
+      },
+      es: {
+        rows: 10, cols: 11,
+        words: [
+          { num: 1, dir: 'A', r: 1, c: 0, ans: 'ALGINATO', clue: "Hidrocoloide irreversible en polvo que se mezcla con agua." },
+          { num: 2, dir: 'D', r: 0, c: 2, ans: 'AGAR', clue: "Hidrocoloide reversible que gelifica al enfriarse." },
+          { num: 3, dir: 'D', r: 1, c: 3, ans: 'IMPRESION', clue: "Negativo de las estructuras orales a partir del cual se obtiene el modelo." },
+          { num: 4, dir: 'A', r: 4, c: 3, ans: 'RESINA', clue: "Material usado para fabricar cubetas individuales." },
+          { num: 5, dir: 'A', r: 6, c: 3, ans: 'SILICONA', clue: "Elastómero sintético de condensación (C) o de adición (A)." },
+          { num: 6, dir: 'D', r: 5, c: 8, ans: 'ZOE', clue: "Sigla de la pasta rígida de óxido de zinc y eugenol." },
+          { num: 7, dir: 'A', r: 8, c: 0, ans: 'YESO', clue: "Material rígido de impresión o para el vaciado del modelo positivo." }
+        ]
+      },
+      en: {
+        rows: 11, cols: 11,
+        words: [
+          { num: 1, dir: 'A', r: 1, c: 0, ans: 'ALGINATE', clue: "Irreversible hydrocolloid powder mixed with water." },
+          { num: 2, dir: 'D', r: 0, c: 2, ans: 'AGAR', clue: "Reversible hydrocolloid that gels upon cooling." },
+          { num: 3, dir: 'D', r: 1, c: 3, ans: 'IMBIBITION', clue: "Water absorption by a gel causing expansion and distortion." },
+          { num: 4, dir: 'A', r: 4, c: 2, ans: 'SILICONE', clue: "Synthetic elastomer available as condensation (C) or addition (A)." },
+          { num: 5, dir: 'D', r: 3, c: 7, ans: 'ZOE', clue: "Acronym for rigid Zinc Oxide Eugenol impression paste." },
+          { num: 6, dir: 'A', r: 7, c: 1, ans: 'PUTTY', clue: "Very high viscosity (Type 0) elastomer consistency." },
+          { num: 7, dir: 'A', r: 9, c: 2, ans: 'POLYETHER', clue: "Hydrophilic, rigid elastomer curing via cationic ring-opening." }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 6. ESCAPE ROOM DATA (4 ROOMS, TRILINGUAL, CODE: 4-7-2-9)
+    // =========================================================================
+    const ESCAPE_ROOMS = {
+      it: {
+        r1: {
+          title: "Stanza 1: Il Magazzino degli Idrocolloidi",
+          story: "Trovi due impronte in Alginato lasciate incustodite sul banco: l'Impronta A è stata lasciata all'aria secca per 3 ore e si è ristretta; l'Impronta B è stata immersa in un bicchiere d'acqua e si è gonfiata.",
+          q: "Quali due fenomeni fisici hanno causato rispettivamente la contrazione di A e l'espansione di B?",
+          opts: [
+            "A: Imbibizione — B: Sineresi",
+            "A: Sineresi — B: Imbibizione",
+            "A: Isteresi — B: Tissotropia",
+            "A: Reticolazione — B: Sineresi"
+          ],
+          correct: 1,
+          digit: 4,
+          clueUnlocked: "🔓 Esatto! Sineresi (perdita d'acqua/contrazione) e Imbibizione (assorbimento d'acqua/espansione). La 1ª cifra del codice è: 4"
+        },
+        r2: {
+          title: "Stanza 2: Il Banco degli Elastomeri",
+          story: "La porta chimica si apre solo abbinando correttamente ciascun sottoprodotto/meccanismo di polimerizzazione al rispettivo elastomero.",
+          pairs: [
+            { key: 'alcohol', label: "Alcol etilico (sottoprodotto)", ans: "Silicone C" },
+            { key: 'water', label: "Acqua (sottoprodotto)", ans: "Polisolfuro" },
+            { key: 'none', label: "Nessun sottoprodotto", ans: "Silicone A (PVS)" },
+            { key: 'ring', label: "Apertura d'anello cationica", ans: "Polietere" }
+          ],
+          options: ["Silicone C", "Polisolfuro", "Silicone A (PVS)", "Polietere"],
+          digit: 7,
+          clueUnlocked: "🔓 Perfetto! Hai abbinato tutte le reazioni chimiche degli elastomeri. La 2ª cifra del codice è: 7"
+        },
+        r3: {
+          title: "Stanza 3: La Sala Colatura & Disinfezione",
+          story: "Devi colare un'impronta in Silicone per Addizione (PVS) di vecchia generazione e disinfettare un Polietere senza danneggiarlo.",
+          q: "Qual è il protocollo corretto per evitare bolle di gas idrogeno nel PVS e rigonfiamento nel Polietere?",
+          opts: [
+            "Colare subito il PVS e immergere il Polietere per 24 ore in acqua",
+            "Attendere 30-60 min prima di colare il PVS (rilascio H₂) e disinfettare il Polietere per breve tempo (es. spray o max 10 min)",
+            "Riscaldare il PVS a 100°C e conservare il Polietere in olio di cocco",
+            "Non disinfettare mai le impronte prima di colarle"
+          ],
+          correct: 1,
+          digit: 2,
+          clueUnlocked: "🔓 Ottimo! L'attesa evita porosità da H₂ nel gesso e la breve disinfezione evita l'imbibizione del Polietere. La 3ª cifra è: 2"
+        },
+        r4: {
+          title: "Stanza 4: Il Portone Finale",
+          story: "Un collega ha impastato un Silicone per Addizione (PVS) Putty indossando guanti in lattice, e il materiale non polimerizza! Risolvi l'enigma per ottenere la 4ª cifra e inserisci il codice completo a 4 cifre.",
+          q: "Perché i guanti in lattice inibiscono la presa del Silicone per Addizione (PVS)?",
+          opts: [
+            "Perché il lattice abbassa la temperatura sotto i 16°C",
+            "Perché i composti solforati del lattice contaminano il catalizzatore al platino del PVS",
+            "Perché il lattice contiene eugenolo",
+            "Perché il lattice assorbe l'acqua del PVS"
+          ],
+          correct: 1,
+          digit: 9,
+          clueUnlocked: "🔓 Esatto! Lo zolfo del lattice avvelena il catalizzatore al platino (usare guanti in nitrile/vinile). La 4ª cifra è: 9. Inserisci ora il codice 4729!",
+          codePrompt: "Inserisci il codice a 4 cifre per aprire il portone:"
+        }
+      },
+      es: {
+        r1: {
+          title: "Sala 1: El Almacén de Hidrocoloides",
+          story: "Encuentras dos impresiones de Alginato desatendidas: la Impresión A quedó al aire seco 3 horas y se contrajo; la Impresión B se sumergió en agua y se hinchó.",
+          q: "¿Qué dos fenómenos físicos causaron respectivamente la contracción de A y la expansión de B?",
+          opts: [
+            "A: Imbibición — B: Sinéresis",
+            "A: Sinéresis — B: Imbibición",
+            "A: Histéresis — B: Tixotropía",
+            "A: Reticulación — B: Sinéresis"
+          ],
+          correct: 1,
+          digit: 4,
+          clueUnlocked: "🔓 ¡Exacto! Sinéresis (pérdida de agua/contracción) e Imbibición (absorción de agua/expansión). El 1.er dígito es: 4"
+        },
+        r2: {
+          title: "Sala 2: El Banco de Elastómeros",
+          story: "La puerta química solo se abre si emparejas correctamente cada subproducto/mecanismo de polimerización con su elastómero.",
+          pairs: [
+            { key: 'alcohol', label: "Alcohol etílico (subproducto)", ans: "Silicona C" },
+            { key: 'water', label: "Agua (subproducto)", ans: "Polisulfuro" },
+            { key: 'none', label: "Sin subproductos", ans: "Silicona A (PVS)" },
+            { key: 'ring', label: "Apertura de anillo catiónica", ans: "Poliéter" }
+          ],
+          options: ["Silicona C", "Polisulfuro", "Silicona A (PVS)", "Poliéter"],
+          digit: 7,
+          clueUnlocked: "🔓 ¡Perfecto! Has emparejado todas las reacciones químicas de los elastómeros. El 2.º dígito es: 7"
+        },
+        r3: {
+          title: "Sala 3: Sala de Vaciado y Desinfección",
+          story: "Debes vaciar una impresión de Silicona de Adición (PVS) y desinfectar un Poliéter sin dañarlo.",
+          q: "¿Cuál es el protocolo correcto para evitar burbujas de hidrógeno en el PVS e hinchazón en el Poliéter?",
+          opts: [
+            "Vaciar inmediatamente el PVS y sumergir el Poliéter 24 horas en agua",
+            "Esperar 30-60 min antes de vaciar el PVS (liberación de H₂) y desinfectar el Poliéter brevemente (spray o máx. 10 min)",
+            "Calentar el PVS a 100°C y guardar el Poliéter en aceite de coco",
+            "No desinfectar nunca las impresiones antes de vaciarlas"
+          ],
+          correct: 1,
+          digit: 2,
+          clueUnlocked: "🔓 ¡Muy bien! La espera evita porosidad por H₂ y la desinfección breve evita la imbibición del Poliéter. El 3.er dígito es: 2"
+        },
+        r4: {
+          title: "Sala 4: La Puerta Final",
+          story: "Un compañero amasó una Silicona de Adición (PVS) Putty con guantes de látex ¡y el material no fragua! Resuelve el enigma para obtener el 4.º dígito e introduce el código completo.",
+          q: "¿Por qué los guantes de látex inhiben el fraguado de la Silicona de Adición (PVS)?",
+          opts: [
+            "Porque el látex baja la temperatura por debajo de 16°C",
+            "Porque los compuestos de azufre del látex contaminan el catalizador de platino del PVS",
+            "Porque el látex contiene eugenol",
+            "Porque el látex absorbe el agua del PVS"
+          ],
+          correct: 1,
+          digit: 9,
+          clueUnlocked: "🔓 ¡Exacto! El azufre del látex inhibe el catalizador de platino (usar guantes de nitrilo/vinilo). El 4.º dígito es: 9. ¡Introduce 4729!",
+          codePrompt: "Introduce el código de 4 dígitos para abrir la puerta:"
+        }
+      },
+      en: {
+        r1: {
+          title: "Room 1: The Hydrocolloid Storage",
+          story: "You find two unattended Alginate impressions: Impression A sat in dry air for 3 hours and shrank; Impression B was submerged in water and swelled.",
+          q: "Which two physical phenomena caused the shrinkage of A and the expansion of B respectively?",
+          opts: [
+            "A: Imbibition — B: Syneresis",
+            "A: Syneresis — B: Imbibition",
+            "A: Hysteresis — B: Thixotropy",
+            "A: Cross-linking — B: Syneresis"
+          ],
+          correct: 1,
+          digit: 4,
+          clueUnlocked: "🔓 Correct! Syneresis (water loss/shrinkage) and Imbibition (water uptake/expansion). The 1st code digit is: 4"
+        },
+        r2: {
+          title: "Room 2: The Elastomer Bench",
+          story: "The chemical lock opens only when you match each polymerization byproduct/mechanism to the correct elastomer.",
+          pairs: [
+            { key: 'alcohol', label: "Ethyl alcohol (byproduct)", ans: "C-Silicone" },
+            { key: 'water', label: "Water (byproduct)", ans: "Polysulfide" },
+            { key: 'none', label: "No byproducts", ans: "A-Silicone (PVS)" },
+            { key: 'ring', label: "Cationic ring-opening", ans: "Polyether" }
+          ],
+          options: ["C-Silicone", "Polysulfide", "A-Silicone (PVS)", "Polyether"],
+          digit: 7,
+          clueUnlocked: "🔓 Spot on! You matched all elastomer chemical reactions. The 2nd code digit is: 7"
+        },
+        r3: {
+          title: "Room 3: Pouring & Disinfection Bay",
+          story: "You must pour an Addition Silicone (PVS) impression and disinfect a Polyether impression without distorting it.",
+          q: "What is the right protocol to prevent hydrogen gas bubbles in PVS casts and swelling in Polyether?",
+          opts: [
+            "Pour PVS immediately and soak Polyether in water for 24 hours",
+            "Wait 30–60 min before pouring PVS (H₂ gas release) and disinfect Polyether briefly (spray or max 10 min)",
+            "Heat PVS to 100°C and store Polyether in coconut oil",
+            "Never disinfect impressions before pouring"
+          ],
+          correct: 1,
+          digit: 2,
+          clueUnlocked: "🔓 Great job! Waiting avoids H₂ porosity in gypsum and brief disinfection prevents Polyether imbibition. The 3rd digit is: 2"
+        },
+        r4: {
+          title: "Room 4: The Final Exit Door",
+          story: "A colleague kneaded Addition Silicone (PVS) Putty wearing latex gloves, and it won't set! Solve the mystery to get the 4th digit and enter the 4-digit exit code.",
+          q: "Why do latex gloves inhibit the setting of Addition Silicone (PVS)?",
+          opts: [
+            "Because latex lowers the temperature below 16°C",
+            "Because sulfur compounds in latex contaminate the PVS platinum catalyst",
+            "Because latex contains eugenol",
+            "Because latex absorbs water from PVS"
+          ],
+          correct: 1,
+          digit: 9,
+          clueUnlocked: "🔓 Correct! Sulfur in latex poisons the platinum catalyst (use nitrile/vinyl gloves). The 4th digit is: 9. Now enter 4729!",
+          codePrompt: "Enter the 4-digit code to unlock the exit:"
+        }
+      }
+    };
+
+    // =========================================================================
+    // 7. 30 MULTIPLE-CHOICE QUESTIONS (FULLY TRILINGUAL ITA / ESP / ING)
+    // =========================================================================
+    const QUIZ_DATA = [
+      // 1
+      {
+        topic: "Generalità",
+        ans: 1,
+        it: { q: "In odontotecnica, come viene definita l'impronta rispetto al modello?", opts: ["Lo sviluppo positivo della bocca", "Il negativo delle strutture orali da riprodurre", "Un duplicato in cera", "Una protesi provvisoria"], exp: "L'impronta è il negativo della zona da riprodurre, mentre il modello è lo sviluppo (positivo) del negativo." },
+        es: { q: "En prótesis dental, ¿cómo se define la impresión respecto al modelo?", opts: ["El desarrollo positivo de la boca", "El negativo de las estructuras orales a reproducir", "Un duplicado en cera", "Una prótesis provisional"], exp: "La impresión es el negativo de la zona a reproducir, mientras que el modelo es el desarrollo positivo del negativo." },
+        en: { q: "In dental technology, how is an impression defined relative to a cast?", opts: ["The positive reproduction of the mouth", "The negative likeness of oral structures to be reproduced", "A wax duplicate", "A provisional prosthesis"], exp: "An impression is the negative of the oral area to reproduce, whereas the cast/model is the positive reproduction." }
+      },
+      // 2
+      {
+        topic: "Classificazione",
+        ans: 2,
+        it: { q: "Quale caratteristica consente ai materiali elastici di rilevare impronte in presenza di sottosquadri?", opts: ["L'alta conducibilità termica", "La totale rigidità", "La capacità di deformarsi e tornare alla forma originale", "La presenza di eugenolo"], exp: "I materiali elastici si deformano durante la rimozione dai sottosquadri e recuperano elasticamente la forma." },
+        es: { q: "¿Qué característica permite a los materiales elásticos tomar impresiones con socavados?", opts: ["Alta conductividad térmica", "Rigidez total", "Capacidad de deformarse y recuperar su forma original", "Presencia de eugenol"], exp: "Los materiales elásticos se deforman al salir de los socavados y recuperan elásticamente su forma." },
+        en: { q: "Which feature allows elastic materials to record impressions in undercut areas?", opts: ["High thermal conductivity", "Total rigidity", "Ability to deform and recover their original shape", "Presence of eugenol"], exp: "Elastic materials flex over undercuts during removal and elastically recover their original shape." }
+      },
+      // 3
+      {
+        topic: "Classificazione",
+        ans: 0,
+        it: { q: "Quale dei seguenti materiali appartiene ai materiali NON elastici (rigidi)?", opts: ["Pasta all'ossido di zinco eugenolo (ZOE)", "Alginato", "Agar-Agar", "Polietere"], exp: "Gesso da impronta, cere, paste termoplastiche e paste ZOE sono materiali non elastici." },
+        es: { q: "¿Cuál de los siguientes materiales pertenece a los NO elásticos (rígidos)?", opts: ["Pasta de óxido de zinc eugenol (ZOE)", "Alginato", "Agar-Agar", "Poliéter"], exp: "El yeso de impresión, ceras, pastas termoplásticas y pastas ZOE son materiales no elásticos." },
+        en: { q: "Which of the following belongs to NON-elastic (rigid) impression materials?", opts: ["Zinc oxide eugenol (ZOE) paste", "Alginate", "Agar-Agar", "Polyether"], exp: "Impression plaster, waxes, thermoplastic compounds, and ZOE pastes are non-elastic materials." }
+      },
+      // 4
+      {
+        topic: "Classificazione",
+        ans: 3,
+        it: { q: "Quale gruppo di materiali indurisce esclusivamente per azione della temperatura (fenomeno fisico)?", opts: ["Gessi, alginati ed elastomeri", "ZOE e polisolfuri", "Alginati e siliconi C", "Materiali termoplastici, cere e agar"], exp: "Termoplastici, cere e agar induriscono per raffreddamento (variazione di temperatura), non per reazione chimica." },
+        es: { q: "¿Qué grupo de materiales endurece exclusivamente por acción de la temperatura (fenómeno físico)?", opts: ["Yesos, alginatos y elastómeros", "ZOE y polisulfuros", "Alginatos y siliconas C", "Materiales termoplásticos, ceras y agar"], exp: "Los termoplásticos, ceras y agar endurecen al enfriarse, no por reacción química." },
+        en: { q: "Which group of materials sets purely by temperature change (physical reaction)?", opts: ["Plasters, alginates, and elastomers", "ZOE and polysulfides", "Alginates and C-silicones", "Thermoplastic compounds, waxes, and agar"], exp: "Thermoplastics, waxes, and agar harden upon cooling rather than via a chemical setting reaction." }
+      },
+      // 5
+      {
+        topic: "Paste Termoplastiche",
+        ans: 1,
+        it: { q: "Le paste termoplastiche di Tipo 1 sono fornite prevalentemente sotto forma di:", opts: ["Due tubetti pasta-pasta", "Bastoncini (a bassa temperatura di fusione)", "Polvere in bustine monodose", "Cartucce automiscelanti"], exp: "Il Tipo 1 (da impronta a bassa T° di fusione) è fornito prevalentemente in bastoncini." },
+        es: { q: "Las pastas termoplásticas de Tipo 1 se suministran principalmente en forma de:", opts: ["Dos tubos pasta-pasta", "Barras/bastoncillos (baja temperatura de fusión)", "Polvo en sobres monodosis", "Cartuchos de automezcla"], exp: "El Tipo 1 (impresión a baja temperatura de fusión) se presenta principalmente en barras." },
+        en: { q: "Type 1 thermoplastic impression compounds are predominantly supplied as:", opts: ["Two paste tubes", "Sticks (low fusion temperature)", "Single-dose powder sachets", "Automix cartridges"], exp: "Type 1 low-fusing impression compounds are mainly supplied in stick form." }
+      },
+      // 6
+      {
+        topic: "Paste Termoplastiche",
+        ans: 2,
+        it: { q: "Qual è il riempitivo più usato nelle paste termoplastiche per conferire maggiore rigidità a basse temperature?", opts: ["Terre di diatomee", "Silice colloidale", "Gesso di Parigi (tipo 1)", "Fluoruro di potassio"], exp: "Il riempitivo più usato nelle paste termoplastiche è il gesso di Parigi (tipo 1)." },
+        es: { q: "¿Cuál es el relleno más usado en las pastas termoplásticas para dar rigidez a bajas temperaturas?", opts: ["Tierra de diatomeas", "Sílice coloidal", "Yeso de París (tipo 1)", "Fluoruro de potasio"], exp: "El relleno más utilizado en pastas termoplásticas es el yeso de París (tipo 1)." },
+        en: { q: "What is the most common filler in thermoplastic compounds to increase rigidity at low temperatures?", opts: ["Diatomaceous earth", "Colloidal silica", "Plaster of Paris (Type 1)", "Potassium fluoride"], exp: "Plaster of Paris (Type 1) is the most widely used filler in thermoplastic impression compounds." }
+      },
+      // 7
+      {
+        topic: "Paste Termoplastiche",
+        ans: 0,
+        it: { q: "Perché durante il raffreddamento in bocca delle paste termoplastiche si usa acqua a 16-18°C e non più fredda?", opts: ["Per evitare fastidi al paziente ed elevate tensioni interne nel materiale", "Per accelerare la reazione chimica", "Perché sotto i 16°C il materiale si scioglie", "Per evitare l'evaporazione dell'alcol"], exp: "Acqua troppo fredda causa fastidio al paziente e genera tensioni interne che portano a distorsione." },
+        es: { q: "¿Por qué al enfriar pastas termoplásticas en boca se usa agua a 16-18°C y no más fría?", opts: ["Para evitar molestias al paciente y tensiones internas elevadas", "Para acelerar la reacción química", "Porque bajo 16°C el material se disuelve", "Para evitar la evaporación del alcohol"], exp: "El agua demasiado fría molesta al paciente y crea tensiones internas que distorsionan el material." },
+        en: { q: "Why is 16–18°C water (and not colder) recommended to cool thermoplastic compounds intraorally?", opts: ["To avoid patient discomfort and high internal stresses in the material", "To speed up the chemical reaction", "Because below 16°C the material dissolves", "To prevent alcohol evaporation"], exp: "Colder water causes patient discomfort and induces internal stresses leading to distortion." }
+      },
+      // 8
+      {
+        topic: "Paste ZOE",
+        ans: 3,
+        it: { q: "Qual è l'impiego clinico principale delle paste all'ossido di zinco eugenolo (ZOE)?", opts: ["Impronte su impianti con sottosquadri", "Impronte ortodontiche su bambini", "Duplicazione di modelli in laboratorio", "Impronte finali di arcate edentule per protesi totali"], exp: "Le paste ZOE, essendo rigide e dimensionalmente stabili, sono impiegate per impronte finali di arcate edentule." },
+        es: { q: "¿Cuál es el uso clínico principal de las pastas de óxido de zinc eugenol (ZOE)?", opts: ["Impresiones sobre implantes con socavados", "Impresiones ortodóncicas en niños", "Duplicado de modelos en laboratorio", "Impresiones finales de arcadas edéntulas para prótesis totales"], exp: "Las pastas ZOE son rígidas y estables, ideales para impresiones definitivas de arcadas edéntulas." },
+        en: { q: "What is the primary clinical use of Zinc Oxide Eugenol (ZOE) impression pastes?", opts: ["Implant impressions with undercuts", "Pediatric orthodontic impressions", "Lab cast duplication", "Final impressions of edentulous arches for complete dentures"], exp: "Being rigid and dimensionally stable, ZOE pastes are used for final impressions of edentulous arches." }
+      },
+      // 9
+      {
+        topic: "Paste ZOE",
+        ans: 1,
+        it: { q: "Quale prodotto si forma dalla reazione di presa tra ossido di zinco (in presenza di acqua/umidità) ed eugenolo?", opts: ["Alginato di calcio", "Eugenato di zinco", "Solfato di calcio diidrato", "Polisilossano"], exp: "L'ossido di zinco con l'acqua forma idrossido di zinco, che reagisce con l'eugenolo dando eugenato di zinco." },
+        es: { q: "¿Qué producto se forma en la reacción de fraguado entre óxido de zinc (con humedad) y eugenol?", opts: ["Alginato de calcio", "Eugenolato de zinc", "Sulfato de calcio dihidrato", "Polisiloxano"], exp: "El óxido de zinc con agua forma hidróxido de zinc, que reacciona con el eugenol formando eugenolato de zinc." },
+        en: { q: "What product is formed by the setting reaction of zinc oxide (with moisture) and eugenol?", opts: ["Calcium alginate", "Zinc eugenolate", "Calcium sulfate dihydrate", "Polysiloxane"], exp: "Zinc oxide reacts with moisture to form zinc hydroxide, which then reacts with eugenol to yield zinc eugenolate." }
+      },
+      // 10
+      {
+        topic: "Paste ZOE",
+        ans: 2,
+        it: { q: "Poiché l'eugenolo può risultare sgradevole o irritante, con quale sostanza viene spesso sostituito?", opts: ["Acido alginico", "Acido solforico", "Acido laurico (dall'olio di cocco)", "Glutaraldeide"], exp: "L'eugenolo viene spesso sostituito con acido laurico, componente principale dell'olio di cocco." },
+        es: { q: "Dado que el eugenol puede ser desagradable o irritante, ¿con qué sustancia suele sustituirse?", opts: ["Ácido algínico", "Ácido sulfúrico", "Ácido láurico (del aceite de coco)", "Glutaraldehído"], exp: "El eugenol suele sustituirse por ácido láurico, componente principal del aceite de coco." },
+        en: { q: "Since eugenol can be unpleasant or irritating, what substance often replaces it?", opts: ["Alginic acid", "Sulfuric acid", "Lauric acid (from coconut oil)", "Glutaraldehyde"], exp: "Eugenol is frequently replaced by lauric acid, the main component of coconut oil." }
+      },
+      // 11
+      {
+        topic: "Idrocolloidi",
+        ans: 0,
+        it: { q: "Da cosa sono formati chimicamente gli idrocolloidi da impronta usati in odontoiatria?", opts: ["Macromolecole di polisaccaridi in acqua", "Gomme sintetiche idrofobe", "Resine acriliche pure", "Solfato di calcio anidro"], exp: "Gli idrocolloidi odontoiatrici sono costituiti da macromolecole di polisaccaridi disperse in acqua." },
+        es: { q: "¿De qué están formados químicamente los hidrocoloides de impresión dentales?", opts: ["Macromoléculas de polisacáridos en agua", "Gomas sintéticas hidrófobas", "Resinas acrílicas puras", "Sulfato de calcio anhidro"], exp: "Los hidrocoloides dentales están formados por macromoléculas de polisacáridos dispersas en agua." },
+        en: { q: "Chemically, what are dental impression hydrocolloids composed of?", opts: ["Polysaccharide macromolecules in water", "Hydrophobic synthetic rubbers", "Pure acrylic resins", "Anhydrous calcium sulfate"], exp: "Dental hydrocolloids consist of polysaccharide macromolecules dispersed in water." }
+      },
+      // 12
+      {
+        topic: "Idrocolloidi",
+        ans: 1,
+        it: { q: "Nell'Agar-Agar (idrocolloide reversibile), a quale temperatura avviene la liquefazione (da gel a sol)?", opts: ["30–37°C", "90–100°C", "16–18°C", "45–50°C"], exp: "L'Agar mostra isteresi: liquefazione a 90–100°C e gelificazione a circa 30–37°C." },
+        es: { q: "En el Agar-Agar (hidrocoloide reversible), ¿a qué temperatura ocurre la licuefacción (de gel a sol)?", opts: ["30–37°C", "90–100°C", "16–18°C", "45–50°C"], exp: "El Agar presenta histéresis: licuefacción a 90–100°C y gelificación en torno a 30–37°C." },
+        en: { q: "In Agar-Agar (reversible hydrocolloid), at what temperature does liquefaction (gel to sol) occur?", opts: ["30–37°C", "90–100°C", "16–18°C", "45–50°C"], exp: "Agar exhibits hysteresis: liquefaction occurs at 90–100°C while gelation occurs around 30–37°C." }
+      },
+      // 13
+      {
+        topic: "Idrocolloidi",
+        ans: 2,
+        it: { q: "Perché gli idrocolloidi irreversibili (Alginati) NON possono tornare dallo stato di gel allo stato di sol?", opts: ["Perché non contengono acqua", "Perché usano legami fisici deboli", "Perché la gelificazione avviene tramite una reazione chimica con legami forti", "Perché fondono a 150°C"], exp: "Negli alginati si formano legami chimici forti che impediscono il ritorno allo stato di sol." },
+        es: { q: "¿Por qué los hidrocoloides irreversibles (Alginatos) NO pueden volver de gel a sol?", opts: ["Porque no contienen agua", "Porque usan enlaces físicos débiles", "Porque gelifican mediante una reacción química con enlaces fuertes", "Porque funden a 150°C"], exp: "En los alginatos se forman enlaces químicos fuertes que impiden regresar al estado de sol." },
+        en: { q: "Why can irreversible hydrocolloids (Alginates) NOT revert from gel back to sol?", opts: ["Because they contain no water", "Because they use weak physical bonds", "Because gelation occurs via a chemical reaction forming strong bonds", "Because they melt at 150°C"], exp: "Alginates form strong chemical bonds during gelation, making the transition irreversible." }
+      },
+      // 14
+      {
+        topic: "Alginati",
+        ans: 0,
+        it: { q: "Qual è il componente presente in maggiore percentuale (circa 60%) nella polvere di Alginato?", opts: ["Terre di diatomee (riempitivo)", "Alginato di potassio (15%)", "Solfato di calcio (16%)", "Fosfato di sodio (2%)"], exp: "Le terre di diatomee (60%) fungono da riempitivo per aumentare rigidità, resistenza e ridurre la sineresi." },
+        es: { q: "¿Cuál es el componente en mayor porcentaje (aprox. 60%) en el polvo de Alginato?", opts: ["Tierra de diatomeas (relleno)", "Alginato de potasio (15%)", "Sulfato de calcio (16%)", "Fosfato de sodio (2%)"], exp: "La tierra de diatomeas (60%) actúa como relleno para aumentar rigidez, resistencia y reducir la sinéresis." },
+        en: { q: "Which component makes up the largest percentage (~60%) of Alginate powder?", opts: ["Diatomaceous earth (filler)", "Potassium alginate (15%)", "Calcium sulfate (16%)", "Sodium phosphate (2%)"], exp: "Diatomaceous earth (60%) serves as filler to increase gel rigidity and strength while reducing syneresis." }
+      },
+      // 15
+      {
+        topic: "Alginati",
+        ans: 3,
+        it: { q: "Qual è la funzione del fosfato di sodio (2%) nella composizione dell'Alginato?", opts: ["Accelerante", "Colorante", "Riempitivo", "Ritardante della reazione di gelificazione"], exp: "Il fosfato di sodio funge da ritardante reagendo preferenzialmente col calcio, concedendo tempo di lavorazione." },
+        es: { q: "¿Cuál es la función del fosfato de sodio (2%) en la composición del Alginato?", opts: ["Acelerador", "Colorante", "Relleno", "Retardador de la reacción de gelificación"], exp: "El fosfato de sodio actúa como retardador reaccionando primero con el calcio, otorgando tiempo de trabajo." },
+        en: { q: "What is the role of sodium phosphate (2%) in Alginate powder?", opts: ["Accelerator", "Colorant", "Filler", "Retarder of the gelation reaction"], exp: "Sodium phosphate acts as a retarder by reacting preferentially with calcium ions, providing working time." }
+      },
+      // 16
+      {
+        topic: "Alginati",
+        ans: 1,
+        it: { q: "Qual è il rapporto orientativo polvere/acqua indicato per la preparazione dell'Alginato?", opts: ["5 g di polvere in 100 ml di acqua", "15 g di polvere in 40 ml di acqua", "50 g di polvere in 10 ml di acqua", "100 g di polvere in 100 ml di acqua"], exp: "Nella preparazione standard si miscelano circa 15 grammi di polvere in 40 ml di acqua." },
+        es: { q: "¿Cuál es la proporción orientativa polvo/agua indicada para preparar Alginato?", opts: ["5 g de polvo en 100 ml de agua", "15 g de polvo en 40 ml de agua", "50 g de polvo en 10 ml de agua", "100 g de polvo en 100 ml de agua"], exp: "En la preparación estándar se mezclan aproximadamente 15 gramos de polvo en 40 ml de agua." },
+        en: { q: "What is the standard approximate powder-to-water ratio for mixing Alginate?", opts: ["5 g powder in 100 ml water", "15 g powder in 40 ml water", "50 g powder in 10 ml water", "100 g powder in 100 ml water"], exp: "Standard preparation mixes roughly 15 grams of alginate powder with 40 ml of water." }
+      },
+      // 17
+      {
+        topic: "Alginati",
+        ans: 2,
+        it: { q: "Come si classificano gli Alginati in base al tempo di indurimento a 32°C?", opts: ["Tipo A e Tipo B", "Tipo 0 e Tipo 3", "Tipo I (rapido, max 3 min) e Tipo II (normale, 3–5 min)", "Reversibili e irreversibili"], exp: "Gli alginati si dividono in Tipo I ad indurimento rapido (max 3 min) e Tipo II a indurimento normale (3-5 min)." },
+        es: { q: "¿Cómo se clasifican los Alginatos según su tiempo de fraguado a 32°C?", opts: ["Tipo A y Tipo B", "Tipo 0 y Tipo 3", "Tipo I (rápido, máx. 3 min) y Tipo II (normal, 3–5 min)", "Reversibles e irreversibles"], exp: "Los alginatos se dividen en Tipo I de fraguado rápido (máx. 3 min) y Tipo II normal (3–5 min)." },
+        en: { q: "How are Alginates classified by setting time at 32°C?", opts: ["Type A and Type B", "Type 0 and Type 3", "Type I (fast-set, max 3 min) and Type II (normal-set, 3–5 min)", "Reversible and irreversible"], exp: "Alginates are classified into Type I fast-setting (max 3 min) and Type II normal-setting (3–5 min)." }
+      },
+      // 18
+      {
+        topic: "Sineresi & Imbibizione",
+        ans: 0,
+        it: { q: "Cosa succede a un'impronta in idrocolloide lasciata all'aria aperta per diverse ore?", opts: ["Subisce sineresi (perde acqua e si contrae)", "Subisce imbibizione (aumenta di volume)", "Diventa più resistente", "Aumenta la sua precisione"], exp: "All'aria aperta il gel perde acqua riducendosi di volume (fenomeno di sineresi)." },
+        es: { q: "¿Qué le ocurre a una impresión de hidrocoloide dejada al aire libre varias horas?", opts: ["Sufre sinéresis (pierde agua y se contrae)", "Sufre imbibición (aumenta de volumen)", "Se vuelve más resistente", "Aumenta su precisión"], exp: "Al aire libre el gel pierde agua reduciendo su volumen (fenómeno de sinéresis)." },
+        en: { q: "What happens to a hydrocolloid impression left exposed to open air for several hours?", opts: ["It undergoes syneresis (loses water and shrinks)", "It undergoes imbibition (expands)", "It becomes stronger", "Its accuracy improves"], exp: "Exposed to air, the gel loses water and shrinks in volume (syneresis)." }
+      },
+      // 19
+      {
+        topic: "Elastomeri",
+        ans: 3,
+        it: { q: "Rispetto agli alginati, gli elastomeri da impronta presentano generalmente:", opts: ["Minore stabilità dimensionale e costo inferiore", "Maggiore bagnabilità rispetto al gesso", "Minore resistenza meccanica", "Maggiore stabilità dimensionale, maggiore resistenza meccanica e costo più elevato"], exp: "Gli elastomeri offrono maggiore stabilità dimensionale e resistenza meccanica, ma costano di più e hanno minore bagnabilità al gesso." },
+        es: { q: "En comparación con los alginatos, los elastómeros de impresión suelen presentar:", opts: ["Menor estabilidad dimensional y menor coste", "Mayor humectabilidad frente al yeso", "Menor resistencia mecánica", "Mayor estabilidad dimensional, mayor resistencia mecánica y mayor coste"], exp: "Los elastómeros ofrecen mayor estabilidad dimensional y resistencia mecánica, pero cuestan más." },
+        en: { q: "Compared to alginates, elastomeric impression materials generally offer:", opts: ["Lower dimensional stability and lower cost", "Higher wettability with gypsum", "Lower mechanical strength", "Higher dimensional stability, higher strength, and higher cost"], exp: "Elastomers have superior dimensional stability and mechanical strength, though they cost more and are less wettable." }
+      },
+      // 20
+      {
+        topic: "Elastomeri",
+        ans: 1,
+        it: { q: "Nella classificazione ISO per viscosità degli elastomeri, cosa indica il Tipo 0?", opts: ["Bassa viscosità (Light Body)", "Viscosità molto alta (Putty / Stucco)", "Viscosità media (Regular Body)", "Viscosità alta (Heavy Body)"], exp: "Tipo 0 = Putty (molto alta), Tipo 1 = Heavy (alta), Tipo 2 = Regular (media), Tipo 3 = Light (bassa)." },
+        es: { q: "En la clasificación ISO por viscosidad de elastómeros, ¿qué indica el Tipo 0?", opts: ["Baja viscosidad (Light Body)", "Viscosidad muy alta (Putty / Masilla)", "Viscosidad media (Regular Body)", "Viscosidad alta (Heavy Body)"], exp: "Tipo 0 = Putty (muy alta), Tipo 1 = Heavy (alta), Tipo 2 = Regular (media), Tipo 3 = Light (baja)." },
+        en: { q: "In the ISO viscosity classification for elastomers, what does Type 0 represent?", opts: ["Low viscosity (Light Body)", "Very high viscosity (Putty)", "Medium viscosity (Regular Body)", "High viscosity (Heavy Body)"], exp: "Type 0 = Putty (very high), Type 1 = Heavy (high), Type 2 = Regular (medium), Type 3 = Light (low)." }
+      },
+      // 21
+      {
+        topic: "Elastomeri",
+        ans: 2,
+        it: { q: "Quale sottoprodotto di reazione libera il Silicone per Condensazione (C-Silicone)?", opts: ["Acqua", "Idrogeno gassoso", "Alcol etilico", "Nessun sottoprodotto"], exp: "I siliconi per condensazione liberano alcol etilico che evaporando causa contrazione dimensionale." },
+        es: { q: "¿Qué subproducto de reacción libera la Silicona de Condensación (C-Silicona)?", opts: ["Agua", "Gas hidrógeno", "Alcohol etílico", "Ningún subproducto"], exp: "Las siliconas de condensación liberan alcohol etílico, cuya evaporación produce contracción." },
+        en: { q: "Which reaction byproduct is released by Condensation Silicone (C-Silicone)?", opts: ["Water", "Hydrogen gas", "Ethyl alcohol", "No byproduct"], exp: "Condensation silicones release ethyl alcohol, whose evaporation causes dimensional shrinkage." }
+      },
+      // 22
+      {
+        topic: "Elastomeri",
+        ans: 0,
+        it: { q: "Perché il Silicone per Addizione (A-Silicone / PVS) ha un'eccezionale stabilità dimensionale?", opts: ["Perché non produce sottoprodotti volatili durante la polimerizzazione", "Perché assorbe acqua dall'aria", "Perché contiene il 60% di terre di diatomee", "Perché indurisce per raffreddamento"], exp: "La polimerizzazione per addizione del PVS non genera sottoprodotti, consentendo di colare il modello anche dopo giorni." },
+        es: { q: "¿Por qué la Silicona de Adición (A-Silicona / PVS) tiene una estabilidad dimensional excepcional?", opts: ["Porque no genera subproductos volátiles al polimerizar", "Porque absorbe agua del aire", "Porque contiene 60% de tierra de diatomeas", "Porque endurece por enfriamiento"], exp: "La polimerización por adición del PVS no produce subproductos, permitiendo vaciar el modelo incluso días después." },
+        en: { q: "Why does Addition Silicone (A-Silicone / PVS) exhibit exceptional dimensional stability?", opts: ["Because it produces no volatile byproducts during polymerization", "Because it absorbs water from air", "Because it contains 60% diatomaceous earth", "Because it sets by cooling"], exp: "PVS addition polymerization produces no byproducts, allowing casts to be poured even days later." }
+      },
+      // 23
+      {
+        topic: "Elastomeri",
+        ans: 3,
+        it: { q: "Quale elastomero è intrinsecamente idrofilo, molto rigido e ideale per impronte su impianti multipli?", opts: ["Polisolfuro", "Silicone per condensazione", "Alginato", "Polietere"], exp: "Il Polietere è intrinsecamente idrofilo, altamente preciso e rigido, ideale per stabilizzare i transfer implantari." },
+        es: { q: "¿Qué elastómero es intrínsecamente hidrófilo, muy rígido e ideal para impresiones sobre implantes múltiples?", opts: ["Polisulfuro", "Silicona de condensación", "Alginato", "Poliéter"], exp: "El Poliéter es intrínsecamente hidrófilo, muy preciso y rígido, ideal para fijar transfers de implantes." },
+        en: { q: "Which elastomer is intrinsically hydrophilic, very rigid, and ideal for multiple implant impressions?", opts: ["Polysulfide", "Condensation silicone", "Alginate", "Polyether"], exp: "Polyether is intrinsically hydrophilic, highly accurate, and rigid, making it ideal for implant transfer copings." }
+      },
+      // 24
+      {
+        topic: "Elastomeri",
+        ans: 1,
+        it: { q: "Quale precauzione è fondamentale nella disinfezione di un'impronta in Polietere?", opts: ["Bollirla a 100°C", "Evitare l'immersione prolungata in soluzioni acquose (rischio imbibizione)", "Lasciarla in acqua per 24 ore", "Spazzolarla con alcol puro"], exp: "Essendo idrofilo, il Polietere assorbe acqua se immerso a lungo, subendo rigonfiamento (imbibizione)." },
+        es: { q: "¿Qué precaución es fundamental al desinfectar una impresión de Poliéter?", opts: ["Hervirla a 100°C", "Evitar la inmersión prolongada en soluciones acuosas (riesgo de imbibición)", "Dejarla en agua 24 horas", "Cepillarla con alcohol puro"], exp: "Al ser hidrófilo, el Poliéter absorbe agua si se sumerge mucho tiempo, sufriendo imbibición." },
+        en: { q: "What precaution is essential when disinfecting a Polyether impression?", opts: ["Boiling it at 100°C", "Avoiding prolonged immersion in aqueous solutions (risk of imbibition)", "Soaking it in water for 24 hours", "Brushing it with pure alcohol"], exp: "Because Polyether is hydrophilic, prolonged water immersion causes imbibition and distortion." }
+      },
+      // 25
+      {
+        topic: "Elastomeri",
+        ans: 2,
+        it: { q: "Quale elastomero è noto per la sua altissima resistenza allo strappo ma anche per l'odore sgradevole e il tempo di presa lungo?", opts: ["Polietere", "Silicone A", "Polisolfuro", "Agar-Agar"], exp: "Le gomme al polisolfuro hanno ottima resistenza allo strappo ma odore sgradevole (gruppi mercaptani) e presa lenta." },
+        es: { q: "¿Qué elastómero destaca por su altísima resistencia al desgarro pero también por su olor desagradable y fraguado lento?", opts: ["Poliéter", "Silicona A", "Polisulfuro", "Agar-Agar"], exp: "Las gomas de polisulfuro tienen gran resistencia al desgarro pero olor desagradable y fraguado lento." },
+        en: { q: "Which elastomer is known for very high tear strength alongside an unpleasant odor and long setting time?", opts: ["Polyether", "A-Silicone", "Polysulfide", "Agar-Agar"], exp: "Polysulfide rubbers have excellent tear strength but suffer from an unpleasant odor and slow setting." }
+      },
+      // 26
+      {
+        topic: "Proprietà",
+        ans: 0,
+        it: { q: "Cosa indica la proprietà chiamata 'tissotropia' in un materiale da impronta?", opts: ["Rimane fermo sul portaimpronte a riposo ma fluisce bene sotto pressione", "Si gonfia a contatto con l'acqua", "Indurisce solo con luce UV", "Cambia colore durante la presa"], exp: "Un materiale tissotropico non cola dal cucchiaio a riposo, ma diventa fluido sotto pressione clinica." },
+        es: { q: "¿Qué indica la propiedad llamada 'tixotropía' en un material de impresión?", opts: ["Permanece estable en la cubeta en reposo pero fluye bien bajo presión", "Se hincha al contacto con el agua", "Endurece solo con luz UV", "Cambia de color al fraguar"], exp: "Un material tixotrópico no escurre de la cubeta en reposo, pero fluye fácilmente bajo presión." },
+        en: { q: "What does the property 'thixotropy' mean in an impression material?", opts: ["Stays put on the tray at rest but flows readily under pressure", "Swells in contact with water", "Sets only with UV light", "Changes color while setting"], exp: "A thixotropic material does not slump off the tray at rest, yet flows smoothly when shear pressure is applied." }
+      },
+      // 27
+      {
+        topic: "Inibizione & Clinica",
+        ans: 1,
+        it: { q: "Cosa può inibire la polimerizzazione superficiale del Silicone per Addizione (PVS)?", opts: ["L'acqua distillata", "I composti dello zolfo presenti nei guanti in lattice", "Il portaimpronte in metallo", "La temperatura ambiente di 22°C"], exp: "Lo zolfo contenuto nei guanti in lattice contamina il catalizzatore al platino del PVS impedendone la presa." },
+        es: { q: "¿Qué puede inhibir la polimerización superficial de la Silicona de Adición (PVS)?", opts: ["El agua destilada", "Los compuestos de azufre de los guantes de látex", "La cubeta metálica", "La temperatura ambiente de 22°C"], exp: "El azufre de los guantes de látex contamina el catalizador de platino del PVS impidiendo su fraguado." },
+        en: { q: "What can inhibit the surface polymerization of Addition Silicone (PVS)?", opts: ["Distilled water", "Sulfur compounds in latex gloves", "A metal stock tray", "Room temperature of 22°C"], exp: "Sulfur in latex gloves poisons the platinum catalyst in PVS, preventing proper setting." }
+      },
+      // 28
+      {
+        topic: "Tecniche",
+        ans: 2,
+        it: { q: "Quali due viscosità si combinano tipicamente nella tecnica bifase (Putty-Wash)?", opts: ["Due paste ZOE", "Alginato + Gesso", "Tipo 0 (Putty) + Tipo 3 (Light Body)", "Solo Tipo 2 (Regular Body)"], exp: "La tecnica Putty-Wash combina uno stucco rigido (Tipo 0) come supporto e un fluido (Tipo 3) per i dettagli fini." },
+        es: { q: "¿Qué dos viscosidades se combinan típicamente en la técnica bifásica (Putty-Wash)?", opts: ["Dos pastas ZOE", "Alginato + Yeso", "Tipo 0 (Putty) + Tipo 3 (Light Body)", "Solo Tipo 2 (Regular Body)"], exp: "La técnica Putty-Wash combina una masilla rígida (Tipo 0) como soporte y un fluido (Tipo 3) para detalles finos." },
+        en: { q: "Which two viscosities are typically combined in the two-step (Putty-Wash) technique?", opts: ["Two ZOE pastes", "Alginate + Plaster", "Type 0 (Putty) + Type 3 (Light Body)", "Type 2 (Regular Body) only"], exp: "Putty-Wash pairs a rigid Type 0 Putty support with a Type 3 Light Body wash for fine margin detail." }
+      },
+      // 29
+      {
+        topic: "Disinfezione",
+        ans: 0,
+        it: { q: "Quali soluzioni disinfettanti sono citate nel Modulo 6 per ridurre il rischio di malattie infettive sulle impronte?", opts: ["Aldeide glutarica e ipoclorito di sodio", "Acido cloridrico e acetone", "Olio minerale e glicerina", "Solfato di calcio e acqua calda"], exp: "Le soluzioni principali per la disinfezione delle impronte sono l'aldeide glutarica e l'ipoclorito di sodio." },
+        es: { q: "¿Qué soluciones desinfectantes se citan en el Módulo 6 para reducir el riesgo infeccioso en impresiones?", opts: ["Glutaraldehído e hipoclorito de sodio", "Ácido clorhídrico y acetona", "Aceite mineral y glicerina", "Sulfato de calcio y agua caliente"], exp: "Las soluciones principales para desinfectar impresiones son el glutaraldehído y el hipoclorito de sodio." },
+        en: { q: "Which disinfecting solutions are highlighted in Module 6 to minimize cross-infection on impressions?", opts: ["Glutaraldehyde and sodium hypochlorite", "Hydrochloric acid and acetone", "Mineral oil and glycerin", "Calcium sulfate and hot water"], exp: "Glutaraldehyde and sodium hypochlorite are standard solutions used to disinfect dental impressions." }
+      },
+      // 30
+      {
+        topic: "Proprietà",
+        ans: 3,
+        it: { q: "Quale tra i seguenti materiali elastici consente di effettuare la galvanoplastica dell'impronta, al contrario dell'alginato?", opts: ["Nessun elastomero", "Solo la cera da impronta", "Solo l'alginato Tipo I", "Gli elastomeri (es. PVS / Polisolfuri)"], exp: "Gli alginati non consentono la galvanoplastica dell'impronta (a differenza degli elastomeri più stabili)." },
+        es: { q: "¿Cuál de los siguientes materiales elásticos permite realizar galvanoplastia de la impresión, al contrario del alginato?", opts: ["Ningún elastómero", "Solo la cera de impresión", "Solo el alginato Tipo I", "Los elastómeros (p. ej. PVS / Polisulfuros)"], exp: "Los alginatos no permiten la galvanoplastia de la impresión, a diferencia de los elastómeros estables." },
+        en: { q: "Which of the following elastic materials allows electroplating of the impression, unlike alginate?", opts: ["No elastomer", "Only impression wax", "Only Type I alginate", "Elastomers (e.g., PVS / Polysulfides)"], exp: "Alginates cannot be electroplated due to instability and water content, unlike stable elastomers." }
+      }
+    ];
+
+    // =========================================================================
+    // 8. HELPER FUNCTIONS
+    // =========================================================================
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+
+    function setLang(l) {
+      state.lang = l;
+      ['it', 'es', 'en'].forEach(code => {
+        const btn = document.getElementById('lang-' + code);
+        if (code === l) {
+          btn.className = "px-2.5 py-1 rounded-lg text-xs font-bold transition bg-teal-600 text-white";
+        } else {
+          btn.className = "px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white";
+        }
+      });
+      renderAll();
+    }
+
+    function toggleDyslexia() {
+      state.dyslexia = !state.dyslexia;
+      document.body.classList.toggle('dyslexia-mode', state.dyslexia);
+      const btn = document.getElementById('btn-dyslexia');
+      btn.classList.toggle('bg-amber-500', state.dyslexia);
+      btn.classList.toggle('text-slate-900', state.dyslexia);
+      btn.classList.toggle('bg-slate-800', !state.dyslexia);
+      btn.classList.toggle('text-amber-200', !state.dyslexia);
+    }
+
+    function navigate(tab) {
+      state.tab = tab;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderAll();
+    }
+
+    function renderAll() {
+      const t = UI[state.lang];
+      document.getElementById('brand-title').textContent = t.brandTitle;
+      document.getElementById('brand-sub').textContent = t.brandSub;
+      document.getElementById('lbl-dyslexia').textContent = t.dyslexia;
+      document.getElementById('footer-text').textContent = t.footerText;
+      document.getElementById('footer-cta').textContent = t.footerCta;
+
+      // Render Nav Tabs
+      const navKeys = ['home', 'glossary', 'labs', 'crossword', 'escape', 'quiz', 'teacher', 'infographic'];
+      document.getElementById('nav-tabs').innerHTML = navKeys.map(k => {
+        const active = state.tab === k;
+        return `<button onclick="navigate('${k}')" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition ${
+          active ? 'bg-teal-600 text-white shadow' : 'text-slate-300 hover:bg-slate-700 hover:text-white'
+        }">${t.nav[k]}</button>`;
+      }).join('');
+
+      // Render Active Section
+      const main = document.getElementById('app-content');
+      if (state.tab === 'home') main.innerHTML = renderHome();
+      else if (state.tab === 'glossary') main.innerHTML = renderGlossary();
+      else if (state.tab === 'labs') main.innerHTML = renderLabs();
+      else if (state.tab === 'crossword') main.innerHTML = renderCrossword();
+      else if (state.tab === 'escape') main.innerHTML = renderEscape();
+      else if (state.tab === 'quiz') main.innerHTML = renderQuiz();
+      else if (state.tab === 'teacher') main.innerHTML = renderTeacher();
+      else if (state.tab === 'infographic') main.innerHTML = renderInfographic();
+    }
+
+    // =========================================================================
+    // 9. SECTION RENDERERS
+    // =========================================================================
+
+    // --- HOME / DASHBOARD ---
+    function renderHome() {
+      const t = UI[state.lang].home;
+      const quizCount = Object.keys(state.quiz.answers).length;
+      const labsCount = Object.values(state.labsCompleted).filter(Boolean).length;
+      const escStatus = state.escape.completed ? t.completed : (state.escape.started ? t.inProgress : t.notStarted);
+      const cwStatus = state.cwCompleted ? t.solved : t.inProgress;
+
+      return `
+        <div class="space-y-6">
+          <!-- Hero Banner -->
+          <div class="bg-gradient-to-r from-slate-900 via-teal-900 to-cyan-900 text-white rounded-2xl p-6 sm:p-8 shadow-xl relative overflow-hidden">
+            <div class="max-w-3xl relative z-10">
+              <span class="inline-block px-3 py-1 rounded-full bg-teal-500/20 border border-teal-400/40 text-teal-200 text-xs font-bold mb-3">MODULO 6 • ITA / ESP / ING</span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-3">${t.welcome}</h2>
+              <p class="text-slate-200 text-sm sm:text-base leading-relaxed">${t.desc}</p>
+            </div>
+          </div>
+
+          <!-- Progress Stats -->
+          <div>
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-3">${t.progressTitle}</h3>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+                <div class="text-xs font-semibold text-slate-500">${t.quizStat}</div>
+                <div class="text-2xl font-extrabold text-teal-700 mt-1">${quizCount} / 30</div>
+              </div>
+              <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+                <div class="text-xs font-semibold text-slate-500">${t.escapeStat}</div>
+                <div class="text-lg font-extrabold text-cyan-700 mt-1">${escStatus}</div>
+              </div>
+              <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+                <div class="text-xs font-semibold text-slate-500">${t.labsStat}</div>
+                <div class="text-2xl font-extrabold text-indigo-700 mt-1">${labsCount} / 3</div>
+              </div>
+              <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+                <div class="text-xs font-semibold text-slate-500">${t.cwStat}</div>
+                <div class="text-lg font-extrabold text-emerald-700 mt-1">${cwStatus}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Launch Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            ${t.cards.map(c => `
+              <div onclick="navigate('${c.tab}')" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:border-teal-400 hover:shadow-md transition cursor-pointer flex flex-col justify-between">
+                <div>
+                  <div class="text-3xl mb-3">${c.icon}</div>
+                  <h4 class="font-bold text-slate-900 text-lg mb-1.5">${c.title}</h4>
+                  <p class="text-slate-600 text-sm leading-relaxed">${c.desc}</p>
+                </div>
+                <div class="mt-4 text-teal-700 font-bold text-sm">${t.openBtn}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 1. GLOSSARY ---
+    function renderGlossary() {
+      const t = UI[state.lang].glossary;
+      const q = state.glossarySearch.toLowerCase();
+      const filtered = GLOSSARY.filter(item => {
+        const matchCat = state.glossaryFilter === 'all' || item.cat === state.glossaryFilter;
+        const matchText = !q ||
+          item.it.term.toLowerCase().includes(q) || item.it.def.toLowerCase().includes(q) ||
+          item.es.term.toLowerCase().includes(q) || item.es.def.toLowerCase().includes(q) ||
+          item.en.term.toLowerCase().includes(q) || item.en.def.toLowerCase().includes(q);
+        return matchCat && matchText;
+      });
+
+      return `
+        <div class="space-y-5">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900">${t.title}</h2>
+            <p class="text-slate-600 text-sm mt-1">${t.subtitle}</p>
+          </div>
+
+          <!-- Search & Filters -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+            <input type="text" value="${state.glossarySearch}" oninput="state.glossarySearch=this.value; renderAll();" placeholder="${t.searchPlaceholder}" class="w-full md:w-80 px-4 py-2 rounded-xl border border-slate-300 focus:border-teal-500 focus:outline-none text-sm" />
+            <div class="flex flex-wrap gap-1.5">
+              ${Object.entries(t.cats).map(([k, label]) => `
+                <button onclick="state.glossaryFilter='${k}'; renderAll();" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                  state.glossaryFilter === k ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }">${label}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Cards Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${filtered.map(item => {
+              const cur = item[state.lang];
+              return `
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-start justify-between gap-2 mb-2">
+                      <h3 class="font-extrabold text-lg text-teal-800">${cur.term}</h3>
+                      <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold shrink-0">${t.cats[item.cat]}</span>
+                    </div>
+                    <p class="text-slate-700 text-sm leading-relaxed">${cur.def}</p>
+                  </div>
+                  <!-- Trilingual Comparison Strip -->
+                  <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-3 gap-2 text-xs">
+                    <div class="bg-slate-50 rounded-lg p-2"><span class="font-bold text-slate-400 block">🇮🇹 ITA</span><span class="font-semibold text-slate-800">${item.it.term}</span></div>
+                    <div class="bg-slate-50 rounded-lg p-2"><span class="font-bold text-slate-400 block">🇪🇸 ESP</span><span class="font-semibold text-slate-800">${item.es.term}</span></div>
+                    <div class="bg-slate-50 rounded-lg p-2"><span class="font-bold text-slate-400 block">🇬🇧 ING</span><span class="font-semibold text-slate-800">${item.en.term}</span></div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 2. VIRTUAL LABS ---
+    function renderLabs() {
+      const t = UI[state.lang].labs;
+      state.labsCompleted[state.activeLab] = true;
+
+      return `
+        <div class="space-y-5">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900">${t.title}</h2>
+            <p class="text-slate-600 text-sm mt-1">${t.subtitle}</p>
+          </div>
+
+          <!-- Lab Sub-tabs -->
+          <div class="flex flex-wrap gap-2">
+            ${[1, 2, 3].map(n => `
+              <button onclick="state.activeLab=${n}; renderAll();" class="px-4 py-2.5 rounded-xl text-sm font-bold transition ${
+                state.activeLab === n ? 'bg-teal-600 text-white shadow' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'
+              }">${t['tab' + n]}</button>
+            `).join('')}
+          </div>
+
+          ${state.activeLab === 1 ? renderLab1() : state.activeLab === 2 ? renderLab2() : renderLab3()}
+        </div>
+      `;
+    }
+
+    function renderLab1() {
+      const t = UI[state.lang].labs.lab1;
+      const { temp, ratio, mixTime } = state.lab1;
+
+      // Calculations
+      // Baseline at 22C, optimal ratio, 40s mix: working=90s, setting=180s
+      let workSec = Math.round(90 - (temp - 22) * 4.5 + (ratio === 2 ? 25 : ratio === 0 ? -20 : 0));
+      workSec = Math.max(20, Math.min(180, workSec));
+      let setSec = Math.round(workSec * 1.9);
+
+      let tear = state.lang === 'it' ? 'Alta' : state.lang === 'es' ? 'Alta' : 'High';
+      let consist = state.lang === 'it' ? 'Cremosa e omogenea' : state.lang === 'es' ? 'Cremosa y homogénea' : 'Creamy & smooth';
+      let verdict = state.lang === 'it' ? '✅ Miscela Ottimale! Pronta per il caricamento sul portaimpronte.' :
+                    state.lang === 'es' ? '✅ ¡Mezcla Óptima! Lista para cargar en la cubeta.' :
+                    '✅ Optimal Mix! Ready to load onto the impression tray.';
+      let badgeColor = 'bg-emerald-100 text-emerald-800 border-emerald-300';
+      let bowlColor = '#2dd4bf';
+
+      if (temp > 27) {
+        verdict = state.lang === 'it' ? '⚠️ Presa troppo rapida! Acqua troppo calda: rischio di gelificazione prima dell\'inserimento.' :
+                  state.lang === 'es' ? '⚠️ ¡Fraguado demasiado rápido! Agua muy caliente: riesgo de gelificación prematura.' :
+                  '⚠️ Setting too fast! Water is too warm: risk of premature gelation before seating.';
+        badgeColor = 'bg-rose-100 text-rose-800 border-rose-300';
+        bowlColor = '#fb7185';
+      } else if (ratio === 2) {
+        tear = state.lang === 'it' ? 'Bassa (rischio strappo)' : state.lang === 'es' ? 'Baja (riesgo desgarro)' : 'Low (tearing risk)';
+        consist = state.lang === 'it' ? 'Troppo fluida' : state.lang === 'es' ? 'Demasiado fluida' : 'Too runny';
+        verdict = state.lang === 'it' ? '⚠️ Troppa acqua! Bassa resistenza allo strappo e maggiore sineresi.' :
+                  state.lang === 'es' ? '⚠️ ¡Demasiada agua! Baja resistencia al desgarro y mayor sinéresis.' :
+                  '⚠️ Over-watered! Low tear strength and increased syneresis.';
+        badgeColor = 'bg-amber-100 text-amber-800 border-amber-300';
+        bowlColor = '#38bdf8';
+      } else if (ratio === 0) {
+        consist = state.lang === 'it' ? 'Granulosa e troppo densa' : state.lang === 'es' ? 'Granulosa y muy densa' : 'Grainy & too thick';
+        verdict = state.lang === 'it' ? '⚠️ Poca acqua! Scarsa riproduzione dei dettagli e intrappolamento di bolle.' :
+                  state.lang === 'es' ? '⚠️ ¡Poca agua! Mala reproducción de detalles y burbujas.' :
+                  '⚠️ Under-watered! Poor detail reproduction and air entrapment.';
+        badgeColor = 'bg-amber-100 text-amber-800 border-amber-300';
+        bowlColor = '#f59e0b';
+      } else if (mixTime < 25 || mixTime > 50) {
+        tear = state.lang === 'it' ? 'Ridotta' : state.lang === 'es' ? 'Reducida' : 'Reduced';
+        verdict = state.lang === 'it' ? '⚠️ Tempo di spatolazione non ideale (consigliati 35–45s): rischio bolle o rottura delle fibrille di gel.' :
+                  state.lang === 'es' ? '⚠️ Tiempo de espatulado no ideal (recomendado 35–45s): riesgo de burbujas o rotura del gel.' :
+                  '⚠️ Non-ideal spatulation time (recommended 35–45s): risk of bubbles or breaking gel fibrils.';
+        badgeColor = 'bg-amber-100 text-amber-800 border-amber-300';
+      }
+
+      return `
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="space-y-5">
+            <div>
+              <h3 class="font-extrabold text-xl text-slate-900">${t.title}</h3>
+              <p class="text-slate-600 text-sm mt-1">${t.desc}</p>
+            </div>
+
+            <!-- Temp Slider -->
+            <div>
+              <div class="flex justify-between text-sm font-bold mb-1">
+                <span>${t.temp}</span>
+                <span class="text-teal-700">${temp}°C</span>
+              </div>
+              <input type="range" min="10" max="35" value="${temp}" oninput="state.lab1.temp=Number(this.value); renderAll();" class="w-full accent-teal-600" />
+              <div class="flex justify-between text-xs text-slate-400"><span>10°C</span><span>22°C (Opt)</span><span>35°C</span></div>
+            </div>
+
+            <!-- Ratio Buttons -->
+            <div>
+              <div class="text-sm font-bold mb-2">${t.ratio}</div>
+              <div class="grid grid-cols-3 gap-2">
+                ${t.ratioOpts.map((lbl, idx) => `
+                  <button onclick="state.lab1.ratio=${idx}; renderAll();" class="p-2 rounded-xl text-xs font-bold border transition ${
+                    ratio === idx ? 'bg-teal-600 text-white border-teal-600' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                  }">${lbl}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Mix Time Slider -->
+            <div>
+              <div class="flex justify-between text-sm font-bold mb-1">
+                <span>${t.mixTime}</span>
+                <span class="text-teal-700">${mixTime}s</span>
+              </div>
+              <input type="range" min="15" max="60" value="${mixTime}" oninput="state.lab1.mixTime=Number(this.value); renderAll();" class="w-full accent-teal-600" />
+              <div class="flex justify-between text-xs text-slate-400"><span>15s</span><span>40s (Opt)</span><span>60s</span></div>
+            </div>
+          </div>
+
+          <!-- Visual Output -->
+          <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 flex flex-col justify-between gap-4">
+            <div class="flex flex-col items-center">
+              <svg viewBox="0 0 200 120" class="w-48 h-28">
+                <!-- Rubber Mixing Bowl -->
+                <path d="M25,45 Q30,108 100,108 Q170,108 175,45 Z" fill="#334155" />
+                <ellipse cx="100" cy="45" rx="75" ry="16" fill="#475569" />
+                <!-- Alginate Mix -->
+                <ellipse cx="100" cy="48" rx="64" ry="12" fill="${bowlColor}" />
+                <!-- Spatula -->
+                <path d="M110,48 L155,10 L165,18 L122,52 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="2" />
+              </svg>
+              <span class="text-xs font-bold text-slate-500 mt-1">${t.consist}: <strong class="text-slate-800">${consist}</strong></span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="bg-white p-3 rounded-xl border border-slate-200">
+                <div class="text-xs text-slate-500">${t.workTime}</div>
+                <div class="text-lg font-extrabold text-slate-900">${workSec}s</div>
+              </div>
+              <div class="bg-white p-3 rounded-xl border border-slate-200">
+                <div class="text-xs text-slate-500">${t.setTime}</div>
+                <div class="text-lg font-extrabold text-slate-900">${setSec}s</div>
+              </div>
+              <div class="bg-white p-3 rounded-xl border border-slate-200">
+                <div class="text-xs text-slate-500">${t.tearStr}</div>
+                <div class="text-sm font-extrabold text-teal-700 mt-1">${tear}</div>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl border text-sm font-bold ${badgeColor}">
+              <span class="block text-xs uppercase opacity-75 mb-0.5">${t.verdict}</span>
+              ${verdict}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLab2() {
+      const t = UI[state.lang].labs.lab2;
+      const { material, storage, delay } = state.lab2;
+
+      // Determine dimensional distortion (-100 contraction to +100 expansion, 0 stable)
+      let delta = 0; // percentage-like gauge (-100 to +100)
+      let acceptable = true;
+      let note = '';
+
+      if (material === 'alginate') {
+        if (storage === 'air') {
+          delta = delay === '15m' ? -25 : delay === '1h' ? -60 : -95;
+          acceptable = delay === '15m';
+          note = state.lang === 'it' ? 'Sineresi severa! L\'alginato perde acqua all\'aria e si contrae rapidamente.' :
+                 state.lang === 'es' ? '¡Sinéresis severa! El alginato pierde agua al aire y se contrae rápidamente.' :
+                 'Severe syneresis! Alginate loses water in dry air and shrinks rapidly.';
+        } else if (storage === 'water') {
+          delta = delay === '15m' ? 35 : delay === '1h' ? 75 : 95;
+          acceptable = false;
+          note = state.lang === 'it' ? 'Imbibizione! L\'immersione in acqua fa gonfiare il gel distorcendo l\'impronta.' :
+                 state.lang === 'es' ? '¡Imbibición! La inmersión en agua hincha el gel y distorsiona la impresión.' :
+                 'Imbibition! Immersion in water causes the gel to swell and distort.';
+        } else {
+          delta = delay === '15m' ? -5 : delay === '1h' ? -20 : -70;
+          acceptable = (delay === '15m' || delay === '1h');
+          note = state.lang === 'it' ? 'In ambiente umido 100% l\'alginato resiste fino a 30–60 min; oltre si distorce.' :
+                 state.lang === 'es' ? 'En humedad 100% el alginato resiste hasta 30–60 min; luego se distorsiona.' :
+                 'At 100% humidity alginate holds for 30–60 min; beyond that, distortion occurs.';
+        }
+      } else if (material === 'csilicone') {
+        delta = delay === '15m' ? -10 : delay === '1h' ? -30 : delay === '24h' ? -75 : -90;
+        acceptable = (delay === '15m' || delay === '1h');
+        note = state.lang === 'it' ? 'Contrazione per evaporazione dell\'alcol etilico (sottoprodotto). Colare entro 1 ora!' :
+               state.lang === 'es' ? 'Contracción por evaporación del alcohol etílico (subproducto). ¡Vaciar en 1 hora!' :
+               'Shrinkage due to ethyl alcohol byproduct evaporation. Pour within 1 hour!';
+      } else if (material === 'asilicone') {
+        delta = -2;
+        acceptable = true;
+        note = state.lang === 'it' ? 'Eccellente stabilità dimensionale! Nessun sottoprodotto volatile: colabile anche dopo 7 giorni.' :
+               state.lang === 'es' ? '¡Excelente estabilidad dimensional! Sin subproductos volátiles: vaciable incluso tras 7 días.' :
+               'Excellent dimensional stability! No volatile byproducts: safely pourable even after 7 days.';
+      } else if (material === 'polyether') {
+        if (storage === 'water') {
+          delta = delay === '15m' ? 20 : 80;
+          acceptable = delay === '15m';
+          note = state.lang === 'it' ? 'Attenzione: il Polietere è idrofilo! L\'immersione prolungata causa imbibizione ed espansione.' :
+                 state.lang === 'es' ? '¡Cuidado: el Poliéter es hidrófilo! La inmersión prolongada causa imbibición y expansión.' :
+                 'Warning: Polyether is hydrophilic! Prolonged water immersion causes imbibition and expansion.';
+        } else {
+          delta = -3;
+          acceptable = true;
+          note = state.lang === 'it' ? 'Ottima stabilità dimensionale a secco/umido controllato (nessun sottoprodotto).' :
+                 state.lang === 'es' ? 'Excelente estabilidad dimensional en seco/humedad controlada (sin subproductos).' :
+                 'Excellent dimensional stability in dry/controlled storage (no byproducts).';
+        }
+      } else if (material === 'polysulfide') {
+        delta = delay === '15m' ? -10 : delay === '1h' ? -25 : -75;
+        acceptable = (delay === '15m' || delay === '1h');
+        note = state.lang === 'it' ? 'Il Polisolfuro libera acqua per condensazione: colare preferibilmente entro 30–60 minuti.' :
+               state.lang === 'es' ? 'El Polisulfuro libera agua por condensación: vaciar preferiblemente en 30–60 minutos.' :
+               'Polysulfide releases water via condensation: pour preferably within 30–60 minutes.';
+      }
+
+      const markerPos = 50 + (delta / 2); // 0% to 100%
+
+      return `
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="space-y-4">
+            <div>
+              <h3 class="font-extrabold text-xl text-slate-900">${t.title}</h3>
+              <p class="text-slate-600 text-sm mt-1">${t.desc}</p>
+            </div>
+
+            <div>
+              <label class="block text-sm font-bold mb-1">${t.material}</label>
+              <select onchange="state.lab2.material=this.value; renderAll();" class="w-full p-2.5 rounded-xl border border-slate-300 text-sm font-medium">
+                ${Object.entries(t.mats).map(([k, v]) => `<option value="${k}" ${material === k ? 'selected' : ''}>${v}</option>`).join('')}
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-sm font-bold mb-1">${t.storage}</label>
+              <select onchange="state.lab2.storage=this.value; renderAll();" class="w-full p-2.5 rounded-xl border border-slate-300 text-sm font-medium">
+                ${Object.entries(t.storages).map(([k, v]) => `<option value="${k}" ${storage === k ? 'selected' : ''}>${v}</option>`).join('')}
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-sm font-bold mb-1">${t.delay}</label>
+              <div class="grid grid-cols-4 gap-2">
+                ${Object.entries(t.delays).map(([k, v]) => `
+                  <button onclick="state.lab2.delay='${k}'; renderAll();" class="py-2 rounded-xl text-xs font-bold border transition ${
+                    delay === k ? 'bg-teal-600 text-white border-teal-600' : 'bg-slate-50 text-slate-700 border-slate-200'
+                  }">${v}</button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 flex flex-col justify-between gap-5">
+            <div>
+              <h4 class="text-sm font-bold text-slate-700 mb-3">${t.gaugeTitle}</h4>
+              <div class="relative h-6 rounded-full bg-gradient-to-r from-rose-500 via-emerald-400 to-blue-500 shadow-inner">
+                <div style="left: ${markerPos}%" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-5 h-8 bg-slate-900 border-2 border-white rounded-md shadow-lg transition-all duration-300"></div>
+              </div>
+              <div class="flex justify-between text-xs font-bold text-slate-500 mt-2">
+                <span>◀ Sineresi / Contrazione</span>
+                <span class="text-emerald-700">STABILE (0%)</span>
+                <span>Imbibizione / Espansione ▶</span>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xl border-2 text-center ${
+              acceptable ? 'bg-emerald-50 border-emerald-400 text-emerald-900' : 'bg-rose-50 border-rose-400 text-rose-900'
+            }">
+              <div class="text-lg font-extrabold">${acceptable ? '✅ ' + t.acceptable : '❌ ' + t.rejected}</div>
+              <p class="text-sm mt-1.5 font-medium">${note}</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLab3() {
+      const t = UI[state.lang].labs.lab3;
+      return `
+        <div class="space-y-4">
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+            <h3 class="font-extrabold text-xl text-slate-900">${t.title}</h3>
+            <p class="text-slate-600 text-sm mt-1">${t.desc}</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${CLINICAL_CASES.map(c => {
+              const data = c[state.lang];
+              const ans = state.lab3Answers[c.id] || { mat: 0, tech: 0, checked: false };
+              const isOk = ans.checked && ans.mat === data.correctMat && ans.tech === data.correctTech;
+              return `
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col justify-between gap-4">
+                  <div>
+                    <h4 class="font-extrabold text-teal-800 text-base">${data.title}</h4>
+                    <p class="text-slate-600 text-sm mt-1">${data.desc}</p>
+                    <div class="mt-4 space-y-3">
+                      <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">${t.selectMat}</label>
+                        <select onchange="state.lab3Answers['${c.id}']={...(state.lab3Answers['${c.id}']||{tech:0}), mat:Number(this.value), checked:false};" class="w-full p-2 rounded-xl border border-slate-300 text-sm">
+                          ${data.mats.map((m, i) => `<option value="${i}" ${ans.mat === i ? 'selected' : ''}>${m}</option>`).join('')}
+                        </select>
+                      </div>
+                      <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">${t.selectTech}</label>
+                        <select onchange="state.lab3Answers['${c.id}']={...(state.lab3Answers['${c.id}']||{mat:0}), tech:Number(this.value), checked:false};" class="w-full p-2 rounded-xl border border-slate-300 text-sm">
+                          ${data.techs.map((m, i) => `<option value="${i}" ${ans.tech === i ? 'selected' : ''}>${m}</option>`).join('')}
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <button onclick="state.lab3Answers['${c.id}']={...(state.lab3Answers['${c.id}']||{mat:0,tech:0}), checked:true}; renderAll();" class="w-full py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm transition">${t.verify}</button>
+                    ${ans.checked ? `
+                      <div class="mt-3 p-3 rounded-xl text-xs font-semibold ${isOk ? 'bg-emerald-50 text-emerald-800 border border-emerald-300' : 'bg-rose-50 text-rose-800 border border-rose-300'}">
+                        ${isOk ? '✅ ' + data.ok : '❌ ' + data.ko}
+                      </div>
+                    ` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 3. INTERACTIVE CROSSWORD ---
+    function buildCwMap(lang) {
+      const cw = CROSSWORDS[lang];
+      const map = {};
+      cw.words.forEach(w => {
+        for (let i = 0; i < w.ans.length; i++) {
+          const r = w.dir === 'A' ? w.r : w.r + i;
+          const c = w.dir === 'A' ? w.c + i : w.c;
+          const key = `${r},${c}`;
+          if (!map[key]) map[key] = { letter: w.ans[i], num: null };
+          if (i === 0) map[key].num = w.num;
+        }
+      });
+      return map;
+    }
+
+    function renderCrossword() {
+      const t = UI[state.lang].cw;
+      const cw = CROSSWORDS[state.lang];
+      const map = buildCwMap(state.lang);
+      if (!state.cwGrid[state.lang]) state.cwGrid[state.lang] = {};
+      const userGrid = state.cwGrid[state.lang];
+
+      let gridHtml = '';
+      for (let r = 0; r < cw.rows; r++) {
+        gridHtml += `<div class="flex gap-1 justify-center">`;
+        for (let c = 0; c < cw.cols; c++) {
+          const key = `${r},${c}`;
+          const cell = map[key];
+          if (!cell) {
+            gridHtml += `<div class="cw-cell bg-slate-800/10 rounded-md"></div>`;
+          } else {
+            const val = userGrid[key] || '';
+            const statusClass = userGrid[key + '_status'] === 'ok'
+              ? 'bg-emerald-100 border-emerald-500 text-emerald-900'
+              : userGrid[key + '_status'] === 'ko'
+              ? 'bg-rose-100 border-rose-500 text-rose-900'
+              : 'bg-white text-slate-900';
+            gridHtml += `
+              <div class="cw-cell">
+                ${cell.num ? `<span class="cw-num">${cell.num}</span>` : ''}
+                <input maxlength="1" value="${val}" oninput="cwInput('${key}', this.value)" class="cw-input ${statusClass}" />
+              </div>`;
+          }
+        }
+        gridHtml += `</div>`;
+      }
+
+      const across = cw.words.filter(w => w.dir === 'A');
+      const down = cw.words.filter(w => w.dir === 'D');
+
+      return `
+        <div class="space-y-5">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900">${t.title}</h2>
+            <p class="text-slate-600 text-sm mt-1">${t.subtitle}</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Grid -->
+            <div class="lg:col-span-7 bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 overflow-x-auto">
+              <div class="space-y-1 min-w-[380px]">${gridHtml}</div>
+              <div class="flex flex-wrap justify-center gap-2 mt-6">
+                <button onclick="cwCheck()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm transition">${t.check}</button>
+                <button onclick="cwHint()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm transition">${t.hint}</button>
+                <button onclick="cwReveal()" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-800 text-white font-bold text-sm transition">${t.reveal}</button>
+                <button onclick="state.cwGrid[state.lang]={}; renderAll();" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm transition">${t.reset}</button>
+              </div>
+            </div>
+
+            <!-- Clues -->
+            <div class="lg:col-span-5 bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-5">
+              <div>
+                <h3 class="font-extrabold text-teal-800 text-base mb-2 border-b pb-1">${t.across}</h3>
+                <ul class="space-y-2 text-sm text-slate-700">
+                  ${across.map(w => `<li><strong class="text-slate-900">${w.num}.</strong> ${w.clue} <span class="text-xs text-slate-400">(${w.ans.length})</span></li>`).join('')}
+                </ul>
+              </div>
+              <div>
+                <h3 class="font-extrabold text-cyan-800 text-base mb-2 border-b pb-1">${t.down}</h3>
+                <ul class="space-y-2 text-sm text-slate-700">
+                  ${down.map(w => `<li><strong class="text-slate-900">${w.num}.</strong> ${w.clue} <span class="text-xs text-slate-400">(${w.ans.length})</span></li>`).join('')}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function cwInput(key, val) {
+      if (!state.cwGrid[state.lang]) state.cwGrid[state.lang] = {};
+      state.cwGrid[state.lang][key] = val.toUpperCase().slice(0, 1);
+      delete state.cwGrid[state.lang][key + '_status'];
+    }
+
+    function cwCheck() {
+      const map = buildCwMap(state.lang);
+      const userGrid = state.cwGrid[state.lang] || {};
+      let allOk = true;
+      Object.entries(map).forEach(([k, cell]) => {
+        if ((userGrid[k] || '').toUpperCase() === cell.letter) {
+          userGrid[k + '_status'] = 'ok';
+        } else {
+          userGrid[k + '_status'] = 'ko';
+          allOk = false;
+        }
+      });
+      if (allOk) {
+        state.cwCompleted = true;
+        showToast(UI[state.lang].cw.solvedMsg);
+      }
+      renderAll();
+    }
+
+    function cwHint() {
+      const map = buildCwMap(state.lang);
+      if (!state.cwGrid[state.lang]) state.cwGrid[state.lang] = {};
+      const userGrid = state.cwGrid[state.lang];
+      const emptyKey = Object.keys(map).find(k => (userGrid[k] || '').toUpperCase() !== map[k].letter);
+      if (emptyKey) {
+        userGrid[emptyKey] = map[emptyKey].letter;
+        userGrid[emptyKey + '_status'] = 'ok';
+        renderAll();
+      }
+    }
+
+    function cwReveal() {
+      const map = buildCwMap(state.lang);
+      state.cwGrid[state.lang] = {};
+      Object.entries(map).forEach(([k, cell]) => {
+        state.cwGrid[state.lang][k] = cell.letter;
+        state.cwGrid[state.lang][k + '_status'] = 'ok';
+      });
+      renderAll();
+    }
+
+    // --- 4. ESCAPE ROOM ---
+    function startEscape() {
+      state.escape.started = true;
+      if (!state.escape.timerId) {
+        state.escape.timerId = setInterval(() => {
+          if (!state.escape.completed) {
+            state.escape.seconds++;
+            const el = document.getElementById('esc-timer');
+            if (el) el.textContent = formatTime(state.escape.seconds);
+          }
+        }, 1000);
+      }
+      renderAll();
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function renderEscape() {
+      const t = UI[state.lang].escape;
+      const er = ESCAPE_ROOMS[state.lang];
+      const esc = state.escape;
+
+      if (!esc.started) {
+        return `
+          <div class="bg-slate-900 text-white rounded-3xl p-8 sm:p-12 text-center shadow-xl max-w-2xl mx-auto">
+            <div class="text-6xl mb-4">🔐🧪</div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold mb-3">${t.title}</h2>
+            <p class="text-slate-300 text-sm sm:text-base mb-6 leading-relaxed">${t.subtitle}</p>
+            <button onclick="startEscape()" class="px-8 py-3.5 rounded-2xl bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-400 hover:to-cyan-400 text-slate-950 font-extrabold text-base shadow-lg transition">${t.startBtn}</button>
+          </div>
+        `;
+      }
+
+      if (esc.completed) {
+        return `
+          <div class="bg-gradient-to-br from-emerald-900 via-teal-900 to-slate-900 text-white rounded-3xl p-8 sm:p-12 text-center shadow-2xl max-w-2xl mx-auto border-2 border-emerald-400/50">
+            <div class="text-6xl mb-4">🏆🎓</div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-emerald-300 mb-3">${t.victoryTitle}</h2>
+            <p class="text-slate-200 mb-4">${t.victoryDesc}</p>
+            <div class="inline-block bg-slate-950/60 px-6 py-3 rounded-2xl border border-emerald-400/40 mb-6">
+              <span class="text-xs uppercase text-slate-400 block">${t.timer}</span>
+              <span class="text-2xl font-mono font-extrabold text-emerald-300">${formatTime(esc.seconds)}</span>
+            </div>
+            <div>
+              <button onclick="resetEscape()" class="px-6 py-2.5 rounded-xl bg-white text-slate-900 font-bold hover:bg-slate-100 transition">${t.restartBtn}</button>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="space-y-5">
+          <!-- Status Bar -->
+          <div class="bg-slate-900 text-white rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4 shadow">
+            <div>
+              <h2 class="font-extrabold text-lg">${t.title}</h2>
+              <div class="flex items-center gap-2 mt-1">
+                ${[0,1,2,3].map(i => `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${esc.digits[i] !== null ? 'bg-emerald-500 text-slate-950' : esc.unlocked[i] ? 'bg-amber-400 text-slate-950' : 'bg-slate-700 text-slate-400'}">${esc.digits[i] !== null ? '🔓' : '🔒'} #${i+1}</span>`).join('')}
+              </div>
+            </div>
+            <div class="flex items-center gap-4">
+              <div class="text-right">
+                <span class="text-xs text-slate-400 block">${t.codeLabel}</span>
+                <span class="font-mono text-xl font-extrabold tracking-widest text-teal-300">${esc.digits.map(d => d === null ? '_' : d).join(' ')}</span>
+              </div>
+              <div class="bg-slate-800 px-4 py-2 rounded-xl border border-slate-700">
+                <span class="text-xs text-slate-400 block">${t.timer}</span>
+                <span id="esc-timer" class="font-mono font-bold text-lg text-amber-300">${formatTime(esc.seconds)}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Room 1 -->
+          <div class="bg-white rounded-2xl p-5 shadow-sm border ${esc.digits[0]!==null ? 'border-emerald-400' : 'border-slate-200'}">
+            <div class="flex justify-between items-center mb-2">
+              <h3 class="font-extrabold text-lg text-slate-900">1. ${er.r1.title}</h3>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full ${esc.digits[0]!==null ? 'bg-emerald-100 text-emerald-800' : 'bg-teal-100 text-teal-800'}">${esc.digits[0]!==null ? t.solvedBadge : t.unlockedBadge}</span>
+            </div>
+            <p class="text-sm text-slate-600 mb-3">${er.r1.story}</p>
+            <p class="text-sm font-bold text-slate-900 mb-3">${er.r1.q}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${er.r1.opts.map((o, idx) => `
+                <button onclick="checkEscRoom(0, ${idx})" class="text-left p-3 rounded-xl border border-slate-200 hover:border-teal-500 hover:bg-teal-50 text-sm font-medium transition">${o}</button>
+              `).join('')}
+            </div>
+            ${esc.digits[0]!==null ? `<div class="mt-3 p-3 rounded-xl bg-emerald-50 text-emerald-800 text-sm font-bold border border-emerald-200">${er.r1.clueUnlocked}</div>` : ''}
+          </div>
+
+          <!-- Room 2 -->
+          <div class="bg-white rounded-2xl p-5 shadow-sm border ${!esc.unlocked[1] ? 'opacity-60 pointer-events-none' : esc.digits[1]!==null ? 'border-emerald-400' : 'border-slate-200'}">
+            <div class="flex justify-between items-center mb-2">
+              <h3 class="font-extrabold text-lg text-slate-900">2. ${er.r2.title}</h3>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">${!esc.unlocked[1] ? '🔒 ' + t.locked : esc.digits[1]!==null ? t.solvedBadge : t.unlockedBadge}</span>
+            </div>
+            <p class="text-sm text-slate-600 mb-3">${er.r2.story}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+              ${er.r2.pairs.map(p => `
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                  <div class="text-xs font-bold text-slate-700 mb-1.5">${p.label}</div>
+                  <select onchange="state.escape.room2Matches['${p.key}']=this.value;" class="w-full p-2 rounded-lg border border-slate-300 text-sm">
+                    <option value="">--</option>
+                    ${er.r2.options.map(opt => `<option value="${opt}" ${esc.room2Matches[p.key]===opt ? 'selected' : ''}>${opt}</option>`).join('')}
+                  </select>
+                </div>
+              `).join('')}
+            </div>
+            <button onclick="checkEscRoom2()" class="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm transition">${t.verifyBtn}</button>
+            ${esc.digits[1]!==null ? `<div class="mt-3 p-3 rounded-xl bg-emerald-50 text-emerald-800 text-sm font-bold border border-emerald-200">${er.r2.clueUnlocked}</div>` : ''}
+          </div>
+
+          <!-- Room 3 -->
+          <div class="bg-white rounded-2xl p-5 shadow-sm border ${!esc.unlocked[2] ? 'opacity-60 pointer-events-none' : esc.digits[2]!==null ? 'border-emerald-400' : 'border-slate-200'}">
+            <div class="flex justify-between items-center mb-2">
+              <h3 class="font-extrabold text-lg text-slate-900">3. ${er.r3.title}</h3>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">${!esc.unlocked[2] ? '🔒 ' + t.locked : esc.digits[2]!==null ? t.solvedBadge : t.unlockedBadge}</span>
+            </div>
+            <p class="text-sm text-slate-600 mb-3">${er.r3.story}</p>
+            <p class="text-sm font-bold text-slate-900 mb-3">${er.r3.q}</p>
+            <div class="space-y-2">
+              ${er.r3.opts.map((o, idx) => `
+                <button onclick="checkEscRoom(2, ${idx})" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-teal-500 hover:bg-teal-50 text-sm font-medium transition">${o}</button>
+              `).join('')}
+            </div>
+            ${esc.digits[2]!==null ? `<div class="mt-3 p-3 rounded-xl bg-emerald-50 text-emerald-800 text-sm font-bold border border-emerald-200">${er.r3.clueUnlocked}</div>` : ''}
+          </div>
+
+          <!-- Room 4 -->
+          <div class="bg-white rounded-2xl p-5 shadow-sm border ${!esc.unlocked[3] ? 'opacity-60 pointer-events-none' : 'border-slate-200'}">
+            <div class="flex justify-between items-center mb-2">
+              <h3 class="font-extrabold text-lg text-slate-900">4. ${er.r4.title}</h3>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">${!esc.unlocked[3] ? '🔒 ' + t.locked : t.unlockedBadge}</span>
+            </div>
+            <p class="text-sm text-slate-600 mb-3">${er.r4.story}</p>
+            <p class="text-sm font-bold text-slate-900 mb-3">${er.r4.q}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${er.r4.opts.map((o, idx) => `
+                <button onclick="checkEscRoom(3, ${idx})" class="text-left p-3 rounded-xl border border-slate-200 hover:border-teal-500 hover:bg-teal-50 text-sm font-medium transition">${o}</button>
+              `).join('')}
+            </div>
+            ${esc.digits[3]!==null ? `
+              <div class="mt-4 p-4 rounded-xl bg-emerald-50 border border-emerald-300 space-y-3">
+                <div class="text-emerald-900 text-sm font-bold">${er.r4.clueUnlocked}</div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <input id="esc-final-code" type="text" maxlength="4" placeholder="4729" class="px-4 py-2 rounded-xl border-2 border-emerald-400 font-mono text-lg font-extrabold w-32 text-center tracking-widest" />
+                  <button onclick="checkFinalCode()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition">🔓 ${t.verifyBtn}</button>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function checkEscRoom(roomIdx, optIdx) {
+      const key = 'r' + (roomIdx + 1);
+      const room = ESCAPE_ROOMS[state.lang][key];
+      if (optIdx === room.correct) {
+        state.escape.digits[roomIdx] = room.digit;
+        if (roomIdx < 3) state.escape.unlocked[roomIdx + 1] = true;
+        showToast('✅ ' + room.digit);
+        renderAll();
+      } else {
+        showToast('❌ ' + (state.lang === 'it' ? 'Risposta errata, riprova!' : state.lang === 'es' ? 'Respuesta incorrecta, ¡reintenta!' : 'Incorrect answer, try again!'));
+      }
+    }
+
+    function checkEscRoom2() {
+      const pairs = ESCAPE_ROOMS[state.lang].r2.pairs;
+      const ok = pairs.every(p => state.escape.room2Matches[p.key] === p.ans);
+      if (ok) {
+        state.escape.digits[1] = 7;
+        state.escape.unlocked[2] = true;
+        showToast('✅ 7');
+        renderAll();
+      } else {
+        showToast('❌ ' + (state.lang === 'it' ? 'Controlla gli abbinamenti chimici!' : state.lang === 'es' ? '¡Revisa las asociaciones químicas!' : 'Check your chemical matches!'));
+      }
+    }
+
+    function checkFinalCode() {
+      const val = (document.getElementById('esc-final-code')?.value || '').trim();
+      if (val === '4729') {
+        state.escape.completed = true;
+        renderAll();
+      } else {
+        showToast('❌ Codice errato (4729)');
+      }
+    }
+
+    function resetEscape() {
+      state.escape.seconds = 0;
+      state.escape.unlocked = [true, false, false, false];
+      state.escape.digits = [null, null, null, null];
+      state.escape.completed = false;
+      state.escape.room2Matches = { alcohol: '', water: '', none: '', ring: '' };
+      renderAll();
+    }
+
+    // --- 5. QUIZ (30 QUESTIONS) ---
+    function renderQuiz() {
+      const t = UI[state.lang].quiz;
+      const qState = state.quiz;
+      const qObj = QUIZ_DATA[qState.current];
+      const qData = qObj[state.lang];
+      const chosen = qState.answers[qState.current];
+
+      // Exam Submitted Summary
+      if (qState.mode === 'exam' && qState.submitted) {
+        let correctCount = 0;
+        QUIZ_DATA.forEach((item, idx) => {
+          if (qState.answers[idx] === item.ans) correctCount++;
+        });
+        const pct = Math.round((correctCount / 30) * 100);
+        return `
+          <div class="space-y-5">
+            <div class="bg-slate-900 text-white rounded-3xl p-8 text-center shadow-xl">
+              <h2 class="text-2xl font-extrabold mb-2">${t.scoreTitle}</h2>
+              <div class="text-5xl font-extrabold text-teal-400 my-3">${correctCount} / 30 (${pct}%)</div>
+              <div class="flex justify-center gap-6 text-sm font-bold mt-2">
+                <span class="text-emerald-400">✅ ${t.correct}: ${correctCount}</span>
+                <span class="text-rose-400">❌ ${t.wrong}: ${30 - correctCount}</span>
+              </div>
+              <button onclick="resetQuiz()" class="mt-6 px-6 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold transition">${t.resetQuiz}</button>
+            </div>
+            <div class="space-y-3">
+              ${QUIZ_DATA.map((item, idx) => {
+                const d = item[state.lang];
+                const uAns = qState.answers[idx];
+                const ok = uAns === item.ans;
+                return `
+                  <div class="bg-white rounded-2xl p-4 border ${ok ? 'border-emerald-300' : 'border-rose-300'}">
+                    <div class="font-bold text-sm text-slate-900">${idx + 1}. ${d.q}</div>
+                    <div class="text-xs mt-1 ${ok ? 'text-emerald-700' : 'text-rose-700'} font-semibold">
+                      ${ok ? '✅' : '❌'} ${uAns !== undefined ? d.opts[uAns] : '—'} | Correct: ${d.opts[item.ans]}
+                    </div>
+                    <div class="text-xs text-slate-600 mt-1">${d.exp}</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-2xl font-extrabold text-slate-900">${t.title}</h2>
+              <p class="text-slate-600 text-sm mt-1">${t.subtitle}</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="state.quiz.mode='study'; state.quiz.submitted=false; renderAll();" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${qState.mode==='study' ? 'bg-teal-600 text-white' : 'bg-white border border-slate-300 text-slate-700'}">${t.studyMode}</button>
+              <button onclick="state.quiz.mode='exam'; state.quiz.submitted=false; renderAll();" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${qState.mode==='exam' ? 'bg-indigo-600 text-white' : 'bg-white border border-slate-300 text-slate-700'}">${t.examMode}</button>
+            </div>
+          </div>
+
+          <!-- Question Number Pills -->
+          <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200 flex flex-wrap gap-1.5">
+            ${QUIZ_DATA.map((item, idx) => {
+              const answered = qState.answers[idx] !== undefined;
+              const isCur = idx === qState.current;
+              let cls = 'bg-slate-100 text-slate-700';
+              if (answered && qState.mode === 'study') {
+                cls = qState.answers[idx] === item.ans ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white';
+              } else if (answered) {
+                cls = 'bg-indigo-500 text-white';
+              }
+              return `<button onclick="state.quiz.current=${idx}; renderAll();" class="w-8 h-8 rounded-lg text-xs font-bold transition ${cls} ${isCur ? 'ring-2 ring-slate-900 ring-offset-1' : ''}">${idx + 1}</button>`;
+            }).join('')}
+          </div>
+
+          <!-- Active Question Card -->
+          <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+            <div class="flex justify-between items-center text-xs font-bold text-slate-500">
+              <span>${t.question} ${qState.current + 1} ${t.of} 30</span>
+              <span class="px-2.5 py-1 rounded-full bg-teal-50 text-teal-700">${qObj.topic}</span>
+            </div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">${qData.q}</h3>
+
+            <div class="space-y-2.5">
+              ${qData.opts.map((opt, idx) => {
+                let btnCls = 'bg-slate-50 border-slate-200 hover:border-teal-500 text-slate-800';
+                if (chosen === idx) {
+                  if (qState.mode === 'study') {
+                    btnCls = idx === qObj.ans ? 'bg-emerald-50 border-emerald-500 text-emerald-900 font-bold' : 'bg-rose-50 border-rose-500 text-rose-900 font-bold';
+                  } else {
+                    btnCls = 'bg-indigo-50 border-indigo-500 text-indigo-900 font-bold';
+                  }
+                } else if (qState.mode === 'study' && chosen !== undefined && idx === qObj.ans) {
+                  btnCls = 'bg-emerald-50 border-emerald-500 text-emerald-900 font-bold';
+                }
+                return `
+                  <button onclick="answerQuiz(${qState.current}, ${idx})" class="w-full text-left p-3.5 rounded-xl border-2 text-sm transition flex items-center gap-3 ${btnCls}">
+                    <span class="w-6 h-6 rounded-full bg-white border border-slate-300 flex items-center justify-center text-xs font-extrabold shrink-0">${['A','B','C','D'][idx]}</span>
+                    <span>${opt}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${qState.mode === 'study' && chosen !== undefined ? `
+              <div class="p-4 rounded-xl bg-slate-900 text-slate-100 text-sm">
+                <strong class="text-teal-300 block mb-1">${t.explanation}</strong>
+                ${qData.exp}
+              </div>
+            ` : ''}
+
+            <!-- Controls -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100">
+              <button onclick="if(state.quiz.current>0){state.quiz.current--; renderAll();}" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm">${t.prev}</button>
+              <div class="flex gap-2">
+                ${qState.mode === 'exam' ? `<button onclick="state.quiz.submitted=true; renderAll();" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm">${t.submitExam}</button>` : ''}
+                <button onclick="resetQuiz()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">${t.resetQuiz}</button>
+              </div>
+              <button onclick="if(state.quiz.current<29){state.quiz.current++; renderAll();}" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm">${t.next}</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function answerQuiz(qIdx, optIdx) {
+      state.quiz.answers[qIdx] = optIdx;
+      renderAll();
+    }
+
+    function resetQuiz() {
+      state.quiz.answers = {};
+      state.quiz.current = 0;
+      state.quiz.submitted = false;
+      renderAll();
+    }
+
+    // --- 6. TEACHER AREA (PASSWORD: brina1234567) ---
+    function renderTeacher() {
+      const t = UI[state.lang].teacher;
+      if (!state.teacherUnlocked) {
+        return `
+          <div class="max-w-md mx-auto bg-white rounded-3xl p-8 shadow-lg border border-slate-200 text-center space-y-4">
+            <div class="text-5xl">🎓🔐</div>
+            <h2 class="text-xl font-extrabold text-slate-900">${t.title}</h2>
+            <p class="text-sm text-slate-600">${t.loginDesc}</p>
+            <input id="teacher-pass" type="password" placeholder="${t.passPlaceholder}" onkeydown="if(event.key==='Enter') unlockTeacher();" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-center font-mono text-sm focus:border-teal-500 focus:outline-none" />
+            <button onclick="unlockTeacher()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">${t.unlockBtn}</button>
+          </div>
+        `;
+      }
+
+      // Compute Live Student Score
+      let quizCorrect = 0;
+      Object.entries(state.quiz.answers).forEach(([idx, ans]) => {
+        if (QUIZ_DATA[idx].ans === ans) quizCorrect++;
+      });
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 text-white p-5 rounded-2xl">
+            <div>
+              <h2 class="text-xl font-extrabold">${t.title}</h2>
+              <p class="text-xs text-teal-300">Modulo 6 • Materiali da Impronta</p>
+            </div>
+            <div class="flex gap-2 no-print">
+              <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs">${t.printBtn}</button>
+              <button onclick="state.teacherUnlocked=false; renderAll();" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs">${t.logoutBtn}</button>
+            </div>
+          </div>
+
+          <!-- Live Student Report -->
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+            <h3 class="font-extrabold text-lg text-slate-900 mb-3">${t.tabReport}</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
+              <div class="p-3 bg-slate-50 rounded-xl"><strong>Quiz:</strong> ${quizCorrect} / 30 (${Object.keys(state.quiz.answers).length} risp.)</div>
+              <div class="p-3 bg-slate-50 rounded-xl"><strong>Escape Room:</strong> ${state.escape.completed ? 'Completata ('+formatTime(state.escape.seconds)+')' : 'In corso'}</div>
+              <div class="p-3 bg-slate-50 rounded-xl"><strong>Laboratori:</strong> ${Object.values(state.labsCompleted).filter(Boolean).length} / 3</div>
+              <div class="p-3 bg-slate-50 rounded-xl"><strong>Cruciverba:</strong> ${state.cwCompleted ? 'Risolto' : 'Non completato'}</div>
+            </div>
+          </div>
+
+          <!-- Lesson Plan & Pacing -->
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+            <h3 class="font-extrabold text-lg text-slate-900 mb-3">${t.tabGuide}</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-slate-700">
+              <div class="p-4 bg-teal-50 rounded-xl border border-teal-200">
+                <strong class="text-teal-900 block mb-1">3.º Anno — Fondamenti (4h)</strong>
+                U.D.1: Generalità, requisiti, classificazione rigidi/elastici, paste termoplastiche e ZOE. Uso del Glossario e Lab 3 (Caso 1 e 4).
+              </div>
+              <div class="p-4 bg-cyan-50 rounded-xl border border-cyan-200">
+                <strong class="text-cyan-900 block mb-1">4.º Anno — Idrocolloidi & Elastomeri (6h)</strong>
+                U.D.2 & U.D.3: Agar, Alginati (sineresi/imbibizione), Polisolfuri, Siliconi C/A, Polieteri. Lab 1 & Lab 2 + Cruciverba.
+              </div>
+              <div class="p-4 bg-indigo-50 rounded-xl border border-indigo-200">
+                <strong class="text-indigo-900 block mb-1">5.º Anno — Clinica & Verifica (4h)</strong>
+                Disinfezione, inibizione da lattice, tecniche avanzate (Putty-Wash, Monofase). Escape Room in team + Modalità Esame (30 Quiz).
+              </div>
+            </div>
+          </div>
+
+          <!-- Assessment Rubric -->
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 overflow-x-auto">
+            <h3 class="font-extrabold text-lg text-slate-900 mb-3">${t.tabRubric}</h3>
+            <table class="w-full text-xs sm:text-sm text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-800">
+                  <th class="p-2.5 border">Criterio</th>
+                  <th class="p-2.5 border">Avanzato (9-10)</th>
+                  <th class="p-2.5 border">Intermedio (7-8)</th>
+                  <th class="p-2.5 border">Base (6)</th>
+                  <th class="p-2.5 border">Iniziale (&lt;6)</th>
+                </tr>
+              </thead>
+              <tbody class="text-slate-700">
+                <tr>
+                  <td class="p-2.5 border font-bold">Padronanza Chimico-Fisica</td>
+                  <td class="p-2.5 border">Distingue con precisione reazioni, sottoprodotti, sineresi e imbibizione.</td>
+                  <td class="p-2.5 border">Conosce le principali reazioni e proprietà con lievi imprecisioni.</td>
+                  <td class="p-2.5 border">Riconosce la classificazione di base (rigidi/elastici).</td>
+                  <td class="p-2.5 border">Confonde classi di materiali e meccanismi di presa.</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 border font-bold">Scelta Clinica & Tecnica</td>
+                  <td class="p-2.5 border">Seleziona materiale, viscosità e tecnica ideali giustificando la scelta.</td>
+                  <td class="p-2.5 border">Sceglie correttamente il materiale nei casi standard.</td>
+                  <td class="p-2.5 border">Richiede guida per abbinare tecnica e viscosità.</td>
+                  <td class="p-2.5 border">Sceglie materiali non idonei (es. rigidi su sottosquadri).</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 border font-bold">Sicurezza & Protocolli</td>
+                  <td class="p-2.5 border">Applica correttamente tempi di colatura, disinfezione e prevenzione inibizione.</td>
+                  <td class="p-2.5 border">Conosce i disinfettanti e i tempi principali di colatura.</td>
+                  <td class="p-2.5 border">Applica protocolli essenziali se sollecitato.</td>
+                  <td class="p-2.5 border">Trascura disinfezione o stabilità dimensionale.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Answer Keys -->
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+            <h3 class="font-extrabold text-lg text-slate-900">${t.tabKeys}</h3>
+            <div class="p-3 bg-amber-50 rounded-xl border border-amber-200 text-sm">
+              <strong>Escape Room Code:</strong> <span class="font-mono font-extrabold text-lg">4729</span> (Stanza 1: 4 | Stanza 2: 7 | Stanza 3: 2 | Stanza 4: 9)
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs">
+              <strong>Cruciverba (${state.lang.toUpperCase()}):</strong> ${CROSSWORDS[state.lang].words.map(w => `${w.num}${w.dir}: ${w.ans}`).join(' • ')}
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 text-xs">
+              ${QUIZ_DATA.map((item, idx) => `
+                <div class="p-2 bg-slate-50 rounded-lg border border-slate-200">
+                  <strong>Q${idx + 1}:</strong> <span class="text-teal-700 font-extrabold">${['A','B','C','D'][item.ans]}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function unlockTeacher() {
+      const val = document.getElementById('teacher-pass')?.value || '';
+      if (val === 'brina1234567') {
+        state.teacherUnlocked = true;
+        renderAll();
+      } else {
+        showToast('❌ ' + UI[state.lang].teacher.wrongPass);
+      }
+    }
+
+    // --- 7. CLOSING INFOGRAPHIC (ELASTIC IMPRESSION MATERIALS) ---
+    function renderInfographic() {
+      const t = UI[state.lang].infographic;
+      const rows = [
+        {
+          group: 'hydro', name: "Agar-Agar", sub: state.lang==='it'?'Idrocolloide Reversibile':state.lang==='es'?'Hidrocoloide Reversible':'Reversible Hydrocolloid',
+          detail: 85, stab: 25, rec: 85, hydro: 95, pour: "< 15–30 min", byprod: "H₂O (Sineresi)", app: state.lang==='it'?'Protesi fissa / Duplicazione':state.lang==='es'?'Prótesis fija / Duplicado':'Fixed prosth. / Duplication'
+        },
+        {
+          group: 'hydro', name: "Alginato", sub: state.lang==='it'?'Idrocolloide Irreversibile':state.lang==='es'?'Hidrocoloide Irreversible':'Irreversible Hydrocolloid',
+          detail: 65, stab: 20, rec: 75, hydro: 95, pour: "< 15–30 min", byprod: "H₂O (Sineresi)", app: state.lang==='it'?'Modelli studio / Ortodonzia':state.lang==='es'?'Modelos estudio / Ortodoncia':'Study casts / Orthodontics'
+        },
+        {
+          group: 'elast', name: "Polisolfuro", sub: "Elastomero",
+          detail: 80, stab: 55, rec: 82, hydro: 40, pour: "< 30–60 min", byprod: "H₂O", app: state.lang==='it'?'Protesi fissa / Ribasature':state.lang==='es'?'Prótesis fija / Rebases':'Fixed prosth. / Relines'
+        },
+        {
+          group: 'elast', name: "Silicone C", sub: state.lang==='it'?'Condensazione':state.lang==='es'?'Condensación':'Condensation',
+          detail: 85, stab: 50, rec: 90, hydro: 35, pour: "< 30–60 min", byprod: "Alcol etilico", app: state.lang==='it'?'Protesi fissa / Preliminari':state.lang==='es'?'Prótesis fija / Preliminares':'Fixed prosth. / Prelim.'
+        },
+        {
+          group: 'elast', name: "Silicone A (PVS)", sub: state.lang==='it'?'Addizione':state.lang==='es'?'Adición':'Addition',
+          detail: 98, stab: 98, rec: 99, hydro: 65, pour: "30m – 7+ gg", byprod: "Nessuno / None", app: state.lang==='it'?'Corone, Ponti, Impianti':state.lang==='es'?'Coronas, Puentes, Implantes':'Crowns, Bridges, Implants'
+        },
+        {
+          group: 'elast', name: "Polietere", sub: "Elastomero",
+          detail: 96, stab: 95, rec: 96, hydro: 90, pour: "1h – 7 gg (secco)", byprod: "Nessuno / None", app: state.lang==='it'?'Impianti multipli / Monofase':state.lang==='es'?'Implantes múltiples / Monofase':'Multiple implants / Monophase'
+        }
+      ];
+
+      const bar = (val, color) => `
+        <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+          <div class="h-2.5 rounded-full ${color}" style="width: ${val}%"></div>
+        </div>
+      `;
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">${t.title}</h2>
+              <p class="text-slate-600 text-sm mt-1">${t.subtitle}</p>
+            </div>
+            <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm no-print">${t.printBtn}</button>
+          </div>
+
+          <!-- Two Main Branches Visual Diagram -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="bg-gradient-to-br from-cyan-50 to-teal-50 rounded-3xl p-6 border-2 border-teal-200 shadow-sm">
+              <div class="flex items-center gap-3 mb-3">
+                <span class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center font-extrabold text-lg">💧</span>
+                <h3 class="font-extrabold text-lg text-teal-900">${t.branchHydro}</h3>
+              </div>
+              <div class="grid grid-cols-2 gap-3 text-sm">
+                <div class="bg-white p-3.5 rounded-2xl border border-teal-100 shadow-sm">
+                  <div class="font-extrabold text-teal-800">Agar-Agar</div>
+                  <div class="text-xs text-slate-500 mt-1">Reversibile (Termico) • Isteresi 90-100°C / 30-37°C</div>
+                </div>
+                <div class="bg-white p-3.5 rounded-2xl border border-teal-100 shadow-sm">
+                  <div class="font-extrabold text-teal-800">Alginato</div>
+                  <div class="text-xs text-slate-500 mt-1">Irreversibile (Chimico) • Economico • Sineresi/Imbibizione</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-gradient-to-br from-indigo-50 to-slate-100 rounded-3xl p-6 border-2 border-indigo-200 shadow-sm">
+              <div class="flex items-center gap-3 mb-3">
+                <span class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-lg">🧪</span>
+                <h3 class="font-extrabold text-lg text-indigo-900">${t.branchElast}</h3>
+              </div>
+              <div class="grid grid-cols-2 gap-3 text-sm">
+                <div class="bg-white p-3 rounded-2xl border border-indigo-100 shadow-sm"><strong class="text-indigo-800">Polisolfuri</strong><div class="text-xs text-slate-500">H₂O • Alta res. strappo</div></div>
+                <div class="bg-white p-3 rounded-2xl border border-indigo-100 shadow-sm"><strong class="text-indigo-800">Siliconi C</strong><div class="text-xs text-slate-500">Alcol etilico • Colare &lt;1h</div></div>
+                <div class="bg-white p-3 rounded-2xl border border-indigo-100 shadow-sm"><strong class="text-indigo-800">Siliconi A (PVS)</strong><div class="text-xs text-slate-500">0 sottoprodotti • Top stabilità</div></div>
+                <div class="bg-white p-3 rounded-2xl border border-indigo-100 shadow-sm"><strong class="text-indigo-800">Polieteri</strong><div class="text-xs text-slate-500">Idrofilo • Rigido • Impianti</div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Comparison Matrix -->
+          <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 overflow-x-auto">
+            <h3 class="font-extrabold text-lg text-slate-900 mb-4">${t.matrixTitle}</h3>
+            <table class="w-full text-xs sm:text-sm text-left border-collapse min-w-[760px]">
+              <thead>
+                <tr class="bg-slate-900 text-white">
+                  <th class="p-3 rounded-tl-xl">Materiale</th>
+                  <th class="p-3">Precisione</th>
+                  <th class="p-3">Stabilità Dim.</th>
+                  <th class="p-3">Rec. Elastico</th>
+                  <th class="p-3">Idrofilia</th>
+                  <th class="p-3">Colatura</th>
+                  <th class="p-3">Sottoprodotto</th>
+                  <th class="p-3 rounded-tr-xl">Applicazione</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                ${rows.map(r => `
+                  <tr class="hover:bg-slate-50">
+                    <td class="p-3">
+                      <span class="font-extrabold text-slate-900 block">${r.name}</span>
+                      <span class="text-xs text-slate-500">${r.sub}</span>
+                    </td>
+                    <td class="p-3 w-28">${bar(r.detail, 'bg-teal-500')}</td>
+                    <td class="p-3 w-28">${bar(r.stab, r.stab > 80 ? 'bg-emerald-500' : r.stab > 40 ? 'bg-amber-500' : 'bg-rose-500')}</td>
+                    <td class="p-3 w-28">${bar(r.rec, 'bg-cyan-500')}</td>
+                    <td class="p-3 w-28">${bar(r.hydro, 'bg-blue-500')}</td>
+                    <td class="p-3 font-semibold text-slate-700">${r.pour}</td>
+                    <td class="p-3"><span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">${r.byprod}</span></td>
+                    <td class="p-3 text-slate-700 font-medium">${r.app}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 10. INITIALIZE APP
+    // =========================================================================
+    window.onload = function () {
+      renderAll();
+    };
+  </script>
+</body>
+</html>
