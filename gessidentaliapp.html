@@ -1,0 +1,2376 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gessi Dentali &amp; Materiali per Modelli — Modulo 7 (ITA / ESP / ENG)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Atkinson Hyperlegible (DSA / High Legibility) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-main: #f8fafc;
+      --text-main: #0f172a;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    /* Dyslexia / DSA High-Legibility Mode */
+    body.dyslexia-mode {
+      font-family: 'Atkinson Hyperlegible', Verdana, Arial, sans-serif !important;
+      background-color: #fdf8ec !important;
+      letter-spacing: 0.05em;
+      word-spacing: 0.14em;
+      line-height: 1.75;
+    }
+    body.dyslexia-mode .bg-white {
+      background-color: #fffdf7 !important;
+    }
+    /* Crossword cells */
+    .cw-cell {
+      width: 30px;
+      height: 30px;
+      position: relative;
+      flex-shrink: 0;
+    }
+    @media (min-width: 640px) {
+      .cw-cell { width: 36px; height: 36px; }
+    }
+    .cw-input {
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      font-weight: 800;
+      text-transform: uppercase;
+      border-radius: 0.375rem;
+      border: 2px solid #cbd5e1;
+      outline: none;
+      font-size: 0.875rem;
+      transition: all 0.15s;
+    }
+    .cw-input:focus {
+      border-color: #0d9488;
+      background-color: #f0fdfa;
+      box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.25);
+    }
+    .cw-num {
+      position: absolute;
+      top: 1px;
+      left: 3px;
+      font-size: 8px;
+      font-weight: 800;
+      color: #475569;
+      pointer-events: none;
+      line-height: 1;
+    }
+    /* Risiko SVG Territory hover */
+    .territory-node {
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .territory-node:hover {
+      filter: brightness(1.12);
+    }
+    @keyframes pulseBorder {
+      0%, 100% { stroke-opacity: 1; }
+      50% { stroke-opacity: 0.35; }
+    }
+    .attackable-pulse {
+      animation: pulseBorder 1.1s infinite;
+    }
+    /* Print Mode */
+    @media print {
+      header, nav, footer, .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== TOP FIXED NAVBAR ==================== -->
+  <header class="sticky top-0 z-40 bg-slate-900 text-white shadow-lg border-b border-teal-500/30 no-print">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="navigate('glossary')">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-400 to-cyan-600 flex items-center justify-center shadow-md shrink-0">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+          </svg>
+        </div>
+        <div>
+          <h1 id="brand-title" class="font-extrabold text-base sm:text-lg leading-tight tracking-tight">Gessi Dentali &amp; Modelli</h1>
+          <p id="brand-sub" class="text-xs text-teal-300 font-medium">Modulo 7 • Scienza dei Materiali Dentali</p>
+        </div>
+      </div>
+
+      <!-- Controls: DSA Toggle + 3 Languages -->
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <button id="btn-dyslexia" onclick="toggleDyslexia()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-200 flex items-center gap-1.5 transition">
+          <span>👁️</span>
+          <span id="lbl-dyslexia">Modalità DSA / Dislessia</span>
+        </button>
+
+        <div class="flex items-center bg-slate-800 rounded-xl p-1 border border-slate-700">
+          <button onclick="setLang('it')" id="lang-it" class="px-2.5 py-1 rounded-lg text-xs font-bold transition bg-teal-600 text-white">🇮🇹 ITA</button>
+          <button onclick="setLang('es')" id="lang-es" class="px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white">🇪🇸 ESP</button>
+          <button onclick="setLang('en')" id="lang-en" class="px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white">🇬🇧 ENG</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7 Section Tabs -->
+    <nav class="bg-slate-800/95 border-t border-slate-700/80 overflow-x-auto">
+      <div id="nav-tabs" class="max-w-7xl mx-auto px-3 sm:px-6 flex items-center gap-1 py-1.5 whitespace-nowrap"></div>
+    </nav>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main id="app-content" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6"></main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-slate-900 text-slate-400 py-5 mt-10 border-t border-slate-800 no-print">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+      <p id="footer-text">Applicazione Didattica — Modulo 7: Gessi Dentali e Materiali per Modelli (Odontotecnica)</p>
+      <button onclick="navigate('infographic')" id="footer-cta" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-500 text-white font-semibold transition">
+        📊 Vai all'Infogramma Finale
+      </button>
+    </div>
+  </footer>
+
+  <!-- ==================== TOAST & RISIKO MODAL ==================== -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl border border-teal-500/40 text-sm font-medium"></div>
+  <div id="risiko-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4"></div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // 1. GLOBAL STATE
+    // =========================================================================
+    const state = {
+      lang: 'it',
+      tab: 'glossary', // 'glossary' | 'calcination' | 'labs' | 'crossword' | 'risiko' | 'quiz' | 'teacher' | 'infographic'
+      dyslexia: false,
+      // Glossary
+      glossaryFilter: 'all',
+      glossarySearch: '',
+      // Calcination Dedicated Page
+      calc: {
+        temp: 125,
+        method: 'beta', // 'beta' | 'alpha' | 'alphaMod' | 'anhydrite'
+        running: false,
+        progress: 100,
+        fineGrind: false,
+        surfactant: false,
+        quizAns: {}
+      },
+      // Labs
+      activeLab: 1,
+      lab1: { iso: 3, lp: 0.32, stateDry: true },
+      lab2: { temp: 22, mixTime: 45, grind: 'medium', additive: 'none', env: 'air', running: false, progress: 100 },
+      lab3Answers: {},
+      // 5 Crosswords
+      activeCw: 0,
+      cwGrids: [{}, {}, {}, {}, {}],
+      cwSolved: [false, false, false, false, false],
+      // Risiko dei Gessi
+      risiko: {
+        mode: 'ai', // 'ai' | '2p'
+        started: false,
+        showRules: true,
+        showSecretObj: false,
+        pendingHandoff: false,
+        turn: 1,
+        currentPlayer: 1, // 1 = Squadra Alfa (Teal), 2 = Prof. Anidrite / Squadra Beta (Rose)
+        phase: 'reinforce', // 'reinforce' | 'attack'
+        reinforcements: 3,
+        selectedFrom: null,
+        objective1: 0,
+        objective2: 1,
+        winner: null,
+        territories: [],
+        log: []
+      },
+      // Quiz (30)
+      quiz: {
+        mode: 'study',
+        current: 0,
+        answers: {},
+        submitted: false,
+        examSeconds: 25 * 60,
+        examTimerId: null
+      },
+      // Teacher
+      teacherUnlocked: false
+    };
+
+    // =========================================================================
+    // 2. UI TRANSLATIONS (ITA / ESP / ENG)
+    // =========================================================================
+    const UI = {
+      it: {
+        brandTitle: "Gessi Dentali & Modelli",
+        brandSub: "Modulo 7 • Scienza dei Materiali Dentali",
+        dyslexia: "Modalità DSA / Dislessia",
+        footerText: "Applicazione Didattica — Modulo 7: Gessi Dentali e Materiali per Modelli (Odontotecnica)",
+        footerCta: "📊 Vai all'Infogramma Finale",
+        nav: {
+          glossary: "📖 Glossario",
+          calcination: "🔥 Calcinazione",
+          labs: "🧪 Laboratori (3)",
+          crossword: "🧩 5 Cruciverba",
+          risiko: "🎲 Risiko dei Gessi",
+          quiz: "📝 Quiz (30)",
+          teacher: "🎓 Area Docente",
+          infographic: "📊 Infogramma"
+        },
+        glossary: {
+          title: "Glossario Trilingue dei Gessi Dentali (24 Termini)",
+          subtitle: "Cerca, filtra per categoria e confronta i termini in Italiano, Spagnolo e Inglese.",
+          search: "Cerca termine o definizione...",
+          cats: { all: "Tutti", chem: "Chimica & Calcinazione", iso: "Tipi ISO", prop: "Presa & Proprietà", lab: "Laboratorio & Alternative" }
+        },
+        labs: {
+          title: "Laboratori Virtuali sui Gessi Dentali",
+          subtitle: "Sperimenta in tempo reale rapporto A/P, porosità, aghi di Vicat e Gillmore, curva esotermica e casi clinici.",
+          t1: "1. Miscelatore A/P & Porosità",
+          t2: "2. Vicat, Gillmore & Curva T°",
+          t3: "3. Selettore Clinico (5 Casi)"
+        },
+        cw: {
+          title: "5 Cruciverba Tematici sui Gessi Dentali",
+          subtitle: "Seleziona uno dei 5 cruciverba. Le griglie usano termini scientifici in italiano con definizioni tradotte nella lingua attiva.",
+          across: "Orizzontali",
+          down: "Verticali",
+          check: "Verifica",
+          hint: "Suggerisci Lettera",
+          reveal: "Mostra Soluzione",
+          reset: "Azzera",
+          solved: "Risolto!"
+        },
+        risiko: {
+          title: "Risiko dei Gessi Dentali",
+          subtitle: "Conquista i 12 territori del laboratorio odontotecnico! Rispondi alle sfide tecniche per ottenere un bonus +2 ai dadi e completare il tuo Obiettivo Segreto.",
+          vsAi: "🤖 1 Giocatore vs Prof. Anidrite (AI)",
+          vs2p: "👥 2 Squadre (Squadra Alfa vs Beta)",
+          start: "🚀 Inizia Partita",
+          rulesBtn: "📖 Regolamento del Gioco",
+          hideRules: "✖️ Chiudi Regolamento",
+          reinforcePhase: "FASE 1: RINFORZO — Clicca sui tuoi territori per posizionare le armate",
+          attackPhase: "FASE 2: ATTACCO — Clicca un tuo territorio (≥2 armate), poi un territorio nemico adiacente",
+          endTurn: "⏭️ Fine Turno / Passa Squadra",
+          reset: "🔄 Nuova Partita",
+          showObj: "👁️ Mostra/Nascondi Obiettivo Segreto",
+          handoffTitle: "🔄 Cambio Squadra!",
+          handoffSub: "Passa il mouse / LIM alla squadra successiva prima di iniziare il turno.",
+          handoffBtn: "▶️ Inizia Turno",
+          rulesHtml: `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm text-slate-700">
+              <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <div class="font-extrabold text-teal-800 mb-1">1. Obiettivo &amp; Modalità</div>
+                <p>Completa il tuo <strong>Obiettivo Segreto</strong> oppure conquista tutti i 12 territori. Scegli tra <strong>1 Giocatore vs Prof. Anidrite (AI)</strong> oppure <strong>2 Squadre in classe (Alfa vs Beta)</strong> sullo stesso schermo/LIM.</p>
+              </div>
+              <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <div class="font-extrabold text-teal-800 mb-1">2. FASE 1 – Rinforzi (Piazzamento)</div>
+                <p>All'inizio del turno ricevi nuove armate (+ bonus se controlli un intero continente). <strong>Clicca direttamente sui tuoi territori</strong> sulla mappa per piazzarle tutte prima di poter attaccare.</p>
+              </div>
+              <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <div class="font-extrabold text-teal-800 mb-1">3. FASE 2 – Attacco + Quiz (+2 Dadi)</div>
+                <p>Clicca un <strong>tuo territorio con almeno 2 armate</strong> (si illumina d'oro), poi clicca un <strong>territorio nemico confinante</strong> (bordo rosso lampeggiante). Rispondi alla domanda sui Gessi: se indovini hai <strong>+2 ai dadi</strong>! Quando il nemico scende a 0 armate, conquisti il territorio.</p>
+              </div>
+              <div class="bg-amber-50 p-3 rounded-xl border border-amber-300">
+                <div class="font-extrabold text-amber-900 mb-1">4. FASE 3 – Come passare da una squadra all'altra</div>
+                <p>Quando non vuoi più attaccare, premi il pulsante grande <strong>"⏭️ Fine Turno / Passa Squadra"</strong>. In modalità 2 Squadre apparirà la schermata di <strong>Cambio Squadra</strong> per passare il controllo all'altra squadra (usa il tasto <em>👁️ Mostra/Nascondi Obiettivo</em> per non farlo sbirciare!).</p>
+              </div>
+            </div>`
+        },
+        quiz: {
+          title: "Quiz di Verifica — 30 Domande sui Gessi Dentali",
+          subtitle: "Copertura integrale del Modulo 7: calcinazione, ISO 6873, Vicat/Gillmore, porosità, resistenza e materiali alternativi.",
+          study: "Modalità Studio (Feedback immediato)",
+          exam: "Modalità Esame (Timer 25 min)",
+          prev: "← Precedente",
+          next: "Successiva →",
+          submit: "Consegna Esame",
+          reset: "Ricomincia"
+        },
+        teacher: {
+          title: "Area Docente Protetta",
+          desc: "Inserisci la password docente per accedere alle chiavi dei 30 quiz, soluzioni dei 5 cruciverba, guida didattica, rubrica e consigli Google Workspace.",
+          unlock: "Sblocca Area Docente",
+          wrong: "Password errata!",
+          lock: "Blocca",
+          print: "🖨️ Stampa / Esporta Report"
+        },
+        info: {
+          title: "Infogramma Finale: Principali Gessi Dentali (ISO 6873) & Ciclo del Gesso",
+          subtitle: "Mappa visiva completa e stampabile su calcinazione, classificazione ISO, morfologia cristallina e regole d'oro di laboratorio.",
+          print: "🖨️ Stampa Infogramma"
+        }
+      },
+      es: {
+        brandTitle: "Yesos Dentales y Modelos",
+        brandSub: "Módulo 7 • Ciencia de los Materiales Dentales",
+        dyslexia: "Modo Dislexia / Legibilidad",
+        footerText: "Aplicación Didáctica — Módulo 7: Yesos Dentales y Materiales para Modelos (Prótesis Dental)",
+        footerCta: "📊 Ir a la Infografía Final",
+        nav: {
+          glossary: "📖 Glosario",
+          calcination: "🔥 Calcinación",
+          labs: "🧪 Laboratorios (3)",
+          crossword: "🧩 5 Crucigramas",
+          risiko: "🎲 Risk de los Yesos",
+          quiz: "📝 Test (30)",
+          teacher: "🎓 Área Docente",
+          infographic: "📊 Infografía"
+        },
+        glossary: {
+          title: "Glosario Trilingüe de Yesos Dentales (24 Términos)",
+          subtitle: "Busca, filtra por categoría y compara los términos en Italiano, Español e Inglés.",
+          search: "Buscar término o definición...",
+          cats: { all: "Todos", chem: "Química y Calcinación", iso: "Tipos ISO", prop: "Fraguado y Propiedades", lab: "Laboratorio y Alternativas" }
+        },
+        labs: {
+          title: "Laboratorios Virtuales de Yesos Dentales",
+          subtitle: "Experimenta en tiempo real relación A/P, porosidad, agujas de Vicat y Gillmore, curva exotérmica y casos clínicos.",
+          t1: "1. Mezclador A/P y Porosidad",
+          t2: "2. Vicat, Gillmore y Curva T°",
+          t3: "3. Selector Clínico (5 Casos)"
+        },
+        cw: {
+          title: "5 Crucigramas Temáticos sobre Yesos Dentales",
+          subtitle: "Elige uno de los 5 crucigramas. Las cuadrículas usan palabras técnicas en italiano con pistas traducidas al idioma activo.",
+          across: "Horizontales",
+          down: "Verticales",
+          check: "Verificar",
+          hint: "Pista (Letra)",
+          reveal: "Mostrar Solución",
+          reset: "Reiniciar",
+          solved: "¡Resuelto!"
+        },
+        risiko: {
+          title: "Risk de los Yesos Dentales",
+          subtitle: "¡Conquista los 12 territorios del laboratorio dental! Responde a los retos técnicos para ganar +2 en los dados y cumplir tu Objetivo Secreto.",
+          vsAi: "🤖 1 Jugador vs Prof. Anhidrita (IA)",
+          vs2p: "👥 2 Equipos (Equipo Alfa vs Beta)",
+          start: "🚀 Iniciar Partida",
+          rulesBtn: "📖 Reglamento del Juego",
+          hideRules: "✖️ Cerrar Reglamento",
+          reinforcePhase: "FASE 1: REFUERZO — Haz clic en tus territorios para colocar tropas",
+          attackPhase: "FASE 2: ATAQUE — Selecciona tu territorio (≥2 tropas) y un enemigo adyacente",
+          endTurn: "⏭️ Fin de Turno / Cambiar Equipo",
+          reset: "🔄 Nueva Partida",
+          showObj: "👁️ Mostrar/Ocultar Objetivo Secreto",
+          handoffTitle: "🔄 ¡Cambio de Equipo!",
+          handoffSub: "Pasa el ratón / pizarra al siguiente equipo antes de iniciar el turno.",
+          handoffBtn: "▶️ Iniciar Turno",
+          rulesHtml: `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm text-slate-700">
+              <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <div class="font-extrabold text-teal-800 mb-1">1. Objetivo y Modos</div>
+                <p>Cumple tu <strong>Objetivo Secreto</strong> o conquista los 12 territorios. Elige entre <strong>1 Jugador vs Prof. Anhidrita (IA)</strong> o <strong>2 Equipos en clase (Alfa vs Beta)</strong>.</p>
+              </div>
+              <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <div class="font-extrabold text-teal-800 mb-1">2. FASE 1 – Refuerzos</div>
+                <p>Al inicio del turno recibes tropas (+ bonus por continente). <strong>Haz clic en tus territorios</strong> en el mapa para colocarlas todas antes de atacar.</p>
+              </div>
+              <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <div class="font-extrabold text-teal-800 mb-1">3. FASE 2 – Ataque + Pregunta (+2 Dados)</div>
+                <p>Haz clic en un <strong>territorio tuyo con ≥2 tropas</strong> (borde dorado) y luego en un <strong>enemigo adyacente</strong> (borde parpadeante). Si aciertas la pregunta técnica ganas <strong>+2 en el dado</strong>.</p>
+              </div>
+              <div class="bg-amber-50 p-3 rounded-xl border border-amber-300">
+                <div class="font-extrabold text-amber-900 mb-1">4. FASE 3 – Cambio de Equipo</div>
+                <p>Pulsa el botón <strong>"⏭️ Fin de Turno / Cambiar Equipo"</strong>. En modo 2 Equipos aparecerá una pantalla de transición para ceder el turno sin mostrar el Objetivo Secreto.</p>
+              </div>
+            </div>`
+        },
+        quiz: {
+          title: "Test de Evaluación — 30 Preguntas sobre Yesos Dentales",
+          subtitle: "Cobertura completa del Módulo 7: calcinación, ISO 6873, Vicat/Gillmore, porosidad, resistencia y materiales alternativos.",
+          study: "Modo Estudio (Feedback inmediato)",
+          exam: "Modo Examen (Temporizador 25 min)",
+          prev: "← Anterior",
+          next: "Siguiente →",
+          submit: "Entregar Examen",
+          reset: "Reiniciar"
+        },
+        teacher: {
+          title: "Área Docente Protegida",
+          desc: "Introduce la contraseña docente para ver las claves de los 30 test, soluciones de los 5 crucigramas, guía didáctica, rúbrica y consejos Google Workspace.",
+          unlock: "Desbloquear Área Docente",
+          wrong: "¡Contraseña incorrecta!",
+          lock: "Bloquear",
+          print: "🖨️ Imprimir / Exportar Informe"
+        },
+        info: {
+          title: "Infografía Final: Principales Yesos Dentales (ISO 6873) y Ciclo del Yeso",
+          subtitle: "Mapa visual completo e imprimible sobre calcinación, clasificación ISO, morfología cristalina y reglas de oro.",
+          print: "🖨️ Imprimir Infografía"
+        }
+      },
+      en: {
+        brandTitle: "Dental Gypsums & Models",
+        brandSub: "Module 7 • Dental Materials Science",
+        dyslexia: "Dyslexia / Readability Mode",
+        footerText: "Educational Web App — Module 7: Dental Gypsums & Model Materials (Dental Technology)",
+        footerCta: "📊 Go to Final Infographic",
+        nav: {
+          glossary: "📖 Glossary",
+          calcination: "🔥 Calcination",
+          labs: "🧪 Virtual Labs (3)",
+          crossword: "🧩 5 Crosswords",
+          risiko: "🎲 Gypsum Risk",
+          quiz: "📝 Quiz (30)",
+          teacher: "🎓 Teacher Area",
+          infographic: "📊 Infographic"
+        },
+        glossary: {
+          title: "Trilingual Dental Gypsum Glossary (24 Terms)",
+          subtitle: "Search, filter by category, and compare terminology in Italian, Spanish, and English.",
+          search: "Search term or definition...",
+          cats: { all: "All", chem: "Chemistry & Calcination", iso: "ISO Types", prop: "Setting & Properties", lab: "Lab & Alternatives" }
+        },
+        labs: {
+          title: "Interactive Dental Gypsum Virtual Labs",
+          subtitle: "Experiment in real time with W/P ratio, porosity, Vicat & Gillmore needles, exothermic curves, and clinical cases.",
+          t1: "1. W/P Mixer & Porosity",
+          t2: "2. Vicat, Gillmore & Temp Curve",
+          t3: "3. Clinical Selector (5 Cases)"
+        },
+        cw: {
+          title: "5 Thematic Dental Gypsum Crosswords",
+          subtitle: "Select one of 5 crosswords. Grids use verified Italian scientific terms with clues translated into your active language.",
+          across: "Across",
+          down: "Down",
+          check: "Check",
+          hint: "Hint Letter",
+          reveal: "Reveal Solution",
+          reset: "Reset",
+          solved: "Solved!"
+        },
+        risiko: {
+          title: "Dental Gypsum Risk",
+          subtitle: "Conquer the 12 dental lab territories! Answer technical challenges to earn a +2 dice bonus and complete your Secret Objective.",
+          vsAi: "🤖 1 Player vs Prof. Anhydrite (AI)",
+          vs2p: "👥 2 Teams (Team Alpha vs Beta)",
+          start: "🚀 Start Game",
+          rulesBtn: "📖 Game Rules",
+          hideRules: "✖️ Close Rules",
+          reinforcePhase: "PHASE 1: REINFORCE — Click your territories to deploy troops",
+          attackPhase: "PHASE 2: ATTACK — Click your territory (≥2 troops), then an adjacent enemy",
+          endTurn: "⏭️ End Turn / Switch Team",
+          reset: "🔄 New Game",
+          showObj: "👁️ Show/Hide Secret Objective",
+          handoffTitle: "🔄 Team Switch!",
+          handoffSub: "Pass the mouse / smartboard to the next team before starting the turn.",
+          handoffBtn: "▶️ Start Turn",
+          rulesHtml: `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm text-slate-700">
+              <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <div class="font-extrabold text-teal-800 mb-1">1. Goal &amp; Modes</div>
+                <p>Complete your <strong>Secret Objective</strong> or conquer all 12 territories. Play <strong>1 Player vs Prof. Anhydrite (AI)</strong> or <strong>2 Teams (Alpha vs Beta)</strong> on the same screen.</p>
+              </div>
+              <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <div class="font-extrabold text-teal-800 mb-1">2. PHASE 1 – Reinforce</div>
+                <p>At the start of your turn you receive troops (+ continent bonuses). <strong>Click your own territories</strong> on the map to deploy all troops before attacking.</p>
+              </div>
+              <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <div class="font-extrabold text-teal-800 mb-1">3. PHASE 2 – Attack + Quiz (+2 Dice)</div>
+                <p>Click <strong>your territory with ≥2 troops</strong> (gold border), then an <strong>adjacent enemy</strong> (flashing red border). Answer the gypsum question correctly for a <strong>+2 dice bonus</strong>!</p>
+              </div>
+              <div class="bg-amber-50 p-3 rounded-xl border border-amber-300">
+                <div class="font-extrabold text-amber-900 mb-1">4. PHASE 3 – Switching Teams</div>
+                <p>Click <strong>"⏭️ End Turn / Switch Team"</strong> when done attacking. In 2-Team mode, a handoff screen appears so teams can switch without peeking at Secret Objectives.</p>
+              </div>
+            </div>`
+        },
+        quiz: {
+          title: "Assessment Quiz — 30 Dental Gypsum Questions",
+          subtitle: "Full coverage of Module 7: calcination, ISO 6873, Vicat/Gillmore, porosity, strength, and alternative die materials.",
+          study: "Study Mode (Instant feedback)",
+          exam: "Exam Mode (25-min timer)",
+          prev: "← Previous",
+          next: "Next →",
+          submit: "Submit Exam",
+          reset: "Restart"
+        },
+        teacher: {
+          title: "Password-Protected Teacher Area",
+          desc: "Enter the teacher password to access all 30 quiz keys, 5 crossword solutions, lesson plan, rubric, and Google Workspace integration.",
+          unlock: "Unlock Teacher Area",
+          wrong: "Incorrect password!",
+          lock: "Lock",
+          print: "🖨️ Print / Export Report"
+        },
+        info: {
+          title: "Final Infographic: Main Dental Gypsums (ISO 6873) & Gypsum Cycle",
+          subtitle: "Printable visual synthesis of calcination, ISO classification, crystal morphology, and golden lab rules.",
+          print: "🖨️ Print Infographic"
+        }
+      }
+    };
+
+    // =========================================================================
+    // 3. GLOSSARY DATA (24 TERMS, TRILINGUAL)
+    // =========================================================================
+    const GLOSSARY = [
+      { cat:'chem', it:{t:"Calcinazione", d:"Riscaldamento del gesso naturale tra 110 e 130°C (reazione endotermica) per eliminare parte dell'acqua di cristallizzazione e ottenere l'emidrato."}, es:{t:"Calcinación", d:"Calentamiento del yeso natural entre 110 y 130°C (reacción endotérmica) para eliminar parte del agua de cristalización y obtener hemihidrato."}, en:{t:"Calcination", d:"Heating natural gypsum between 110–130°C (endothermic reaction) to remove part of its water of crystallization and form hemihydrate."} },
+      { cat:'chem', it:{t:"Solfato di calcio diidrato (CaSO4·2H2O)", d:"Minerale naturale (gesso) a sistema cristallino monoclino, durezza 2 Mohs e peso specifico 2,3 g/cm³. È anche il prodotto finale della presa."}, es:{t:"Sulfato de calcio dihidrato (CaSO4·2H2O)", d:"Mineral natural (yeso) de sistema monoclínico, dureza 2 Mohs y peso específico 2,3 g/cm³. También es el producto final del fraguado."}, en:{t:"Calcium Sulfate Dihydrate (CaSO4·2H2O)", d:"Natural gypsum mineral (monoclinic system, Mohs 2, specific gravity 2.3 g/cm³). Also the final product of the setting reaction."} },
+      { cat:'iso', it:{t:"Emidrato Beta (Stucco di Parigi)", d:"Ottenuto per calcinazione a secco in forni aperti (110-130°C). Cristalli grandi, irregolari e porosi; richiede molta acqua (Tipi 1 e 2)."}, es:{t:"Hemihidrato Beta (Escayola / Yeso París)", d:"Obtenido por calcinación en seco en hornos abiertos (110-130°C). Cristales grandes, irregulares y porosos; requiere mucha agua (Tipos 1 y 2)."}, en:{t:"Beta Hemihydrate (Plaster of Paris)", d:"Produced by dry calcination in open kilns (110–130°C). Large, irregular, porous crystals requiring high water/powder ratios (Types 1 & 2)."} },
+      { cat:'iso', it:{t:"Emidrato Alfa (Gesso Duro / Stone)", d:"Ottenuto in autoclave a 120-130°C sotto pressione di vapore. Cristalli più piccoli, regolari e compatti; richiede meno acqua (Tipo 3)."}, es:{t:"Hemihidrato Alfa (Yeso Piedra / Stone)", d:"Obtenido en autoclave a 120-130°C bajo presión de vapor. Cristales más regulares y compactos; requiere menos agua (Tipo 3)."}, en:{t:"Alpha Hemihydrate (Dental Stone)", d:"Produced in an autoclave at 120–130°C under steam pressure. Smaller, regular, denser crystals requiring less water (Type 3)."} },
+      { cat:'iso', it:{t:"Emidrato Alfa Modificato (Extraduro)", d:"Ottenuto mediante bollitura/essiccazione in soluzione al 30% di cloruro di calcio (CaCl2). Cristalli densissimi e massima resistenza (Tipo 4)."}, es:{t:"Hemihidrato Alfa Modificado (Extraduro)", d:"Obtenido en solución al 30% de cloruro de calcio (CaCl2). Cristales muy densos y máxima resistencia a compresión y abrasión (Tipo 4)."}, en:{t:"Modified Alpha Hemihydrate (Die Stone)", d:"Produced by boiling in a 30% calcium chloride (CaCl2) solution. Ultra-dense crystals with highest strength and lowest W/P ratio (Type 4)."} },
+      { cat:'chem', it:{t:"Anidrite Esagonale", d:"Solfato di calcio anidro ottenuto riscaldando tra 130 e 200°C. Molto solubile: se presente come impurità accelera la presa."}, es:{t:"Anhidrita Hexagonal", d:"Sulfato de calcio anhidro obtenido entre 130 y 200°C. Muy soluble: si está presente como impureza acelera el fraguado."}, en:{t:"Hexagonal Anhydrite", d:"Anhydrous calcium sulfate formed at 130–200°C. Highly soluble; if present as an impurity, it accelerates setting."} },
+      { cat:'chem', it:{t:"Anidrite Ortorombica", d:"Solfato di calcio anidro ottenuto oltre i 200°C (gesso idraulico). Poco solubile: se presente rallenta il tempo di presa."}, es:{t:"Anhidrita Ortorrómbica", d:"Sulfato de calcio anhidro obtenido por encima de 200°C. Poco soluble: si está presente retarda el tiempo de fraguado."}, en:{t:"Orthorhombic Anhydrite", d:"Anhydrous calcium sulfate formed above 200°C. Low solubility; its presence slows down the setting time."} },
+      { cat:'chem', it:{t:"Selenite, Sericolite, Alabastro", d:"Le tre varietà naturali del gesso: Selenite (grandi cristalli madreperlacei), Sericolite (fibrosa sericea), Alabastro (piccoli cristalli, compatto e bianco)."}, es:{t:"Selenita, Sericolita, Alabastro", d:"Las tres variedades naturales del yeso: Selenita (cristales nacarados), Sericolita (fibrosa sedosa) y Alabastro (compacto y blanco)."}, en:{t:"Selenite, Satin Spar, Alabaster", d:"Three natural gypsum varieties: Selenite (large pearly crystals), Satin Spar/Sericolite (fibrous silky), and Alabaster (fine, compact, white)."} },
+      { cat:'prop', it:{t:"Acqua Stechiometrica (18,6 g/100g)", d:"Quantità teorica esatta di acqua necessaria chimicamente per convertire 100 g di emidrato in solfato di calcio diidrato."}, es:{t:"Agua Estequiométrica (18,6 g/100g)", d:"Cantidad teórica exacta de agua necesaria químicamente para convertir 100 g de hemihidrato en dihidrato."}, en:{t:"Stoichiometric Water (18.6 g/100g)", d:"Exact theoretical amount of water chemically required to convert 100 g of hemihydrate into calcium sulfate dihydrate."} },
+      { cat:'prop', it:{t:"Acqua in Eccesso", d:"Acqua aggiunta oltre i 18,6 g per bagnare i cristalli e rendere fluida la miscela. Evaporando lascia porosità nel modello."}, es:{t:"Agua en Exceso", d:"Agua añadida por encima de 18,6 g para humectar los cristales y dar fluidez. Al evaporarse deja porosidad en el modelo."}, en:{t:"Excess Water", d:"Water added beyond 18.6 g to wet crystal surfaces and achieve a workable mix. Upon evaporation, it leaves porosity."} },
+      { cat:'prop', it:{t:"Reazione Esotermica", d:"La reazione di presa del gesso libera calore verso l'esterno (+Q), al contrario della calcinazione che è endotermica."}, es:{t:"Reacción Exotérmica", d:"La reacción de fraguado del yeso libera calor al exterior (+Q), al contrario que la calcinación (endotérmica)."}, en:{t:"Exothermic Reaction", d:"The setting reaction of gypsum releases heat (+Q) to the surroundings, opposite to the endothermic calcination."} },
+      { cat:'prop', it:{t:"Tempo di Induzione", d:"Fase iniziale della presa in cui la temperatura resta costante e l'impasto si ispessisce leggermente, consentendo la colatura nell'impronta."}, es:{t:"Tiempo de Inducción", d:"Fase inicial del fraguado donde la temperatura permanece constante y la mezcla permite el vaciado en la impresión."}, en:{t:"Induction Time", d:"Initial setting phase where temperature remains constant and the mix thickens slightly, allowing pouring into the impression."} },
+      { cat:'iso', it:{t:"Norma ISO 6873", d:"Standard internazionale che classifica i gessi dentali in Tipo 1 (impronte), Tipo 2 (modelli), Tipo 3 (duro/Stone) e Tipo 4 (extraduro)."}, es:{t:"Norma ISO 6873", d:"Estándar internacional que clasifica los yesos dentales en Tipo 1 (impresión), Tipo 2 (modelos), Tipo 3 (duro/Stone) y Tipo 4 (extraduro)."}, en:{t:"ISO 6873 Standard", d:"International standard classifying dental gypsums into Type 1 (impression), Type 2 (model), Type 3 (dental stone), and Type 4 (die stone)."} },
+      { cat:'prop', it:{t:"Ago di Vicat (300g, 1mm²)", d:"Strumento a singolo ago (peso 300 g, sezione 1 mm²) usato per misurare il tempo iniziale di presa del gesso."}, es:{t:"Aguja de Vicat (300g, 1mm²)", d:"Instrumento de una sola aguja (300 g, sección 1 mm²) usado para medir el tiempo inicial de fraguado."}, en:{t:"Vicat Needle (300g, 1mm²)", d:"Single-needle apparatus (300 g weight, 1 mm² cross-section) used to measure the initial setting time of gypsum."} },
+      { cat:'prop', it:{t:"Aghi di Gillmore (113,4g e 453,6g)", d:"Sistema a due aghi: quello leggero (113,4 g) misura il tempo iniziale di presa; quello pesante (453,6 g) misura il tempo finale di presa."}, es:{t:"Agujas de Gillmore (113,4g y 453,6g)", d:"Sistema de dos agujas: la ligera (113,4 g) mide el fraguado inicial; la pesada (453,6 g) mide el fraguado final."}, en:{t:"Gillmore Needles (113.4g & 453.6g)", d:"Dual-needle test: the lighter needle (113.4 g) measures initial setting time; the heavier needle (453.6 g) measures final setting time."} },
+      { cat:'prop', it:{t:"Espansione di Presa Normale", d:"Aumento di volume all'aria dovuto alla spinta reciproca dei cristalli aghiformi di diidrato in accrescimento."}, es:{t:"Expansión de Fraguado Normal", d:"Aumento de volumen al aire causado por el empuje recíproco de los cristales aciculares de dihidrato al crecer."}, en:{t:"Normal Setting Expansion", d:"Volumetric expansion in air caused by the outward thrust of growing needle-like dihydrate crystals."} },
+      { cat:'prop', it:{t:"Espansione Igroscopica", d:"Espansione di presa che avviene in presenza di acqua (immersione): è significativamente maggiore dell'espansione normale."}, es:{t:"Expansión Higroscópica", d:"Expansión de fraguado que ocurre en presencia de agua: es significativamente mayor que la expansión normal."}, en:{t:"Hygroscopic Expansion", d:"Setting expansion occurring when gypsum sets under water; it is significantly greater than normal setting expansion."} },
+      { cat:'prop', it:{t:"Acceleranti (K2SO4, NaCl)", d:"Additivi che aumentano la solubilità dell'emidrato riducendo il tempo di presa. Il solfato di potassio (K2SO4) funge anche da antiespansione."}, es:{t:"Aceleradores (K2SO4, NaCl)", d:"Aditivos que aumentan la solubilidad del hemihidrato reduciendo el tiempo de fraguado. El K2SO4 también reduce la expansión."}, en:{t:"Accelerators (K2SO4, NaCl)", d:"Additives increasing hemihydrate solubility to shorten setting time. Potassium sulfate (K2SO4) also acts as an anti-expansion agent."} },
+      { cat:'prop', it:{t:"Ritardanti (Borace, Citrato, Rochelle)", d:"Additivi (borace, citrato di sodio, carbonato di potassio, sale di Rochelle) che rallentano la presa e controllano l'espansione (gessi bilanciati)."}, es:{t:"Retardadores (Bórax, Citrato, Rochelle)", d:"Aditivos (bórax, citrato de sodio, sal de Rochelle) que prolongan el fraguado y controlan la expansión (yesos balanceados)."}, en:{t:"Retarders (Borax, Citrate, Rochelle)", d:"Additives (borax, sodium citrate, Rochelle salt) that prolong setting time and limit expansion (balanced gypsums)."} },
+      { cat:'prop', it:{t:"Resistenza Secco vs Umido (3x)", d:"La resistenza a compressione a secco (R.a.s.) è circa 3 volte maggiore della resistenza a umido (R.a.u.), poiché l'acqua residua indebolisce i cristalli."}, es:{t:"Resistencia Seco vs Húmedo (3x)", d:"La resistencia a compresión en seco (R.a.s.) es unas 3 veces mayor que en húmedo (R.a.u.), pues el agua libre debilita el cristal."}, en:{t:"Dry vs Wet Strength (3x)", d:"Dry compressive strength is roughly 3 times greater than wet strength because excess free water weakens intercrystalline bonds."} },
+      { cat:'lab', it:{t:"Acqua Satura di CaSO4", d:"Soluzione obbligatoria per inumidire un modello di gesso prima di lavorarlo, evitando che il solfato di calcio diidrato si sciolga."}, es:{t:"Agua Saturada de CaSO4", d:"Solución obligatoria para humedecer un modelo de yeso antes de recortarlo, evitando que el dihidrato se disuelva."}, en:{t:"CaSO4 Saturated Water", d:"Required solution (slurry water) to wet a gypsum cast prior to trimming, preventing dissolution of calcium sulfate dihydrate."} },
+      { cat:'lab', it:{t:"Miscelazione Sottovuoto", d:"Spatolazione meccanica (20-30 s) in camera a vuoto che elimina le bolle d'aria, aumentando resistenza e precisione superficiale."}, es:{t:"Mezclado al Vacío", d:"Espatulado mecánico (20-30 s) en cámara de vacío que elimina burbujas de aire, aumentando resistencia y precisión."}, en:{t:"Vacuum Mixing", d:"Mechanical spatulation (20–30 s) under vacuum to eliminate air bubbles, maximizing compressive strength and surface detail."} },
+      { cat:'lab', it:{t:"Modello Refrattario", d:"Modello resistente alle alte temperature utilizzato nelle lavorazioni di fusione a cera persa (rivestimenti refrattari)."}, es:{t:"Modelo Refractario", d:"Modelo resistente a altas temperaturas utilizado en colados a la cera perdida (revestimientos refractarios)."}, en:{t:"Refractory Cast", d:"High-temperature resistant cast used in lost-wax casting procedures (refractory investments)."} },
+      { cat:'lab', it:{t:"Resine Epossidiche & Leghe Bassofondenti", d:"Materiali alternativi per monconi: resine epossidiche (resistenti all'usura ma contrazione 0,1-0,3%) e leghe Pb/Sn/Bi/Cd (Tfus 60-115°C, Cd tossico)."}, es:{t:"Resinas Epoxi y Aleaciones Bajo Punto Fusión", d:"Materiales alternativos para muñones: resinas epoxi (contracción 0,1-0,3%) y aleaciones Pb/Sn/Bi/Cd (Tfus 60-115°C, Cd tóxico)."}, en:{t:"Epoxy Resins & Low-Fusing Alloys", d:"Alternative die materials: epoxy resins (wear-resistant, 0.1–0.3% shrinkage) and Pb/Sn/Bi/Cd alloys (melting 60–115°C, toxic Cd fumes)."} }
+    ];
+
+    // =========================================================================
+    // 4. LAB 3 CLINICAL CASES (5 REAL CASES)
+    // =========================================================================
+    const LAB3_CASES = [
+      {
+        id: 'g1',
+        it: { title: "Caso 1: Moncone per Ponte in Protesi Fissa", desc: "Devi realizzare un modello maestro con monconi sfilabili per un ponte di 3 elementi. Serve massima precisione e resistenza all'abrasione.", opts: ["Gesso Tipo 2 (Beta, A/P 0.50)", "Gesso Tipo 4 (Alfa Modificato, A/P 0.20–0.25)", "Gesso Tipo 1 (Impronte, A/P 0.65)", "Cera da modellazione"], ans: 1, ok: "Esatto! Il Gesso Tipo 4 (extraduro, alfa modificato, A/P 0.20-0.25) è lo standard per monconi in protesi fissa.", ko: "Riprova: per monconi di protesi fissa serve il Gesso Tipo 4 (alfa modificato, A/P 0.20-0.25)." },
+        es: { title: "Caso 1: Muñón para Puente en Prótesis Fija", desc: "Debes realizar un modelo maestro con muñones desmontables para un puente de 3 piezas. Se requiere máxima precisión y resistencia.", opts: ["Yeso Tipo 2 (Beta, A/P 0.50)", "Yeso Tipo 4 (Alfa Modificado, A/P 0.20–0.25)", "Yeso Tipo 1 (Impresión, A/P 0.65)", "Cera de modelado"], ans: 1, ok: "¡Exacto! El Yeso Tipo 4 (extraduro, alfa modificado, A/P 0.20-0.25) es ideal para muñones en prótesis fija.", ko: "Inténtalo de nuevo: para muñones de prótesis fija se usa Yeso Tipo 4 (alfa modificado)." },
+        en: { title: "Case 1: Master Die for Fixed Partial Denture", desc: "You must pour a master cast with removable dies for a 3-unit bridge requiring maximum accuracy and abrasion resistance.", opts: ["Type 2 Gypsum (Beta, W/P 0.50)", "Type 4 Gypsum (Modified Alpha, W/P 0.20–0.25)", "Type 1 Gypsum (Impression, W/P 0.65)", "Inlay Wax"], ans: 1, ok: "Correct! Type 4 Die Stone (modified alpha, W/P 0.20–0.25) is the standard for fixed prosthodontic dies.", ko: "Try again: fixed prosthodontic dies require Type 4 modified alpha die stone." }
+      },
+      {
+        id: 'g2',
+        it: { title: "Caso 2: Montaggio in Articolatore e Modello di Studio", desc: "Occorre fissare i modelli in articolatore e realizzare un modello diagnostico economico.", opts: ["Gesso Tipo 2 (Tenero per modelli, Beta)", "Gesso Tipo 4 Extraduro", "Lega bassofondente al Cadmio", "Cemento al silico-fosfato"], ans: 0, ok: "Perfetto! Il Gesso Tipo 2 (beta, A/P 0.45-0.55) è economico e ideale per modelli di studio e montaggio in articolatore.", ko: "Riprova: per montaggio in articolatore e modelli di studio si impiega il Gesso Tipo 2 (beta)." },
+        es: { title: "Caso 2: Montaje en Articulador y Modelo de Estudio", desc: "Se necesita fijar los modelos en articulador y confeccionar un modelo diagnóstico económico.", opts: ["Yeso Tipo 2 (París para modelos, Beta)", "Yeso Tipo 4 Extraduro", "Aleación de bajo punto con Cadmio", "Cemento de silicofosfato"], ans: 0, ok: "¡Perfecto! El Yeso Tipo 2 (beta, A/P 0.45-0.55) es ideal para modelos de estudio y montaje en articulador.", ko: "Inténtalo de nuevo: para montaje en articulador se utiliza Yeso Tipo 2 (beta)." },
+        en: { title: "Case 2: Articulator Mounting & Study Cast", desc: "You need to mount casts on an articulator and pour an economical diagnostic study cast.", opts: ["Type 2 Gypsum (Model Plaster, Beta)", "Type 4 Die Stone", "Cadmium low-fusing alloy", "Silicophosphate cement"], ans: 0, ok: "Spot on! Type 2 Model Plaster (beta, W/P 0.45–0.55) is economical and ideal for study casts and mounting.", ko: "Try again: Type 2 beta plaster is used for study casts and articulator mounting." }
+      },
+      {
+        id: 'g3',
+        it: { title: "Caso 3: Protesi Totale Mobile / Placca Base", desc: "Devi realizzare un modello di lavoro robusto per la lavorazione in muffola di una protesi totale mobile.", opts: ["Gesso Tipo 1 (Impronte)", "Gesso Tipo 3 (Duro / Stone, Alfa, A/P 0.30–0.35)", "Gesso Anidro Ortorombico", "Alginato Tipo I"], ans: 1, ok: "Esatto! Il Gesso Tipo 3 (Stone, alfa) resiste bene alla compressione in muffola per protesi mobili.", ko: "Riprova: per protesi totali mobili e muffola si usa il Gesso Tipo 3 (duro / Stone, alfa)." },
+        es: { title: "Caso 3: Prótesis Total Removible / Placa Base", desc: "Debes crear un modelo de trabajo resistente para el enmuflado de una prótesis total removible.", opts: ["Yeso Tipo 1 (Impresión)", "Yeso Tipo 3 (Duro / Stone, Alfa, A/P 0.30–0.35)", "Yeso Anhidro Ortorrómbico", "Alginato Tipo I"], ans: 1, ok: "¡Exacto! El Yeso Tipo 3 (Stone, alfa) ofrece la resistencia adecuada para prótesis removibles y mufla.", ko: "Inténtalo de nuevo: para prótesis removibles y mufla se emplea Yeso Tipo 3 (Stone, alfa)." },
+        en: { title: "Case 3: Complete Denture / Baseplate Cast", desc: "You must pour a durable working cast for flasking a removable complete denture.", opts: ["Type 1 Gypsum (Impression)", "Type 3 Gypsum (Dental Stone, Alpha, W/P 0.30–0.35)", "Orthorhombic Anhydrite", "Type I Alginate"], ans: 1, ok: "Correct! Type 3 Dental Stone (alpha) provides the strength needed for denture flasking.", ko: "Try again: Type 3 alpha Dental Stone is used for removable complete denture casts." }
+      },
+      {
+        id: 'g4',
+        it: { title: "Caso 4: Inumidimento Prima dello Squadramodelli", desc: "Devi rifinire un modello in gesso indurito allo squadramodelli e devi prima inumidirlo senza rovinare i dettagli superficiali.", opts: ["Immergere in acqua corrente calda", "Usare acqua satura di solfato di calcio (CaSO4)", "Immergere in alcol etilico", "Spazzolare a secco con acido"], ans: 1, ok: "Ottimo! Il diidrato è leggermente solubile in acqua pura: usare sempre acqua satura di CaSO4!", ko: "Riprova: l'acqua corrente scioglie il gesso! Si usa sempre acqua satura di solfato di calcio." },
+        es: { title: "Caso 4: Humedecimiento Antes de la Recortadora", desc: "Debes recortar un modelo de yeso fraguado y necesitas humedecerlo sin disolver los detalles superficiales.", opts: ["Sumergir en agua corriente caliente", "Usar agua saturada de sulfato de calcio (CaSO4)", "Sumergir en alcohol etílico", "Cepillar en seco con ácido"], ans: 1, ok: "¡Muy bien! El dihidrato es algo soluble en agua pura: usar siempre agua saturada de CaSO4.", ko: "Inténtalo de nuevo: el agua corriente disuelve el yeso; usa siempre agua saturada de CaSO4." },
+        en: { title: "Case 4: Wetting Cast Before Model Trimming", desc: "You need to wet a set gypsum cast prior to trimming without dissolving fine surface details.", opts: ["Soak in warm tap water", "Use calcium sulfate (CaSO4) saturated slurry water", "Soak in ethyl alcohol", "Dry brush with acid"], ans: 1, ok: "Great! Dihydrate is slightly soluble in plain water—always use CaSO4 saturated water!", ko: "Try again: plain tap water dissolves gypsum; always use CaSO4 saturated water." }
+      },
+      {
+        id: 'g5',
+        it: { title: "Caso 5: Troubleshooting Bolle d'Aria & Polvere con Grumi", desc: "Il modello presenta molte bolle superficiali e la polvere nel barattolo aperto fa grumi. Qual è la procedura corretta?", opts: ["Versare prima polvere poi acqua e lasciare il barattolo aperto", "Versare prima acqua poi polvere, usare vibratore/sottovuoto e barattoli ermetici", "Aggiungere acqua a 55°C per sciogliere i grumi", "Estrarre il modello dopo soli 5 minuti"], ans: 1, ok: "Perfetto! Prima acqua poi polvere, vibrazione/sottovuoto per eliminare bolle, e chiusura ermetica contro l'umidità.", ko: "Riprova: la regola d'oro è prima acqua poi polvere, vibratore/sottovuoto e conservazione ermetica." },
+        es: { title: "Caso 5: Solución de Burbujas y Polvo con Grumos", desc: "El modelo tiene burbujas superficiales y el polvo del bote abierto tiene grumos. ¿Cuál es el protocolo correcto?", opts: ["Verter primero polvo luego agua y dejar el bote abierto", "Verter primero agua luego polvo, usar vibrador/vacío y envases herméticos", "Añadir agua a 55°C para disolver grumos", "Desmoldar tras solo 5 minutos"], ans: 1, ok: "¡Perfecto! Primero agua luego polvo, vibrador/vacío contra burbujas y cierre hermético contra la humedad.", ko: "Inténtalo de nuevo: primero agua luego polvo, vibrador/vacío y almacenamiento hermético." },
+        en: { title: "Case 5: Troubleshooting Air Bubbles & Clumpy Powder", desc: "Your cast has surface air bubbles and powder in an open tub is clumping. What is the proper protocol?", opts: ["Pour powder first then water, leave tub open", "Pour water first then powder, use vibrator/vacuum, store in airtight tubs", "Add 55°C water to dissolve clumps", "Separate cast after just 5 minutes"], ans: 1, ok: "Spot on! Water first then powder, vibration/vacuum mixing for bubble-free casts, and airtight storage.", ko: "Try again: always add water first then powder, vibrate/vacuum mix, and keep powder airtight." }
+      }
+    ];
+
+    // =========================================================================
+    // 5. 5 VERIFIED THEMATIC CROSSWORDS
+    // =========================================================================
+    const CROSSWORDS = [
+      {
+        title: { it: "1. Chimica, Minerali & Calcinazione", es: "1. Química, Minerales y Calcinación", en: "1. Chemistry, Minerals & Calcination" },
+        rows: 12, cols: 12,
+        words: [
+          { num:1, dir:'A', r:1, c:0, ans:'CALCINAZIONE', clue:{ it:"Riscaldamento del gesso tra 110 e 130°C per ottenere l'emidrato.", es:"Calentamiento del yeso entre 110 y 130°C para obtener hemihidrato.", en:"Heating gypsum at 110–130°C to produce hemihydrate." } },
+          { num:2, dir:'D', r:1, c:1, ans:'ALABASTRO', clue:{ it:"Varietà naturale di gesso a piccoli cristalli, compatta e bianca.", es:"Variedad natural de yeso de pequeños cristales, compacta y blanca.", en:"Compact, white, fine-grained natural variety of gypsum." } },
+          { num:3, dir:'D', r:1, c:11, ans:'ENDOTERMICA', clue:{ it:"Tipo di reazione che sottrae calore dall'ambiente (calcinazione).", es:"Tipo de reacción que absorbe calor del entorno (calcinación).", en:"Reaction type that absorbs heat from surroundings (calcination)." } },
+          { num:4, dir:'A', r:6, c:1, ans:'SELENITE', clue:{ it:"Varietà naturale di gesso con grandi cristalli madreperlacei.", es:"Variedad natural de yeso con grandes cristales nacarados.", en:"Natural gypsum variety with large pearly crystals." } },
+          { num:5, dir:'D', r:4, c:6, ans:'EMIDRATO', clue:{ it:"Solfato di calcio ottenuto dalla cottura a 110-130°C.", es:"Sulfato de calcio obtenido tras la cocción a 110-130°C.", en:"Calcium sulfate obtained by calcination at 110–130°C." } },
+          { num:6, dir:'A', r:9, c:6, ans:'ACQUA', clue:{ it:"Liquido da miscelare alla polvere (stechiometrica = 18,6 g/100g).", es:"Líquido para mezclar con el polvo (estequiométrica = 18,6 g/100g).", en:"Liquid mixed with powder (stoichiometric = 18.6 g/100g)." } }
+        ]
+      },
+      {
+        title: { it: "2. Classificazione ISO 6873 & Tipi", es: "2. Clasificación ISO 6873 y Tipos", en: "2. ISO 6873 Classification & Types" },
+        rows: 12, cols: 12,
+        words: [
+          { num:1, dir:'A', r:1, c:0, ans:'ARTICOLATORE', clue:{ it:"Strumento su cui si montano i modelli con gesso Tipo 2.", es:"Instrumento donde se montan modelos con yeso Tipo 2.", en:"Instrument where casts are mounted using Type 2 plaster." } },
+          { num:2, dir:'D', r:1, c:0, ans:'ALFA', clue:{ it:"Emidrato ottenuto in autoclave per il gesso duro (Tipo 3).", es:"Hemihidrato obtenido en autoclave para yeso duro (Tipo 3).", en:"Hemihydrate made in an autoclave for dental stone (Type 3)." } },
+          { num:3, dir:'D', r:0, c:2, ans:'STONE', clue:{ it:"Nome inglese del gesso duro Tipo 3.", es:"Nombre en inglés del yeso duro Tipo 3.", en:"Common English name for Type 3 dental gypsum." } },
+          { num:4, dir:'D', r:0, c:5, ans:'MONCONE', clue:{ it:"Modello unitario di un singolo dente realizzato in Tipo 4.", es:"Modelo unitario de un solo diente realizado en Tipo 4.", en:"Single-tooth die made with Type 4 gypsum." } },
+          { num:5, dir:'D', r:1, c:10, ans:'REFRATTARIO', clue:{ it:"Modello resistente alle alte temperature per fusioni a cera persa.", es:"Modelo resistente a altas temperaturas para cera perdida.", en:"Heat-resistant cast used for lost-wax casting." } },
+          { num:6, dir:'A', r:7, c:8, ans:'BETA', clue:{ it:"Emidrato poroso ottenuto a secco (Tipi 1 e 2).", es:"Hemihidrato poroso obtenido en seco (Tipos 1 y 2).", en:"Porous hemihydrate obtained by dry calcination (Types 1 & 2)." } },
+          { num:7, dir:'A', r:11, c:7, ans:'DURO', clue:{ it:"Aggettivo del gesso Tipo 3 (alfa).", es:"Adjetivo del yeso Tipo 3 (alfa).", en:"Italian word for 'hard' describing Type 3 stone." } }
+        ]
+      },
+      {
+        title: { it: "3. Meccanismo & Misure di Presa", es: "3. Mecanismo y Medidas de Fraguado", en: "3. Setting Mechanism & Tests" },
+        rows: 14, cols: 13,
+        words: [
+          { num:1, dir:'A', r:5, c:0, ans:'ESOTERMICA', clue:{ it:"Reazione di presa che libera calore verso l'esterno.", es:"Reacción de fraguado que libera calor al exterior.", en:"Setting reaction that releases heat." } },
+          { num:2, dir:'D', r:1, c:3, ans:'VICAT', clue:{ it:"Ago singolo da 300 g e 1 mm² per il tempo iniziale di presa.", es:"Aguja única de 300 g y 1 mm² para el fraguado inicial.", en:"Single 300g, 1mm² needle measuring initial setting time." } },
+          { num:3, dir:'D', r:1, c:6, ans:'GILLMORE', clue:{ it:"Metodo a due aghi (113,4 g e 453,6 g) per presa iniziale e finale.", es:"Método de dos agujas (113,4 g y 453,6 g) para fraguado inicial y final.", en:"Dual-needle test (113.4g & 453.6g) for initial and final set." } },
+          { num:4, dir:'A', r:8, c:1, ans:'BORACE', clue:{ it:"Additivo chimico usato come ritardante della presa del gesso.", es:"Aditivo químico usado como retardador del fraguado.", en:"Chemical additive used as a gypsum setting retarder." } },
+          { num:5, dir:'D', r:5, c:7, ans:'INDUZIONE', clue:{ it:"Tempo iniziale a temperatura costante prima del picco termico.", es:"Tiempo inicial a temperatura constante antes del pico térmico.", en:"Initial constant-temperature phase before the thermal peak." } },
+          { num:6, dir:'A', r:10, c:4, ans:'AGHIFORMI', clue:{ it:"Forma tipica allungata dei cristalli di diidrato che precipitano.", es:"Forma típica alargada (acicular) de los cristales de dihidrato.", en:"Needle-like shape of precipitating dihydrate crystals." } }
+        ]
+      },
+      {
+        title: { it: "4. Proprietà Fisiche & Espansione", es: "4. Propiedades Físicas y Expansión", en: "4. Physical Properties & Expansion" },
+        rows: 12, cols: 12,
+        words: [
+          { num:1, dir:'A', r:1, c:0, ans:'COMPRESSIONE', clue:{ it:"Tipo di sollecitazione con cui si misura la resistenza dei gessi.", es:"Tipo de esfuerzo con el que se mide la resistencia de los yesos.", en:"Stress mode used to measure gypsum strength." } },
+          { num:2, dir:'D', r:1, c:3, ans:'POROSITA', clue:{ it:"Vuoti intercristallini lasciati dall'acqua in eccesso (10,3% - 85,3%).", es:"Huecos intercristalinos dejados por el agua en exceso.", en:"Intercrystalline voids left by excess water." } },
+          { num:3, dir:'D', r:1, c:6, ans:'SECCO', clue:{ it:"Stato del gesso in cui la resistenza è 3 volte maggiore che a umido.", es:"Estado del yeso donde la resistencia es 3 veces mayor que en húmedo.", en:"Dry state where gypsum strength is 3x wet strength." } },
+          { num:4, dir:'D', r:1, c:8, ans:'IGROSCOPICA', clue:{ it:"Espansione di presa in acqua, maggiore di quella normale.", es:"Expansión de fraguado en agua, mayor que la normal.", en:"Setting expansion under water, greater than normal expansion." } },
+          { num:5, dir:'A', r:7, c:4, ans:'UMIDO', clue:{ it:"Stato del gesso bagnato appena estratto dall'impronta.", es:"Estado del yeso mojado recién extraído de la impresión.", en:"Wet state of gypsum right after separation." } },
+          { num:6, dir:'A', r:9, c:2, ans:'BILANCIATI', clue:{ it:"Gessi modificati dal produttore con additivi per controllare presa ed espansione.", es:"Yesos modificados por el fabricante para controlar fraguado y expansión.", en:"Manufacturer-modified gypsums with balanced setting and expansion." } }
+        ]
+      },
+      {
+        title: { it: "5. Manipolazione & Materiali Alternativi", es: "5. Manipulación y Materiales Alternativos", en: "5. Handling & Alternative Materials" },
+        rows: 11, cols: 12,
+        words: [
+          { num:1, dir:'A', r:2, c:1, ans:'SOTTOVUOTO', clue:{ it:"Miscelazione meccanica che elimina le bolle d'aria.", es:"Mezclado mecánico que elimina las burbujas de aire.", en:"Vacuum mechanical mixing that eliminates air bubbles." } },
+          { num:2, dir:'D', r:2, c:1, ans:'SPATOLA', clue:{ it:"Strumento a lama rigida usato per impastare il gesso.", es:"Instrumento de hoja rígida usado para mezclar el yeso.", en:"Stiff-bladed tool used to mix gypsum." } },
+          { num:3, dir:'D', r:2, c:6, ans:'VIBRATORE', clue:{ it:"Apparecchio usato durante la colata per far salire le bolle d'aria.", es:"Aparato usado durante el vaciado para eliminar burbujas.", en:"Device used while pouring to bring air bubbles to the surface." } },
+          { num:4, dir:'A', r:6, c:4, ans:'AMALGAMA', clue:{ it:"Materiale alternativo (Hg + Ag/Sn) per monconi molto duri.", es:"Material alternativo (Hg + Ag/Sn) para muñones muy duros.", en:"Alternative die material (Hg + Ag/Sn) with very hard surfaces." } },
+          { num:5, dir:'A', r:10, c:1, ans:'RESINE', clue:{ it:"Quelle epossidiche sono usate per monconi resistenti all'usura.", es:"Las epoxi se usan para muñones resistentes al desgaste.", en:"Epoxy ones are used for wear-resistant removable dies." } },
+          { num:6, dir:'D', r:5, c:9, ans:'CADMIO', clue:{ it:"Elemento delle leghe bassofondenti che può rilasciare fumi tossici.", es:"Elemento de aleaciones de bajo punto que puede liberar humos tóxicos.", en:"Element in low-fusing alloys that can emit toxic fumes." } }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 6. RISIKO DEI GESSI DATA (12 TERRITORIES, 4 CONTINENTS)
+    // =========================================================================
+    const RISIKO_MAP = [
+      // Continent 0: Cava & Calcinazione (+2) - Yellow
+      { id:0, cont:0, x:110, y:100, adj:[1,2,3], name:{it:"Cava di Selenite", es:"Cantera Selenita", en:"Selenite Quarry"} },
+      { id:1, cont:0, x:250, y:70,  adj:[0,2,4], name:{it:"Forno Rotativo (Beta)", es:"Horno Rotativo (Beta)", en:"Rotary Kiln (Beta)"} },
+      { id:2, cont:0, x:220, y:170, adj:[0,1,4,7], name:{it:"Autoclave (Alfa)", es:"Autoclave (Alfa)", en:"Autoclave (Alpha)"} },
+      // Continent 1: Impero ISO 6873 (+3) - Blue
+      { id:3, cont:1, x:110, y:240, adj:[0,4,5], name:{it:"Tipo 1 Impronte", es:"Tipo 1 Impresión", en:"Type 1 Impression"} },
+      { id:4, cont:1, x:260, y:260, adj:[1,2,3,5,6], name:{it:"Tipo 2 Modelli", es:"Tipo 2 Modelos", en:"Type 2 Model"} },
+      { id:5, cont:1, x:150, y:350, adj:[3,4,6], name:{it:"Tipo 3 Stone", es:"Tipo 3 Stone", en:"Type 3 Stone"} },
+      { id:6, cont:1, x:310, y:350, adj:[4,5,8,10], name:{it:"Tipo 4 Extraduro", es:"Tipo 4 Extraduro", en:"Type 4 Die Stone"} },
+      // Continent 2: Valle della Presa (+2) - Green
+      { id:7, cont:2, x:430, y:100, adj:[2,8,9], name:{it:"Picco Esotermico", es:"Pico Exotérmico", en:"Exothermic Peak"} },
+      { id:8, cont:2, x:450, y:210, adj:[6,7,9,10], name:{it:"Torre di Vicat", es:"Torre de Vicat", en:"Vicat Tower"} },
+      { id:9, cont:2, x:600, y:140, adj:[7,8,11], name:{it:"Ponte di Gillmore", es:"Puente Gillmore", en:"Gillmore Bridge"} },
+      // Continent 3: Laboratorio Protesico (+2) - Rose/Purple
+      { id:10, cont:3, x:500, y:330, adj:[6,8,11], name:{it:"Sala Sottovuoto", es:"Sala Vacío", en:"Vacuum Room"} },
+      { id:11, cont:3, x:640, y:280, adj:[9,10], name:{it:"Monconi Alternativi", es:"Muñones Alternativos", en:"Alternative Dies"} }
+    ];
+
+    const RISIKO_CONTS = [
+      { bonus:2, color:"#eab308", bg:"#fef9c3", name:{it:"Cava & Calcinazione (+2)", es:"Cantera y Calcinación (+2)", en:"Quarry & Calcination (+2)"} },
+      { bonus:3, color:"#3b82f6", bg:"#dbeafe", name:{it:"Impero ISO 6873 (+3)", es:"Imperio ISO 6873 (+3)", en:"ISO 6873 Empire (+3)"} },
+      { bonus:2, color:"#10b981", bg:"#d1fae5", name:{it:"Valle della Presa (+2)", es:"Valle del Fraguado (+2)", en:"Setting Valley (+2)"} },
+      { bonus:2, color:"#a855f7", bg:"#f3e8ff", name:{it:"Laboratorio Protesico (+2)", es:"Laboratorio Protésico (+2)", en:"Prosthetic Lab (+2)"} }
+    ];
+
+    const RISIKO_OBJECTIVES = [
+      { check:(t,p)=> t.filter(x=>x.owner===p).length >= 8, text:{it:"Conquista almeno 8 territori sulla mappa.", es:"Conquista al menos 8 territorios en el mapa.", en:"Conquer at least 8 territories on the map."} },
+      { check:(t,p)=> [3,4,5,6].every(id=>t[id].owner===p) && ([0,1,2].every(id=>t[id].owner===p)||[7,8,9].every(id=>t[id].owner===p)||[10,11].every(id=>t[id].owner===p)), text:{it:"Conquista l'Impero ISO 6873 (Blu) + 1 altro continente.", es:"Conquista el Imperio ISO 6873 (Azul) + 1 otro continente.", en:"Conquer the ISO 6873 Empire (Blue) + 1 other continent."} },
+      { check:(t,p)=> [0,1,2,7,8,9].every(id=>t[id].owner===p), text:{it:"Domina la Cava & Calcinazione (Giallo) e la Valle della Presa (Verde).", es:"Domina Cantera y Calcinación (Amarillo) y Valle del Fraguado (Verde).", en:"Control Quarry & Calcination (Yellow) and Setting Valley (Green)."} }
+    ];
+
+    // =========================================================================
+    // 7. 30 MULTIPLE-CHOICE QUESTIONS (FULLY TRILINGUAL ITA / ESP / ENG)
+    // =========================================================================
+    const QUIZ_DATA = [
+      { topic:"Modelli", ans:0, it:{q:"Quali modelli sono impiegati per valutare le condizioni orali del paziente?", opts:["Modelli di studio o diagnostici","Modelli refrattari","Monconi in lega","Modelli in cera"], exp:"I modelli di studio o diagnostici servono a valutare le condizioni orali del paziente."}, es:{q:"¿Qué modelos se usan para evaluar las condiciones orales del paciente?", opts:["Modelos de estudio o diagnóstico","Modelos refractarios","Muñones metálicos","Modelos de cera"], exp:"Los modelos de estudio o diagnóstico sirven para evaluar la cavidad oral."}, en:{q:"Which casts are used to evaluate the patient's oral conditions?", opts:["Study or diagnostic casts","Refractory casts","Alloy dies","Wax models"], exp:"Study or diagnostic casts are used to evaluate oral conditions."} },
+      { topic:"Modelli", ans:2, it:{q:"A cosa servono i modelli refrattari?", opts:["Per il montaggio in articolatore","Per l'ortodonzia mobile","Per lavorazioni di fusioni a cera persa ad alte temperature","Per prendere l'impronta preliminare"], exp:"I modelli refrattari resistono alle alte temperature nelle fusioni a cera persa."}, es:{q:"¿Para qué sirven los modelos refractarios?", opts:["Para montaje en articulador","Para ortodoncia removible","Para colados a la cera perdida a altas temperaturas","Para impresiones preliminares"], exp:"Los modelos refractarios soportan altas temperaturas en colados a la cera perdida."}, en:{q:"What are refractory casts used for?", opts:["Articulator mounting","Removable orthodontics","High-temperature lost-wax casting procedures","Preliminary impressions"], exp:"Refractory casts withstand high temperatures during lost-wax casting."} },
+      { topic:"Chimica", ans:1, it:{q:"Qual è la formula chimica del gesso naturale (solfato di calcio diidrato)?", opts:["(CaSO4)2·H2O","CaSO4·2H2O","CaCl2·2H2O","K2SO4"], exp:"Il gesso naturale è solfato di calcio diidrato: CaSO4·2H2O."}, es:{q:"¿Cuál es la fórmula química del yeso natural (sulfato de calcio dihidrato)?", opts:["(CaSO4)2·H2O","CaSO4·2H2O","CaCl2·2H2O","K2SO4"], exp:"El yeso natural es sulfato de calcio dihidrato: CaSO4·2H2O."}, en:{q:"What is the chemical formula of natural gypsum (calcium sulfate dihydrate)?", opts:["(CaSO4)2·H2O","CaSO4·2H2O","CaCl2·2H2O","K2SO4"], exp:"Natural gypsum is calcium sulfate dihydrate: CaSO4·2H2O."} },
+      { topic:"Minerali", ans:3, it:{q:"Quali sono il grado nella scala di Mohs e il peso specifico del gesso naturale?", opts:["Mohs 7; 4,5 g/cm³","Mohs 5; 1,2 g/cm³","Mohs 10; 3,5 g/cm³","Mohs 2; 2,3 g/cm³"], exp:"Il gesso naturale ha grado 2 nella scala di Mohs e peso specifico di 2,3 g/cm³."}, es:{q:"¿Cuáles son el grado Mohs y el peso específico del yeso natural?", opts:["Mohs 7; 4,5 g/cm³","Mohs 5; 1,2 g/cm³","Mohs 10; 3,5 g/cm³","Mohs 2; 2,3 g/cm³"], exp:"El yeso natural tiene grado 2 en la escala de Mohs y peso específico de 2,3 g/cm³."}, en:{q:"What are the Mohs hardness and specific gravity of natural gypsum?", opts:["Mohs 7; 4.5 g/cm³","Mohs 5; 1.2 g/cm³","Mohs 10; 3.5 g/cm³","Mohs 2; 2.3 g/cm³"], exp:"Natural gypsum has Mohs hardness 2 and a specific gravity of 2.3 g/cm³."} },
+      { topic:"Minerali", ans:0, it:{q:"Quale varietà naturale di gesso è caratterizzata da piccoli cristalli, compatta e bianca?", opts:["Alabastro","Selenite","Sericolite","Anidrite"], exp:"L'alabastro ha piccoli cristalli ed è compatto e bianco (selenite = grandi cristalli; sericolite = fibrosa)."}, es:{q:"¿Qué variedad natural de yeso tiene cristales pequeños, compactos y blancos?", opts:["Alabastro","Selenita","Sericolita","Anhidrita"], exp:"El alabastro es compacto, blanco y de pequeños cristales."}, en:{q:"Which natural gypsum variety features fine, compact, white crystals?", opts:["Alabaster","Selenite","Satin spar (Sericolite)","Anhydrite"], exp:"Alabaster is fine-grained, compact, and white."} },
+      { topic:"Calcinazione", ans:1, it:{q:"A quale intervallo di temperatura si esegue la calcinazione per ottenere solfato di calcio emidrato?", opts:["40–60°C","110–130°C","300–500°C","800–1000°C"], exp:"La calcinazione tra 110 e 130°C trasforma il diidrato in emidrato."}, es:{q:"¿En qué rango de temperatura se realiza la calcinación para obtener hemihidrato?", opts:["40–60°C","110–130°C","300–500°C","800–1000°C"], exp:"La calcinación entre 110 y 130°C convierte el dihidrato en hemihidrato."}, en:{q:"At what temperature range is calcination performed to obtain calcium sulfate hemihydrate?", opts:["40–60°C","110–130°C","300–500°C","800–1000°C"], exp:"Calcination at 110–130°C converts dihydrate into hemihydrate."} },
+      { topic:"Calcinazione", ans:2, it:{q:"Cosa si ottiene riscaldando il gesso oltre i 200°C?", opts:["Emidrato alfa","Emidrato beta","Anidrite ortorombica (gesso idraulico)","Selenite"], exp:"Tra 130-200°C si forma anidrite esagonale; oltre i 200°C si ottiene anidrite ortorombica."}, es:{q:"¿Qué se obtiene al calentar el yeso por encima de 200°C?", opts:["Hemihidrato alfa","Hemihidrato beta","Anhidrita ortorrómbica (yeso hidráulico)","Selenita"], exp:"Por encima de 200°C se forma anhidrita ortorrómbica."}, en:{q:"What is formed when gypsum is heated above 200°C?", opts:["Alpha hemihydrate","Beta hemihydrate","Orthorhombic anhydrite","Selenite"], exp:"Heating above 200°C produces orthorhombic anhydrite."} },
+      { topic:"Calcinazione", ans:0, it:{q:"Come si classificano dal punto di vista termico la calcinazione e la reazione di presa?", opts:["Calcinazione endotermica; presa esotermica","Entrambe endotermiche","Entrambe esotermiche","Calcinazione esotermica; presa endotermica"], exp:"La calcinazione assorbe calore (endotermica), mentre la presa libera calore (esotermica)."}, es:{q:"¿Cómo se clasifican térmicamente la calcinación y la reacción de fraguado?", opts:["Calcinación endotérmica; fraguado exotérmico","Ambas endotérmicas","Ambas exotérmicas","Calcinación exotérmica; fraguado endotérmico"], exp:"La calcinación absorbe calor (endotérmica) y el fraguado libera calor (exotérmico)."}, en:{q:"How are calcination and the setting reaction classified thermally?", opts:["Calcination is endothermic; setting is exothermic","Both endothermic","Both exothermic","Calcination is exothermic; setting is endothermic"], exp:"Calcination absorbs heat (endothermic), whereas setting releases heat (exothermic)."} },
+      { topic:"Emidrati", ans:1, it:{q:"Come si ottiene il gesso beta (stucco di Parigi)?", opts:["In autoclave sotto pressione di vapore","Calcinazione a secco in forni rotativi aperti a 110-130°C","In soluzione di CaCl2 al 30%","Per raffreddamento a 0°C"], exp:"Il gesso beta nasce dalla calcinazione a secco in forni aperti, generando cristalli irregolari e porosi."}, es:{q:"¿Cómo se obtiene el yeso beta (escayola / yeso de París)?", opts:["En autoclave bajo presión de vapor","Calcinación en seco en hornos abiertos a 110-130°C","En solución de CaCl2 al 30%","Por enfriamiento a 0°C"], exp:"El yeso beta se produce por calcinación en seco en hornos abiertos."}, en:{q:"How is beta hemihydrate (Plaster of Paris) produced?", opts:["In an autoclave under steam pressure","Dry calcination in open kilns at 110–130°C","In a 30% CaCl2 solution","By cooling to 0°C"], exp:"Beta hemihydrate is made via dry calcination in open kilns, yielding irregular porous crystals."} },
+      { topic:"Emidrati", ans:2, it:{q:"Quale sostanza si impiega nell'essiccazione ad umido per ottenere il gesso alfa modificato?", opts:["Acido cloridrico al 10%","Borace al 5%","Soluzione di cloruro di calcio (CaCl2) al 30%","Olio minerale"], exp:"Il gesso alfa modificato si ottiene in presenza di una soluzione al 30% di cloruro di calcio."}, es:{q:"¿Qué sustancia se emplea en húmedo para obtener yeso alfa modificado?", opts:["Ácido clorhídrico al 10%","Bórax al 5%","Solución de cloruro de calcio (CaCl2) al 30%","Aceite mineral"], exp:"El yeso alfa modificado se obtiene en presencia de CaCl2 al 30%."}, en:{q:"Which substance is used during wet processing to produce modified alpha hemihydrate?", opts:["10% hydrochloric acid","5% borax","30% calcium chloride (CaCl2) solution","Mineral oil"], exp:"Modified alpha hemihydrate is produced by boiling gypsum in a 30% CaCl2 solution."} },
+      { topic:"Acqua", ans:0, it:{q:"Qual è la quantità stechiometrica di acqua necessaria per far reagire 100 g di emidrato?", opts:["18,6 g","45,0 g","5,0 g","60,0 g"], exp:"La quantità stechiometrica esatta è 18,6 g di acqua per 100 g di emidrato."}, es:{q:"¿Cuál es la cantidad estequiométrica de agua para hacer reaccionar 100 g de hemihidrato?", opts:["18,6 g","45,0 g","5,0 g","60,0 g"], exp:"La cantidad estequiométrica exacta es de 18,6 g de agua por 100 g de hemihidrato."}, en:{q:"What is the exact stoichiometric amount of water needed to react with 100 g of hemihydrate?", opts:["18.6 g","45.0 g","5.0 g","60.0 g"], exp:"Exactly 18.6 g of water is stoichiometrically required per 100 g of hemihydrate."} },
+      { topic:"Acqua", ans:3, it:{q:"Quali sostanze surfactanti riducono la quantità di acqua in eccesso necessaria per l'impasto?", opts:["Cloruro di sodio","Solfato di potassio","Mercurio","Succo di limone o gomma arabica"], exp:"Surfactanti come succo di limone o gomma arabica riducono l'acqua in eccesso necessaria."}, es:{q:"¿Qué sustancias surfactantes reducen la cantidad de agua en exceso necesaria?", opts:["Cloruro de sodio","Sulfato de potasio","Mercurio","Zumo de limón o goma arábiga"], exp:"Surfactantes como zumo de limón o goma arábiga reducen el agua en exceso."}, en:{q:"Which surfactant substances reduce the excess water needed for mixing gypsum?", opts:["Sodium chloride","Potassium sulfate","Mercury","Lemon juice or gum arabic"], exp:"Surfactants such as lemon juice or gum arabic reduce excess water requirements."} },
+      { topic:"Presa", ans:1, it:{q:"Quante volte è più solubile in acqua a 20°C l'emidrato rispetto al diidrato?", opts:["Uguale (1x)","Circa 4,5 volte più solubile","10 volte meno solubile","È insolubile"], exp:"L'emidrato è circa 4,5 volte più solubile del diidrato (0,9 vs 0,2 g/100ml), causando la precipitazione del diidrato."}, es:{q:"¿Cuántas veces es más soluble en agua a 20°C el hemihidrato respecto al dihidrato?", opts:["Igual (1x)","Unas 4,5 veces más soluble","10 veces menos soluble","Es insoluble"], exp:"El hemihidrato es unas 4,5 veces más soluble que el dihidrato, provocando la precipitación."}, en:{q:"How much more soluble in water at 20°C is hemihydrate compared to dihydrate?", opts:["Equal (1x)","About 4.5 times more soluble","10 times less soluble","Insoluble"], exp:"Hemihydrate is ~4.5 times more soluble than dihydrate, driving dihydrate precipitation."} },
+      { topic:"Presa", ans:2, it:{q:"Che forma tipica assumono i cristalli di solfato di calcio diidrato che precipitano durante la presa?", opts:["Sferica perfetta","Cubica","Allungata a forma di ago (aghiformi)","Lamellare esagonale"], exp:"Il diidrato precipita formando cristalli allungati a forma di ago (aghiformi) che si intrecciano."}, es:{q:"¿Qué forma típica adoptan los cristales de dihidrato al precipitar?", opts:["Esférica perfecta","Cúbica","Alargada en forma de aguja (aciculares)","Laminar hexagonal"], exp:"El dihidrato precipita formando cristales alargados en forma de aguja."}, en:{q:"What typical shape do precipitating calcium sulfate dihydrate crystals take?", opts:["Perfect spheres","Cubic","Elongated needle-like (acicular)","Hexagonal plates"], exp:"Dihydrate precipitates as interlocking needle-like (acicular) crystals."} },
+      { topic:"Presa", ans:0, it:{q:"Cosa indica il 'tempo di induzione' nella curva Temperatura/Tempo della presa del gesso?", opts:["La fase iniziale a T° costante in cui l'impasto si può colare","Il picco massimo di temperatura","Il raffreddamento finale","La cottura in forno"], exp:"Durante il tempo di induzione non c'è quasi aumento di T° e l'impasto si ispessisce leggermente per la colata."}, es:{q:"¿Qué indica el 'tiempo de inducción' en la curva Temperatura/Tiempo?", opts:["La fase inicial a T° constante donde se puede vaciar la mezcla","El pico máximo de temperatura","El enfriamiento final","La cocción en horno"], exp:"En el tiempo de inducción la temperatura es constante y permite el vaciado."}, en:{q:"What does the 'induction time' represent on the gypsum Temperature vs Time curve?", opts:["Initial constant-temperature phase allowing pouring","Maximum thermal peak","Final cooling","Kiln calcination"], exp:"During induction time, temperature stays constant and the mix remains pourable."} },
+      { topic:"ISO 6873", ans:3, it:{q:"Qual è il rapporto Acqua/Polvere (L/P) medio per il Gesso Tipo 4 (extraduro) secondo la norma ISO 6873?", opts:["0,55 – 0,70","0,45 – 0,55","0,30 – 0,35","0,20 – 0,25"], exp:"I rapporti L/P medi sono: Tipo 1 (0.55-0.70), Tipo 2 (0.45-0.55), Tipo 3 (0.30-0.35), Tipo 4 (0.20-0.25)."}, es:{q:"¿Cuál es la relación Agua/Polvo (A/P) media del Yeso Tipo 4 (extraduro)?", opts:["0,55 – 0,70","0,45 – 0,55","0,30 – 0,35","0,20 – 0,25"], exp:"El Tipo 4 (alfa modificado) requiere el menor A/P: 0,20 – 0,25."}, en:{q:"What is the typical Water/Powder (W/P) ratio for Type 4 (Die Stone) gypsum?", opts:["0.55 – 0.70","0.45 – 0.55","0.30 – 0.35","0.20 – 0.25"], exp:"Type 4 modified alpha die stone requires the lowest W/P ratio: 0.20–0.25."} },
+      { topic:"Misure", ans:1, it:{q:"Quali sono i pesi dei due aghi utilizzati nel metodo di Gillmore?", opts:["50 g e 100 g","113,4 g (iniziale) e 453,6 g (finale)","300 g e 600 g","1000 g e 2000 g"], exp:"Gillmore usa l'ago da 113,4 g per il tempo iniziale e da 453,6 g per il tempo finale di presa."}, es:{q:"¿Cuáles son los pesos de las dos agujas del método de Gillmore?", opts:["50 g y 100 g","113,4 g (inicial) y 453,6 g (final)","300 g y 600 g","1000 g y 2000 g"], exp:"Gillmore emplea 113,4 g para el fraguado inicial y 453,6 g para el final."}, en:{q:"What are the weights of the two needles used in the Gillmore test?", opts:["50 g and 100 g","113.4 g (initial) and 453.6 g (final)","300 g and 600 g","1000 g and 2000 g"], exp:"Gillmore uses a 113.4 g needle for initial set and a 453.6 g needle for final set."} },
+      { topic:"Misure", ans:2, it:{q:"Cosa misura il metodo dell'ago di Vicat (300 g, sezione 1 mm²)?", opts:["Solo la resistenza a compressione","Solo l'espansione igroscopica","Solo il tempo iniziale di presa","La durezza Mohs"], exp:"L'ago di Vicat misura esclusivamente il tempo iniziale di presa."}, es:{q:"¿Qué mide el método de la aguja de Vicat (300 g, sección 1 mm²)?", opts:["Solo resistencia a compresión","Solo expansión higroscópica","Solo el tiempo inicial de fraguado","La dureza Mohs"], exp:"La aguja de Vicat mide únicamente el tiempo inicial de fraguado."}, en:{q:"What does the Vicat needle test (300 g, 1 mm² cross-section) measure?", opts:["Only compressive strength","Only hygroscopic expansion","Only the initial setting time","Mohs hardness"], exp:"The Vicat needle measures only the initial setting time."} },
+      { topic:"Fattori TP", ans:0, it:{q:"Come varia il tempo di presa (TP) aumentando la temperatura dell'acqua di impasto?", opts:["Diminuisce fino a 37°C, poi aumenta sopra i 37°C","Diminuisce sempre fino a 100°C","Aumenta sempre","Non cambia mai"], exp:"Fino a 37°C prevale l'agitazione ionica (TP diminuisce); oltre i 37°C varia la solubilità relativa e il TP aumenta."}, es:{q:"¿Cómo varía el tiempo de fraguado (TF) al aumentar la temperatura del agua?", opts:["Disminuye hasta 37°C, luego aumenta por encima de 37°C","Disminuye siempre hasta 100°C","Aumenta siempre","No cambia nunca"], exp:"Hasta 37°C predomina la agitación iónica (baja TF); sobre 37°C aumenta el TF."}, en:{q:"How does setting time change as mixing water temperature increases?", opts:["Decreases up to 37°C, then increases above 37°C","Always decreases up to 100°C","Always increases","Never changes"], exp:"Up to 37°C ionic mobility speeds up setting; above 37°C solubility shifts slow it down."} },
+      { topic:"Fattori TP", ans:1, it:{q:"Quale effetto hanno un tempo di miscelazione più lungo e una polvere più fine sul tempo di presa?", opts:["Aumentano il tempo di presa","Diminuiscono il tempo di presa","Bloccano la reazione","Eliminano l'espansione"], exp:"Spatolazione più vigorosa/lunga e polvere più fine accelerano la dissoluzione riducendo il TP."}, es:{q:"¿Qué efecto tienen un mayor tiempo de mezcla y un polvo más fino sobre el tiempo de fraguado?", opts:["Aumentan el tiempo de fraguado","Disminuyen el tiempo de fraguado","Bloquean la reacción","Eliminan la expansión"], exp:"Mayor agitación y polvo más fino aceleran la disolución reduciendo el tiempo de fraguado."}, en:{q:"How do longer mixing time and finer powder grinding affect setting time?", opts:["Increase setting time","Decrease setting time","Stop the reaction","Eliminate expansion"], exp:"More vigorous/longer mixing and finer powder speed up dissolution, shortening setting time."} },
+      { topic:"Additivi", ans:2, it:{q:"Quale coppia di sostanze funge da ACCELERANTE della presa del gesso?", opts:["Borace e citrato di sodio","Gomma arabica e olio","Cloruro di sodio (NaCl) e solfato di potassio (K2SO4)","Cera e resine"], exp:"NaCl e K2SO4 aumentano la solubilità dell'emidrato accelerando la presa."}, es:{q:"¿Qué par de sustancias actúa como ACELERADOR del fraguado del yeso?", opts:["Bórax y citrato de sodio","Goma arábiga y aceite","Cloruro de sodio (NaCl) y sulfato de potasio (K2SO4)","Cera y resinas"], exp:"NaCl y K2SO4 aumentan la solubilidad del hemihidrato acelerando el fraguado."}, en:{q:"Which pair of substances acts as a gypsum setting ACCELERATOR?", opts:["Borax and sodium citrate","Gum arabic and oil","Sodium chloride (NaCl) and potassium sulfate (K2SO4)","Wax and resins"], exp:"NaCl and K2SO4 increase hemihydrate solubility, accelerating setting."} },
+      { topic:"Additivi", ans:3, it:{q:"Come vengono chiamati i gessi modificati dal fabbricante con additivi per controllare sia il tempo di presa che l'espansione?", opts:["Gessi idraulici","Gessi grezzi","Gessi termoplastici","Gessi bilanciati"], exp:"I gessi con composizione modificata per regolare TP ed espansione sono detti bilanciati."}, es:{q:"¿Cómo se llaman los yesos modificados por el fabricante para regular fraguado y expansión?", opts:["Yesos hidráulicos","Yesos crudos","Yesos termoplásticos","Yesos balanceados"], exp:"Los yesos modificados para controlar tiempo de fraguado y expansión se denominan balanceados."}, en:{q:"What are manufacturer-modified gypsums with controlled setting time and expansion called?", opts:["Hydraulic gypsums","Raw gypsums","Thermoplastic gypsums","Balanced gypsums"], exp:"Gypsums modified by manufacturers to control setting time and expansion are called balanced."} },
+      { topic:"Espansione", ans:0, it:{q:"Perché durante la presa del gesso si verifica un'espansione finale nonostante una lieve contrazione iniziale?", opts:["Per la spinta reciproca dei cristalli aghiformi in accrescimento","Per evaporazione dell'alcol","Per dilatazione del contenitore","Per assorbimento di azoto"], exp:"L'accrescimento e la spinta reciproca dei cristalli di diidrato generano l'espansione di presa."}, es:{q:"¿Por qué ocurre una expansión final en el fraguado a pesar de la contracción inicial?", opts:["Por el empuje recíproco de los cristales aciculares al crecer","Por evaporación de alcohol","Por dilatación del recipiente","Por absorción de nitrógeno"], exp:"El crecimiento y empuje mutuo de los cristales de dihidrato produce la expansión de fraguado."}, en:{q:"Why does final setting expansion occur despite an initial slight contraction?", opts:["Outward thrust of growing needle-like dihydrate crystals","Alcohol evaporation","Tray thermal expansion","Nitrogen absorption"], exp:"The outward thrust of interlocking growing dihydrate crystals causes setting expansion."} },
+      { topic:"Porosità", ans:1, it:{q:"Secondo la tabella del Modulo 7, qual è la porosità (%) di un gesso miscelato con rapporto L/P = 0,25 rispetto a L/P = 0,60?", opts:["5% vs 10%","10,3% vs 45,3%","50% vs 5%","0% vs 100%"], exp:"A L/P = 0,25 la porosità è 10,3%; a L/P = 0,60 sale al 45,3%."}, es:{q:"Según la tabla del Módulo 7, ¿cuál es la porosidad (%) con A/P = 0,25 frente a A/P = 0,60?", opts:["5% vs 10%","10,3% vs 45,3%","50% vs 5%","0% vs 100%"], exp:"Con A/P = 0,25 la porosidad es 10,3%; con A/P = 0,60 sube al 45,3%."}, en:{q:"According to Module 7 data, what is the porosity (%) at W/P = 0.25 vs W/P = 0.60?", opts:["5% vs 10%","10.3% vs 45.3%","50% vs 5%","0% vs 100%"], exp:"At W/P = 0.25 porosity is 10.3%, rising to 45.3% at W/P = 0.60."} },
+      { topic:"Resistenza", ans:2, it:{q:"Qual è la relazione tra Resistenza a Secco (R.a.s.) e Resistenza a Umido (R.a.u.) dei gessi?", opts:["R.a.s. = R.a.u.","R.a.s. = 0,5 R.a.u.","R.a.s. = 3 R.a.u.","R.a.s. = 10 R.a.u."], exp:"Il gesso essiccato (a secco) ha una resistenza a compressione circa 3 volte maggiore rispetto al gesso umido."}, es:{q:"¿Cuál es la relación entre Resistencia en Seco (R.a.s.) y en Húmedo (R.a.u.)?", opts:["R.a.s. = R.a.u.","R.a.s. = 0,5 R.a.u.","R.a.s. = 3 R.a.u.","R.a.s. = 10 R.a.u."], exp:"El yeso seco tiene una resistencia a compresión unas 3 veces superior al húmedo."}, en:{q:"What is the relationship between Dry Strength and Wet Strength in dental gypsums?", opts:["Dry = Wet","Dry = 0.5x Wet","Dry = 3x Wet","Dry = 10x Wet"], exp:"Dry compressive strength is approximately 3 times greater than wet strength."} },
+      { topic:"Manipolazione", ans:0, it:{q:"Qual è l'ordine corretto per miscelare manualmente il gesso nella tazza di gomma?", opts:["Prima acqua, poi aggiungere gradualmente la polvere","Prima polvere, poi acqua bollente","Tutto insieme agitando per 5 minuti","Senza acqua"], exp:"Si versa prima l'acqua misurata e poi gradualmente la polvere per evitare grumi e bolle d'aria."}, es:{q:"¿Cuál es el orden correcto para mezclar manualmente el yeso en la taza?", opts:["Primero agua, luego añadir gradualmente el polvo","Primero polvo, luego agua hirviendo","Todo junto agitando 5 minutos","Sin agua"], exp:"Primero se vierte el agua medida y luego el polvo gradualmente para evitar burbujas."}, en:{q:"What is the proper sequence for hand-mixing gypsum in a rubber bowl?", opts:["Water first, then gradually add powder","Powder first, then boiling water","All at once for 5 minutes","Without water"], exp:"Always pour measured water first, then sift powder in gradually to minimize air entrapment."} },
+      { topic:"Manipolazione", ans:1, it:{q:"Dopo quanto tempo dalla colata si estrae delicatamente il modello di gesso dall'impronta?", opts:["Dopo 2 minuti","Dopo 30–60 minuti","Dopo 7 giorni","Immediatamente"], exp:"Dopo il riempimento si lascia indurire il gesso per 30–60 minuti prima di estrarlo dall'impronta."}, es:{q:"¿Tras cuánto tiempo desde el vaciado se separa el modelo de yeso de la impresión?", opts:["Tras 2 minutos","Tras 30–60 minutos","Tras 7 días","Inmediatamente"], exp:"Se deja fraguar el yeso entre 30 y 60 minutos antes de separarlo cuidadosamente."}, en:{q:"How long after pouring should a gypsum cast be separated from the impression?", opts:["After 2 minutes","After 30–60 minutes","After 7 days","Immediately"], exp:"Allow the cast to set for 30–60 minutes before carefully separating it from the impression."} },
+      { topic:"Scheda Tecnica", ans:3, it:{q:"Nella scheda tecnica del gesso extraduro T.C. 15 (Classe IV), qual è l'espansione a 2 ore e il rapporto acqua/polvere?", opts:["Espansione > 2%, 50 ml/100g","Espansione 1%, 40 ml/100g","Espansione 0,5%, 35 ml/100g","Espansione < 0,08%, 20 ml/100g"], exp:"Il T.C. 15 (Tipo IV) ha rapporto 20 ml : 100 g, espansione < 0,08% e compressione > 60 N/mm² a 24h."}, es:{q:"En la ficha del yeso extraduro T.C. 15 (Clase IV), ¿cuál es su expansión a 2h y relación A/P?", opts:["Expansión > 2%, 50 ml/100g","Expansión 1%, 40 ml/100g","Expansión 0,5%, 35 ml/100g","Expansión < 0,08%, 20 ml/100g"], exp:"El T.C. 15 (Tipo IV) tiene relación 20 ml : 100 g y expansión < 0,08%."}, en:{q:"In the T.C. 15 Type IV die stone datasheet, what are the 2-hour expansion and W/P ratio?", opts:["Expansion > 2%, 50 ml/100g","Expansion 1%, 40 ml/100g","Expansion 0.5%, 35 ml/100g","Expansion < 0.08%, 20 ml/100g"], exp:"T.C. 15 (Type IV) has a 20 ml : 100 g ratio and < 0.08% expansion at 2 hours."} },
+      { topic:"Alternative", ans:0, it:{q:"Quale svantaggio presentano le resine epossidiche per monconi rispetto al gesso extraduro?", opts:["Sono meno precise a causa della contrazione da polimerizzazione (0,1–0,3%)","Sono più fragili all'usura","Si sciolgono in acqua","Fondono a 60°C"], exp:"Le resine epossidiche resistono meglio all'usura ma sono meno precise per la contrazione dello 0,1–0,3%."}, es:{q:"¿Qué desventaja presentan las resinas epoxi para muñones frente al yeso extraduro?", opts:["Son menos precisas por su contracción de polimerización (0,1–0,3%)","Son más frágiles al desgaste","Se disuelven en agua","Funden a 60°C"], exp:"Las resinas epoxi resisten mejor el desgaste pero contraen un 0,1–0,3%."}, en:{q:"What disadvantage do epoxy die resins have compared to Type IV die stone?", opts:["Lower accuracy due to polymerization shrinkage (0.1–0.3%)","Lower wear resistance","Dissolve in water","Melt at 60°C"], exp:"Epoxy resins offer superior wear resistance but suffer 0.1–0.3% polymerization shrinkage."} },
+      { topic:"Alternative", ans:2, it:{q:"Quale rischio di sicurezza presentano le leghe bassofondenti per monconi (Pb, Sn, Bi, Cd; Tfus 60–115°C)?", opts:["Rilascio di ossigeno","Esplosione in acqua","Il Cadmio (Cd) in lavorazione può rilasciare fumi tossici","Rilascio di eugenolo"], exp:"Durante la lavorazione delle leghe bassofondenti, il Cadmio (Cd) può rilasciare fumi tossici."}, es:{q:"¿Qué riesgo de seguridad presentan las aleaciones de bajo punto de fusión (Pb, Sn, Bi, Cd)?", opts:["Liberación de oxígeno","Explosión en agua","El Cadmio (Cd) puede liberar humos tóxicos durante el trabajo","Liberación de eugenol"], exp:"El Cadmio (Cd) presente en estas aleaciones puede liberar humos tóxicos."}, en:{q:"What safety hazard is associated with low-fusing die alloys (Pb, Sn, Bi, Cd; 60–115°C)?", opts:["Oxygen release","Water explosion","Cadmium (Cd) can release toxic fumes during processing","Eugenol release"], exp:"Cadmium (Cd) in low-fusing alloys can emit toxic fumes when heated/processed."} }
+    ];
+
+    // =========================================================================
+    // 8. CORE NAVIGATION & HELPERS
+    // =========================================================================
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function setLang(l) {
+      state.lang = l;
+      ['it', 'es', 'en'].forEach(c => {
+        const b = document.getElementById('lang-' + c);
+        b.className = c === l
+          ? "px-2.5 py-1 rounded-lg text-xs font-bold transition bg-teal-600 text-white"
+          : "px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white";
+      });
+      renderAll();
+    }
+
+    function toggleDyslexia() {
+      state.dyslexia = !state.dyslexia;
+      document.body.classList.toggle('dyslexia-mode', state.dyslexia);
+      const b = document.getElementById('btn-dyslexia');
+      b.classList.toggle('bg-amber-500', state.dyslexia);
+      b.classList.toggle('text-slate-900', state.dyslexia);
+      b.classList.toggle('bg-slate-800', !state.dyslexia);
+      b.classList.toggle('text-amber-200', !state.dyslexia);
+    }
+
+    function navigate(tab) {
+      state.tab = tab;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderAll();
+    }
+
+    function renderAll() {
+      const t = UI[state.lang];
+      document.getElementById('brand-title').textContent = t.brandTitle;
+      document.getElementById('brand-sub').textContent = t.brandSub;
+      document.getElementById('lbl-dyslexia').textContent = t.dyslexia;
+      document.getElementById('footer-text').textContent = t.footerText;
+      document.getElementById('footer-cta').textContent = t.footerCta;
+      const keys = ['glossary', 'calcination', 'labs', 'crossword', 'risiko', 'quiz', 'teacher', 'infographic'];
+      document.getElementById('nav-tabs').innerHTML = keys.map(k => `
+        <button onclick="navigate('${k}')" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition ${
+          state.tab === k ? 'bg-teal-600 text-white shadow' : 'text-slate-300 hover:bg-slate-700 hover:text-white'
+        }">${t.nav[k]}</button>
+      `).join('');
+
+      const main = document.getElementById('app-content');
+      if (state.tab === 'glossary') main.innerHTML = renderGlossary();
+      else if (state.tab === 'calcination') main.innerHTML = renderCalcination();
+      else if (state.tab === 'labs') main.innerHTML = renderLabs();
+      else if (state.tab === 'crossword') main.innerHTML = renderCrossword();
+      else if (state.tab === 'risiko') main.innerHTML = renderRisiko();
+      else if (state.tab === 'quiz') main.innerHTML = renderQuiz();
+      else if (state.tab === 'teacher') main.innerHTML = renderTeacher();
+      else if (state.tab === 'infographic') main.innerHTML = renderInfographic();
+    }
+
+    // =========================================================================
+    // 9. SECTION 1: TRILINGUAL GLOSSARY (24 TERMS)
+    // =========================================================================
+    function renderGlossaryCards() {
+      const t = UI[state.lang].glossary;
+      const q = state.glossarySearch.trim().toLowerCase();
+      const filtered = GLOSSARY.filter(item => {
+        const matchCat = state.glossaryFilter === 'all' || item.cat === state.glossaryFilter;
+        const matchText = !q ||
+          item.it.t.toLowerCase().includes(q) || item.it.d.toLowerCase().includes(q) ||
+          item.es.t.toLowerCase().includes(q) || item.es.d.toLowerCase().includes(q) ||
+          item.en.t.toLowerCase().includes(q) || item.en.d.toLowerCase().includes(q);
+        return matchCat && matchText;
+      });
+
+      if (filtered.length === 0) {
+        return `<div class="col-span-full bg-white rounded-2xl p-8 text-center border border-slate-200 text-slate-500 text-sm font-semibold">🔍 Nessun termine trovato / No terms found.</div>`;
+      }
+
+      return filtered.map(item => {
+        const cur = item[state.lang];
+        return `
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col justify-between gap-4 hover:border-teal-300 transition">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <h3 class="font-extrabold text-base sm:text-lg text-teal-800 leading-snug">${cur.t}</h3>
+                <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold shrink-0">${t.cats[item.cat]}</span>
+              </div>
+              <p class="text-slate-700 text-sm leading-relaxed">${cur.d}</p>
+            </div>
+            <!-- Trilingual Comparison Strip -->
+            <div class="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+              <div class="bg-slate-50 rounded-lg p-2"><span class="font-bold text-slate-400 block">🇮🇹 ITA</span><span class="font-semibold text-slate-800">${item.it.t}</span></div>
+              <div class="bg-slate-50 rounded-lg p-2"><span class="font-bold text-slate-400 block">🇪🇸 ESP</span><span class="font-semibold text-slate-800">${item.es.t}</span></div>
+              <div class="bg-slate-50 rounded-lg p-2"><span class="font-bold text-slate-400 block">🇬🇧 ENG</span><span class="font-semibold text-slate-800">${item.en.t}</span></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function onGlossarySearch(val) {
+      state.glossarySearch = val;
+      const grid = document.getElementById('glossary-grid');
+      if (grid) grid.innerHTML = renderGlossaryCards();
+    }
+
+    function renderGlossary() {
+      const t = UI[state.lang].glossary;
+      return `
+        <div class="space-y-5">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900">${t.title}</h2>
+            <p class="text-slate-600 text-sm mt-1">${t.subtitle}</p>
+          </div>
+
+          <!-- Search & Category Filters -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+            <input
+              type="text"
+              value="${state.glossarySearch.replace(/"/g, '&quot;')}"
+              oninput="onGlossarySearch(this.value)"
+              placeholder="${t.search}"
+              class="w-full md:w-80 px-4 py-2 rounded-xl border border-slate-300 focus:border-teal-500 focus:outline-none text-sm"
+            />
+            <div class="flex flex-wrap gap-1.5">
+              ${Object.entries(t.cats).map(([k, label]) => `
+                <button onclick="state.glossaryFilter='${k}'; renderAll();" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                  state.glossaryFilter === k ? 'bg-teal-600 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }">${label}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Glossary Cards Grid -->
+          <div id="glossary-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${renderGlossaryCards()}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9B. NEW DEDICATED SECTION: CALCINATION & CRYSTALS (4 BLOCKS, TRILINGUAL)
+    // =========================================================================
+    const CALC_TEXT = {
+      it: {
+        title: "🔥 Calcinazione & Formazione dei Cristalli",
+        subtitle: "Scopri come il calore trasforma il gesso naturale in emidrato, osserva i cristalli al microscopio SEM e capisci perché cambia il rapporto Acqua/Polvere (L/P).",
+        b1Title: "1. Cos'è la Calcinazione (Reazione Endotermica & Soglie Termiche)",
+        b1Desc: "Dopo la frantumazione del minerale naturale (solfato di calcio biidrato, CaSO₄·2H₂O — sistema monoclino, durezza Mohs 2; varietà Selenite, Sericolite e Alabastro), il gesso viene riscaldato in modo controllato per eliminare parte dell'acqua di cristallizzazione (disidratazione).",
+        endoBadge: "🔥 CALCINAZIONE = ENDOTERMICA (assorbe calore)",
+        exoBadge: "💧 PRESA INVERSA = ESOTERMICA (libera calore +Q)",
+        thermalLabel: "Linea Termica Interattiva (trascina da 20°C a 300°C):",
+        zones: [
+          { min:20, max:109, label:"20–100°C: Gesso Naturale (CaSO₄·2H₂O)", desc:"Nessuna perdita d'acqua di cristallizzazione. Il minerale resta biidrato inerte e non fa presa.", color:"bg-slate-100 border-slate-300 text-slate-800" },
+          { min:110, max:130, label:"110–130°C: Calcinazione Utile → Emidrato (CaSO₄)₂·H₂O", desc:"Intervallo ideale! Si liberano 3 molecole di H₂O formando l'emidrato reattivo usato nei gessi dentali.", color:"bg-emerald-50 border-emerald-400 text-emerald-900" },
+          { min:131, max:200, label:"130–200°C: Sovracottura → Anidrite Esagonale", desc:"Perdita totale dell'acqua. Molto solubile: se presente come impurità nella polvere, accelera in modo incontrollato la presa.", color:"bg-amber-50 border-amber-400 text-amber-900" },
+          { min:201, max:300, label:">200°C (200–1000°C): Anidrite Ortorombica (Gesso Idraulico)", desc:"Poco solubile in acqua: se presente come impurità ritarda drasticamente il tempo di presa o impedisce l'indurimento.", color:"bg-rose-50 border-rose-400 text-rose-900" }
+        ],
+        b2Title: "2. Laboratorio Virtuale di Calcinazione & Microscopio SEM",
+        b2Btn: "🔥 Avvia Calcinazione",
+        b2Running: "Calcinazione in corso...",
+        semTitle: "Vista Microscopio SEM Simulata",
+        specTitle: "Scheda Tecnica Prodotto",
+        methods: {
+          beta: { btn:"1. Forno Rotativo (A Secco)", cond:"110–130°C • 1 atm • 15–20 min", prod:"Emidrato β (Stucco di Parigi)", iso:"Tipo 1 e Tipo 2", shape:"Grandi, spugnosi, frastagliati/irregolari con fessure", por:"35% – 45%", lp:"0.45 – 0.70", use:"Impronte (Tipo 1), modelli di studio e montaggio in articolatore (Tipo 2)", pBar:15, tTarget:125 },
+          alpha: { btn:"2. Autoclave a Vapore (A Umido)", cond:"120–130°C • Pressione di vapore", prod:"Emidrato α (Gesso Duro / Stone)", iso:"Tipo 3", shape:"Più piccoli, regolari, prismatici e compatti", por:"15% – 20%", lp:"0.30 – 0.35", use:"Modelli per protesi totali mobili, placche base, muffola", pBar:65, tTarget:128 },
+          alphaMod: { btn:"3. Autoclave + CaCl₂ 30%", cond:"Alta P • Soluzione CaCl₂ al 30%", prod:"Emidrato α-Modificato (Extraduro)", iso:"Tipo 4", shape:"Cubici/prismatici levigati, densamente impacchettati", por:"10% – 12%", lp:"0.20 – 0.25", use:"Monconi sfilabili, ponti, corone, protesi fissa (es. T.C. 15)", pBar:88, tTarget:130 },
+          anhydrite: { btn:"4. Sovracottura (>180–250°C)", cond:"220°C • Forno surriscaldato", prod:"Anidrite (Esagonale / Ortorombica)", iso:"Non conforme ISO 6873", shape:"Struttura collassata e totalmente disidratata", por:"Irregolare", lp:"Non utilizzabile", use:"⚠️ Impurità indesiderata: altera gravemente il tempo di presa!", pBar:30, tTarget:230 }
+        },
+        b3Title: "3. Perché cambia il Rapporto Acqua/Polvere (L/P)?",
+        b3Question: "Se la formula chimica dell'emidrato è sempre (CaSO₄)₂·H₂O, perché il Tipo 2 richiede ~50 ml d'acqua e il Tipo 4 solo ~22 ml?",
+        b3Stoich: "REGOLA STECHIOMETRICA FISSA: Per far reagire chimicamente 100 g di emidrato servono SEMPRE esattamente 18,6 g (ml) di acqua, indipendentemente dal tipo di gesso!",
+        b3ChartTitle: "Acqua Stechiometrica (18,6 ml) + Acqua in Eccesso per 100 g di Polvere",
+        b3LegendStoich: "Acqua Stechiometrica (18,6 ml fissi)",
+        b3LegendExcess: "Acqua in Eccesso (per fluidità e bagnatura)",
+        b3SpongeTitle: "Analogia Visiva: Spugna (β) vs Ciottoli Levigati (α-Mod)",
+        b3SpongeBeta: "Cristalli β (Tipo 1–2): irregolari e spugnosi → enorme superficie specifica e grandi vuoti → assorbono molta acqua in eccesso → evaporando lasciano 35–45% di porosità = bassa resistenza.",
+        b3SpongeAlpha: "Cristalli α / α-mod (Tipo 3–4): lisci e compatti → pochi vuoti intercristallini → basta pochissima acqua in eccesso → porosità ridotta al 10–15% = altissima resistenza a compressione e abrasione.",
+        b3ToggleTitle: "Prova i fattori che riducono l'Acqua in Eccesso:",
+        b3Grind: "⚙️ Macinazione fine / Polverizzazione (-4 ml eccesso)",
+        b3Surf: "🍋 Surfactanti (es. gomma arabica / succo di limone, -5 ml eccesso)",
+        b4Title: "4. Mini-Verifica Rapida sulla Calcinazione (3 Domande Lampo)",
+        quiz: [
+          { q:"Quanta acqua stechiometrica serve chimicamente per far reagire 100 g di qualsiasi emidrato?", opts:["10,0 g","18,6 g","45,0 g"], ans:1, fb:"Esatto! 18,6 g è la quantità stechiometrica fissa; tutto il resto è acqua in eccesso per la fluidità." },
+          { q:"Quale metodo di calcinazione produce l'emidrato α-modificato (Gesso Tipo 4 Extraduro)?", opts:["Forno rotativo aperto a secco","Autoclave a umido con soluzione di CaCl₂ al 30%","Riscaldamento a 400°C"], ans:1, fb:"Perfetto! Il cloruro di calcio al 30% in autoclave produce cristalli densissimi e regolari." },
+          { q:"Perché il gesso β (Tipo 2) ha un rapporto L/P molto più alto rispetto al Tipo 4?", opts:["Perché ha una formula chimica diversa","Perché i suoi cristalli irregolari e porosi trattengono molta acqua in eccesso","Perché reagisce solo a 200°C"], ans:1, fb:"Esatto! La forma irregolare e porosa dei cristalli β richiede molta più acqua in eccesso per bagnare le superfici." }
+        ]
+      },
+      es: {
+        title: "🔥 Calcinación y Formación de Cristales",
+        subtitle: "Descubre cómo el calor transforma el yeso natural en hemihidrato, observa los cristales al microscopio SEM y comprende por qué cambia la relación Agua/Polvo (A/P).",
+        b1Title: "1. ¿Qué es la Calcinación? (Reacción Endotérmica y Umbrales Térmicos)",
+        b1Desc: "Tras triturar el mineral natural (sulfato de calcio dihidrato, CaSO₄·2H₂O — sistema monoclínico, dureza Mohs 2; variedades Selenita, Sericolita y Alabastro), el yeso se calienta controladamente para eliminar parte del agua de cristalización.",
+        endoBadge: "🔥 CALCINACIÓN = ENDOTÉRMICA (absorbe calor)",
+        exoBadge: "💧 FRAGUADO INVERSO = EXOTÉRMICO (libera calor +Q)",
+        thermalLabel: "Línea Térmica Interactiva (arrastra de 20°C a 300°C):",
+        zones: [
+          { min:20, max:109, label:"20–100°C: Yeso Natural (CaSO₄·2H₂O)", desc:"Sin pérdida de agua de cristalización. El mineral permanece inerte.", color:"bg-slate-100 border-slate-300 text-slate-800" },
+          { min:110, max:130, label:"110–130°C: Calcinación Útil → Hemihidrato (CaSO₄)₂·H₂O", desc:"¡Rango ideal! Se liberan 3 moléculas de H₂O formando el hemihidrato dental.", color:"bg-emerald-50 border-emerald-400 text-emerald-900" },
+          { min:131, max:200, label:"130–200°C: Sobrecocción → Anhidrita Hexagonal", desc:"Pérdida total de agua. Muy soluble: como impureza acelera el fraguado.", color:"bg-amber-50 border-amber-400 text-amber-900" },
+          { min:201, max:300, label:">200°C (200–1000°C): Anhidrita Ortorrómbica (Yeso Hidráulico)", desc:"Poco soluble en agua: como impureza retarda gravemente o impide el fraguado.", color:"bg-rose-50 border-rose-400 text-rose-900" }
+        ],
+        b2Title: "2. Laboratorio Virtual de Calcinación y Microscopio SEM",
+        b2Btn: "🔥 Iniciar Calcinación",
+        b2Running: "Calcinando...",
+        semTitle: "Vista Microscopio SEM Simulada",
+        specTitle: "Ficha Técnica del Producto",
+        methods: {
+          beta: { btn:"1. Horno Rotativo (En Seco)", cond:"110–130°C • 1 atm • 15–20 min", prod:"Hemihidrato β (Escayola / París)", iso:"Tipo 1 y Tipo 2", shape:"Grandes, esponjosos, irregulares con fisuras", por:"35% – 45%", lp:"0.45 – 0.70", use:"Impresiones (Tipo 1), modelos de estudio y articulador (Tipo 2)", pBar:15, tTarget:125 },
+          alpha: { btn:"2. Autoclave de Vapor (Húmedo)", cond:"120–130°C • Presión de vapor", prod:"Hemihidrato α (Yeso Piedra / Stone)", iso:"Tipo 3", shape:"Más pequeños, regulares, prismáticos y compactos", por:"15% – 20%", lp:"0.30 – 0.35", use:"Prótesis totales removibles, placas base, enmuflado", pBar:65, tTarget:128 },
+          alphaMod: { btn:"3. Autoclave + CaCl₂ 30%", cond:"Alta P • Solución CaCl₂ al 30%", prod:"Hemihidrato α-Modificado (Extraduro)", iso:"Tipo 4", shape:"Cúbicos/prismáticos lisos y muy empaquetados", por:"10% – 12%", lp:"0.20 – 0.25", use:"Muñones desmontables, puentes, coronas, prótesis fija", pBar:88, tTarget:130 },
+          anhydrite: { btn:"4. Sobrecocción (>180–250°C)", cond:"220°C • Horno sobrecalentado", prod:"Anhidrita (Hexagonal / Ortorrómbica)", iso:"No conforme ISO 6873", shape:"Estructura colapsada y totalmente deshidratada", por:"Irregular", lp:"No utilizable", use:"⚠️ Impureza indeseada: altera gravemente el tiempo de fraguado", pBar:30, tTarget:230 }
+        },
+        b3Title: "3. ¿Por qué cambia la Relación Agua/Polvo (A/P)?",
+        b3Question: "Si la fórmula química del hemihidrato es siempre (CaSO₄)₂·H₂O, ¿por qué el Tipo 2 necesita ~50 ml de agua y el Tipo 4 solo ~22 ml?",
+        b3Stoich: "REGLA ESTEQUIOMÉTRICA FIJA: Para reaccionar químicamente con 100 g de hemihidrato se necesitan SIEMPRE exactamente 18,6 g (ml) de agua, sea cual sea el tipo de yeso.",
+        b3ChartTitle: "Agua Estequiométrica (18,6 ml) + Agua en Exceso por 100 g de Polvo",
+        b3LegendStoich: "Agua Estequiométrica (18,6 ml fijos)",
+        b3LegendExcess: "Agua en Exceso (para fluidez y humectación)",
+        b3SpongeTitle: "Analogía Visual: Esponja (β) vs Cantos Rodados (α-Mod)",
+        b3SpongeBeta: "Cristales β (Tipo 1–2): irregulares y porosos → absorben mucha agua en exceso → al evaporarse dejan 35–45% de porosidad = baja resistencia.",
+        b3SpongeAlpha: "Cristales α / α-mod (Tipo 3–4): lisos y compactos → pocos huecos → requieren mínima agua en exceso → porosidad 10–15% = máxima resistencia.",
+        b3ToggleTitle: "Prueba los factores que reducen el Agua en Exceso:",
+        b3Grind: "⚙️ Molienda fina / Pulverización (-4 ml exceso)",
+        b3Surf: "🍋 Surfactantes (goma arábiga / zumo de limón, -5 ml exceso)",
+        b4Title: "4. Mini-Test Rápido sobre Calcinación (3 Preguntas)",
+        quiz: [
+          { q:"¿Cuánta agua estequiométrica se necesita químicamente para 100 g de cualquier hemihidrato?", opts:["10,0 g","18,6 g","45,0 g"], ans:1, fb:"¡Exacto! 18,6 g es la cantidad estequiométrica fija; el resto es agua en exceso." },
+          { q:"¿Qué método produce el hemihidrato α-modificado (Yeso Tipo 4 Extraduro)?", opts:["Horno rotativo abierto en seco","Autoclave en húmedo con solución de CaCl₂ al 30%","Calentamiento a 400°C"], ans:1, fb:"¡Perfecto! El cloruro de calcio al 30% produce cristales muy densos y regulares." },
+          { q:"¿Por qué el yeso β (Tipo 2) tiene una relación A/P mucho mayor que el Tipo 4?", opts:["Porque tiene otra fórmula química","Porque sus cristales irregulares y porosos retienen mucha agua en exceso","Porque solo reacciona a 200°C"], ans:1, fb:"¡Exacto! La porosidad e irregularidad de los cristales β exige más agua en exceso." }
+        ]
+      },
+      en: {
+        title: "🔥 Calcination & Crystal Formation",
+        subtitle: "Explore how heat converts natural gypsum into hemihydrate, inspect crystals under a simulated SEM, and understand why the Water/Powder (W/P) ratio changes.",
+        b1Title: "1. What is Calcination? (Endothermic Reaction & Thermal Thresholds)",
+        b1Desc: "After crushing natural gypsum (calcium sulfate dihydrate, CaSO₄·2H₂O — monoclinic system, Mohs 2; varieties Selenite, Satin Spar, Alabaster), controlled heating removes part of its water of crystallization (dehydration).",
+        endoBadge: "🔥 CALCINATION = ENDOTHERMIC (absorbs heat)",
+        exoBadge: "💧 REVERSE SETTING = EXOTHERMIC (releases heat +Q)",
+        thermalLabel: "Interactive Thermal Line (drag from 20°C to 300°C):",
+        zones: [
+          { min:20, max:109, label:"20–100°C: Natural Gypsum (CaSO₄·2H₂O)", desc:"No water of crystallization lost. The mineral remains inert dihydrate.", color:"bg-slate-100 border-slate-300 text-slate-800" },
+          { min:110, max:130, label:"110–130°C: Useful Calcination → Hemihydrate (CaSO₄)₂·H₂O", desc:"Ideal window! 3 H₂O molecules escape, yielding reactive dental hemihydrate.", color:"bg-emerald-50 border-emerald-400 text-emerald-900" },
+          { min:131, max:200, label:"130–200°C: Overheating → Hexagonal Anhydrite", desc:"Complete water loss. Highly soluble: as an impurity it accelerates setting uncontrollably.", color:"bg-amber-50 border-amber-400 text-amber-900" },
+          { min:201, max:300, label:">200°C (200–1000°C): Orthorhombic Anhydrite (Hydraulic Gypsum)", desc:"Very low solubility: as an impurity it severely retards or prevents setting.", color:"bg-rose-50 border-rose-400 text-rose-900" }
+        ],
+        b2Title: "2. Virtual Calcination Lab & Simulated SEM Microscope",
+        b2Btn: "🔥 Start Calcination",
+        b2Running: "Calcining...",
+        semTitle: "Simulated SEM Micrograph",
+        specTitle: "Product Technical Sheet",
+        methods: {
+          beta: { btn:"1. Open Rotary Kiln (Dry)", cond:"110–130°C • 1 atm • 15–20 min", prod:"β-Hemihydrate (Plaster of Paris)", iso:"Type 1 & Type 2", shape:"Large, spongy, jagged/irregular crystals with fissures", por:"35% – 45%", lp:"0.45 – 0.70", use:"Impressions (Type 1), study casts & articulator mounting (Type 2)", pBar:15, tTarget:125 },
+          alpha: { btn:"2. Steam Autoclave (Wet)", cond:"120–130°C • Steam pressure", prod:"α-Hemihydrate (Dental Stone)", iso:"Type 3", shape:"Smaller, regular, prismatic, compact crystals", por:"15% – 20%", lp:"0.30 – 0.35", use:"Complete denture casts, baseplates, flasking", pBar:65, tTarget:128 },
+          alphaMod: { btn:"3. Autoclave + 30% CaCl₂", cond:"High P • 30% CaCl₂ solution", prod:"Modified α-Hemihydrate (Die Stone)", iso:"Type 4", shape:"Smooth, dense cubic/prismatic tightly packed crystals", por:"10% – 12%", lp:"0.20 – 0.25", use:"Removable dies, crowns, bridges, fixed prosthodontics", pBar:88, tTarget:130 },
+          anhydrite: { btn:"4. Overheating (>180–250°C)", cond:"220°C • Overheated kiln", prod:"Anhydrite (Hexagonal / Orthorhombic)", iso:"Non-compliant ISO 6873", shape:"Collapsed, fully dehydrated structure", por:"Irregular", lp:"Unusable", use:"⚠️ Unwanted impurity: severely disrupts setting time!", pBar:30, tTarget:230 }
+        },
+        b3Title: "3. Why Does the Water/Powder (W/P) Ratio Change?",
+        b3Question: "If the chemical formula of hemihydrate is always (CaSO₄)₂·H₂O, why does Type 2 need ~50 ml of water while Type 4 needs only ~22 ml?",
+        b3Stoich: "FIXED STOICHIOMETRIC RULE: Chemically reacting 100 g of hemihydrate ALWAYS requires exactly 18.6 g (ml) of water, regardless of gypsum type!",
+        b3ChartTitle: "Stoichiometric Water (18.6 ml) + Excess Water per 100 g Powder",
+        b3LegendStoich: "Stoichiometric Water (18.6 ml fixed)",
+        b3LegendExcess: "Excess Water (for fluidity & wetting)",
+        b3SpongeTitle: "Visual Analogy: Sponge (β) vs Smooth Pebbles (Modified α)",
+        b3SpongeBeta: "β-crystals (Type 1–2): irregular & spongy → huge surface area & voids → absorb lots of excess water → evaporating leaves 35–45% porosity = low strength.",
+        b3SpongeAlpha: "α / Mod-α crystals (Type 3–4): smooth & compact → minimal voids → very little excess water needed → 10–15% porosity = highest compressive & abrasion strength.",
+        b3ToggleTitle: "Test factors that reduce Excess Water:",
+        b3Grind: "⚙️ Fine grinding / Pulverization (-4 ml excess)",
+        b3Surf: "🍋 Surfactants (gum arabic / lemon juice, -5 ml excess)",
+        b4Title: "4. Quick Calcination Check (3 Flash Questions)",
+        quiz: [
+          { q:"How much stoichiometric water is chemically required for 100 g of any hemihydrate?", opts:["10.0 g","18.6 g","45.0 g"], ans:1, fb:"Correct! 18.6 g is the fixed stoichiometric amount; anything beyond that is excess water for workability." },
+          { q:"Which calcination method produces modified α-hemihydrate (Type 4 Die Stone)?", opts:["Dry open rotary kiln","Wet autoclave with 30% CaCl₂ solution","Heating at 400°C"], ans:1, fb:"Spot on! Boiling in 30% calcium chloride produces ultra-dense, regular crystals." },
+          { q:"Why does β-plaster (Type 2) require a much higher W/P ratio than Type 4?", opts:["Because it has a different chemical formula","Because its irregular, porous crystals trap much more excess water","Because it only reacts at 200°C"], ans:1, fb:"Correct! Irregular, porous β-crystals have higher surface area and voids, needing more excess water." }
+        ]
+      }
+    };
+
+    function renderCalcination() {
+      const t = CALC_TEXT[state.lang];
+      const c = state.calc;
+      const curZone = t.zones.find(z => c.temp >= z.min && c.temp <= z.max) || t.zones[3];
+      const curM = t.methods[c.method];
+      const curTDisplay = Math.round(25 + (curM.tTarget - 25) * (c.progress / 100));
+      const curPDisplay = Math.round(10 + (curM.pBar - 10) * (c.progress / 100));
+
+      // Dynamic SEM SVG for each crystal type
+      let semSvg = '';
+      if (c.method === 'beta') {
+        semSvg = `
+          <g fill="#cbd5e1" stroke="#475569" stroke-width="1.5">
+            <polygon points="25,30 55,15 80,40 70,75 35,85 15,60" />
+            <polygon points="95,25 140,18 165,50 145,85 105,78 90,50" />
+            <polygon points="180,20 225,35 235,75 195,90 170,65" />
+            <line x1="35" y1="35" x2="62" y2="62" stroke="#0f172a" stroke-dasharray="3,2"/>
+            <line x1="115" y1="32" x2="145" y2="68" stroke="#0f172a" stroke-dasharray="3,2"/>
+            <circle cx="52" cy="52" r="5" fill="#0f172a" opacity="0.5"/>
+            <circle cx="128" cy="52" r="6" fill="#0f172a" opacity="0.5"/>
+            <circle cx="202" cy="55" r="5" fill="#0f172a" opacity="0.5"/>
+          </g>`;
+      } else if (c.method === 'alpha') {
+        semSvg = `
+          <g fill="#5eead4" stroke="#0f766e" stroke-width="1.5">
+            <rect x="20" y="20" width="42" height="24" rx="4" transform="rotate(-8 41 32)"/>
+            <rect x="75" y="18" width="44" height="24" rx="4" transform="rotate(6 97 30)"/>
+            <rect x="132" y="22" width="42" height="24" rx="4" transform="rotate(-5 153 34)"/>
+            <rect x="186" y="20" width="44" height="24" rx="4" transform="rotate(4 208 32)"/>
+            <rect x="30" y="56" width="44" height="24" rx="4" transform="rotate(5 52 68)"/>
+            <rect x="86" y="54" width="42" height="24" rx="4" transform="rotate(-6 107 66)"/>
+            <rect x="140" y="58" width="44" height="24" rx="4" transform="rotate(4 162 70)"/>
+            <rect x="194" y="56" width="40" height="24" rx="4" transform="rotate(-4 214 68)"/>
+          </g>`;
+      } else if (c.method === 'alphaMod') {
+        semSvg = `
+          <g fill="#fcd34d" stroke="#b45309" stroke-width="1.5">
+            ${[0,1,2,3,4,5].map(i => `<rect x="${18 + i*37}" y="18" width="32" height="28" rx="4"/>`).join('')}
+            ${[0,1,2,3,4,5].map(i => `<rect x="${18 + i*37}" y="52" width="32" height="28" rx="4"/>`).join('')}
+          </g>`;
+      } else {
+        semSvg = `
+          <g fill="#fda4af" stroke="#9f1239" stroke-width="1.5">
+            <path d="M20,80 L55,30 L90,78 L125,35 L165,82 L205,28 L240,80 Z" opacity="0.85"/>
+            <line x1="40" y1="55" x2="220" y2="55" stroke="#881337" stroke-dasharray="4,3"/>
+          </g>`;
+      }
+
+      // Excess water reduction from toggles
+      const red = (c.fineGrind ? 4 : 0) + (c.surfactant ? 5 : 0);
+      const bars = [
+        { lbl:"Tipo 1 (β)", total: Math.max(20, 62 - red) },
+        { lbl:"Tipo 2 (β)", total: Math.max(20, 50 - red) },
+        { lbl:"Tipo 3 (α)", total: Math.max(20, 32 - Math.round(red*0.6)) },
+        { lbl:"Tipo 4 (α-mod)", total: Math.max(19.5, 22 - Math.round(red*0.3)) }
+      ];
+
+      return `
+        <div class="space-y-6">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">${t.title}</h2>
+            <p class="text-slate-600 text-sm mt-1">${t.subtitle}</p>
+          </div>
+
+          <!-- BLOCCO 1: Cos'è la Calcinazione & Linea Termica -->
+          <section class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+            <h3 class="font-extrabold text-lg text-slate-900">${t.b1Title}</h3>
+            <p class="text-sm text-slate-700 leading-relaxed">${t.b1Desc}</p>
+
+            <div class="bg-slate-900 text-white rounded-2xl p-4 text-center space-y-2">
+              <div class="text-base sm:text-xl font-extrabold tracking-wide text-teal-300">
+                2 CaSO₄·2H₂O + Q (110–130°C) ──▶ (CaSO₄)₂·H₂O + 3 H₂O↑
+              </div>
+              <div class="flex flex-wrap justify-center gap-2 text-xs font-bold">
+                <span class="px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/50 text-rose-200">${t.endoBadge}</span>
+                <span class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-200">${t.exoBadge}</span>
+              </div>
+            </div>
+
+            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-3">
+              <div class="flex justify-between items-center text-sm font-bold">
+                <span>${t.thermalLabel}</span>
+                <span class="px-3 py-1 rounded-lg bg-slate-900 text-amber-300 font-mono">${c.temp}°C</span>
+              </div>
+              <input type="range" min="20" max="300" step="1" value="${c.temp}" oninput="state.calc.temp=Number(this.value); renderAll();" class="w-full accent-rose-600" />
+              <div class="flex justify-between text-[11px] font-bold text-slate-500">
+                <span>20°C</span><span>110°C</span><span>130°C</span><span>200°C</span><span>300°C</span>
+              </div>
+              <div class="p-3.5 rounded-xl border-2 text-xs sm:text-sm ${curZone.color}">
+                <div class="font-extrabold">${curZone.label}</div>
+                <p class="mt-1">${curZone.desc}</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- BLOCCO 2: Laboratorio Virtuale di Calcinazione & Microscopio SEM -->
+          <section class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-5">
+            <h3 class="font-extrabold text-lg text-slate-900">${t.b2Title}</h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+              ${['beta','alpha','alphaMod','anhydrite'].map(mKey => `
+                <button onclick="state.calc.method='${mKey}'; state.calc.progress=100; renderAll();" class="p-3 rounded-xl border-2 text-left transition ${
+                  c.method === mKey ? 'bg-teal-600 text-white border-teal-600 shadow' : 'bg-slate-50 text-slate-800 border-slate-200 hover:border-teal-400'
+                }">
+                  <div class="font-extrabold text-xs sm:text-sm">${t.methods[mKey].btn}</div>
+                  <div class="text-[11px] opacity-85 mt-0.5">${t.methods[mKey].cond}</div>
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+              <!-- Reactor SVG -->
+              <div class="lg:col-span-4 bg-slate-900 text-white rounded-2xl p-4 flex flex-col justify-between space-y-3">
+                <svg viewBox="0 0 220 150" class="w-full h-36">
+                  <!-- Steam -->
+                  <path d="M90,35 Q85,20 95,12 M110,35 Q115,18 105,8 M130,35 Q125,20 135,12" stroke="#bae6fd" stroke-width="2.5" fill="none" opacity="${c.progress>20?0.85:0.2}"/>
+                  <!-- Vessel -->
+                  <rect x="50" y="38" width="120" height="78" rx="14" fill="#1e293b" stroke="${c.method==='anhydrite'?'#f43f5e':'#14b8a6'}" stroke-width="3"/>
+                  <text x="110" y="72" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">${curTDisplay}°C</text>
+                  <text x="110" y="92" text-anchor="middle" fill="#94a3b8" font-size="9" font-weight="700">P: ${curPDisplay}% • ${c.progress}%</text>
+                  <!-- Flame -->
+                  <path d="M80,122 Q95,138 110,122 Q125,138 140,122" stroke="#f97316" stroke-width="5" fill="none" stroke-linecap="round"/>
+                </svg>
+                <div class="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden">
+                  <div class="bg-amber-400 h-full transition-all" style="width:${c.progress}%"></div>
+                </div>
+                <button onclick="runCalcinationSim()" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm transition">
+                  ${c.running ? t.b2Running : t.b2Btn}
+                </button>
+              </div>
+
+              <!-- SEM Microscope SVG -->
+              <div class="lg:col-span-4 bg-slate-50 rounded-2xl p-4 border border-slate-200 flex flex-col justify-between">
+                <div class="text-xs font-extrabold uppercase text-slate-500 mb-2">🔬 ${t.semTitle}</div>
+                <svg viewBox="0 0 260 100" class="w-full h-32 bg-slate-900 rounded-xl border border-slate-700">
+                  ${semSvg}
+                </svg>
+                <p class="text-xs font-semibold text-slate-700 mt-2">${curM.shape}</p>
+              </div>
+
+              <!-- Technical Sheet -->
+              <div class="lg:col-span-4 bg-teal-50/60 rounded-2xl p-4 border border-teal-200 space-y-2 text-xs sm:text-sm">
+                <div class="font-extrabold uppercase text-teal-800 text-xs">📋 ${t.specTitle}</div>
+                <div><strong>Prodotto:</strong> ${curM.prod}</div>
+                <div><strong>ISO 6873:</strong> <span class="px-2 py-0.5 rounded bg-slate-900 text-white text-xs font-bold">${curM.iso}</span></div>
+                <div><strong>Porosità:</strong> ${curM.por}</div>
+                <div><strong>Rapporto L/P:</strong> <span class="font-extrabold text-teal-800">${curM.lp}</span></div>
+                <div class="pt-1 border-t border-teal-200 text-xs text-slate-700">${curM.use}</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- BLOCCO 3: Perché cambia il Rapporto L/P? -->
+          <section class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-5">
+            <h3 class="font-extrabold text-lg text-slate-900">${t.b3Title}</h3>
+            <p class="text-sm font-bold text-slate-800 italic">"${t.b3Question}"</p>
+            <div class="p-4 rounded-2xl bg-cyan-50 border-2 border-cyan-400 text-cyan-950 font-extrabold text-xs sm:text-sm">
+              ⚖️ ${t.b3Stoich}
+            </div>
+
+            <!-- Interactive Stacked Bar Chart -->
+            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-3">
+              <div class="flex flex-wrap justify-between items-center gap-2">
+                <span class="text-xs sm:text-sm font-extrabold text-slate-800">${t.b3ChartTitle}</span>
+                <div class="flex gap-3 text-[11px] font-bold">
+                  <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-teal-600 inline-block"></span>${t.b3LegendStoich}</span>
+                  <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-sky-400 inline-block"></span>${t.b3LegendExcess}</span>
+                </div>
+              </div>
+              <div class="space-y-2.5">
+                ${bars.map(b => {
+                  const stoichPct = (18.6 / 70) * 100;
+                  const excMl = +(b.total - 18.6).toFixed(1);
+                  const excPct = (excMl / 70) * 100;
+                  return `
+                    <div class="flex items-center gap-3 text-xs font-bold">
+                      <span class="w-28 shrink-0 text-slate-700">${b.lbl}</span>
+                      <div class="flex-1 bg-slate-200 h-6 rounded-lg overflow-hidden flex">
+                        <div class="bg-teal-600 text-white text-[10px] flex items-center justify-center" style="width:${stoichPct}%">18.6</div>
+                        <div class="bg-sky-400 text-slate-950 text-[10px] flex items-center justify-center font-extrabold" style="width:${excPct}%">+${excMl} ml</div>
+                      </div>
+                      <span class="w-14 text-right text-slate-900">${b.total} ml</span>
+                    </div>`;
+                }).join('')}
+              </div>
+
+              <!-- Toggles for Grinding & Surfactants -->
+              <div class="pt-3 border-t border-slate-200 space-y-2">
+                <div class="text-xs font-extrabold text-slate-600">${t.b3ToggleTitle}</div>
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="state.calc.fineGrind=!state.calc.fineGrind; renderAll();" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition ${
+                    c.fineGrind ? 'bg-teal-600 text-white border-teal-600' : 'bg-white text-slate-700 border-slate-300'
+                  }">${t.b3Grind}</button>
+                  <button onclick="state.calc.surfactant=!state.calc.surfactant; renderAll();" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition ${
+                    c.surfactant ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-slate-700 border-slate-300'
+                  }">${t.b3Surf}</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sponge vs Pebbles Analogy -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-4 rounded-2xl bg-slate-100 border border-slate-300 space-y-2">
+                <div class="font-extrabold text-sm text-slate-900">🧽 ${t.b3SpongeTitle.split('vs')[0]}</div>
+                <p class="text-xs sm:text-sm text-slate-700">${t.b3SpongeBeta}</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-amber-50 border border-amber-300 space-y-2">
+                <div class="font-extrabold text-sm text-amber-950">🪨 ${t.b3SpongeTitle.split('vs')[1] || 'α-Mod'}</div>
+                <p class="text-xs sm:text-sm text-amber-950">${t.b3SpongeAlpha}</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- BLOCCO 4: Mini-Verifica Rapida (3 Domande) -->
+          <section class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+            <h3 class="font-extrabold text-lg text-slate-900">${t.b4Title}</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              ${t.quiz.map((item, qIdx) => {
+                const chosen = c.quizAns[qIdx];
+                const isOk = chosen === item.ans;
+                return `
+                  <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 flex flex-col justify-between gap-3">
+                    <div class="space-y-2">
+                      <div class="font-extrabold text-xs sm:text-sm text-slate-900">${qIdx+1}. ${item.q}</div>
+                      ${item.opts.map((o, oIdx) => `
+                        <button onclick="state.calc.quizAns[${qIdx}]=${oIdx}; renderAll();" class="w-full text-left p-2 rounded-xl border text-xs font-semibold transition ${
+                          chosen === oIdx ? (isOk ? 'bg-emerald-100 border-emerald-500 text-emerald-950' : 'bg-rose-100 border-rose-500 text-rose-950') : 'bg-white border-slate-200 hover:border-teal-500'
+                        }">${o}</button>
+                      `).join('')}
+                    </div>
+                    ${chosen !== undefined ? `<div class="p-2.5 rounded-xl text-xs font-bold ${isOk?'bg-emerald-100 text-emerald-900':'bg-rose-100 text-rose-900'}">${isOk?'✅ ':'❌ '}${item.fb}</div>` : ''}
+                  </div>`;
+              }).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function runCalcinationSim() {
+      if (state.calc.running) return;
+      state.calc.running = true;
+      state.calc.progress = 0;
+      renderAll();
+      const iv = setInterval(() => {
+        state.calc.progress += 10;
+        if (state.calc.progress >= 100) {
+          state.calc.progress = 100;
+          state.calc.running = false;
+          clearInterval(iv);
+        }
+        renderAll();
+      }, 140);
+    }
+
+    // =========================================================================
+    // 10. SECTION 2: 3 VIRTUAL LABS
+    // =========================================================================
+    function renderLabs() {
+      const t = UI[state.lang].labs;
+      return `
+        <div class="space-y-5">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900">${t.title}</h2>
+            <p class="text-slate-600 text-sm mt-1">${t.subtitle}</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            ${[1, 2, 3].map(n => `
+              <button onclick="state.activeLab=${n}; renderAll();" class="px-4 py-2.5 rounded-xl text-sm font-bold transition ${
+                state.activeLab === n ? 'bg-teal-600 text-white shadow' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'
+              }">${t['t' + n]}</button>
+            `).join('')}
+          </div>
+          ${state.activeLab === 1 ? renderLab1() : state.activeLab === 2 ? renderLab2() : renderLab3()}
+        </div>
+      `;
+    }
+
+    // Lab 1: W/P Ratio, Porosity (real table), Strength (3x Dry/Wet), SVG Microstructure
+    function renderLab1() {
+      const { iso, lp, stateDry } = state.lab1;
+      const isoRanges = {
+        1: { min:0.55, max:0.70, name:"Tipo 1 (Beta - Impronte)", baseDry:15 },
+        2: { min:0.45, max:0.55, name:"Tipo 2 (Beta - Modelli)", baseDry:25 },
+        3: { min:0.30, max:0.35, name:"Tipo 3 (Alfa - Stone)", baseDry:45 },
+        4: { min:0.20, max:0.25, name:"Tipo 4 (Alfa Mod. - Extraduro)", baseDry:65 }
+      };
+      const curIso = isoRanges[iso];
+      // Exact linear porosity formula from Module 7 table: 0.25->10.3%, 0.30->15.3%, 0.60->45.3%, 1.00->85.3% => (lp*100 - 14.7)%
+      const porosity = Math.max(3.3, Math.min(85.3, +(lp * 100 - 14.7).toFixed(1)));
+      const waterExcess = Math.max(0, +(lp * 100 - 18.6).toFixed(1));
+      // Compressive strength estimate (N/mm2)
+      let wetStr = Math.max(4, Math.round((curIso.baseDry / 3) * (curIso.min / lp)));
+      let dryStr = wetStr * 3;
+      let activeStr = stateDry ? dryStr : wetStr;
+
+      let feedback = "✅ Rapporto A/P ottimale per " + curIso.name + "! Buon equilibrio tra scorrevolezza e resistenza.";
+      let fbClass = "bg-emerald-50 border-emerald-300 text-emerald-900";
+      if (lp < curIso.min) {
+        feedback = "⚠️ Troppa poca acqua! Elevata durezza ma scarsa scorrevolezza (colabilità), bolle ed eccessiva espansione di presa.";
+        fbClass = "bg-amber-50 border-amber-300 text-amber-900";
+      } else if (lp > curIso.max) {
+        feedback = "⚠️ Troppa acqua in eccesso! Aumenta drasticamente la porosità (" + porosity + "%) e crolla la resistenza a compressione.";
+        fbClass = "bg-rose-50 border-rose-300 text-rose-900";
+      }
+
+      // Generate SVG needle crystals & pores dynamically
+      const poreCount = Math.round(porosity / 3.5);
+      let svgCrystals = '';
+      for (let i = 0; i < 36; i++) {
+        const x1 = (i * 37) % 240 + 10;
+        const y1 = (i * 29) % 110 + 10;
+        const ang = (i * 47) % 180;
+        const len = iso >= 3 ? 22 : 34;
+        const x2 = x1 + Math.cos(ang * Math.PI / 180) * len;
+        const y2 = y1 + Math.sin(ang * Math.PI / 180) * len;
+        svgCrystals += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${iso>=3?'#0f766e':'#475569'}" stroke-width="${iso>=3?2.5:1.8}" stroke-linecap="round" opacity="0.85"/>`;
+      }
+      let svgPores = '';
+      for (let p = 0; p < poreCount; p++) {
+        const cx = (p * 53 + 20) % 240 + 10;
+        const cy = (p * 31 + 15) % 110 + 10;
+        const r = 3 + (p % 4) * (lp > 0.5 ? 2 : 1);
+        svgPores += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#bae6fd" stroke="#0284c7" stroke-width="1" opacity="0.75"/>`;
+      }
+
+      return `
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="space-y-5">
+            <h3 class="font-extrabold text-xl text-slate-900">Miscelatore &amp; Rapporto A/P, Porosità e Resistenza</h3>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Tipo di Gesso ISO 6873</label>
+              <div class="grid grid-cols-2 gap-2">
+                ${[1,2,3,4].map(n => `
+                  <button onclick="state.lab1.iso=${n}; state.lab1.lp=${isoRanges[n].min}; renderAll();" class="p-2.5 rounded-xl text-xs font-bold border text-left transition ${
+                    iso === n ? 'bg-teal-600 text-white border-teal-600' : 'bg-slate-50 text-slate-700 border-slate-200'
+                  }">${isoRanges[n].name}<span class="block text-[10px] opacity-80">A/P: ${isoRanges[n].min} – ${isoRanges[n].max}</span></button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-sm font-bold mb-1">
+                <span>Rapporto Acqua/Polvere (A/P)</span>
+                <span class="text-teal-700">${lp.toFixed(2)} (${Math.round(lp*100)} ml / 100 g)</span>
+              </div>
+              <input type="range" min="0.18" max="1.00" step="0.01" value="${lp}" oninput="state.lab1.lp=Number(this.value); renderAll();" class="w-full accent-teal-600" />
+              <div class="flex justify-between text-xs text-slate-400"><span>0.18</span><span>0.30</span><span>0.50</span><span>1.00</span></div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button onclick="state.lab1.stateDry=false; renderAll();" class="flex-1 py-2 rounded-xl text-xs font-bold border ${!stateDry?'bg-cyan-600 text-white border-cyan-600':'bg-slate-50 text-slate-700'}">💧 Stato Umido (R.a.u.)</button>
+              <button onclick="state.lab1.stateDry=true; renderAll();" class="flex-1 py-2 rounded-xl text-xs font-bold border ${stateDry?'bg-amber-600 text-white border-amber-600':'bg-slate-50 text-slate-700'}">☀️ Stato Secco (R.a.s. = 3x)</button>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-4">
+            <div class="bg-white rounded-xl p-3 border border-slate-200">
+              <div class="text-xs font-bold text-slate-500 mb-1">Microstruttura Cristallina (Cristalli aghiformi + Pori d'acqua in eccesso)</div>
+              <svg viewBox="0 0 260 130" class="w-full h-32 bg-slate-50 rounded-lg border border-slate-100">
+                ${svgCrystals}${svgPores}
+              </svg>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+              <div class="bg-white p-2.5 rounded-xl border"><div class="text-[11px] text-slate-500">Acqua Stech.</div><div class="font-extrabold text-slate-800">18.6 ml</div></div>
+              <div class="bg-white p-2.5 rounded-xl border"><div class="text-[11px] text-slate-500">Acqua Eccesso</div><div class="font-extrabold text-cyan-700">${waterExcess} ml</div></div>
+              <div class="bg-white p-2.5 rounded-xl border"><div class="text-[11px] text-slate-500">Porosità %</div><div class="font-extrabold ${porosity>30?'text-rose-600':'text-emerald-700'}">${porosity}%</div></div>
+              <div class="bg-white p-2.5 rounded-xl border"><div class="text-[11px] text-slate-500">Resistenza</div><div class="font-extrabold text-teal-800">${activeStr} N/mm²</div></div>
+            </div>
+
+            <div class="p-3.5 rounded-xl border text-xs sm:text-sm font-bold ${fbClass}">${feedback}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Lab 2: Vicat & Gillmore + Temperature/Setting Curve (with 37°C inversion!)
+    function renderLab2() {
+      const l2 = state.lab2;
+      // Calculate Setting Time (TP in minutes, baseline ~15 min at 22C, 45s mix, medium grind)
+      let tp = 15;
+      // Temperature effect: up to 37°C TP decreases; above 37°C TP increases!
+      if (l2.temp <= 37) {
+        tp -= (l2.temp - 22) * 0.25;
+      } else {
+        tp -= (37 - 22) * 0.25; // minimum at 37°C
+        tp += (l2.temp - 37) * 0.45; // rises above 37°C!
+      }
+      // Mix time: longer = shorter TP
+      tp -= (l2.mixTime - 45) * 0.05;
+      // Grinding
+      if (l2.grind === 'fine') tp -= 2.5;
+      if (l2.grind === 'coarse') tp += 3;
+      // Additives
+      if (l2.additive === 'acc') tp -= 4.5;
+      if (l2.additive === 'ret') tp += 6;
+      tp = Math.max(4, Math.min(28, +tp.toFixed(1)));
+
+      const workTime = +(tp * 0.35).toFixed(1);
+      const initSet = +(tp * 0.65).toFixed(1);
+      const finalSet = tp;
+      const expansion = l2.env === 'water' ? '0.65% (Igroscopica ↑)' : (l2.additive !== 'none' ? '0.08% (Controllata)' : '0.22% (Normale)');
+
+      // Needle positions based on progress (0..100)
+      const p = l2.progress;
+      const vicatY = p < 65 ? 55 : 22; // stops penetrating at initial set
+      const gill1Y = p < 65 ? 55 : 22;
+      const gill2Y = p < 95 ? 55 : 22; // stops at final set
+
+      // SVG Temp Curve path (induction flat -> exothermic peak -> cooling)
+      const peakX = Math.min(220, Math.max(80, Math.round(finalSet * 8)));
+      const indX = Math.round(peakX * 0.4);
+
+      return `
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="space-y-4">
+            <h3 class="font-extrabold text-xl text-slate-900">Banco Prove Vicat &amp; Gillmore + Curva Esotermica</h3>
+
+            <div>
+              <div class="flex justify-between text-sm font-bold mb-1">
+                <span>Temperatura Acqua (Soglia inversione: 37°C)</span>
+                <span class="${l2.temp>37?'text-rose-600':'text-teal-700'}">${l2.temp}°C ${l2.temp>37?'(↑ TP aumenta!)':'(↓ TP diminuisce)'}</span>
+              </div>
+              <input type="range" min="15" max="55" value="${l2.temp}" oninput="state.lab2.temp=Number(this.value); renderAll();" class="w-full accent-teal-600" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-sm font-bold mb-1">
+                <span>Tempo di Miscelazione</span>
+                <span class="text-teal-700">${l2.mixTime}s</span>
+              </div>
+              <input type="range" min="15" max="90" value="${l2.mixTime}" oninput="state.lab2.mixTime=Number(this.value); renderAll();" class="w-full accent-teal-600" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-500 mb-1">Grado di Macinazione</label>
+                <select onchange="state.lab2.grind=this.value; renderAll();" class="w-full p-2 rounded-xl border border-slate-300 text-xs font-bold">
+                  <option value="coarse" ${l2.grind==='coarse'?'selected':''}>Grosso (TP ↑)</option>
+                  <option value="medium" ${l2.grind==='medium'?'selected':''}>Medio (Standard)</option>
+                  <option value="fine" ${l2.grind==='fine'?'selected':''}>Fine (TP ↓)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-500 mb-1">Additivi</label>
+                <select onchange="state.lab2.additive=this.value; renderAll();" class="w-full p-2 rounded-xl border border-slate-300 text-xs font-bold">
+                  <option value="none" ${l2.additive==='none'?'selected':''}>Nessuno</option>
+                  <option value="acc" ${l2.additive==='acc'?'selected':''}>Accelerante (K2SO4 / NaCl)</option>
+                  <option value="ret" ${l2.additive==='ret'?'selected':''}>Ritardante (Borace / Citrato)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex gap-2">
+              <button onclick="state.lab2.env='air'; renderAll();" class="flex-1 py-2 rounded-xl text-xs font-bold border ${l2.env==='air'?'bg-teal-600 text-white':'bg-slate-50 text-slate-700'}">🌬️ Aria (Esp. Normale)</button>
+              <button onclick="state.lab2.env='water'; renderAll();" class="flex-1 py-2 rounded-xl text-xs font-bold border ${l2.env==='water'?'bg-blue-600 text-white':'bg-slate-50 text-slate-700'}">💧 Acqua (Esp. Igroscopica)</button>
+            </div>
+
+            <button onclick="runLab2Sim()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">▶️ Avvia Simulazione Presa (Vicat &amp; Gillmore)</button>
+          </div>
+
+          <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-4">
+            <!-- Needles SVG -->
+            <div class="bg-white p-3 rounded-xl border border-slate-200">
+              <div class="text-xs font-bold text-slate-500 mb-1">Simulazione Aghi (Avanzamento: ${l2.progress}%)</div>
+              <svg viewBox="0 0 260 90" class="w-full h-24">
+                <!-- Gypsum Block -->
+                <rect x="10" y="55" width="240" height="30" rx="6" fill="#e2e8f0" stroke="#94a3b8" />
+                <!-- Vicat -->
+                <g transform="translate(45,0)">
+                  <rect x="-8" y="${vicatY-22}" width="16" height="12" rx="2" fill="#0f766e" />
+                  <line x1="0" y1="${vicatY-10}" x2="0" y2="${vicatY}" stroke="#0f172a" stroke-width="2" />
+                  <text x="0" y="76" text-anchor="middle" font-size="8" font-weight="bold" fill="#0f766e">Vicat 300g</text>
+                </g>
+                <!-- Gillmore P1 -->
+                <g transform="translate(130,0)">
+                  <rect x="-8" y="${gill1Y-22}" width="16" height="12" rx="2" fill="#2563eb" />
+                  <line x1="0" y1="${gill1Y-10}" x2="0" y2="${gill1Y}" stroke="#0f172a" stroke-width="2" />
+                  <text x="0" y="76" text-anchor="middle" font-size="8" font-weight="bold" fill="#2563eb">Gillmore 113g</text>
+                </g>
+                <!-- Gillmore P2 -->
+                <g transform="translate(215,0)">
+                  <rect x="-10" y="${gill2Y-22}" width="20" height="14" rx="2" fill="#dc2626" />
+                  <line x1="0" y1="${gill2Y-8}" x2="0" y2="${gill2Y}" stroke="#0f172a" stroke-width="2.5" />
+                  <text x="0" y="76" text-anchor="middle" font-size="8" font-weight="bold" fill="#dc2626">Gillmore 453g</text>
+                </g>
+              </svg>
+            </div>
+
+            <!-- Temperature Curve SVG -->
+            <div class="bg-white p-3 rounded-xl border border-slate-200">
+              <div class="text-xs font-bold text-slate-500 mb-1">Curva Temperatura / Tempo (Induzione → Picco Esotermico)</div>
+              <svg viewBox="0 0 260 80" class="w-full h-20">
+                <line x1="15" y1="68" x2="250" y2="68" stroke="#cbd5e1" stroke-width="1.5" />
+                <line x1="15" y1="10" x2="15" y2="68" stroke="#cbd5e1" stroke-width="1.5" />
+                <path d="M15,60 L${indX},60 Q${Math.round((indX+peakX)/2)},58 ${peakX},18 T248,55" fill="none" stroke="#ea580c" stroke-width="3" />
+                <circle cx="${indX}" cy="60" r="3" fill="#0d9488" />
+                <circle cx="${peakX}" cy="18" r="3.5" fill="#dc2626" />
+                <text x="${indX}" y="77" font-size="7" fill="#0d9488" font-weight="bold">Induzione</text>
+                <text x="${peakX-15}" y="12" font-size="7" fill="#dc2626" font-weight="bold">Picco +Q</text>
+              </svg>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+              <div class="bg-white p-2 rounded-xl border"><div class="text-[10px] text-slate-500">Lavorazione</div><div class="font-extrabold text-sm">${workTime} min</div></div>
+              <div class="bg-white p-2 rounded-xl border"><div class="text-[10px] text-slate-500">Iniziale (Vicat)</div><div class="font-extrabold text-sm text-blue-700">${initSet} min</div></div>
+              <div class="bg-white p-2 rounded-xl border"><div class="text-[10px] text-slate-500">Finale (Gillm.)</div><div class="font-extrabold text-sm text-rose-700">${finalSet} min</div></div>
+              <div class="bg-white p-2 rounded-xl border"><div class="text-[10px] text-slate-500">Espansione</div><div class="font-extrabold text-xs text-teal-700">${expansion}</div></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function runLab2Sim() {
+      state.lab2.progress = 0;
+      renderAll();
+      const iv = setInterval(() => {
+        state.lab2.progress += 10;
+        renderAll();
+        if (state.lab2.progress >= 100) clearInterval(iv);
+      }, 150);
+    }
+
+    // Lab 3: 5 Clinical & Troubleshooting Cases
+    function renderLab3() {
+      return `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${LAB3_CASES.map(c => {
+            const d = c[state.lang];
+            const chosen = state.lab3Answers[c.id];
+            const ok = chosen === d.ans;
+            return `
+              <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col justify-between gap-3">
+                <div>
+                  <h4 class="font-extrabold text-teal-800 text-base">${d.title}</h4>
+                  <p class="text-slate-600 text-sm mt-1 mb-3">${d.desc}</p>
+                  <div class="space-y-1.5">
+                    ${d.opts.map((o, idx) => `
+                      <button onclick="state.lab3Answers['${c.id}']=${idx}; renderAll();" class="w-full text-left p-2.5 rounded-xl border text-xs sm:text-sm font-medium transition ${
+                        chosen === idx ? (ok ? 'bg-emerald-50 border-emerald-500 text-emerald-900 font-bold' : 'bg-rose-50 border-rose-500 text-rose-900 font-bold') : 'bg-slate-50 border-slate-200 hover:border-teal-500'
+                      }">${o}</button>
+                    `).join('')}
+                  </div>
+                </div>
+                ${chosen !== undefined ? `
+                  <div class="p-3 rounded-xl text-xs font-bold ${ok ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900'}">
+                    ${ok ? '✅ ' + d.ok : '❌ ' + d.ko}
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 11. SECTION 3: 5 THEMATIC CROSSWORDS
+    // =========================================================================
+    function buildCwMap(idx) {
+      const cw = CROSSWORDS[idx];
+      const map = {};
+      cw.words.forEach(w => {
+        for (let i = 0; i < w.ans.length; i++) {
+          const r = w.dir === 'A' ? w.r : w.r + i;
+          const c = w.dir === 'A' ? w.c + i : w.c;
+          const k = `${r},${c}`;
+          if (!map[k]) map[k] = { letter: w.ans[i], num: null };
+          if (i === 0) map[k].num = w.num;
+        }
+      });
+      return map;
+    }
+
+    function renderCrossword() {
+      const t = UI[state.lang].cw;
+      const idx = state.activeCw;
+      const cw = CROSSWORDS[idx];
+      const map = buildCwMap(idx);
+      const uGrid = state.cwGrids[idx];
+
+      let gridHtml = '';
+      for (let r = 0; r < cw.rows; r++) {
+        gridHtml += `<div class="flex gap-1 justify-center">`;
+        for (let c = 0; c < cw.cols; c++) {
+          const k = `${r},${c}`;
+          const cell = map[k];
+          if (!cell) {
+            gridHtml += `<div class="cw-cell bg-slate-800/10 rounded-md"></div>`;
+          } else {
+            const val = uGrid[k] || '';
+            const st = uGrid[k + '_st'];
+            const cls = st === 'ok' ? 'bg-emerald-100 border-emerald-500 text-emerald-900'
+              : st === 'ko' ? 'bg-rose-100 border-rose-500 text-rose-900' : 'bg-white text-slate-900';
+            gridHtml += `
+              <div class="cw-cell">
+                ${cell.num ? `<span class="cw-num">${cell.num}</span>` : ''}
+                <input id="cw-${r}-${c}" maxlength="1" value="${val}" oninput="cwType(${r},${c},this.value)" class="cw-input ${cls}" />
+              </div>`;
+          }
+        }
+        gridHtml += `</div>`;
+      }
+
+      const across = cw.words.filter(w => w.dir === 'A');
+      const down = cw.words.filter(w => w.dir === 'D');
+
+      return `
+        <div class="space-y-5">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900">${t.title}</h2>
+            <p class="text-slate-600 text-sm mt-1">${t.subtitle}</p>
+          </div>
+
+          <!-- 5 Crossword Selector -->
+          <div class="flex flex-wrap gap-2">
+            ${CROSSWORDS.map((item, i) => `
+              <button onclick="state.activeCw=${i}; renderAll();" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition ${
+                idx === i ? 'bg-teal-600 text-white border-teal-600 shadow' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+              }">${item.title[state.lang]} ${state.cwSolved[i] ? '✅' : ''}</button>
+            `).join('')}
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-7 bg-white rounded-2xl p-4 shadow-sm border border-slate-200 overflow-x-auto">
+              <div class="space-y-1 min-w-[380px]">${gridHtml}</div>
+              <div class="flex flex-wrap justify-center gap-2 mt-5">
+                <button onclick="cwCheck()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs sm:text-sm">${t.check}</button>
+                <button onclick="cwHint()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs sm:text-sm">${t.hint}</button>
+                <button onclick="cwReveal()" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm">${t.reveal}</button>
+                <button onclick="state.cwGrids[state.activeCw]={}; renderAll();" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm">${t.reset}</button>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+              <div>
+                <h3 class="font-extrabold text-teal-800 text-sm uppercase border-b pb-1 mb-2">${t.across}</h3>
+                <ul class="space-y-2 text-sm text-slate-700">
+                  ${across.map(w => `<li><strong>${w.num}.</strong> ${w.clue[state.lang]} <span class="text-xs text-slate-400">(${w.ans.length})</span></li>`).join('')}
+                </ul>
+              </div>
+              <div>
+                <h3 class="font-extrabold text-cyan-800 text-sm uppercase border-b pb-1 mb-2">${t.down}</h3>
+                <ul class="space-y-2 text-sm text-slate-700">
+                  ${down.map(w => `<li><strong>${w.num}.</strong> ${w.clue[state.lang]} <span class="text-xs text-slate-400">(${w.ans.length})</span></li>`).join('')}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function cwType(r, c, val) {
+      const uGrid = state.cwGrids[state.activeCw];
+      uGrid[`${r},${c}`] = val.toUpperCase().slice(0, 1);
+      delete uGrid[`${r},${c}_st`];
+      if (val) {
+        const nextRight = document.getElementById(`cw-${r}-${c+1}`);
+        const nextDown = document.getElementById(`cw-${r+1}-${c}`);
+        if (nextRight) nextRight.focus();
+        else if (nextDown) nextDown.focus();
+      }
+    }
+
+    function cwCheck() {
+      const idx = state.activeCw;
+      const map = buildCwMap(idx);
+      const uGrid = state.cwGrids[idx];
+      let allOk = true;
+      Object.entries(map).forEach(([k, cell]) => {
+        if ((uGrid[k] || '').toUpperCase() === cell.letter) uGrid[k + '_st'] = 'ok';
+        else { uGrid[k + '_st'] = 'ko'; allOk = false; }
+      });
+      if (allOk) {
+        state.cwSolved[idx] = true;
+        showToast('🎉 ' + UI[state.lang].cw.solved);
+      }
+      renderAll();
+    }
+
+    function cwHint() {
+      const idx = state.activeCw;
+      const map = buildCwMap(idx);
+      const uGrid = state.cwGrids[idx];
+      const k = Object.keys(map).find(key => (uGrid[key] || '').toUpperCase() !== map[key].letter);
+      if (k) { uGrid[k] = map[k].letter; uGrid[k + '_st'] = 'ok'; renderAll(); }
+    }
+
+    function cwReveal() {
+      const idx = state.activeCw;
+      const map = buildCwMap(idx);
+      state.cwGrids[idx] = {};
+      Object.entries(map).forEach(([k, cell]) => {
+        state.cwGrids[idx][k] = cell.letter;
+        state.cwGrids[idx][k + '_st'] = 'ok';
+      });
+      renderAll();
+    }
+
+    // =========================================================================
+    // 12. SECTION 4: RISIKO DEI GESSI DENTALI
+    // =========================================================================
+    function initRisiko(mode) {
+      const r = state.risiko;
+      r.mode = mode;
+      r.started = true;
+      r.showRules = false;
+      r.showSecretObj = false;
+      r.pendingHandoff = false;
+      r.turn = 1;
+      r.currentPlayer = 1;
+      r.phase = 'reinforce';
+      r.selectedFrom = null;
+      r.winner = null;
+      r.objective1 = Math.floor(Math.random() * RISIKO_OBJECTIVES.length);
+      r.objective2 = (r.objective1 + 1) % RISIKO_OBJECTIVES.length;
+      r.territories = RISIKO_MAP.map((m, i) => ({
+        id: m.id,
+        owner: i % 2 === 0 ? 1 : 2,
+        armies: 2
+      }));
+      r.reinforcements = calcReinforcements(1);
+      r.log = ["🎲 Partita iniziata! Squadra Alfa (Teal) vs " + (mode === 'ai' ? 'Prof. Anidrite (AI)' : 'Squadra Beta (Rosa)')];
+      renderAll();
+    }
+
+    function calcReinforcements(player) {
+      const owned = state.risiko.territories.filter(t => t.owner === player);
+      let bonus = Math.max(2, Math.floor(owned.length / 2));
+      RISIKO_CONTS.forEach((c, cIdx) => {
+        const contIds = RISIKO_MAP.filter(m => m.cont === cIdx).map(m => m.id);
+        if (contIds.every(id => state.risiko.territories[id].owner === player)) bonus += c.bonus;
+      });
+      return bonus;
+    }
+
+    function renderRisiko() {
+      const t = UI[state.lang].risiko;
+      const r = state.risiko;
+
+      const rulesPanel = r.showRules ? `
+        <div class="bg-white rounded-2xl p-5 shadow-md border-2 border-teal-500/40 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-extrabold text-base sm:text-lg text-slate-900">${t.rulesBtn}</h3>
+            <button onclick="state.risiko.showRules=false; renderAll();" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">${t.hideRules}</button>
+          </div>
+          ${t.rulesHtml}
+        </div>
+      ` : '';
+
+      if (!r.started) {
+        return `
+          <div class="space-y-5 max-w-4xl mx-auto">
+            <div class="bg-slate-900 text-white rounded-3xl p-8 sm:p-10 text-center shadow-xl space-y-5">
+              <div class="text-6xl">🎲🗺️</div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold">${t.title}</h2>
+              <p class="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto">${t.subtitle}</p>
+              <div class="flex flex-col sm:flex-row justify-center gap-3 pt-2">
+                <button onclick="initRisiko('ai')" class="px-6 py-3.5 rounded-2xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-extrabold text-sm transition">${t.vsAi}</button>
+                <button onclick="initRisiko('2p')" class="px-6 py-3.5 rounded-2xl bg-rose-500 hover:bg-rose-400 text-white font-extrabold text-sm transition">${t.vs2p}</button>
+              </div>
+              <div>
+                <button onclick="state.risiko.showRules=!state.risiko.showRules; renderAll();" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-teal-300 text-xs font-bold transition">
+                  ${r.showRules ? t.hideRules : t.rulesBtn}
+                </button>
+              </div>
+            </div>
+            ${rulesPanel}
+          </div>
+        `;
+      }
+
+      if (r.winner) {
+        const winName = r.winner === 1 ? "Squadra Alfa (Teal)" : (r.mode === 'ai' ? "Prof. Anidrite (AI)" : "Squadra Beta (Rosa)");
+        return `
+          <div class="bg-gradient-to-br from-teal-900 to-slate-900 text-white rounded-3xl p-10 text-center max-w-xl mx-auto shadow-2xl space-y-4">
+            <div class="text-6xl">🏆🎉</div>
+            <h2 class="text-3xl font-extrabold text-amber-300">VITTORIA: ${winName}!</h2>
+            <p class="text-slate-200 text-sm">Obiettivo raggiunto in ${r.turn} turni!</p>
+            <button onclick="state.risiko.started=false; renderAll();" class="px-6 py-3 rounded-xl bg-white text-slate-900 font-extrabold">${t.reset}</button>
+          </div>
+        `;
+      }
+
+      const p1Count = r.territories.filter(x => x.owner === 1).length;
+      const p2Count = 12 - p1Count;
+      const activeName = r.currentPlayer === 1 ? "Squadra Alfa (Teal)" : (r.mode === 'ai' ? "Prof. Anidrite (AI)" : "Squadra Beta (Rosa)");
+      const nextTeamName = r.currentPlayer === 1 ? (r.mode === 'ai' ? "Prof. Anidrite (AI)" : "Squadra Beta (Rosa)") : "Squadra Alfa (Teal)";
+      const curObjIdx = r.currentPlayer === 1 ? r.objective1 : r.objective2;
+
+      // Team Handoff Screen for 2-Team Mode
+      if (r.pendingHandoff) {
+        const teamBg = r.currentPlayer === 1 ? 'from-teal-900 to-slate-900' : 'from-rose-900 to-slate-900';
+        return `
+          <div class="bg-gradient-to-br ${teamBg} text-white rounded-3xl p-10 text-center max-w-xl mx-auto shadow-2xl space-y-5">
+            <div class="text-6xl">🔄👥</div>
+            <h2 class="text-3xl font-extrabold">${t.handoffTitle}</h2>
+            <p class="text-slate-200 text-sm sm:text-base">${t.handoffSub}</p>
+            <div class="inline-block px-5 py-2.5 rounded-2xl bg-white/10 border border-white/20 text-lg font-extrabold">
+              Turno ${r.turn} • ${activeName} (+${r.reinforcements} armate)
+            </div>
+            <div>
+              <button onclick="state.risiko.pendingHandoff=false; renderAll();" class="px-8 py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-base shadow-lg transition">
+                ${t.handoffBtn}
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      // Build SVG Edges
+      let edgesSvg = '';
+      RISIKO_MAP.forEach(m => {
+        m.adj.forEach(adjId => {
+          if (m.id < adjId) {
+            const target = RISIKO_MAP[adjId];
+            edgesSvg += `<line x1="${m.x}" y1="${m.y}" x2="${target.x}" y2="${target.y}" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="5,4" />`;
+          }
+        });
+      });
+
+      // Build SVG Nodes with clear highlight for reinforceable / selected / attackable targets
+      const attackableIds = (r.phase === 'attack' && r.selectedFrom !== null)
+        ? RISIKO_MAP[r.selectedFrom].adj.filter(adjId => r.territories[adjId].owner !== r.currentPlayer)
+        : [];
+
+      let nodesSvg = RISIKO_MAP.map(m => {
+        const tr = r.territories[m.id];
+        const cont = RISIKO_CONTS[m.cont];
+        const isSel = r.selectedFrom === m.id;
+        const isAttackable = attackableIds.includes(m.id);
+        const canReinforce = r.phase === 'reinforce' && tr.owner === r.currentPlayer;
+        const fill = tr.owner === 1 ? '#0d9488' : '#e11d48';
+        const strokeCol = isSel ? '#f59e0b' : isAttackable ? '#ef4444' : canReinforce ? '#0f172a' : cont.color;
+        const strokeW = (isSel || isAttackable) ? 5 : canReinforce ? 3.5 : 3;
+        return `
+          <g class="territory-node" onclick="clickTerritory(${m.id})">
+            <circle cx="${m.x}" cy="${m.y}" r="32" fill="${cont.bg}" stroke="${strokeCol}" stroke-width="${strokeW}" class="${isAttackable ? 'attackable-pulse' : ''}" />
+            <circle cx="${m.x}" cy="${m.y}" r="20" fill="${fill}" />
+            <text x="${m.x}" y="${m.y+5}" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">${tr.armies}</text>
+            <rect x="${m.x-54}" y="${m.y+26}" width="108" height="18" rx="6" fill="#0f172a" opacity="0.88" />
+            <text x="${m.x}" y="${m.y+38}" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="700">${m.name[state.lang]}</text>
+          </g>
+        `;
+      }).join('');
+
+      const canEndTurn = r.phase === 'attack';
+
+      return `
+        <div class="space-y-4">
+          <!-- Top HUD + Always-Visible Rules & End Turn Buttons -->
+          <div class="bg-slate-900 text-white rounded-2xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="text-xs text-teal-300 font-bold">TURNO ${r.turn} • ${activeName}</div>
+                <div class="flex items-center gap-2 mt-1 text-xs font-extrabold">
+                  <span class="px-2.5 py-1 rounded-lg ${r.phase==='reinforce' ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-400'}">1. Rinforzi (${r.reinforcements})</span>
+                  <span class="text-slate-500">→</span>
+                  <span class="px-2.5 py-1 rounded-lg ${r.phase==='attack' ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-400'}">2. Attacco</span>
+                  <span class="text-slate-500">→</span>
+                  <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300">3. Cambio Squadra</span>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+                <span class="px-3 py-1.5 rounded-lg bg-teal-600">Alfa: ${p1Count}/12</span>
+                <span class="px-3 py-1.5 rounded-lg bg-rose-600">${r.mode==='ai'?'AI':'Beta'}: ${p2Count}/12</span>
+                <button onclick="state.risiko.showRules=!state.risiko.showRules; renderAll();" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-teal-300">${r.showRules ? t.hideRules : t.rulesBtn}</button>
+                <button onclick="state.risiko.started=false; state.risiko.showRules=true; renderAll();" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600">${t.reset}</button>
+              </div>
+            </div>
+
+            <!-- Dynamic "What to do now" Box + End Turn Button -->
+            <div class="bg-slate-800/90 border border-slate-700 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="text-xs sm:text-sm font-bold text-amber-200">
+                👉 ${r.phase === 'reinforce' ? t.reinforcePhase + ` (${r.reinforcements} rimaste)` : t.attackPhase}
+              </div>
+              <button
+                onclick="${canEndTurn ? 'endRisikoTurn()' : "showToast('Piazza prima tutte le armate di rinforzo sui tuoi territori!')"}"
+                title="${canEndTurn ? '' : 'Piazza prima tutti i rinforzi'}"
+                class="px-4 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm shrink-0 transition ${
+                  canEndTurn ? 'bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-lg' : 'bg-slate-700 text-slate-400 cursor-not-allowed'
+                }">
+                ${t.endTurn} (${nextTeamName})
+              </button>
+            </div>
+          </div>
+
+          ${rulesPanel}
+
+          <!-- Map + Sidebar -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+            <div class="md:col-span-8 bg-white rounded-2xl p-3 shadow-sm border border-slate-200 overflow-x-auto">
+              <svg viewBox="0 0 740 420" class="w-full min-w-[560px] h-auto bg-slate-50 rounded-xl border border-slate-200">
+                ${edgesSvg}
+                ${nodesSvg}
+              </svg>
+            </div>
+
+            <div class="md:col-span-4 space-y-3">
+              <div class="bg-amber-50 border border-amber-300 rounded-2xl p-4 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold uppercase text-amber-800">🎯 Obiettivo Segreto</span>
+                  <button onclick="state.risiko.showSecretObj=!state.risiko.showSecretObj; renderAll();" class="px-2.5 py-1 rounded-lg bg-amber-200 hover:bg-amber-300 text-amber-950 text-[11px] font-bold">${t.showObj}</button>
+                </div>
+                ${r.showSecretObj
+                  ? `<p class="text-sm font-bold text-slate-900">${RISIKO_OBJECTIVES[curObjIdx].text[state.lang]}</p>`
+                  : `<p class="text-xs text-amber-900/80 italic">Nascosto per non farlo sbirciare all'altra squadra. Clicca il pulsante sopra per leggerlo.</p>`
+                }
+              </div>
+              <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-1.5">
+                <div class="text-xs font-extrabold uppercase text-slate-500 mb-1">Continenti &amp; Bonus Armate</div>
+                ${RISIKO_CONTS.map(c => `<div class="flex items-center gap-2 text-xs font-bold"><span class="w-3 h-3 rounded-full" style="background:${c.color}"></span><span>${c.name[state.lang]}</span></div>`).join('')}
+              </div>
+              <div class="bg-slate-900 text-slate-200 rounded-2xl p-4 h-44 overflow-y-auto text-xs space-y-1.5">
+                <div class="font-extrabold text-teal-300 uppercase">📜 Log Battaglia</div>
+                ${r.log.slice(-8).reverse().map(l => `<div>• ${l}</div>`).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function clickTerritory(id) {
+      const r = state.risiko;
+      const tr = r.territories[id];
+      if (r.phase === 'reinforce') {
+        if (tr.owner === r.currentPlayer && r.reinforcements > 0) {
+          tr.armies++;
+          r.reinforcements--;
+          if (r.reinforcements === 0) r.phase = 'attack';
+          renderAll();
+        } else {
+          showToast("Clicca su un tuo territorio per posizionare le armate!");
+        }
+      } else if (r.phase === 'attack') {
+        if (tr.owner === r.currentPlayer) {
+          if (tr.armies >= 2) {
+            r.selectedFrom = id;
+            renderAll();
+          } else {
+            showToast("Servono almeno 2 armate per attaccare!");
+          }
+        } else if (r.selectedFrom !== null) {
+          const fromMap = RISIKO_MAP[r.selectedFrom];
+          if (fromMap.adj.includes(id)) {
+            openRisikoChallenge(r.selectedFrom, id, false);
+          } else {
+            showToast("Territorio non adiacente! Scegli un territorio collegato.");
+          }
+        }
+      }
+    }
+
+    function openRisikoChallenge(fromId, toId, isDefense) {
+      const qObj = QUIZ_DATA[Math.floor(Math.random() * QUIZ_DATA.length)];
+      const qData = qObj[state.lang];
+      const modal = document.getElementById('risiko-modal');
+      modal.innerHTML = `
+        <div class="bg-white rounded-3xl p-6 max-w-lg w-full shadow-2xl space-y-4">
+          <div class="text-xs font-extrabold uppercase text-teal-700">${isDefense ? '🛡️ DIFESA DAL PROF. ANIDRITE!' : '⚔️ SFIDA DI ATTACCO — Bonus +2 Dadi'}</div>
+          <h3 class="font-extrabold text-lg text-slate-900">${qData.q}</h3>
+          <div class="space-y-2">
+            ${qData.opts.map((o, idx) => `
+              <button onclick="resolveRisikoBattle(${fromId}, ${toId}, ${idx === qObj.ans}, ${isDefense})" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-teal-500 hover:bg-teal-50 text-sm font-semibold">${o}</button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      modal.classList.remove('hidden');
+    }
+
+    function resolveRisikoBattle(fromId, toId, correct, isDefense) {
+      document.getElementById('risiko-modal').classList.add('hidden');
+      const r = state.risiko;
+      const fromT = r.territories[fromId];
+      const toT = r.territories[toId];
+
+      if (!isDefense) {
+        if (correct) {
+          const atkRoll = Math.floor(Math.random() * 6) + 3; // +2 bonus
+          const defRoll = Math.floor(Math.random() * 6) + 1;
+          if (atkRoll >= defRoll) {
+            toT.armies--;
+            r.log.push(`✅ Risposta corretta! Dadi ${atkRoll} vs ${defRoll}: colpito ${RISIKO_MAP[toId].name[state.lang]}!`);
+            if (toT.armies <= 0) {
+              toT.owner = fromT.owner;
+              toT.armies = 1;
+              fromT.armies--;
+              r.log.push(`🚩 CONQUISTATO ${RISIKO_MAP[toId].name[state.lang]}!`);
+            }
+          } else {
+            fromT.armies--;
+            r.log.push(`🎲 Risposta corretta ma difesa fortunata (${atkRoll} vs ${defRoll}).`);
+          }
+        } else {
+          fromT.armies--;
+          r.log.push(`❌ Risposta errata! Attacco respinto su ${RISIKO_MAP[toId].name[state.lang]} (-1 armata).`);
+        }
+      } else {
+        if (correct) {
+          fromT.armies--;
+          r.log.push(`🛡️ Difesa riuscita! Prof. Anidrite perde 1 armata.`);
+        } else {
+          toT.armies--;
+          if (toT.armies <= 0) { toT.owner = 2; toT.armies = 1; fromT.armies--; }
+          r.log.push(`💥 Difesa fallita su ${RISIKO_MAP[toId].name[state.lang]}!`);
+        }
+      }
+
+      r.selectedFrom = null;
+      checkRisikoWinner();
+      renderAll();
+    }
+
+    function checkRisikoWinner() {
+      const r = state.risiko;
+      if (RISIKO_OBJECTIVES[r.objective1].check(r.territories, 1) || r.territories.every(t => t.owner === 1)) r.winner = 1;
+      else if (RISIKO_OBJECTIVES[r.objective2].check(r.territories, 2) || r.territories.every(t => t.owner === 2)) r.winner = 2;
+    }
+
+    function endRisikoTurn() {
+      const r = state.risiko;
+      r.selectedFrom = null;
+      r.showSecretObj = false;
+      if (r.mode === '2p') {
+        r.currentPlayer = r.currentPlayer === 1 ? 2 : 1;
+        if (r.currentPlayer === 1) r.turn++;
+        r.phase = 'reinforce';
+        r.reinforcements = calcReinforcements(r.currentPlayer);
+        r.pendingHandoff = true;
+        renderAll();
+      } else {
+        // AI Turn
+        const aiOwned = r.territories.filter(t => t.owner === 2);
+        if (aiOwned.length > 0) {
+          const bonus = calcReinforcements(2);
+          aiOwned[Math.floor(Math.random() * aiOwned.length)].armies += bonus;
+          // Try 1 attack
+          const attacker = aiOwned.find(t => t.armies >= 2 && RISIKO_MAP[t.id].adj.some(a => r.territories[a].owner === 1));
+          if (attacker) {
+            const targetId = RISIKO_MAP[attacker.id].adj.find(a => r.territories[a].owner === 1);
+            r.log.push(`🤖 Prof. Anidrite attacca ${RISIKO_MAP[targetId].name[state.lang]}! Rispondi per difenderti!`);
+            r.turn++;
+            r.phase = 'reinforce';
+            r.reinforcements = calcReinforcements(1);
+            renderAll();
+            openRisikoChallenge(attacker.id, targetId, true);
+            return;
+          }
+        }
+        r.turn++;
+        r.phase = 'reinforce';
+        r.reinforcements = calcReinforcements(1);
+        renderAll();
+      }
+    }
+
+    // =========================================================================
+    // 13. SECTION 5: 30 QUIZ (STUDY & EXAM MODE WITH 25-MIN TIMER)
+    // =========================================================================
+    function startExamMode() {
+      state.quiz.mode = 'exam';
+      state.quiz.submitted = false;
+      state.quiz.examSeconds = 25 * 60;
+      clearInterval(state.quiz.examTimerId);
+      state.quiz.examTimerId = setInterval(() => {
+        if (state.quiz.mode === 'exam' && !state.quiz.submitted) {
+          state.quiz.examSeconds--;
+          const el = document.getElementById('quiz-timer');
+          if (el) el.textContent = formatClock(state.quiz.examSeconds);
+          if (state.quiz.examSeconds <= 0) {
+            state.quiz.submitted = true;
+            clearInterval(state.quiz.examTimerId);
+            renderAll();
+          }
+        }
+      }, 1000);
+      renderAll();
+    }
+
+    function formatClock(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function renderQuiz() {
+      const t = UI[state.lang].quiz;
+      const qS = state.quiz;
+      const qObj = QUIZ_DATA[qS.current];
+      const qData = qObj[state.lang];
+      const chosen = qS.answers[qS.current];
+
+      if (qS.mode === 'exam' && qS.submitted) {
+        let okCount = 0;
+        QUIZ_DATA.forEach((item, i) => { if (qS.answers[i] === item.ans) okCount++; });
+        const voto10 = (okCount / 3).toFixed(1);
+        return `
+          <div class="space-y-5">
+            <div class="bg-slate-900 text-white rounded-3xl p-8 text-center shadow-xl">
+              <h2 class="text-2xl font-extrabold">Risultato Esame</h2>
+              <div class="text-5xl font-extrabold text-teal-400 my-3">${okCount} / 30</div>
+              <div class="text-lg font-bold text-amber-300">Voto: ${voto10} / 10</div>
+              <button onclick="resetQuiz()" class="mt-5 px-6 py-2.5 rounded-xl bg-teal-600 text-white font-bold">${t.reset}</button>
+            </div>
+            <div class="space-y-2.5">
+              ${QUIZ_DATA.map((item, i) => {
+                const d = item[state.lang];
+                const ok = qS.answers[i] === item.ans;
+                return `<div class="bg-white p-4 rounded-2xl border ${ok?'border-emerald-300':'border-rose-300'} text-xs sm:text-sm">
+                  <div class="font-bold">${i+1}. ${d.q}</div>
+                  <div class="mt-1 font-semibold ${ok?'text-emerald-700':'text-rose-700'}">${ok?'✅':'❌'} Corretta: ${d.opts[item.ans]}</div>
+                  <div class="text-slate-600 mt-1">${d.exp}</div>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-2xl font-extrabold text-slate-900">${t.title}</h2>
+              <p class="text-slate-600 text-sm mt-1">${t.subtitle}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="state.quiz.mode='study'; state.quiz.submitted=false; clearInterval(state.quiz.examTimerId); renderAll();" class="px-3.5 py-2 rounded-xl text-xs font-bold ${qS.mode==='study'?'bg-teal-600 text-white':'bg-white border text-slate-700'}">${t.study}</button>
+              <button onclick="startExamMode()" class="px-3.5 py-2 rounded-xl text-xs font-bold ${qS.mode==='exam'?'bg-indigo-600 text-white':'bg-white border text-slate-700'}">${t.exam}</button>
+              ${qS.mode==='exam' ? `<span id="quiz-timer" class="px-3 py-2 rounded-xl bg-slate-900 text-amber-300 font-mono text-xs font-extrabold">${formatClock(qS.examSeconds)}</span>` : ''}
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200 flex flex-wrap gap-1.5">
+            ${QUIZ_DATA.map((item, i) => {
+              const ans = qS.answers[i] !== undefined;
+              let cls = 'bg-slate-100 text-slate-700';
+              if (ans && qS.mode === 'study') cls = qS.answers[i] === item.ans ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white';
+              else if (ans) cls = 'bg-indigo-500 text-white';
+              return `<button onclick="state.quiz.current=${i}; renderAll();" class="w-8 h-8 rounded-lg text-xs font-bold ${cls} ${i===qS.current?'ring-2 ring-slate-900':''}">${i+1}</button>`;
+            }).join('')}
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+            <div class="flex justify-between text-xs font-bold text-slate-500">
+              <span>Domanda ${qS.current + 1} / 30</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700">${qObj.topic}</span>
+            </div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">${qData.q}</h3>
+            <div class="space-y-2">
+              ${qData.opts.map((o, idx) => {
+                let c = 'bg-slate-50 border-slate-200 hover:border-teal-500';
+                if (chosen === idx) {
+                  c = qS.mode === 'study' ? (idx === qObj.ans ? 'bg-emerald-50 border-emerald-500 font-bold' : 'bg-rose-50 border-rose-500 font-bold') : 'bg-indigo-50 border-indigo-500 font-bold';
+                } else if (qS.mode === 'study' && chosen !== undefined && idx === qObj.ans) {
+                  c = 'bg-emerald-50 border-emerald-500 font-bold';
+                }
+                return `<button onclick="state.quiz.answers[${qS.current}]=${idx}; renderAll();" class="w-full text-left p-3.5 rounded-xl border-2 text-sm flex items-center gap-3 ${c}">
+                  <span class="w-6 h-6 rounded-full bg-white border flex items-center justify-center text-xs font-extrabold shrink-0">${['A','B','C','D'][idx]}</span><span>${o}</span>
+                </button>`;
+              }).join('')}
+            </div>
+
+            ${qS.mode === 'study' && chosen !== undefined ? `<div class="p-4 rounded-xl bg-slate-900 text-slate-100 text-sm"><strong class="text-teal-300 block mb-1">Spiegazione:</strong>${qData.exp}</div>` : ''}
+
+            <div class="flex flex-wrap justify-between gap-2 pt-4 border-t">
+              <button onclick="if(state.quiz.current>0){state.quiz.current--; renderAll();}" class="px-4 py-2 rounded-xl bg-slate-100 font-bold text-sm">${t.prev}</button>
+              <div class="flex gap-2">
+                ${qS.mode==='exam' ? `<button onclick="state.quiz.submitted=true; clearInterval(state.quiz.examTimerId); renderAll();" class="px-5 py-2 rounded-xl bg-indigo-600 text-white font-bold text-sm">${t.submit}</button>` : ''}
+                <button onclick="resetQuiz()" class="px-4 py-2 rounded-xl bg-slate-100 font-bold text-sm">${t.reset}</button>
+              </div>
+              <button onclick="if(state.quiz.current<29){state.quiz.current++; renderAll();}" class="px-4 py-2 rounded-xl bg-teal-600 text-white font-bold text-sm">${t.next}</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function resetQuiz() {
+      state.quiz.answers = {};
+      state.quiz.current = 0;
+      state.quiz.submitted = false;
+      clearInterval(state.quiz.examTimerId);
+      renderAll();
+    }
+
+    // =========================================================================
+    // 14. SECTION 6: TEACHER AREA (PASSWORD: brina1234567)
+    // =========================================================================
+    function renderTeacher() {
+      const t = UI[state.lang].teacher;
+      if (!state.teacherUnlocked) {
+        return `
+          <div class="max-w-md mx-auto bg-white rounded-3xl p-8 shadow-lg border border-slate-200 text-center space-y-4">
+            <div class="text-5xl">🎓🔐</div>
+            <h2 class="text-xl font-extrabold text-slate-900">${t.title}</h2>
+            <p class="text-sm text-slate-600">${t.desc}</p>
+            <input id="t-pass" type="password" placeholder="Password..." onkeydown="if(event.key==='Enter') unlockTeacher();" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-center font-mono text-sm" />
+            <button onclick="unlockTeacher()" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-bold text-sm">${t.unlock}</button>
+          </div>
+        `;
+      }
+      return `
+        <div class="space-y-6">
+          <div class="bg-slate-900 text-white p-5 rounded-2xl flex flex-wrap justify-between items-center gap-3">
+            <div><h2 class="text-xl font-extrabold">${t.title}</h2><p class="text-xs text-teal-300">Modulo 7 • Gessi Dentali &amp; Materiali per Modelli</p></div>
+            <div class="flex gap-2 no-print">
+              <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-teal-600 font-bold text-xs">${t.print}</button>
+              <button onclick="state.teacherUnlocked=false; renderAll();" class="px-4 py-2 rounded-xl bg-slate-700 font-bold text-xs">${t.lock}</button>
+            </div>
+          </div>
+
+          <!-- Didactic Guide & Google Workspace -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-2 text-sm">
+              <h3 class="font-extrabold text-lg text-slate-900">📅 Guida Didattica (3.º–5.º Anno)</h3>
+              <p><strong>3.º Anno (4h):</strong> Minerali (selenite/alabastro), calcinazione 110-130°C, ISO 6873 Tipi 1-4, Lab 1 + Cruciverba 1-2.</p>
+              <p><strong>4.º Anno (5h):</strong> Meccanismo di presa, Vicat/Gillmore, soglia 37°C, porosità ed espansione. Lab 2 + Risiko a squadre.</p>
+              <p><strong>5.º Anno (3h):</strong> Scheda T.C. 15, materiali alternativi (resine epossidiche, leghe Cd), Lab 3 + Modalità Esame 30 Quiz.</p>
+              <p class="text-xs text-amber-800 bg-amber-50 p-2 rounded-lg"><strong>Adattamenti DSA/BES:</strong> Attivare il toggle "Modalità DSA" in alto; preferire Modalità Studio e mappe dell'Infogramma.</p>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-2 text-sm">
+              <h3 class="font-extrabold text-lg text-slate-900">☁️ Integrazione Google Workspace</h3>
+              <ul class="list-disc pl-5 space-y-1 text-slate-700">
+                <li><strong>Google Docs:</strong> Esportare il report di Lab 1/2 come relazione di laboratorio guidata.</li>
+                <li><strong>Google Forms:</strong> Importare i 30 quiz per verifiche sommative con correzione automatica.</li>
+                <li><strong>Google Slides:</strong> Proiettare l'Infogramma Finale e la mappa del Risiko sulla LIM.</li>
+                <li><strong>NotebookLM:</strong> Caricare il Modulo 7 e la scheda T.C. 15 per generare audio-riassunti di ripasso.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Rubric -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 overflow-x-auto">
+            <h3 class="font-extrabold text-lg text-slate-900 mb-3">📋 Rubrica di Valutazione Analitica</h3>
+            <table class="w-full text-xs text-left border-collapse">
+              <thead><tr class="bg-slate-100"><th class="p-2 border">Criterio</th><th class="p-2 border">Iniziale (&lt;6)</th><th class="p-2 border">Base (6)</th><th class="p-2 border">Intermedio (7-8)</th><th class="p-2 border">Avanzato (9-10)</th></tr></thead>
+              <tbody>
+                <tr><td class="p-2 border font-bold">Chimica &amp; Calcinazione</td><td class="p-2 border">Confonde emidrato e diidrato.</td><td class="p-2 border">Conosce la formula e i tipi beta/alfa.</td><td class="p-2 border">Spiega calcinazione e solubilità 4,5x.</td><td class="p-2 border">Collega microstruttura, A/P e porosità.</td></tr>
+                <tr><td class="p-2 border font-bold">Presa &amp; Prove</td><td class="p-2 border">Non distingue Vicat e Gillmore.</td><td class="p-2 border">Conosce i tempi di presa base.</td><td class="p-2 border">Applica additivi e curva esotermica.</td><td class="p-2 border">Analizza inversione 37°C e igroscopica.</td></tr>
+                <tr><td class="p-2 border font-bold">Pratica &amp; Sicurezza</td><td class="p-2 border">Errori gravi in miscelazione.</td><td class="p-2 border">Applica sequenza acqua-polvere.</td><td class="p-2 border">Sceglie correttamente i tipi ISO 1-4.</td><td class="p-2 border">Gestisce troubleshooting, CaSO4 satura e rischi Cd.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- 5 Crossword Solutions & 30 Quiz Keys -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-4">
+            <h3 class="font-extrabold text-lg text-slate-900">🔑 Soluzioni 5 Cruciverba &amp; Chiavi 30 Quiz</h3>
+            <div class="space-y-1.5 text-xs">
+              ${CROSSWORDS.map((cw, i) => `<div class="p-2 bg-slate-50 rounded-lg border"><strong>${cw.title.it}:</strong> ${cw.words.map(w => `${w.num}${w.dir}=${w.ans}`).join(' • ')}</div>`).join('')}
+            </div>
+            <div class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-2 text-xs">
+              ${QUIZ_DATA.map((q, i) => `<div class="p-2 bg-teal-50 rounded-lg border border-teal-200"><strong>Q${i+1}:</strong> <span class="font-extrabold text-teal-800">${['A','B','C','D'][q.ans]}</span> <span class="text-[10px] text-slate-500">(${q.topic})</span></div>`).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function unlockTeacher() {
+      if ((document.getElementById('t-pass')?.value || '') === 'brina1234567') {
+        state.teacherUnlocked = true;
+        renderAll();
+      } else {
+        showToast('❌ ' + UI[state.lang].teacher.wrong);
+      }
+    }
+
+    // =========================================================================
+    // 15. SECTION 7: CLOSING INFOGRAPHIC
+    // =========================================================================
+    function renderInfographic() {
+      const t = UI[state.lang].info;
+      const cards = [
+        { type:"TIPO 1", name:"Gesso per Impronte", hemi:"Emidrato Beta", lp:"0.55 – 0.70", por:50, str:20, use:"Impronte rigide (senza sottosquadri)", color:"border-slate-300 bg-slate-50" },
+        { type:"TIPO 2", name:"Gesso per Modelli", hemi:"Emidrato Beta", lp:"0.45 – 0.55", por:35, str:40, use:"Modelli di studio e montaggio in articolatore", color:"border-cyan-300 bg-cyan-50/50" },
+        { type:"TIPO 3", name:"Gesso Duro (Stone)", hemi:"Emidrato Alfa (Autoclave)", lp:"0.30 – 0.35", por:18, str:70, use:"Protesi totali mobili, placche base, muffola", color:"border-teal-400 bg-teal-50/50" },
+        { type:"TIPO 4", name:"Gesso Extraduro", hemi:"Alfa Modificato (CaCl2 30%)", lp:"0.20 – 0.25", por:10, str:96, use:"Monconi, corone, ponti, protesi fissa (es. T.C. 15)", color:"border-amber-400 bg-amber-50/60" }
+      ];
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap justify-between items-center gap-3">
+            <div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">${t.title}</h2>
+              <p class="text-slate-600 text-sm mt-1">${t.subtitle}</p>
+            </div>
+            <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm no-print">${t.print}</button>
+          </div>
+
+          <!-- Reversible Gypsum Cycle Diagram -->
+          <div class="bg-slate-900 text-white rounded-3xl p-6 shadow-lg">
+            <h3 class="text-center text-sm font-extrabold uppercase tracking-wider text-teal-300 mb-4">Ciclo Reversibile del Gesso Dentale</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center text-center">
+              <div class="bg-slate-800 p-4 rounded-2xl border border-slate-700">
+                <div class="text-xs text-slate-400">MINERALE NATURALE</div>
+                <div class="text-lg font-extrabold text-white">CaSO₄ · 2H₂O</div>
+                <div class="text-xs text-teal-300 mt-1">Solfato di calcio diidrato (Mohs 2)</div>
+              </div>
+              <div class="space-y-2">
+                <div class="px-3 py-1.5 rounded-xl bg-rose-500/20 border border-rose-400/40 text-xs font-bold text-rose-200">🔥 Calcinazione 110–130°C (Endotermica, -3 H₂O) ➔</div>
+                <div class="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-xs font-bold text-emerald-200">⬅ 💧 Presa + H₂O (Esotermica, +Q, Cristalli aghiformi)</div>
+              </div>
+              <div class="bg-slate-800 p-4 rounded-2xl border border-teal-500/40">
+                <div class="text-xs text-slate-400">POLVERE DENTALE</div>
+                <div class="text-lg font-extrabold text-teal-300">(CaSO₄)₂ · H₂O</div>
+                <div class="text-xs text-amber-300 mt-1">Emidrato (Beta / Alfa / Alfa Mod.)</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 ISO 6873 Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            ${cards.map((c, idx) => `
+              <div class="rounded-2xl p-5 border-2 shadow-sm flex flex-col justify-between gap-3 ${c.color}">
+                <div>
+                  <span class="px-2.5 py-0.5 rounded-full bg-slate-900 text-white text-xs font-extrabold">${c.type}</span>
+                  <h4 class="font-extrabold text-lg text-slate-900 mt-2">${c.name}</h4>
+                  <div class="text-xs font-bold text-teal-800">${c.hemi}</div>
+                  <div class="text-xs text-slate-600 mt-1"><strong>A/P:</strong> ${c.lp}</div>
+                </div>
+                <div class="space-y-2 text-xs">
+                  <div><div class="flex justify-between font-bold"><span>Porosità</span><span>~${c.por}%</span></div><div class="w-full bg-slate-200 h-2 rounded-full"><div class="bg-cyan-600 h-2 rounded-full" style="width:${c.por}%"></div></div></div>
+                  <div><div class="flex justify-between font-bold"><span>Resistenza</span><span>${idx<2?'Bassa/Media':idx===2?'Alta':'Massima'}</span></div><div class="w-full bg-slate-200 h-2 rounded-full"><div class="bg-teal-600 h-2 rounded-full" style="width:${c.str}%"></div></div></div>
+                </div>
+                <div class="pt-2 border-t border-slate-300/60 text-xs font-semibold text-slate-700">${c.use}</div>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Alternative Materials & Golden Rules -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-2">
+              <h3 class="font-extrabold text-base text-slate-900">🔩 Altri Materiali per Modelli &amp; Monconi</h3>
+              <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5">
+                <li><strong>Resine Epossidiche:</strong> Alta resistenza ad usura, ma contrazione 0,1–0,3%.</li>
+                <li><strong>Leghe Bassofondenti (Pb, Sn, Bi, Cd):</strong> Tfus 60–115°C; attenzione ai fumi tossici di Cadmio.</li>
+                <li><strong>Cu e Ag Elettrodepositati:</strong> Monconi rimovibili ricoperti di metallo.</li>
+                <li><strong>Amalgami (Hg + Ag/Sn) &amp; Cementi Silico-Fosfato:</strong> Superfici durissime.</li>
+                <li><strong>Materiali Refrattari:</strong> Resistenti alle alte temperature per fusioni a cera persa.</li>
+              </ul>
+            </div>
+            <div class="bg-amber-50 rounded-2xl p-5 border border-amber-300 shadow-sm space-y-2">
+              <h3 class="font-extrabold text-base text-amber-950">⭐ Regole d'Oro di Laboratorio</h3>
+              <ul class="text-xs sm:text-sm text-amber-950 space-y-1.5 font-medium">
+                <li>1️⃣ <strong>Prima acqua, poi polvere</strong> gradualmente + vibratore o sottovuoto.</li>
+                <li>2️⃣ <strong>Acqua satura di CaSO₄</strong> per inumidire il modello prima dello squadramodelli.</li>
+                <li>3️⃣ <strong>Soglia 37°C:</strong> fino a 37°C l'acqua calda accelera la presa; oltre i 37°C la rallenta!</li>
+                <li>4️⃣ <strong>R.a.s. = 3 × R.a.u.:</strong> attendere l'essiccazione per la massima resistenza.</li>
+                <li>5️⃣ <strong>Conservazione ermetica:</strong> proteggere sempre la polvere dall'umidità atmosferica.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 16. INIT
+    // =========================================================================
+    window.onload = function () {
+      renderAll();
+    };
+  </script>
+</body>
+</html>
