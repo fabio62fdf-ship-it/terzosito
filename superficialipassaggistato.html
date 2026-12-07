@@ -1,0 +1,2605 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MaterLab Dental — Stati della Materia, Colloidi e Proprietà Superficiali</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & VARIABILI CSS
+       ========================================================================== */
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+
+      --header-start: #0f172a;
+      --header-end: #1e3a5f;
+
+      --teal: #0d9488;
+      --teal-dark: #0f766e;
+      --teal-light: #ccfbf1;
+
+      --indigo: #4f46e5;
+      --indigo-dark: #3730a3;
+      --indigo-light: #e0e7ff;
+
+      --amber: #d97706;
+      --amber-light: #fef3c7;
+
+      --success: #059669;
+      --success-light: #d1fae5;
+
+      --danger: #e11d48;
+      --danger-light: #ffe4e6;
+
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.1);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    /* ==========================================================================
+       SEZIONE 3: GIOCO DELL'OCA (30 CASELLE + SEGNAPUNTI GIGANTI + FUOCHI)
+       ========================================================================== */
+    .oca-top-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px; margin-bottom: 16px;
+    }
+
+    /* Plancia Segnapunti ad Alta Visibilità (LIM) */
+    .oca-scoreboard {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .team-card {
+      position: relative;
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      color: #ffffff;
+      box-shadow: var(--shadow-md);
+      border: 4px solid transparent;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease;
+      opacity: 0.78;
+    }
+    .team-card.team-a { background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%); }
+    .team-card.team-b { background: linear-gradient(135deg, #c2410c 0%, #ea580c 100%); }
+    .team-card.active-turn {
+      opacity: 1;
+      transform: translateY(-2px);
+      border-color: #fde047;
+      box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.35), 0 12px 28px rgba(15, 23, 42, 0.22);
+    }
+    .team-header {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px;
+    }
+    .team-name { font-size: 1.25rem; font-weight: 900; letter-spacing: -0.01em; }
+    .turn-badge {
+      display: none;
+      background: #fde047; color: #0f172a;
+      font-size: 0.78rem; font-weight: 900; padding: 4px 10px; border-radius: 999px;
+      animation: pulseTurn 1.2s ease-in-out infinite;
+    }
+    .team-card.active-turn .turn-badge { display: inline-flex; align-items: center; gap: 4px; }
+    @keyframes pulseTurn {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+    .team-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    }
+    .team-stat-box {
+      background: rgba(15, 23, 42, 0.26);
+      border-radius: 10px; padding: 8px 10px; text-align: center;
+    }
+    .team-stat-lbl { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.9; font-weight: 700; }
+    .team-stat-val { font-size: 2rem; font-weight: 900; line-height: 1.15; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    .oca-board {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      background: #e2e8f0;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+    }
+    @media (max-width: 720px) { .oca-board { grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 8px; } }
+
+    .oca-tile {
+      position: relative;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      min-height: 82px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .oca-tile.start { background: #ecfdf5; border-color: var(--success); }
+    .oca-tile.finish { background: linear-gradient(135deg, #fef3c7, #fde68a); border-color: #d97706; border-width: 3px; }
+    .oca-tile.special-good { background: #f0fdfa; border-color: var(--teal); }
+    .oca-tile.special-bad { background: #fff1f2; border-color: var(--danger); }
+    .oca-tile.special-bonus { background: #eef2ff; border-color: var(--indigo); }
+    .oca-tile-num { font-size: 0.8rem; font-weight: 800; color: var(--text-muted); }
+    .oca-tile-ico { font-size: 1.15rem; text-align: center; }
+    .oca-tile-lbl { font-size: 0.66rem; text-align: center; font-weight: 700; line-height: 1.15; color: var(--text-main); }
+
+    /* Pedine Grandi e Ben Visibili */
+    .oca-tokens {
+      position: absolute; top: 4px; right: 4px; display: flex; gap: 4px; z-index: 5;
+    }
+    .oca-token {
+      width: 30px; height: 30px; border-radius: 50%;
+      border: 3px solid #ffffff;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.42);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem; font-weight: 900; color: #ffffff;
+      animation: tokenHop 0.4s ease;
+    }
+    .token-p1 { background: #2563eb; }
+    .token-p2 { background: #ea580c; }
+    @keyframes tokenHop {
+      0% { transform: scale(0.75) translateY(0); }
+      50% { transform: scale(1.22) translateY(-6px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+
+    .dice-box {
+      width: 68px; height: 68px; border-radius: 14px;
+      background: linear-gradient(135deg, #ffffff, #e2e8f0);
+      border: 3px solid var(--header-end);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.1rem; font-weight: 900; color: var(--header-end);
+      box-shadow: var(--shadow-md); cursor: pointer; user-select: none;
+      transition: transform 0.25s;
+    }
+    .dice-box.rolling { animation: diceShake 0.4s ease infinite; }
+    @keyframes diceShake {
+      0% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-14deg) scale(1.08); }
+      75% { transform: rotate(14deg) scale(1.08); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+
+    /* Modale Domanda Oca & Sfida Finale Super Difficile */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72);
+      display: none; align-items: center; justify-content: center; z-index: 200; padding: 16px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-card {
+      background: #ffffff; border-radius: var(--radius-lg); max-width: 650px; width: 100%;
+      padding: 24px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35); max-height: 90vh; overflow-y: auto;
+      border: 3px solid transparent;
+    }
+    .modal-card.super-challenge {
+      background: linear-gradient(180deg, #fffbeb 0%, #ffffff 35%);
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 5px rgba(124, 58, 237, 0.35), 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+    .super-banner {
+      display: none;
+      background: linear-gradient(135deg, #7c3aed 0%, #d97706 100%);
+      color: #ffffff; padding: 10px 14px; border-radius: 10px;
+      font-weight: 900; font-size: 0.95rem; text-align: center; margin-bottom: 14px;
+      letter-spacing: 0.02em;
+    }
+    .modal-card.super-challenge .super-banner { display: block; }
+
+    .q-opt-btn {
+      display: block; width: 100%; text-align: left; padding: 11px 14px; margin-bottom: 8px;
+      border-radius: var(--radius-sm); border: 2px solid var(--border-light); background: #ffffff;
+      font-family: inherit; font-size: 0.94rem; cursor: pointer; transition: all 0.15s;
+    }
+    .q-opt-btn:hover:not(:disabled) { border-color: var(--indigo); background: #eef2ff; }
+    .q-opt-btn.correct { border-color: var(--success); background: var(--success-light); color: #064e3b; font-weight: 700; }
+    .q-opt-btn.wrong { border-color: var(--danger); background: var(--danger-light); color: #881337; }
+
+    /* Overlay Fuochi d'Artificio Vittoria */
+    #fireworks-overlay {
+      position: fixed; inset: 0; z-index: 300;
+      display: none; align-items: center; justify-content: center;
+      background: rgba(5, 8, 22, 0.86);
+    }
+    #fireworks-overlay.open { display: flex; }
+    #fireworks-canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+    }
+    .victory-banner {
+      position: relative; z-index: 10;
+      background: rgba(15, 23, 42, 0.88);
+      border: 3px solid #fde047;
+      border-radius: 22px;
+      padding: 30px 32px;
+      max-width: 560px; width: 92%;
+      text-align: center; color: #ffffff;
+      box-shadow: 0 0 40px rgba(250, 204, 21, 0.45);
+      backdrop-filter: blur(6px);
+    }
+    .victory-title { font-size: 2rem; font-weight: 900; color: #fde047; margin-bottom: 8px; }
+    .victory-sub { font-size: 1.05rem; color: #e2e8f0; margin-bottom: 18px; }
+    .victory-stats {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 20px;
+    }
+    .victory-stat {
+      background: rgba(255, 255, 255, 0.1); border-radius: 10px; padding: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.62;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ==========================================================================
+       HEADER & NAVIGAZIONE STICKY
+       ========================================================================== */
+    header.app-header {
+      background: linear-gradient(135deg, var(--header-start) 0%, var(--header-end) 100%);
+      color: #ffffff;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow-md);
+    }
+
+    .header-top {
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 12px 20px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 42px; height: 42px;
+      background: rgba(13, 148, 136, 0.25);
+      border: 1px solid rgba(45, 212, 191, 0.45);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.35rem;
+      flex-shrink: 0;
+    }
+    .brand-title { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+    .brand-subtitle { font-size: 0.8rem; color: #cbd5e1; }
+    .header-badge {
+      font-size: 0.78rem;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      white-space: nowrap;
+    }
+
+    nav.main-nav {
+      background: rgba(15, 23, 42, 0.45);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    nav.main-nav::-webkit-scrollbar { display: none; }
+
+    .nav-list {
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 8px 16px;
+      display: flex;
+      gap: 6px;
+      list-style: none;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: transparent;
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.14); color: #ffffff; }
+    .nav-btn.active { background: #ffffff; color: var(--header-end); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18); }
+    .nav-btn.teacher-tab { margin-left: auto; border: 1px solid rgba(255, 255, 255, 0.28); }
+    .nav-btn.teacher-tab.active { background: var(--amber-light); color: #92400e; border-color: var(--amber); }
+
+    /* ==========================================================================
+       LAYOUT & COMPONENTI COMUNI
+       ========================================================================== */
+    main.app-main {
+      max-width: 1300px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 18px 60px;
+      flex: 1;
+    }
+
+    .view-section { display: none; animation: fadeIn 0.25s ease; }
+    .view-section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .section-header { margin-bottom: 20px; }
+    .section-header h2 { font-size: 1.65rem; font-weight: 800; color: var(--text-main); margin-bottom: 6px; }
+    .section-header p { color: var(--text-muted); font-size: 0.96rem; max-width: 850px; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+
+    .badge {
+      display: inline-flex; align-items: center;
+      padding: 3px 10px; border-radius: 999px;
+      font-size: 0.76rem; font-weight: 700;
+    }
+    .badge-teal { background: var(--teal-light); color: var(--teal-dark); }
+    .badge-indigo { background: var(--indigo-light); color: var(--indigo-dark); }
+    .badge-amber { background: var(--amber-light); color: #92400e; }
+    .badge-red { background: var(--danger-light); color: #9f1239; }
+    .badge-green { background: var(--success-light); color: #065f46; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 9px 16px; border-radius: var(--radius-sm);
+      font-family: inherit; font-size: 0.9rem; font-weight: 600;
+      cursor: pointer; border: 1px solid transparent; transition: all 0.16s ease;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-teal { background: var(--teal); color: #ffffff; }
+    .btn-teal:hover:not(:disabled) { background: var(--teal-dark); }
+    .btn-indigo { background: var(--indigo); color: #ffffff; }
+    .btn-indigo:hover:not(:disabled) { background: var(--indigo-dark); }
+    .btn-amber { background: var(--amber); color: #ffffff; }
+    .btn-amber:hover:not(:disabled) { background: #b45309; }
+    .btn-danger { background: var(--danger); color: #ffffff; }
+    .btn-danger:hover:not(:disabled) { background: #be123c; }
+    .btn-outline { background: #ffffff; color: var(--text-main); border-color: var(--border); }
+    .btn-outline:hover:not(:disabled) { background: var(--bg-subtle); border-color: var(--teal); }
+    .btn-sm { padding: 6px 11px; font-size: 0.82rem; }
+
+    .alert-box {
+      padding: 12px 15px;
+      border-radius: var(--radius-sm);
+      margin: 10px 0;
+      font-size: 0.91rem;
+      border-left: 4px solid;
+    }
+    .alert-teal { background: #f0fdfa; border-color: var(--teal); color: #115e59; }
+    .alert-indigo { background: #eef2ff; border-color: var(--indigo); color: #312e81; }
+    .alert-amber { background: #fffbeb; border-color: var(--amber); color: #78350f; }
+    .alert-danger { background: #fff1f2; border-color: var(--danger); color: #881337; }
+    .alert-success { background: #ecfdf5; border-color: var(--success); color: #064e3b; }
+
+    .table-wrap { overflow-x: auto; }
+    table.std-table {
+      width: 100%; border-collapse: collapse; font-size: 0.88rem; background: #ffffff;
+    }
+    table.std-table th, table.std-table td {
+      border: 1px solid var(--border-light); padding: 9px 11px; text-align: left; vertical-align: middle;
+    }
+    table.std-table th { background: var(--header-end); color: #ffffff; font-weight: 700; }
+    table.std-table tr:nth-child(even) { background: var(--bg-subtle); }
+
+    /* ==========================================================================
+       SEZIONE 1: LE BASI (4 MODULI + ACCORDION)
+       ========================================================================== */
+    .module-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 18px; }
+    .module-tab-btn {
+      text-align: left; padding: 14px 16px; border-radius: var(--radius-md);
+      border: 2px solid var(--border-light); background: #ffffff; cursor: pointer; transition: all 0.2s;
+    }
+    .module-tab-btn:hover { border-color: var(--teal); }
+    .module-tab-btn.active { border-color: var(--teal); background: #f0fdfa; box-shadow: var(--shadow-sm); }
+    .module-tab-num { font-size: 0.74rem; text-transform: uppercase; font-weight: 800; color: var(--teal); }
+    .module-tab-title { font-size: 0.98rem; font-weight: 700; color: var(--text-main); margin-top: 2px; }
+    .module-panel { display: none; }
+    .module-panel.active { display: block; animation: fadeIn 0.25s ease; }
+
+    .accordion-item {
+      border: 1px solid var(--border-light); border-radius: var(--radius-sm);
+      margin-bottom: 10px; background: #ffffff; overflow: hidden;
+    }
+    .accordion-header {
+      width: 100%; text-align: left; padding: 14px 16px; background: #ffffff;
+      border: none; font-family: inherit; font-size: 1rem; font-weight: 700;
+      color: var(--text-main); cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+    }
+    .accordion-header:hover { background: var(--bg-subtle); }
+    .accordion-chevron { transition: transform 0.22s ease; color: var(--teal); font-size: 1.1rem; }
+    .accordion-item.open .accordion-chevron { transform: rotate(180deg); }
+    .accordion-body { display: none; padding: 14px 16px 16px; border-top: 1px solid var(--border-light); font-size: 0.94rem; }
+    .accordion-item.open .accordion-body { display: block; }
+
+    .color-swatch {
+      display: inline-block; width: 16px; height: 16px; border-radius: 4px;
+      vertical-align: middle; margin-right: 6px; border: 1px solid rgba(0,0,0,0.2);
+    }
+
+    /* ==========================================================================
+       SEZIONE 2: LABORATORI VIRTUALI (4 LAB SU CANVAS)
+       ========================================================================== */
+    .lab-selector { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .lab-tab-btn {
+      padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+      background: #ffffff; font-family: inherit; font-weight: 700; font-size: 0.88rem;
+      cursor: pointer; color: var(--text-main); transition: all 0.2s;
+    }
+    .lab-tab-btn.active { background: var(--teal); color: #ffffff; border-color: var(--teal); }
+    .lab-panel { display: none; }
+    .lab-panel.active { display: block; animation: fadeIn 0.25s ease; }
+
+    .lab-grid { display: grid; grid-template-columns: 350px 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 920px) { .lab-grid { grid-template-columns: 1fr; } }
+
+    .control-group { margin-bottom: 14px; }
+    .control-group label { display: block; font-weight: 700; font-size: 0.86rem; margin-bottom: 5px; color: var(--text-main); }
+    .control-group select, .control-group input[type="range"] {
+      width: 100%; padding: 8px 10px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); font-family: inherit; font-size: 0.9rem; background: #ffffff;
+    }
+    .control-group input[type="range"] { padding: 0; accent-color: var(--teal); cursor: pointer; }
+
+    .sim-stage {
+      background: #0f172a;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      color: #ffffff;
+      box-shadow: var(--shadow-md);
+    }
+    .sim-canvas {
+      width: 100%; height: auto; display: block;
+      border-radius: var(--radius-sm); background: #0b1120; border: 1px solid #1e293b;
+    }
+    .metrics-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px; margin-top: 12px;
+    }
+    .metric-box {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-sm); padding: 10px 12px;
+    }
+    .metric-label { font-size: 0.72rem; text-transform: uppercase; color: #94a3b8; letter-spacing: 0.04em; }
+    .metric-val { font-family: 'Courier New', monospace; font-size: 1.2rem; font-weight: 800; color: #2dd4bf; margin-top: 2px; }
+
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 12px; border: 1px solid var(--border-light); border-radius: var(--radius-sm);
+      background: var(--bg-subtle); margin-bottom: 12px;
+    }
+
+    /* ==========================================================================
+       SEZIONE 4 & 5: FLASHCARDS 3D & MEMORY
+       ========================================================================== */
+    .flashcard-container { perspective: 1000px; max-width: 640px; margin: 18px auto; }
+    .flashcard {
+      width: 100%; min-height: 250px; position: relative;
+      transform-style: preserve-3d; transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1); cursor: pointer;
+    }
+    .flashcard.flipped { transform: rotateY(180deg); }
+    .flashcard-face {
+      position: absolute; inset: 0; backface-visibility: hidden;
+      border-radius: var(--radius-lg); padding: 26px;
+      display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+      box-shadow: var(--shadow-md); border: 2px solid var(--border-light);
+    }
+    .flashcard-front { background: #ffffff; }
+    .flashcard-back {
+      background: linear-gradient(135deg, var(--teal) 0%, var(--indigo) 100%);
+      color: #ffffff; transform: rotateY(180deg); border-color: var(--teal);
+    }
+
+    .progress-track { height: 10px; background: var(--border-light); border-radius: 999px; overflow: hidden; margin: 8px 0 14px; }
+    .progress-fill { height: 100%; background: var(--teal); width: 0%; transition: width 0.3s ease; }
+
+    .memory-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px;
+      max-width: 820px; margin: 18px auto;
+    }
+    @media (max-width: 640px) { .memory-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; } }
+    .memory-card { aspect-ratio: 4 / 3; perspective: 800px; cursor: pointer; }
+    .memory-inner { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.4s ease; }
+    .memory-card.flipped .memory-inner, .memory-card.matched .memory-inner { transform: rotateY(180deg); }
+    .memory-front, .memory-back {
+      position: absolute; inset: 0; backface-visibility: hidden; border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center; text-align: center;
+      padding: 8px; font-size: 0.82rem; font-weight: 700; box-shadow: var(--shadow-sm);
+    }
+    .memory-front { background: linear-gradient(135deg, var(--header-start), var(--header-end)); color: #ffffff; font-size: 1.35rem; }
+    .memory-back { background: #ffffff; border: 2px solid var(--indigo); color: var(--text-main); transform: rotateY(180deg); line-height: 1.25; }
+    .memory-card.matched .memory-back { background: var(--success-light); border-color: var(--success); color: #064e3b; }
+
+    /* ==========================================================================
+       GLOSSARIO & FILTRI
+       ========================================================================== */
+    .search-bar {
+      width: 100%; padding: 11px 14px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); font-family: inherit; font-size: 0.95rem; margin-bottom: 12px;
+    }
+    .filter-pills { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 14px; }
+    .pill-btn {
+      padding: 6px 13px; border-radius: 999px; border: 1px solid var(--border);
+      background: #ffffff; font-family: inherit; font-size: 0.84rem; font-weight: 600;
+      cursor: pointer; color: var(--text-muted);
+    }
+    .pill-btn.active { background: var(--teal); color: #ffffff; border-color: var(--teal); }
+
+    /* ==========================================================================
+       AREA DOCENTE & STAMPA VERIFICA
+       ========================================================================== */
+    .teacher-subtabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .teacher-panel { display: none; }
+    .teacher-panel.active { display: block; animation: fadeIn 0.2s ease; }
+
+    #printable-exam { display: none; }
+    @media print {
+      body * { visibility: hidden; }
+      #printable-exam, #printable-exam * { visibility: visible; }
+      #printable-exam {
+        display: block !important; position: absolute; left: 0; top: 0; width: 100%;
+        padding: 10mm; background: #ffffff; color: #000000; font-size: 10.5pt; line-height: 1.45;
+      }
+    }
+
+    footer.app-footer {
+      text-align: center; padding: 16px; font-size: 0.83rem;
+      color: var(--text-muted); border-top: 1px solid var(--border-light); background: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       HEADER & NAVIGAZIONE STICKY
+       ======================================================================== -->
+  <header class="app-header">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🧪</div>
+        <div>
+          <div class="brand-title">MaterLab Dental</div>
+          <div class="brand-subtitle">Stati della Materia, Colloidi e Proprietà Superficiali · Scienza dei Materiali Dentali</div>
+        </div>
+      </div>
+      <div class="header-badge">IP Odontotecnici · 3° Anno</div>
+    </div>
+
+    <nav class="main-nav" aria-label="Navigazione principale">
+      <ul class="nav-list">
+        <li><button class="nav-btn active" data-view="basi">📚 Le Basi</button></li>
+        <li><button class="nav-btn" data-view="laboratori">🧪 Laboratori Virtuali</button></li>
+        <li><button class="nav-btn" data-view="oca">🎲 Gioco dell'Oca (30 Domande)</button></li>
+        <li><button class="nav-btn" data-view="flashcards">🃏 Flashcards 3D</button></li>
+        <li><button class="nav-btn" data-view="memory">🧠 Memory</button></li>
+        <li><button class="nav-btn" data-view="glossario">📖 Glossario</button></li>
+        <li><button class="nav-btn teacher-tab" data-view="docente">🔒 Area Docente</button></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="app-main">
+
+    <!-- ======================================================================
+         1. SEZIONE "LE BASI" (4 MODULI TEORICI)
+         ====================================================================== -->
+    <section id="view-basi" class="view-section active">
+      <div class="section-header">
+        <h2>📚 Le Basi — Scienza dei Materiali Dentali (Modulo 2)</h2>
+        <p>Esplora i 4 moduli fondamentali: stati di aggregazione, solidi cristallini e amorfi, colloidi e idrocolloidi da impronta, evaporazione vs ebollizione e proprietà superficiali.</p>
+      </div>
+
+      <div class="module-tabs">
+        <button class="module-tab-btn active" data-mod="mod1">
+          <div class="module-tab-num">Modulo 1</div>
+          <div class="module-tab-title">Stati, Cristallini e Amorfi</div>
+        </button>
+        <button class="module-tab-btn" data-mod="mod2">
+          <div class="module-tab-num">Modulo 2</div>
+          <div class="module-tab-title">Soluzioni, Colloidi e Idrocolloidi</div>
+        </button>
+        <button class="module-tab-btn" data-mod="mod3">
+          <div class="module-tab-num">Modulo 3</div>
+          <div class="module-tab-title">Evaporazione vs Ebollizione</div>
+        </button>
+        <button class="module-tab-btn" data-mod="mod4">
+          <div class="module-tab-num">Modulo 4</div>
+          <div class="module-tab-title">Superfici &amp; Classi di Materiali</div>
+        </button>
+      </div>
+
+      <!-- MODULO 1 -->
+      <div id="mod1" class="module-panel active">
+        <div class="accordion-item open">
+          <button class="accordion-header"><span>1.1 Aeriformi (Gas vs Vapore) e Liquidi (Tensione Superficiale &amp; Tensioattivi)</span><span class="accordion-chevron">▾</span></button>
+          <div class="accordion-body">
+            <div class="grid-2">
+              <div class="alert-box alert-indigo" style="margin:0;">
+                <strong>Stato Aeriforme:</strong> particelle molto distanziate in moto rettilineo e disordinato. Liquidi e gas sono detti <em>fluidi</em>.<br><br>
+                <strong>Temperatura Critica (T<sub>c</sub>):</strong>
+                <ul style="padding-left:18px; margin-top:4px;">
+                  <li><strong>T &gt; T<sub>c</sub> &rarr; GAS:</strong> non liquefacibile per sola compressione.</li>
+                  <li><strong>T &lt; T<sub>c</sub> &rarr; VAPORE:</strong> può essere liquefatto aumentando la pressione.</li>
+                </ul>
+              </div>
+              <div class="alert-box alert-teal" style="margin:0;">
+                <strong>Stato Liquido &amp; Tensione Superficiale:</strong> il liquido si comporta come racchiuso in una <em>membrana elastica</em> che minimizza la superficie esterna (gocce sferiche). <strong>Diminuisce all'aumentare della temperatura</strong>.<br><br>
+                <strong>Tensioattivi:</strong> riducono la tensione superficiale grazie a una testa <em>idrofila</em> (affine all'acqua) e una coda organica <em>lipofila</em> (affine ai grassi). Si dividono in <strong>anionici, cationici e non ionici</strong>.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="accordion-item">
+          <button class="accordion-header"><span>1.2 Solidi Cristallini: Reticoli, 7 Sistemi, Polimorfismo, Allotropia e Difetti</span><span class="accordion-chevron">▾</span></button>
+          <div class="accordion-body">
+            <p>Nei <strong>solidi cristallini</strong> le particelle occupano posizioni ordinate e regolari (<em>nodi</em>) ripetute periodicamente in parallelepipedi detti <strong>celle elementari</strong> (caratterizzate da parametri reticolari e angoli). I solidi reali sono quasi sempre <strong>policristallini</strong> (aggregati di singoli cristalli detti <em>grani</em>, separati dai <em>giunti di grano</em>), raramente <em>monocristallini</em>.</p>
+            <div class="grid-3" style="margin-top:12px;">
+              <div class="card" style="margin:0; padding:14px; background:var(--bg-subtle);">
+                <strong>7 Sistemi Cristallini</strong>
+                <p style="font-size:0.86rem; color:var(--text-muted); margin-top:4px;">Cubico (semplice, CCC, CFC), Tetragonale, Ortorombico, Trigonale, Esagonale, Monoclino, Triclino.</p>
+              </div>
+              <div class="card" style="margin:0; padding:14px; background:var(--bg-subtle);">
+                <strong>Polimorfismo &amp; Allotropia</strong>
+                <p style="font-size:0.86rem; color:var(--text-muted); margin-top:4px;"><strong>Polimorfismo:</strong> stessa sostanza in forme cristalline diverse. Es. Silice (SiO<sub>2</sub>) nei rivestimenti: <em>quarzo</em> (trigonale), <em>tridimite</em>, <em>cristobalite</em> (tetragonale).<br><strong>Allotropia:</strong> variazione di legame. Es. Carbonio: <em>diamante</em> (durissimo) vs <em>grafite</em> (lamelle untuose).</p>
+              </div>
+              <div class="card" style="margin:0; padding:14px; background:var(--bg-subtle);">
+                <strong>Difetti Reticolari</strong>
+                <p style="font-size:0.86rem; color:var(--text-muted); margin-top:4px;"><strong>Giunti di grano</strong>, <strong>impurezze</strong> (atomi estranei), <strong>vacanze</strong> (atomi mancanti) e <strong>dislocazioni</strong> (piani incompleti di atomi, principali responsabili della <em>plasticità dei metalli</em>).</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="accordion-item">
+          <button class="accordion-header"><span>1.3 Solidi Amorfi (Vetri) e Coloranti Inorganici</span><span class="accordion-chevron">▾</span></button>
+          <div class="accordion-body">
+            <p>Nei <strong>solidi amorfi</strong> (<em>vetri</em>) le particelle sono disposte in modo disordinato: sono considerati <strong>liquidi ad alta viscosità</strong> e, riscaldati, non fondono a temperatura fissa ma presentano un <strong>intervallo di rammollimento</strong>. Si dividono in <em>vetri organici</em> e <em>inorganici</em>.</p>
+            <div class="table-wrap" style="margin-top:10px;">
+              <table class="std-table">
+                <thead><tr><th>Colorante Inorganico (Ossido)</th><th>Colore conferito al vetro</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>FeO</strong> (Ossido ferroso)</td><td><span class="color-swatch" style="background:#38bdf8;"></span>Verde-azzurro</td></tr>
+                  <tr><td><strong>Fe<sub>2</sub>O<sub>3</sub></strong> (Ossido ferrico)</td><td><span class="color-swatch" style="background:#15803d;"></span>Verde bottiglia</td></tr>
+                  <tr><td><strong>Cu<sub>2</sub>O</strong> (Ossido rameoso)</td><td><span class="color-swatch" style="background:#dc2626;"></span>Rosso</td></tr>
+                  <tr><td><strong>Cr<sub>2</sub>O<sub>3</sub></strong> (Ossido di cromo)</td><td><span class="color-swatch" style="background:#84cc16;"></span>Verde-giallo</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODULO 2 -->
+      <div id="mod2" class="module-panel">
+        <div class="accordion-item open">
+          <button class="accordion-header"><span>2.1 Soluzioni e Soluzioni Solide</span><span class="accordion-chevron">▾</span></button>
+          <div class="accordion-body">
+            <p>Una <strong>soluzione</strong> è un miscuglio omogeneo di <strong>solvente</strong> (componente maggiore) e <strong>soluto</strong> (componente minore). La <strong>solubilità</strong> è la concentrazione massima scioglibile; oltre tale limite la soluzione è <strong>satura</strong> con <em>corpo di fondo (precipitato)</em>.</p>
+            <p style="margin-top:8px;">In metallurgia dentale esistono <strong>soluzioni solide</strong>: <em>di sostituzione</em> (atomi di soluto sostituiscono atomi del reticolo) e <em>interstiziali</em> (atomi piccoli si inseriscono negli spazi vuoti).</p>
+          </div>
+        </div>
+
+        <div class="accordion-item open">
+          <button class="accordion-header"><span>2.2 Colloidi e Idrocolloidi Dentali (Agar vs Alginati)</span><span class="accordion-chevron">▾</span></button>
+          <div class="accordion-body">
+            <div class="grid-2" style="margin-bottom:12px;">
+              <div class="card" style="margin:0; padding:14px; background:var(--bg-subtle);">
+                <strong>Classificazione dei Colloidi</strong>
+                <ul style="padding-left:18px; margin-top:6px; font-size:0.88rem;">
+                  <li><strong>SOL:</strong> solido disperso in liquido (consistenza viscosa).</li>
+                  <li><strong>GEL:</strong> colloide con consistenza gelatinosa (reticolo tridimensionale).</li>
+                  <li><strong>EMULSIONI:</strong> liquido disperso in un altro liquido.</li>
+                  <li><strong>AEROSOL:</strong> particelle liquide o solide disperse in un aeriforme.</li>
+                </ul>
+              </div>
+              <div class="card" style="margin:0; padding:14px; background:#f0fdfa; border-color:var(--teal);">
+                <strong>Idrocolloidi da Impronta (mezzo = Acqua)</strong>
+                <ul style="padding-left:18px; margin-top:6px; font-size:0.88rem;">
+                  <li><strong>Reversibili (es. AGAR):</strong> passaggio fisico <em>Idrosol &harr; Idrogel</em> controllato dalla temperatura (riutilizzabile/reversibile).</li>
+                  <li><strong>Irreversibili (es. ALGINATI):</strong> passaggio chimico <em>Idrosol &rarr; Idrogel</em> (ponti chimici con Ca<sup>2+</sup>); non può tornare idrosol scaldandolo.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODULO 3 -->
+      <div id="mod3" class="module-panel">
+        <div class="card">
+          <div class="card-title">I 6 Cambiamenti di Stato &amp; Comportamento Termico</div>
+          <div class="grid-3" style="margin-bottom:14px; font-size:0.88rem;">
+            <div class="alert-box alert-teal" style="margin:0;"><strong>Solido &harr; Liquido:</strong><br>Fusione / Solidificazione</div>
+            <div class="alert-box alert-indigo" style="margin:0;"><strong>Liquido &harr; Aeriforme:</strong><br>Evaporazione / Condensazione</div>
+            <div class="alert-box alert-amber" style="margin:0;"><strong>Solido &harr; Aeriforme:</strong><br>Sublimazione / Brinamento</div>
+          </div>
+          <p style="font-size:0.92rem;"><strong>Fusione e Solidificazione:</strong> nelle <em>sostanze pure</em> la temperatura resta costante fino a trasformazione completa; nelle <em>soluzioni solide (leghe)</em> esiste un <strong>intervallo di fusione/solidificazione</strong>; nei <em>solidi amorfi (vetri)</em> un <strong>intervallo di rammollimento</strong>.</p>
+        </div>
+
+        <div class="card table-wrap">
+          <div class="card-title">Tabella Comparativa: Evaporazione vs Ebollizione</div>
+          <table class="std-table">
+            <thead>
+              <tr><th>Caratteristica</th><th>Evaporazione</th><th>Ebollizione</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Temperatura</strong></td><td>Avviene a <strong>qualsiasi temperatura</strong> (aumenta se T sale).</td><td>Avviene a una <strong>temperatura specifica</strong> (es. 100 °C per H<sub>2</sub>O a 1 atm).</td></tr>
+              <tr><td><strong>Particelle coinvolte</strong></td><td>Interessa <strong>SOLO le particelle superficiali</strong>.</td><td>Interessa <strong>TUTTE le particelle</strong> (anche nella massa interna con formazione di bolle).</td></tr>
+              <tr><td><strong>Recipiente chiuso</strong></td><td>Si raggiunge un equilibrio dinamico generando la <strong>tensione di vapore</strong>.</td><td>Avviene quando la tensione di vapore eguaglia la pressione esterna.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- MODULO 4 -->
+      <div id="mod4" class="module-panel">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title"><span class="badge badge-teal">Proprietà Superficiali</span></div>
+            <ul style="padding-left:18px; display:grid; gap:8px; font-size:0.91rem;">
+              <li><strong>Bagnabilità:</strong> capacità di un liquido di bagnare un solido. Aumenta con <em>bassa tensione superficiale del liquido</em> (tensioattivi) e <em>alta energia superficiale del solido</em> (sabbiatura, mordenzatura dello smalto). Si misura con l'<strong>angolo di contatto &theta;</strong> (tra superficie solida e tangente alla goccia): <strong>minore &theta; = maggiore bagnabilità</strong>.</li>
+              <li><strong>Capillarità:</strong> in tubi sottili, se <strong>&theta; &lt; 90°</strong> il liquido sale (menisco concavo); se <strong>&theta; &gt; 90°</strong> scende (menisco convesso).</li>
+              <li><strong>Adesione:</strong> mutua attrazione tra sostanze diverse in intimo contatto. Tra due solidi i punti di contatto sono pochi: si interpone un liquido detto <strong>adesivo</strong>.</li>
+              <li><strong>Sinterizzazione:</strong> unione di polveri ceramiche e metalliche tramite riscaldamento a temperatura <strong>inferiore a quella di fusione</strong>.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span class="badge badge-indigo">Le 4 Classi di Materiali Dentali</span></div>
+            <ul style="padding-left:18px; display:grid; gap:8px; font-size:0.91rem;">
+              <li><strong>Materiali Metallici:</strong> metalli puri e leghe (Fe-C: acciai e ghise; Cu-Zn: ottoni; Cu-Sn: bronzi).</li>
+              <li><strong>Materiali Plastici (Polimeri):</strong> formati da macromolecole; divisi in <em>plastomeri</em> (resine sintetiche), <em>elastomeri</em> (gomme elastiche es. neoprene) e <em>fibre tessili</em>.</li>
+              <li><strong>Materiali Ceramici:</strong> <em>ordinari</em> (silicati: porcellana, laterizi, terracotta) e <em>speciali</em> (ossidi puri).</li>
+              <li><strong>Materiali Compositi:</strong> materiali polifasici formati dalla combinazione fisica di due o più materiali distinti (in odontotecnica fondamentale la <strong>metallo-ceramica</strong>).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         2. LABORATORI VIRTUALI (4 LABORATORI SU CANVAS HTML5)
+         ====================================================================== -->
+    <section id="view-laboratori" class="view-section">
+      <div class="section-header">
+        <h2>🧪 Laboratori Virtuali Interattivi</h2>
+        <p>Sperimenta in tempo reale i fenomeni fisici e chimici fondamentali per il laboratorio odontotecnico.</p>
+      </div>
+
+      <div class="lab-selector">
+        <button class="lab-tab-btn active" data-lab="lab1">1. Evaporazione vs Ebollizione</button>
+        <button class="lab-tab-btn" data-lab="lab2">2. Bagnabilità (θ) &amp; Capillarità</button>
+        <button class="lab-tab-btn" data-lab="lab3">3. Cristallino vs Amorfo &amp; Curva T</button>
+        <button class="lab-tab-btn" data-lab="lab4">4. Colloidi: Agar vs Alginato</button>
+      </div>
+
+      <!-- ================= LAB 1: EVAPORAZIONE VS EBOLLIZIONE ================= -->
+      <div id="lab1" class="lab-panel active">
+        <div class="lab-grid">
+          <div class="card">
+            <div class="card-title">Controlli Termici</div>
+            <div class="control-group">
+              <label for="evapTemp">Temperatura Liquido: <strong id="evapTempVal">55 °C</strong></label>
+              <input type="range" id="evapTemp" min="10" max="105" step="1" value="55" />
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px;">
+              <button class="btn btn-outline btn-sm evap-preset" data-t="20">❄️ Freddo 20°C</button>
+              <button class="btn btn-outline btn-sm evap-preset" data-t="55">💨 Evaporazione 55°C</button>
+              <button class="btn btn-amber btn-sm evap-preset" data-t="100">🔥 Ebollizione 100°C</button>
+            </div>
+            <div class="toggle-row">
+              <span style="font-size:0.88rem; font-weight:700;">Recipiente Chiuso (Tensione di Vapore)</span>
+              <input type="checkbox" id="evapClosed" style="width:19px; height:19px; accent-color:var(--teal);" />
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-teal btn-sm" id="evapRefill" style="flex:1;">Riempi Becher</button>
+              <button class="btn btn-outline btn-sm" id="evapReset">Reset</button>
+            </div>
+            <div id="evap-obs" class="alert-box alert-teal" style="margin-top:12px; font-size:0.86rem;"></div>
+          </div>
+
+          <div class="sim-stage">
+            <canvas id="canvas-lab1" class="sim-canvas" width="700" height="330"></canvas>
+            <div class="metrics-grid">
+              <div class="metric-box">
+                <div class="metric-label">Stato Attuale</div>
+                <div id="evap-status" class="metric-val" style="font-size:0.98rem;">EVAPORAZIONE ATTIVA</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Tensione di Vapore</div>
+                <div id="evap-vp" class="metric-val">15.7 kPa</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Particelle Coinvolte</div>
+                <div id="evap-pct" class="metric-val" style="font-size:0.95rem;">Solo superficie</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= LAB 2: BAGNABILITÀ & CAPILLARITÀ ================= -->
+      <div id="lab2" class="lab-panel">
+        <div class="lab-grid">
+          <div class="card">
+            <div class="card-title">Controlli Superficie &amp; Liquido</div>
+            <div class="control-group">
+              <label for="wetTreat">1) Trattamento Solido (Energia Superficiale γ<sub>S</sub>)</label>
+              <select id="wetTreat">
+                <option value="wax">Contaminata / Cerosa (bassa energia)</option>
+                <option value="raw">Non trattata (standard)</option>
+                <option value="sand" selected>Sabbiata (Al₂O₃ — micro-rugosità)</option>
+                <option value="etch">Mordenzata (Acido su smalto/ceramica)</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label for="wetLiquid">2) Tipo di Liquido</label>
+              <select id="wetLiquid">
+                <option value="water" selected>Acqua / Miscela Gesso</option>
+                <option value="adh">Adesivo Dentinale</option>
+                <option value="hg">Mercurio (non bagnante)</option>
+              </select>
+            </div>
+            <div class="toggle-row">
+              <span style="font-size:0.86rem; font-weight:700;">3) Riduttore Tensione Sup. (Tensioattivo)</span>
+              <input type="checkbox" id="wetSurfOn" checked style="width:19px; height:19px; accent-color:var(--teal);" />
+            </div>
+            <div class="control-group" id="wetSurfWrap">
+              <label for="wetSurfConc">Concentrazione Tensioattivo: <strong id="wetSurfVal">60%</strong></label>
+              <input type="range" id="wetSurfConc" min="0" max="100" step="5" value="60" />
+            </div>
+            <div id="wet-verdict" class="alert-box alert-success" style="font-size:0.86rem;"></div>
+          </div>
+
+          <div class="sim-stage">
+            <div style="display:grid; grid-template-columns: 1.6fr 1fr; gap:12px;">
+              <div>
+                <div style="font-size:0.76rem; color:#94a3b8; font-weight:700; margin-bottom:5px;">ANGOLO DI CONTATTO θ (SEZIONE GOCCIA)</div>
+                <canvas id="canvas-wet" class="sim-canvas" width="460" height="290"></canvas>
+              </div>
+              <div>
+                <div style="font-size:0.76rem; color:#94a3b8; font-weight:700; margin-bottom:5px;">CAPILLARITÀ SINCRONIZZATA</div>
+                <canvas id="canvas-cap" class="sim-canvas" width="240" height="290"></canvas>
+              </div>
+            </div>
+            <div class="metrics-grid">
+              <div class="metric-box">
+                <div class="metric-label">Angolo di Contatto θ</div>
+                <div id="wet-theta-val" class="metric-val">28°</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Bagnabilità</div>
+                <div id="wet-class-val" class="metric-val" style="font-size:1rem;">OTTIMA</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Effetto Capillare</div>
+                <div id="wet-cap-val" class="metric-val" style="font-size:0.95rem;">Risalita (θ &lt; 90°)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= LAB 3: CRISTALLINO VS AMORFO ================= -->
+      <div id="lab3" class="lab-panel">
+        <div class="lab-grid">
+          <div class="card">
+            <div class="card-title">Struttura &amp; Difetti Reticolari</div>
+            <div class="control-group">
+              <label for="crystType">Tipo di Solido</label>
+              <select id="crystType">
+                <option value="pure" selected>Solido Cristallino Puro (Tf costante)</option>
+                <option value="alloy">Soluzione Solida / Lega (Intervallo fusione)</option>
+                <option value="glass">Solido Amorfo / Vetro (Rammollimento)</option>
+              </select>
+            </div>
+            <div id="defect-controls" style="margin-bottom:14px;">
+              <label style="display:block; font-weight:700; font-size:0.86rem; margin-bottom:6px;">Evidenzia Difetto nel Cristallo:</label>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+                <button class="btn btn-outline btn-sm def-btn active" data-def="none">Perfetto</button>
+                <button class="btn btn-outline btn-sm def-btn" data-def="vacancy">Vacanza</button>
+                <button class="btn btn-outline btn-sm def-btn" data-def="impurity">Impurezza</button>
+                <button class="btn btn-outline btn-sm def-btn" data-def="dislocation">Dislocazione</button>
+              </div>
+              <button class="btn btn-indigo btn-sm" id="btn-shear" style="width:100%;">⚡ Applica Sforzo di Taglio (Plasticità)</button>
+            </div>
+            <div class="control-group">
+              <label for="heatSlider">Calore Fornito (Curva di Riscaldamento): <strong id="heatVal">50%</strong></label>
+              <input type="range" id="heatSlider" min="0" max="100" step="1" value="50" />
+            </div>
+            <div id="cryst-desc" class="alert-box alert-indigo" style="font-size:0.86rem;"></div>
+          </div>
+
+          <div class="sim-stage">
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+              <div>
+                <div style="font-size:0.76rem; color:#94a3b8; font-weight:700; margin-bottom:5px;">STRUTTURA MICROSCOPICA</div>
+                <canvas id="canvas-cryst" class="sim-canvas" width="340" height="280"></canvas>
+              </div>
+              <div>
+                <div style="font-size:0.76rem; color:#94a3b8; font-weight:700; margin-bottom:5px;">CURVA TEMPERATURA vs TEMPO</div>
+                <canvas id="canvas-curve" class="sim-canvas" width="340" height="280"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= LAB 4: COLLOIDI (AGAR VS ALGINATO) ================= -->
+      <div id="lab4" class="lab-panel">
+        <div class="lab-grid">
+          <div class="card">
+            <div class="card-title">Idrocolloidi da Impronta</div>
+            <div class="control-group">
+              <label for="collType">Seleziona Materiale</label>
+              <select id="collType">
+                <option value="agar" selected>Idrocolloide Reversibile (AGAR)</option>
+                <option value="alginate">Idrocolloide Irreversibile (ALGINATO)</option>
+              </select>
+            </div>
+
+            <div id="agar-ctrl" class="control-group">
+              <label for="agarTemp">Temperatura Agar: <strong id="agarTempVal">85 °C</strong></label>
+              <input type="range" id="agarTemp" min="30" max="100" step="1" value="85" />
+              <small style="color:var(--text-muted);">Raffredda sotto 45°C per gelificare; riscalda sopra 70°C per tornare a Idrosol.</small>
+            </div>
+
+            <div id="alg-ctrl" style="display:none; margin-bottom:14px;">
+              <button class="btn btn-teal" id="alg-mix-btn" style="width:100%; margin-bottom:8px;">🧪 Miscela Polvere + Acqua (Avvia Reazione)</button>
+              <button class="btn btn-amber btn-sm" id="alg-heat-btn" style="width:100%; margin-bottom:8px;" disabled>🔥 Prova a scaldare per liquefare</button>
+              <button class="btn btn-outline btn-sm" id="alg-reset-btn" style="width:100%;">Reset Alginato</button>
+            </div>
+
+            <div id="coll-desc" class="alert-box alert-teal" style="font-size:0.86rem;"></div>
+          </div>
+
+          <div class="sim-stage">
+            <canvas id="canvas-coll" class="sim-canvas" width="700" height="300"></canvas>
+            <div class="metrics-grid">
+              <div class="metric-box">
+                <div class="metric-label">Stato Colloidale</div>
+                <div id="coll-state" class="metric-val">IDROSOL (Fluido)</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Tipo di Legami</div>
+                <div id="coll-bonds" class="metric-val" style="font-size:0.95rem;">Fisici (deboli, T)</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Reversibilità</div>
+                <div id="coll-rev" class="metric-val" style="font-size:0.95rem;">REVERSIBILE</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         3. GIOCO DELL'OCA SCIENTIFICO (30 DOMANDE + SFIDA FINALE)
+         ====================================================================== -->
+    <section id="view-oca" class="view-section">
+      <div class="section-header">
+        <h2>🎲 Gioco dell'Oca Scientifico (30 Domande + Sfida Finale)</h2>
+        <p>Alternanza perfetta tra Squadra A e Squadra B! Raggiungi la casella 30 e supera la <strong>Domanda Super Difficile</strong> per vincere tra i fuochi d'artificio 🎆.</p>
+      </div>
+
+      <div class="card">
+        <div class="oca-top-bar">
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" id="oca-mode-1">👤 1 Giocatore</button>
+            <button class="btn btn-indigo btn-sm" id="oca-mode-2">👥 2 Squadre (LIM)</button>
+            <button class="btn btn-outline btn-sm" id="oca-reset">🔄 Nuova Partita</button>
+          </div>
+          <span class="badge badge-teal" id="oca-q-used" style="font-size:0.86rem; padding:5px 12px;">Domande usate: 0/30</span>
+        </div>
+
+        <!-- PLANCIA SEGNAPUNTI GIGANTE -->
+        <div class="oca-scoreboard">
+          <div id="team-card-a" class="team-card team-a active-turn">
+            <div class="team-header">
+              <div class="team-name">🔵 SQUADRA A</div>
+              <span class="turn-badge">⚡ TURNO ATTIVO</span>
+            </div>
+            <div class="team-stats">
+              <div class="team-stat-box"><div class="team-stat-lbl">Casella</div><div id="stat-a-pos" class="team-stat-val">0 / 30</div></div>
+              <div class="team-stat-box"><div class="team-stat-lbl">Punteggio</div><div id="stat-a-pts" class="team-stat-val">0</div></div>
+              <div class="team-stat-box"><div class="team-stat-lbl">Esatte</div><div id="stat-a-ok" class="team-stat-val">0</div></div>
+            </div>
+          </div>
+
+          <div id="team-card-b" class="team-card team-b">
+            <div class="team-header">
+              <div class="team-name">🟠 SQUADRA B</div>
+              <span class="turn-badge">⚡ TURNO ATTIVO</span>
+            </div>
+            <div class="team-stats">
+              <div class="team-stat-box"><div class="team-stat-lbl">Casella</div><div id="stat-b-pos" class="team-stat-val">0 / 30</div></div>
+              <div class="team-stat-box"><div class="team-stat-lbl">Punteggio</div><div id="stat-b-pts" class="team-stat-val">0</div></div>
+              <div class="team-stat-box"><div class="team-stat-lbl">Esatte</div><div id="stat-b-ok" class="team-stat-val">0</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="oca-board" class="oca-board"></div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; padding:14px; background:var(--bg-subtle); border-radius:var(--radius-sm); border:1px solid var(--border-light);">
+          <div style="display:flex; align-items:center; gap:14px;">
+            <div id="oca-dice" class="dice-box" title="Clicca per lanciare il dado">🎲</div>
+            <div>
+              <div id="oca-turn-lbl" style="font-weight:900; font-size:1.1rem; color:#2563eb;">Turno: SQUADRA A (Blu)</div>
+              <div id="oca-log" style="font-size:0.9rem; color:var(--text-muted);">Clicca sul dado o sul pulsante per iniziare!</div>
+            </div>
+          </div>
+          <button class="btn btn-teal" id="oca-roll-btn" style="font-size:1rem; padding:12px 22px;">🎲 Lancia il Dado</button>
+        </div>
+
+        <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:12px; font-size:0.8rem; color:var(--text-muted);">
+          <span><strong>Caselle Speciali (nessun salto turno):</strong></span>
+          <span>5: 🔬 Ottima bagnabilità (+2 caselle)</span>
+          <span>10: 💨 Bolla d'aria alginato (-2 caselle)</span>
+          <span>15: ⚡ Passaggio di stato (+20 pt bonus)</span>
+          <span>20: 🧪 Gel contaminato (-2 caselle)</span>
+          <span>25: 💎 Cristallo perfetto (+2 caselle)</span>
+          <span>30: 🏆 Traguardo — Sfida Finale Super Difficile!</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODALE DOMANDA GIOCO DELL'OCA (NORMALE & SUPER DIFFICILE) -->
+    <div id="oca-modal" class="modal-overlay" role="dialog" aria-modal="true">
+      <div id="oca-modal-card" class="modal-card">
+        <div class="super-banner">🔥 DOMANDA SUPER DIFFICILE — SFIDA FINALE PER LA VITTORIA! 🔥</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
+          <span id="oca-m-badge" class="badge badge-indigo">Domanda #1</span>
+          <span id="oca-m-type" class="badge badge-teal">Risposta Multipla</span>
+        </div>
+        <h3 id="oca-m-q" style="font-size:1.12rem; margin-bottom:14px;"></h3>
+        <div id="oca-m-opts"></div>
+        <div id="oca-m-fb" class="alert-box" style="display:none; margin-top:12px;"></div>
+        <div style="display:flex; justify-content:flex-end; margin-top:14px;">
+          <button class="btn btn-teal" id="oca-m-close" style="display:none;">Continua &rarr;</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- OVERLAY FUOCHI D'ARTIFICIO VITTORIA -->
+    <div id="fireworks-overlay" role="dialog" aria-modal="true">
+      <canvas id="fireworks-canvas"></canvas>
+      <div class="victory-banner">
+        <div style="font-size:2.8rem; margin-bottom:4px;">🏆🎆</div>
+        <div id="vic-title" class="victory-title">VITTORIA!</div>
+        <div id="vic-sub" class="victory-sub">Sfida Finale superata con successo!</div>
+        <div class="victory-stats">
+          <div class="victory-stat"><div style="font-size:0.75rem; color:#94a3b8;">PUNTEGGIO FINALE</div><div id="vic-pts" style="font-size:1.7rem; font-weight:900; color:#fde047;">0</div></div>
+          <div class="victory-stat"><div style="font-size:0.75rem; color:#94a3b8;">RISPOSTE ESATTE</div><div id="vic-ok" style="font-size:1.7rem; font-weight:900; color:#34d399;">0</div></div>
+        </div>
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+          <button class="btn btn-amber" id="fw-more-btn">🎆 Spara altri fuochi!</button>
+          <button class="btn btn-outline btn-sm" id="fw-mute-btn" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.3);">🔊 Audio ON</button>
+          <button class="btn btn-teal" id="fw-newgame-btn">🔄 Nuova Partita</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         4. FLASHCARDS 3D (18 CARTE)
+         ====================================================================== -->
+    <section id="view-flashcards" class="view-section">
+      <div class="section-header">
+        <h2>🃏 Flashcards 3D (18 Carte)</h2>
+        <p>Clicca sulla carta per girarla e tieni traccia dei concetti imparati.</p>
+      </div>
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div class="filter-pills" id="fc-filters" style="margin:0;">
+            <button class="pill-btn active" data-cat="Tutte">Tutte (18)</button>
+            <button class="pill-btn" data-cat="Solidi">Solidi</button>
+            <button class="pill-btn" data-cat="Colloidi">Colloidi</button>
+            <button class="pill-btn" data-cat="Stati">Stati &amp; Ebollizione</button>
+            <button class="pill-btn" data-cat="Superfici">Superfici</button>
+          </div>
+          <button class="btn btn-outline btn-sm" id="fc-shuffle">🔀 Mescola</button>
+        </div>
+
+        <div style="margin-top:12px;">
+          <div style="display:flex; justify-content:space-between; font-size:0.84rem; font-weight:700;">
+            <span>Progresso "Imparate"</span>
+            <span id="fc-prog-txt">0 / 18</span>
+          </div>
+          <div class="progress-track"><div id="fc-prog-fill" class="progress-fill"></div></div>
+        </div>
+
+        <div class="flashcard-container">
+          <div class="flashcard" id="flashcard-el">
+            <div class="flashcard-face flashcard-front">
+              <span id="fc-cat-badge" class="badge badge-teal" style="margin-bottom:12px;"></span>
+              <h3 id="fc-front-text" style="font-size:1.18rem;"></h3>
+              <p style="font-size:0.8rem; color:var(--text-muted); margin-top:16px;">Clicca per girare la carta</p>
+            </div>
+            <div class="flashcard-face flashcard-back">
+              <span style="font-size:0.75rem; text-transform:uppercase; opacity:0.85; margin-bottom:8px;">Risposta</span>
+              <p id="fc-back-text" style="font-size:1.02rem;"></p>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+          <button class="btn btn-outline btn-sm" id="fc-prev">&larr; Precedente</button>
+          <span id="fc-counter" style="align-self:center; font-size:0.88rem; font-weight:700; color:var(--text-muted);"></span>
+          <button class="btn btn-outline btn-sm" id="fc-next">Successiva &rarr;</button>
+        </div>
+        <div style="display:flex; justify-content:center; gap:10px;">
+          <button class="btn btn-amber btn-sm" id="fc-mark-rev">📌 Da ripassare</button>
+          <button class="btn btn-teal btn-sm" id="fc-mark-ok">✅ Imparata</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         5. MEMORY SCIENTIFICO
+         ====================================================================== -->
+    <section id="view-memory" class="view-section">
+      <div class="section-header">
+        <h2>🧠 Memory Scientifico</h2>
+        <p>Abbina ciascun concetto chimico-odontotecnico alla sua definizione corretta.</p>
+      </div>
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:12px;">
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-teal btn-sm" id="mem-12">Facile (12 carte)</button>
+            <button class="btn btn-outline btn-sm" id="mem-16">Sfida (16 carte)</button>
+          </div>
+          <div style="display:flex; gap:14px; font-weight:700; font-size:0.92rem;">
+            <span>Mosse: <strong id="mem-moves">0</strong></span>
+            <span>Tempo: <strong id="mem-timer">00:00</strong></span>
+            <span>Coppie: <strong id="mem-pairs">0/6</strong></span>
+          </div>
+          <button class="btn btn-indigo btn-sm" id="mem-restart">Nuova Partita</button>
+        </div>
+        <div id="mem-feedback" class="alert-box alert-success" style="display:none;"></div>
+        <div id="memory-board" class="memory-grid"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         6. GLOSSARIO (24 VOCI)
+         ====================================================================== -->
+    <section id="view-glossario" class="view-section">
+      <div class="section-header">
+        <h2>📖 Glossario Tecnico (24 Voci)</h2>
+        <p>Cerca rapidamente definizioni di stati della materia, solidi, colloidi, superfici e materiali dentali.</p>
+      </div>
+      <div class="card">
+        <input type="text" id="gloss-search" class="search-bar" placeholder="Cerca termine (es. Polimorfismo, Agar, Angolo di contatto, Sinterizzazione)..." />
+        <div class="filter-pills" id="gloss-filters">
+          <button class="pill-btn active" data-gcat="Tutti">Tutti (24)</button>
+          <button class="pill-btn" data-gcat="Stati">Stati</button>
+          <button class="pill-btn" data-gcat="Solidi">Solidi</button>
+          <button class="pill-btn" data-gcat="Colloidi">Colloidi</button>
+          <button class="pill-btn" data-gcat="Superfici">Superfici</button>
+          <button class="pill-btn" data-gcat="Materiali">Materiali</button>
+        </div>
+        <div id="gloss-list" class="grid-2"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         7. AREA DOCENTE (PASSWORD: brina1234567)
+         ====================================================================== -->
+    <section id="view-docente" class="view-section">
+      <div class="section-header">
+        <h2>🔒 Area Riservata Docente</h2>
+        <p>Soluzioni delle 30 domande, Guida UdA (4-5 ore), Rubrica Analitica e Verifica Stampabile in PDF.</p>
+      </div>
+
+      <div id="teacher-login-card" class="card" style="max-width:440px; margin:20px auto;">
+        <div class="card-title">Accesso Riservato</div>
+        <input type="password" id="teacher-pwd" class="search-bar" placeholder="Inserisci password docente..." />
+        <div id="teacher-error" class="alert-box alert-danger" style="display:none; padding:9px;">Password non corretta.</div>
+        <button class="btn btn-teal" id="teacher-unlock-btn" style="width:100%;">Sblocca Area Docente</button>
+      </div>
+
+      <div id="teacher-content" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+          <span class="badge badge-green" style="font-size:0.88rem; padding:6px 14px;">Modalità Docente Attiva</span>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-indigo btn-sm" id="print-exam-btn">🖨️ Stampa / Salva PDF Verifica</button>
+            <button class="btn btn-danger btn-sm" id="teacher-lock-btn">🔒 Blocca Area</button>
+          </div>
+        </div>
+
+        <div class="teacher-subtabs">
+          <button class="btn btn-teal btn-sm t-tab" data-tp="tp-sol">a) Soluzioni 30 Domande</button>
+          <button class="btn btn-outline btn-sm t-tab" data-tp="tp-uda">b) Guida UdA (4-5 ore)</button>
+          <button class="btn btn-outline btn-sm t-tab" data-tp="tp-rub">c) Rubrica Analitica</button>
+          <button class="btn btn-outline btn-sm t-tab" data-tp="tp-ex">d) Anteprima Verifica</button>
+        </div>
+
+        <!-- a) Soluzioni 30 domande -->
+        <div id="tp-sol" class="teacher-panel active card">
+          <input type="text" id="sol-filter" class="search-bar" placeholder="Filtra le 30 domande per parola chiave..." />
+          <div class="table-wrap">
+            <table class="std-table">
+              <thead><tr><th>#</th><th>Domanda</th><th>Tipo</th><th>Risposta Corretta</th><th>Nota Didattica</th></tr></thead>
+              <tbody id="teacher-sol-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- b) Guida UdA -->
+        <div id="tp-uda" class="teacher-panel card">
+          <div class="card-title">Guida alla Lezione / UdA (4-5 ore) — 3° Anno Odontotecnico</div>
+          <ul style="padding-left:20px; display:grid; gap:8px; font-size:0.92rem;">
+            <li><strong>Ora 1:</strong> Modulo 1 + Lab 3 alla LIM (reticoli, difetti, scorrimento dislocazioni e curve di riscaldamento cristallino vs vetro).</li>
+            <li><strong>Ora 2:</strong> Modulo 2 + Lab 4 (transizione Sol &harr; Gel con Agar e reazione chimica irreversibile con Alginato).</li>
+            <li><strong>Ora 3:</strong> Modulo 3 + Lab 1 alla LIM (confronto visivo evaporazione superficiale vs ebollizione in massa con bolle e tensione di vapore).</li>
+            <li><strong>Ora 4:</strong> Modulo 4 + Lab 2 (effetto di sabbiatura, mordenzatura e tensioattivi sull'angolo di contatto &theta; e sulla capillarità).</li>
+            <li><strong>Ora 5:</strong> Torneo a 2 squadre al Gioco dell'Oca (LIM) + Verifica sommativa scritta stampabile.</li>
+          </ul>
+          <div class="alert-box alert-indigo" style="margin-top:14px;">
+            <strong>Strategie Inclusive BES/DSA:</strong> utilizzare i 4 laboratori Canvas come mediatori visivi; consentire durante la verifica la tabella sintetica dei passaggi di stato e dell'angolo &theta;; privilegiare quesiti a risposta multipla/V-F e mappe guidate.
+          </div>
+        </div>
+
+        <!-- c) Rubrica -->
+        <div id="tp-rub" class="teacher-panel card table-wrap">
+          <div class="card-title">Rubrica Analitica di Valutazione (4 Criteri x 4 Livelli)</div>
+          <table class="std-table">
+            <thead><tr><th>Criterio</th><th>Base (5-6)</th><th>Intermedio (7)</th><th>Avanzato (8-9)</th><th>Eccellente (10)</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Stati &amp; Passaggi di Stato</strong></td><td>Distingue i 3 stati e cita evaporazione/ebollizione.</td><td>Spiega differenza superficiale vs massa nell'ebollizione.</td><td>Collega temperatura critica (gas/vapore) e tensione di vapore.</td><td>Argomenta curve termiche, equilibri dinamici e applicazioni.</td></tr>
+              <tr><td><strong>Solidi Cristallini &amp; Amorfi</strong></td><td>Riconosce ordine cristallino e disordine amorfo.</td><td>Descrive difetti, polimorfismo SiO₂ e vetri.</td><td>Collega dislocazioni a plasticità e intervalli termici.</td><td>Padronanza completa di sistemi, allotropia e coloranti vetri.</td></tr>
+              <tr><td><strong>Colloidi &amp; Idrocolloidi</strong></td><td>Distingue sol, gel, agar e alginato.</td><td>Spiega reversibilità termica vs chimica.</td><td>Applica le proprietà ai materiali da impronta.</td><td>Analizza criticamente vantaggi e limiti clinici.</td></tr>
+              <tr><td><strong>Proprietà Superficiali</strong></td><td>Definisce bagnabilità e angolo θ.</td><td>Collega sabbiatura/mordenzatura e tensioattivi a θ.</td><td>Correla θ alla capillarità (&lt;90° / &gt;90°) e adesione.</td><td>Integra bagnabilità, adesione e sinterizzazione in laboratorio.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- d) Anteprima Verifica -->
+        <div id="tp-ex" class="teacher-panel card">
+          <div class="card-title">Verifica Sommativa Pronta per la Stampa</div>
+          <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:12px;">Clicca su <strong>"Stampa / Salva PDF Verifica"</strong> in alto per stampare il foglio pulito con 10 quesiti misti + 2 domande aperte e griglia punteggio.</p>
+          <button class="btn btn-indigo" onclick="window.print()">🖨️ Stampa / Salva PDF ora</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       VERIFICA STAMPABILE (Visibile solo con @media print)
+       ======================================================================== -->
+  <div id="printable-exam">
+    <h1 style="font-size:14.5pt; margin-bottom:4px;">VERIFICA DI SCIENZA DEI MATERIALI DENTALI — MODULO 2</h1>
+    <p style="margin-bottom:10px;">Cognome e Nome: __________________________________ &nbsp; Classe: 3ª ___ &nbsp; Data: ___/___/_____</p>
+    <hr style="margin-bottom:10px;" />
+    <h2 style="font-size:11pt; margin-bottom:6px;">PARTE A — 10 Quesiti Misti (0,6 pt ciascuno · Tot. 6 pt)</h2>
+    <ol style="padding-left:18px; margin-bottom:12px;">
+      <li>Sopra la temperatura critica (T<sub>c</sub>), un aeriforme è definito: [ ] Vapore &nbsp; [ ] Gas &nbsp; [ ] Solido amorfo</li>
+      <li>Quali particelle sono coinvolte durante l'evaporazione sotto il punto di ebollizione? [ ] Solo quelle superficiali &nbsp; [ ] Tutte le particelle interne &nbsp; [ ] Solo quelle sul fondo</li>
+      <li>[V / F] La tensione superficiale di un liquido diminuisce all'aumentare della temperatura.</li>
+      <li>Quali difetti reticolari sono i principali responsabili della plasticità dei metalli? [ ] Vacanze &nbsp; [ ] Dislocazioni &nbsp; [ ] Giunti di grano</li>
+      <li>Quarzo, tridimite e cristobalite (SiO<sub>2</sub>) sono un esempio di: [ ] Allotropia &nbsp; [ ] Polimorfismo &nbsp; [ ] Sinterizzazione</li>
+      <li>[V / F] I solidi amorfi (vetri) fondono a una temperatura netta e costante.</li>
+      <li>L'alginato dentale è un idrocolloide: [ ] Reversibile &nbsp; [ ] Irreversibile &nbsp; [ ] Aerosol</li>
+      <li>Per aumentare la bagnabilità dello smalto prima dell'adesione si esegue: [ ] Ceratura &nbsp; [ ] Mordenzatura &nbsp; [ ] Sublimazione</li>
+      <li>Se l'angolo di contatto &theta; è minore di 90°, in un tubo capillare il liquido: [ ] Sale (menisco concavo) &nbsp; [ ] Scende (menisco convesso) &nbsp; [ ] Evapora</li>
+      <li>[V / F] La sinterizzazione unisce polveri ceramiche o metalliche a temperatura inferiore a quella di fusione.</li>
+    </ol>
+    <h2 style="font-size:11pt; margin-bottom:6px;">PARTE B — 2 Domande Aperte (2 pt ciascuna · Tot. 4 pt)</h2>
+    <ol style="padding-left:18px; margin-bottom:14px;">
+      <li style="margin-bottom:36px;">Spiega chiaramente la differenza fisica tra <strong>evaporazione</strong> ed <strong>ebollizione</strong> e che cos'è la tensione di vapore in un recipiente chiuso.</li>
+      <li style="margin-bottom:36px;">Spiega come variano l'<strong>angolo di contatto &theta;</strong> e la bagnabilità quando si sabbia/mordenza un manufatto e si applica un riduttore di tensione superficiale (tensioattivo).</li>
+    </ol>
+    <table style="width:100%; border-collapse:collapse; font-size:9.5pt;">
+      <tr><td style="border:1px solid #000; padding:6px;"><strong>Parte A (max 6):</strong> _____</td><td style="border:1px solid #000; padding:6px;"><strong>Parte B (max 4):</strong> _____</td><td style="border:1px solid #000; padding:6px;"><strong>VOTO FINALE:</strong> _____ / 10</td></tr>
+    </table>
+  </div>
+
+  <footer class="app-footer">
+    <strong>MaterLab Dental</strong> — Applicazione Didattica Offline · Scienza dei Materiali Dentali (3° Anno IP Odontotecnici).
+  </footer>
+
+  <!-- ========================================================================
+       JAVASCRIPT APPLICATIVO (Vanilla JS, Zero dipendenze)
+       ======================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ----------------------------------------------------------------------
+         1. NAVIGAZIONE, MODULI, ACCORDION E TAB LABORATORI
+         ---------------------------------------------------------------------- */
+      const navBtns = document.querySelectorAll('.nav-btn');
+      const views = document.querySelectorAll('.view-section');
+
+      navBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.view;
+          navBtns.forEach(b => b.classList.toggle('active', b === btn));
+          views.forEach(v => v.classList.toggle('active', v.id === 'view-' + target));
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      document.querySelectorAll('.module-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.module-tab-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          document.querySelectorAll('.module-panel').forEach(p => p.classList.toggle('active', p.id === btn.dataset.mod));
+        });
+      });
+
+      document.querySelectorAll('.accordion-header').forEach(h => {
+        h.addEventListener('click', () => h.parentElement.classList.toggle('open'));
+      });
+
+      document.querySelectorAll('.lab-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.lab-tab-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          document.querySelectorAll('.lab-panel').forEach(p => p.classList.toggle('active', p.id === btn.dataset.lab));
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+         2. LAB 1: EVAPORAZIONE VS EBOLLIZIONE (CANVAS HTML5)
+         ---------------------------------------------------------------------- */
+      const cLab1 = document.getElementById('canvas-lab1');
+      const ctx1 = cLab1.getContext('2d');
+      const evapTemp = document.getElementById('evapTemp');
+      const evapClosed = document.getElementById('evapClosed');
+
+      let liquidLevel = 140; // Altezza colonna liquida in px
+      let liqParticles = [];
+      let vapParticles = [];
+      let boilBubbles = [];
+
+      function initLab1Particles() {
+        liqParticles = [];
+        vapParticles = [];
+        boilBubbles = [];
+        liquidLevel = 140;
+        for (let i = 0; i < 65; i++) {
+          liqParticles.push({
+            x: 170 + Math.random() * 360,
+            y: (300 - liquidLevel) + 12 + Math.random() * (liquidLevel - 20),
+            vx: (Math.random() - 0.5) * 1.4,
+            vy: (Math.random() - 0.5) * 1.4
+          });
+        }
+      }
+      initLab1Particles();
+
+      function updateEvapUI() {
+        const T = parseInt(evapTemp.value, 10);
+        const closed = evapClosed.checked;
+        document.getElementById('evapTempVal').textContent = T + ' °C';
+
+        // Tensione di vapore approssimata (kPa) per acqua
+        const vp = (0.61 * Math.exp((17.27 * T) / (T + 237.3))).toFixed(1);
+        document.getElementById('evap-vp').textContent = vp + ' kPa';
+
+        const stEl = document.getElementById('evap-status');
+        const pctEl = document.getElementById('evap-pct');
+        const obsEl = document.getElementById('evap-obs');
+
+        if (T >= 100) {
+          stEl.textContent = '🔥 EBOLLIZIONE!';
+          stEl.style.color = '#fbbf24';
+          pctEl.textContent = 'TUTTA la massa (bolle)';
+          obsEl.className = 'alert-box alert-amber';
+          obsEl.innerHTML = '<strong>Ebollizione (≥ 100 °C):</strong> il vapore si forma anche <strong>all\'interno della massa liquida</strong> (bolle che salgono dal fondo) coinvolgendo <strong>tutte le particelle</strong>!';
+        } else if (closed) {
+          stEl.textContent = 'EQUILIBRIO (Tensione Vapore)';
+          stEl.style.color = '#38bdf8';
+          pctEl.textContent = 'Superficie (Evap. = Cond.)';
+          obsEl.className = 'alert-box alert-indigo';
+          obsEl.innerHTML = '<strong>Recipiente chiuso:</strong> le particelle superficiali evaporano ma non possono fuggire; all\'equilibrio le particelle che evaporano eguagliano quelle che condensano, generando la <strong>tensione di vapore</strong>.';
+        } else {
+          stEl.textContent = T < 35 ? 'EVAPORAZIONE LENTA' : 'EVAPORAZIONE ATTIVA';
+          stEl.style.color = '#2dd4bf';
+          pctEl.textContent = 'SOLO strato superficiale';
+          obsEl.className = 'alert-box alert-teal';
+          obsEl.innerHTML = '<strong>Evaporazione (&lt; 100 °C):</strong> avviene a qualsiasi temperatura ma riguarda <strong>esclusivamente le particelle superficiali</strong> (fascia evidenziata in alto).';
+        }
+      }
+
+      evapTemp.addEventListener('input', updateEvapUI);
+      evapClosed.addEventListener('change', updateEvapUI);
+      document.querySelectorAll('.evap-preset').forEach(btn => {
+        btn.addEventListener('click', () => { evapTemp.value = btn.dataset.t; updateEvapUI(); });
+      });
+      document.getElementById('evapRefill').addEventListener('click', () => { liquidLevel = 140; });
+      document.getElementById('evapReset').addEventListener('click', () => {
+        evapTemp.value = 55; evapClosed.checked = false; initLab1Particles(); updateEvapUI();
+      });
+      updateEvapUI();
+
+      function animateLab1() {
+        const w = cLab1.width, h = cLab1.height;
+        ctx1.clearRect(0, 0, w, h);
+        const T = parseInt(evapTemp.value, 10);
+        const closed = evapClosed.checked;
+        const isBoiling = T >= 100;
+        const speedMul = 0.4 + (T / 50);
+        const surfY = 300 - liquidLevel;
+
+        // Becher
+        ctx1.fillStyle = 'rgba(14, 165, 233, 0.22)';
+        if (liquidLevel > 6) ctx1.fillRect(160, surfY, 380, liquidLevel);
+
+        // Strato superficiale evidenziato quando NON bolle
+        if (!isBoiling && liquidLevel > 24) {
+          ctx1.fillStyle = 'rgba(45, 212, 191, 0.24)';
+          ctx1.fillRect(160, surfY, 380, 22);
+          ctx1.fillStyle = '#5eead4'; ctx1.font = 'bold 11px sans-serif';
+          ctx1.fillText('STRATO SUPERFICIALE (unico a evaporare)', 170, surfY + 15);
+        }
+
+        // Pareti becher
+        ctx1.strokeStyle = '#94a3b8'; ctx1.lineWidth = 3;
+        ctx1.beginPath(); ctx1.moveTo(160, 50); ctx1.lineTo(160, 300); ctx1.lineTo(540, 300); ctx1.lineTo(540, 50); ctx1.stroke();
+
+        // Coperchio se recipiente chiuso
+        if (closed) {
+          ctx1.fillStyle = '#475569';
+          ctx1.fillRect(150, 44, 400, 10);
+          ctx1.fillStyle = '#e2e8f0'; ctx1.font = 'bold 11px sans-serif';
+          ctx1.fillText('COPERCHIO CHIUSO — EQUILIBRIO DINAMICO', 235, 36);
+        }
+
+        // Fiamma / piastra sotto al becher
+        if (T >= 45) {
+          ctx1.fillStyle = isBoiling ? '#f97316' : '#d97706';
+          ctx1.fillRect(210, 306, 280, 10);
+          if (isBoiling) {
+            for (let f = 0; f < 6; f++) {
+              ctx1.fillStyle = '#fde047';
+              ctx1.beginPath();
+              ctx1.arc(240 + f * 44, 305, 7 + Math.random() * 3, 0, Math.PI * 2);
+              ctx1.fill();
+            }
+          }
+        }
+
+        // Particelle liquide
+        liqParticles.forEach(p => {
+          p.x += p.vx * speedMul;
+          p.y += p.vy * speedMul;
+          if (p.x < 168) { p.x = 168; p.vx *= -1; }
+          if (p.x > 532) { p.x = 532; p.vx *= -1; }
+          if (p.y < surfY + 6) { p.y = surfY + 6; p.vy = Math.abs(p.vy); }
+          if (p.y > 294) { p.y = 294; p.vy = -Math.abs(p.vy); }
+          const inSurface = p.y <= surfY + 24;
+          ctx1.fillStyle = isBoiling ? '#fbbf24' : (inSurface ? '#2dd4bf' : '#38bdf8');
+          ctx1.beginPath(); ctx1.arc(p.x, p.y, 4.5, 0, Math.PI * 2); ctx1.fill();
+        });
+
+        // Generazione bolle interne se ebollizione
+        if (isBoiling && liquidLevel > 15 && Math.random() < 0.35) {
+          boilBubbles.push({ x: 180 + Math.random() * 340, y: 292, r: 4 + Math.random() * 6, vy: 2.2 + Math.random() * 1.6 });
+        }
+        for (let i = boilBubbles.length - 1; i >= 0; i--) {
+          const b = boilBubbles[i];
+          b.y -= b.vy;
+          ctx1.strokeStyle = '#fde047'; ctx1.lineWidth = 2;
+          ctx1.beginPath(); ctx1.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx1.stroke();
+          if (b.y <= surfY) {
+            boilBubbles.splice(i, 1);
+            for (let k = 0; k < 2; k++) {
+              vapParticles.push({ x: b.x + (Math.random() - 0.5) * 10, y: surfY - 4, vx: (Math.random() - 0.5) * 1.8, vy: -(1.8 + Math.random() * 1.8), returning: false });
+            }
+            if (!closed && liquidLevel > 14) liquidLevel -= 0.18;
+          }
+        }
+
+        // Evaporazione superficiale continua
+        const evapProb = isBoiling ? 0.25 : (T / 220);
+        if (liquidLevel > 14 && Math.random() < evapProb && vapParticles.length < 75) {
+          vapParticles.push({ x: 175 + Math.random() * 350, y: surfY - 2, vx: (Math.random() - 0.5) * 1.4, vy: -(1 + Math.random() * 1.5), returning: false });
+          if (!closed) liquidLevel -= 0.04;
+        }
+
+        // Particelle di vapore
+        for (let i = vapParticles.length - 1; i >= 0; i--) {
+          const vp = vapParticles[i];
+          vp.x += vp.vx; vp.y += vp.vy;
+          if (closed) {
+            if (vp.x < 166 || vp.x > 534) vp.vx *= -1;
+            if (vp.y < 58) { vp.y = 58; vp.vy = Math.abs(vp.vy); vp.returning = true; }
+            if (vp.returning && vp.y >= surfY) { vapParticles.splice(i, 1); continue; }
+          } else {
+            if (vp.y < 8 || vp.x < 10 || vp.x > w - 10) { vapParticles.splice(i, 1); continue; }
+          }
+          ctx1.fillStyle = vp.returning ? '#818cf8' : (isBoiling ? '#fde047' : '#5eead4');
+          ctx1.beginPath(); ctx1.arc(vp.x, vp.y, 4, 0, Math.PI * 2); ctx1.fill();
+        }
+
+        requestAnimationFrame(animateLab1);
+      }
+      animateLab1();
+
+      /* ----------------------------------------------------------------------
+         3. LAB 2: BAGNABILITÀ (ANGOLO θ) & CAPILLARITÀ SINCRONIZZATA
+         ---------------------------------------------------------------------- */
+      const cWet = document.getElementById('canvas-wet');
+      const ctxW = cWet.getContext('2d');
+      const cCap = document.getElementById('canvas-cap');
+      const ctxCap = cCap.getContext('2d');
+      const wetTreat = document.getElementById('wetTreat');
+      const wetLiquid = document.getElementById('wetLiquid');
+      const wetSurfOn = document.getElementById('wetSurfOn');
+      const wetSurfConc = document.getElementById('wetSurfConc');
+
+      function drawLab2() {
+        const treat = wetTreat.value;
+        const liq = wetLiquid.value;
+        const surfOn = wetSurfOn.checked && liq !== 'hg';
+        const conc = parseInt(wetSurfConc.value, 10);
+        document.getElementById('wetSurfVal').textContent = conc + '%';
+        document.getElementById('wetSurfWrap').style.opacity = surfOn ? '1' : '0.45';
+
+        // Calcolo angolo di contatto θ
+        let theta = 75;
+        if (liq === 'hg') {
+          theta = 138;
+        } else {
+          const baseByTreat = { wax: 112, raw: 72, sand: 42, etch: 24 };
+          theta = baseByTreat[treat];
+          if (liq === 'adh') theta -= 10;
+          if (surfOn) theta -= (conc / 100) * 26;
+          theta = Math.max(8, Math.min(145, Math.round(theta)));
+        }
+
+        document.getElementById('wet-theta-val').textContent = theta + '°';
+        const clsEl = document.getElementById('wet-class-val');
+        const capEl = document.getElementById('wet-cap-val');
+        const verEl = document.getElementById('wet-verdict');
+
+        if (theta < 35) {
+          clsEl.textContent = 'OTTIMA (Spandimento)'; clsEl.style.color = '#34d399';
+          verEl.className = 'alert-box alert-success';
+          verEl.innerHTML = '<strong>Bagnabilità Eccellente (θ = ' + theta + '°):</strong> alta energia superficiale del solido e bassa tensione del liquido garantiscono intimo contatto e zero bolle.';
+        } else if (theta < 90) {
+          clsEl.textContent = 'BUONA (Bagnante)'; clsEl.style.color = '#2dd4bf';
+          verEl.className = 'alert-box alert-teal';
+          verEl.innerHTML = '<strong>Bagnabilità Buona (θ = ' + theta + '°):</strong> il liquido bagna il solido; sabbiatura, mordenzatura o tensioattivo possono ridurre ulteriormente θ.';
+        } else {
+          clsEl.textContent = 'SCARSA (Non bagnante)'; clsEl.style.color = '#fb7185';
+          verEl.className = 'alert-box alert-danger';
+          verEl.innerHTML = '<strong>Scarsa Bagnabilità (θ = ' + theta + '°):</strong> prevale la coesione interna del liquido. Alto rischio di bolle d\'aria e distacco adesivo!';
+        }
+        capEl.textContent = theta < 90 ? 'Risalita (θ < 90°)' : 'Depressione (θ > 90°)';
+
+        // --- CANVAS GOCCIA (SEZIONE) ---
+        const w = cWet.width, h = cWet.height;
+        ctxW.clearRect(0, 0, w, h);
+        const baseY = 220;
+
+        // Substrato solido con profilo micro-rugosità
+        ctxW.fillStyle = treat === 'wax' ? '#92400e' : (treat === 'etch' ? '#334155' : '#475569');
+        ctxW.beginPath();
+        ctxW.moveTo(20, baseY);
+        const amp = treat === 'etch' ? 6 : (treat === 'sand' ? 4 : 0);
+        for (let x = 20; x <= w - 20; x += 6) {
+          const dy = amp ? ((x % 12 === 0) ? -amp : amp * 0.5) : 0;
+          ctxW.lineTo(x, baseY + dy);
+        }
+        ctxW.lineTo(w - 20, h - 14);
+        ctxW.lineTo(20, h - 14);
+        ctxW.closePath();
+        ctxW.fill();
+
+        ctxW.fillStyle = '#e2e8f0'; ctxW.font = 'bold 11px sans-serif';
+        const subLbl = { wax: 'SUBSTRATO CEROSO / CONTAMINATO', raw: 'SUBSTRATO NON TRATTATO', sand: 'SUBSTRATO SABBIATO (Al₂O₃)', etch: 'SMALTO / CERAMICA MORDENZATA' }[treat];
+        ctxW.fillText(subLbl, 30, baseY + 38);
+
+        // Geometria goccia (arco di cerchio con angolo di contatto θ)
+        const rad = (theta * Math.PI) / 180;
+        const halfBase = 55 + (145 - theta) * 0.72;
+        const cx = w / 2;
+        const dropH = Math.max(14, halfBase * Math.tan(rad / 2));
+
+        ctxW.fillStyle = liq === 'hg' ? 'rgba(148, 163, 184, 0.92)' : (liq === 'adh' ? 'rgba(250, 204, 21, 0.72)' : 'rgba(56, 189, 248, 0.76)');
+        ctxW.beginPath();
+        ctxW.moveTo(cx - halfBase, baseY);
+        ctxW.bezierCurveTo(
+          cx - halfBase + (theta > 90 ? -38 : 18), baseY - dropH * 1.18,
+          cx + halfBase + (theta > 90 ? 38 : -18), baseY - dropH * 1.18,
+          cx + halfBase, baseY
+        );
+        ctxW.closePath();
+        ctxW.fill();
+        ctxW.strokeStyle = '#ffffff'; ctxW.lineWidth = 2; ctxW.stroke();
+
+        // Molecole tensioattivo sul bordo goccia se attivo
+        if (surfOn && conc > 0) {
+          ctxW.fillStyle = '#fde047';
+          for (let i = 0; i < 6; i++) {
+            const tx = cx - halfBase + 16 + (i / 5) * (halfBase * 2 - 32);
+            const ty = baseY - Math.sin(((i + 0.5) / 6) * Math.PI) * dropH * 0.85;
+            ctxW.beginPath(); ctxW.arc(tx, ty, 3.5, 0, Math.PI * 2); ctxW.fill();
+          }
+        }
+
+        // Tangente nel punto triplo destro per mostrare θ
+        const px = cx + halfBase;
+        const tangLen = 78;
+        const angTang = Math.PI - rad;
+        ctxW.strokeStyle = '#fbbf24'; ctxW.lineWidth = 2.5; ctxW.setLineDash([5, 4]);
+        ctxW.beginPath();
+        ctxW.moveTo(px, baseY);
+        ctxW.lineTo(px + Math.cos(angTang) * tangLen, baseY - Math.sin(angTang) * tangLen);
+        ctxW.stroke();
+        ctxW.setLineDash([]);
+
+        // Arco dell'angolo θ
+        ctxW.strokeStyle = '#fde047'; ctxW.lineWidth = 2;
+        ctxW.beginPath();
+        ctxW.arc(px, baseY, 28, Math.PI, Math.PI + (Math.PI - angTang), true);
+        ctxW.stroke();
+        ctxW.fillStyle = '#fde047'; ctxW.font = 'bold 13px sans-serif';
+        ctxW.fillText('θ = ' + theta + '°', px - 68, baseY - 24);
+
+        // --- MINI-CANVAS CAPILLARITÀ ---
+        const cw = cCap.width, ch = cCap.height;
+        ctxCap.clearRect(0, 0, cw, ch);
+        const extY = 175;
+        const colLiq = liq === 'hg' ? 'rgba(148,163,184,0.85)' : (liq === 'adh' ? 'rgba(250,204,21,0.7)' : 'rgba(56,189,248,0.72)');
+
+        // Liquido esterno nel recipiente
+        ctxCap.fillStyle = colLiq;
+        ctxCap.fillRect(24, extY, cw - 48, ch - extY - 20);
+        ctxCap.strokeStyle = '#94a3b8'; ctxCap.lineWidth = 2;
+        ctxCap.strokeRect(24, 90, cw - 48, ch - 110);
+
+        // Tubo capillare centrale
+        const tx1 = cw / 2 - 16, tx2 = cw / 2 + 16;
+        const deltaH = Math.cos(rad) * 85; // >0 risale, <0 scende
+        const capY = extY - deltaH;
+
+        ctxCap.fillStyle = '#0b1120';
+        ctxCap.fillRect(tx1, 40, 32, ch - 80);
+        ctxCap.fillStyle = colLiq;
+        ctxCap.beginPath();
+        ctxCap.moveTo(tx1, ch - 20);
+        ctxCap.lineTo(tx1, capY);
+        // Menisco concavo (θ < 90) o convesso (θ > 90)
+        const menCurve = theta < 90 ? 11 : -11;
+        ctxCap.quadraticCurveTo(cw / 2, capY + menCurve, tx2, capY);
+        ctxCap.lineTo(tx2, ch - 20);
+        ctxCap.closePath();
+        ctxCap.fill();
+
+        ctxCap.strokeStyle = '#e2e8f0'; ctxCap.lineWidth = 2.5;
+        ctxCap.beginPath(); ctxCap.moveTo(tx1, 38); ctxCap.lineTo(tx1, ch - 35); ctxCap.moveTo(tx2, 38); ctxCap.lineTo(tx2, ch - 35); ctxCap.stroke();
+
+        ctxCap.fillStyle = '#fde047'; ctxCap.font = 'bold 11px sans-serif'; ctxCap.textAlign = 'center';
+        ctxCap.fillText(theta < 90 ? 'MENISCO CONCAVO (SALE)' : 'MENISCO CONVESSO (SCENDE)', cw / 2, 24);
+        ctxCap.textAlign = 'left';
+      }
+
+      [wetTreat, wetLiquid, wetSurfOn, wetSurfConc].forEach(el => el.addEventListener('input', drawLab2));
+      drawLab2();
+
+      /* ----------------------------------------------------------------------
+         4. LAB 3: CRISTALLINO VS AMORFO & CURVA DI RISCALDAMENTO
+         ---------------------------------------------------------------------- */
+      const cCr = document.getElementById('canvas-cryst');
+      const ctxCr = cCr.getContext('2d');
+      const cCu = document.getElementById('canvas-curve');
+      const ctxCu = cCu.getContext('2d');
+      const crystType = document.getElementById('crystType');
+      const heatSlider = document.getElementById('heatSlider');
+      let activeDef = 'none';
+      let shearOffset = 0;
+
+      document.querySelectorAll('.def-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.def-btn').forEach(b => b.classList.remove('active', 'btn-teal'));
+          btn.classList.add('active', 'btn-teal');
+          activeDef = btn.dataset.def;
+          shearOffset = 0;
+          drawLab3();
+        });
+      });
+
+      document.getElementById('btn-shear').addEventListener('click', () => {
+        activeDef = 'dislocation';
+        document.querySelectorAll('.def-btn').forEach(b => {
+          const isD = b.dataset.def === 'dislocation';
+          b.classList.toggle('active', isD);
+          b.classList.toggle('btn-teal', isD);
+        });
+        shearOffset = shearOffset === 0 ? 22 : 0;
+        drawLab3();
+      });
+
+      function drawLab3() {
+        const type = crystType.value;
+        const heat = parseInt(heatSlider.value, 10);
+        document.getElementById('heatVal').textContent = heat + '%';
+        document.getElementById('defect-controls').style.display = type === 'glass' ? 'none' : 'block';
+
+        const descEl = document.getElementById('cryst-desc');
+        if (type === 'pure') {
+          descEl.innerHTML = '<strong>Solido Cristallino Puro:</strong> atomi in reticolo ordinato. Durante la fusione presenta una <strong>sosta termica netta (T<sub>f</sub> costante)</strong>.';
+        } else if (type === 'alloy') {
+          descEl.innerHTML = '<strong>Soluzione Solida (Lega):</strong> atomi diversi nel reticolo. Presenta un <strong>intervallo di fusione</strong> (non una sola temperatura).';
+        } else {
+          descEl.innerHTML = '<strong>Solido Amorfo (Vetro):</strong> struttura disordinata (liquido ad alta viscosità). Riscaldato mostra un <strong>intervallo di rammollimento</strong> graduale.';
+        }
+
+        // Disegna Struttura Microscopica
+        const w = cCr.width, h = cCr.height;
+        ctxCr.clearRect(0, 0, w, h);
+
+        if (type === 'glass') {
+          // Amorfo disordinato (semi-deterministico)
+          const pts = [[55,55],[115,48],[175,65],[240,50],[290,72],[45,115],[105,125],[162,110],[220,130],[285,118],[68,180],[135,175],[195,192],[258,175],[300,210],[50,235],[120,242],[185,248],[250,238]];
+          ctxCr.strokeStyle = 'rgba(148,163,184,0.35)'; ctxCr.lineWidth = 1.5;
+          for (let i = 0; i < pts.length; i++) {
+            for (let j = i + 1; j < pts.length; j++) {
+              const d = Math.hypot(pts[i][0] - pts[j][0], pts[i][1] - pts[j][1]);
+              if (d < 78) { ctxCr.beginPath(); ctxCr.moveTo(pts[i][0], pts[i][1]); ctxCr.lineTo(pts[j][0], pts[j][1]); ctxCr.stroke(); }
+            }
+          }
+          pts.forEach(p => {
+            ctxCr.fillStyle = '#38bdf8'; ctxCr.beginPath(); ctxCr.arc(p[0], p[1], 11, 0, Math.PI * 2); ctxCr.fill();
+          });
+        } else {
+          // Reticolo ordinato 6x5
+          for (let r = 0; r < 5; r++) {
+            for (let c = 0; c < 6; c++) {
+              if (activeDef === 'vacancy' && r === 2 && c === 3) {
+                ctxCr.strokeStyle = '#f43f5e'; ctxCr.setLineDash([3, 3]);
+                ctxCr.beginPath(); ctxCr.arc(55 + c * 46, 48 + r * 46, 13, 0, Math.PI * 2); ctxCr.stroke();
+                ctxCr.setLineDash([]);
+                continue;
+              }
+              if (activeDef === 'dislocation' && r >= 3 && c === 3) continue; // Piano incompleto
+              let x = 55 + c * 46 + (activeDef === 'dislocation' && r <= 2 ? shearOffset : 0);
+              let y = 48 + r * 46;
+              let col = '#38bdf8';
+              if (type === 'alloy' && (r + c) % 3 === 0) col = '#f59e0b';
+              if (activeDef === 'impurity' && r === 2 && c === 2) col = '#e11d48';
+              if (activeDef === 'dislocation' && r <= 2 && c === 3) col = '#2dd4bf';
+
+              ctxCr.fillStyle = col;
+              ctxCr.beginPath(); ctxCr.arc(x, y, 13, 0, Math.PI * 2); ctxCr.fill();
+            }
+          }
+          if (activeDef === 'dislocation') {
+            ctxCr.fillStyle = '#fde047'; ctxCr.font = 'bold 11px sans-serif';
+            ctxCr.fillText(shearOffset > 0 ? 'Piano scorrevole spostato → PLASTICITÀ!' : 'Piano incompleto (Dislocazione)', 14, 266);
+          }
+        }
+
+        // Disegna Curva Temperatura vs Tempo
+        const cw = cCu.width, ch = cCu.height;
+        ctxCu.clearRect(0, 0, cw, ch);
+        ctxCu.strokeStyle = '#475569'; ctxCu.lineWidth = 1.5;
+        ctxCu.beginPath(); ctxCu.moveTo(36, 18); ctxCu.lineTo(36, ch - 28); ctxCu.lineTo(cw - 14, ch - 28); ctxCu.stroke();
+        ctxCu.fillStyle = '#94a3b8'; ctxCu.font = '11px sans-serif';
+        ctxCu.fillText('T (°C)', 6, 20); ctxCu.fillText('Tempo / Calore', cw - 95, ch - 10);
+
+        const getY = (p) => {
+          // p in 0..100 -> y in ch-35 .. 35
+          if (type === 'pure') {
+            if (p < 35) return (ch - 35) - (p / 35) * 95;
+            if (p < 65) return ch - 130; // Sosta termica netta!
+            return (ch - 130) - ((p - 65) / 35) * 95;
+          } else if (type === 'alloy') {
+            if (p < 35) return (ch - 35) - (p / 35) * 90;
+            if (p < 65) return (ch - 125) - ((p - 35) / 30) * 32; // Intervallo inclinato
+            return (ch - 157) - ((p - 65) / 35) * 70;
+          } else {
+            // Curva morbida continua (rammollimento)
+            return (ch - 35) - (p / 100) * 195 + Math.sin((p / 100) * Math.PI * 2) * 8;
+          }
+        };
+
+        ctxCu.strokeStyle = type === 'pure' ? '#2dd4bf' : (type === 'alloy' ? '#fbbf24' : '#f43f5e');
+        ctxCu.lineWidth = 3;
+        ctxCu.beginPath();
+        for (let i = 0; i <= 100; i++) {
+          const x = 36 + (i / 100) * (cw - 56);
+          const y = getY(i);
+          if (i === 0) ctxCu.moveTo(x, y); else ctxCu.lineTo(x, y);
+        }
+        ctxCu.stroke();
+
+        // Pallino posizione corrente
+        const px = 36 + (heat / 100) * (cw - 56);
+        const py = getY(heat);
+        ctxCu.fillStyle = '#ffffff';
+        ctxCu.beginPath(); ctxCu.arc(px, py, 6, 0, Math.PI * 2); ctxCu.fill();
+      }
+      crystType.addEventListener('change', drawLab3);
+      heatSlider.addEventListener('input', drawLab3);
+      drawLab3();
+
+      /* ----------------------------------------------------------------------
+         5. LAB 4: COLLOIDI — AGAR VS ALGINATO
+         ---------------------------------------------------------------------- */
+      const cColl = document.getElementById('canvas-coll');
+      const ctxCo = cColl.getContext('2d');
+      const collType = document.getElementById('collType');
+      const agarTemp = document.getElementById('agarTemp');
+      let algMixed = false;
+      let algWarn = false;
+      let collTick = 0;
+
+      function updateCollUI() {
+        const isAgar = collType.value === 'agar';
+        document.getElementById('agar-ctrl').style.display = isAgar ? 'block' : 'none';
+        document.getElementById('alg-ctrl').style.display = isAgar ? 'none' : 'block';
+
+        const stEl = document.getElementById('coll-state');
+        const bdEl = document.getElementById('coll-bonds');
+        const rvEl = document.getElementById('coll-rev');
+        const dEl = document.getElementById('coll-desc');
+
+        if (isAgar) {
+          const T = parseInt(agarTemp.value, 10);
+          document.getElementById('agarTempVal').textContent = T + ' °C';
+          const isGel = T <= 45;
+          stEl.textContent = isGel ? 'IDROGEL (Elastico)' : 'IDROSOL (Fluido)';
+          stEl.style.color = isGel ? '#38bdf8' : '#2dd4bf';
+          bdEl.textContent = 'Fisici (controllati da T)';
+          rvEl.textContent = 'REVERSIBILE';
+          dEl.className = 'alert-box alert-teal';
+          dEl.innerHTML = isGel
+            ? '<strong>AGAR in fase IDROGEL:</strong> raffreddando, le fibrille si intrecciano in un reticolo 3D che intrappola l\'acqua. Riscaldando torna fluido!'
+            : '<strong>AGAR in fase IDROSOL:</strong> ad alta temperatura le catene sono libere di muoversi in acqua.';
+        } else {
+          stEl.textContent = algMixed ? 'IDROGEL (Fissato)' : 'IDROSOL (Da miscelare)';
+          stEl.style.color = algMixed ? '#fbbf24' : '#2dd4bf';
+          bdEl.textContent = algMixed ? 'Chimici stabili (Ca²⁺)' : 'Nessun legame ancora';
+          rvEl.textContent = 'IRREVERSIBILE';
+          document.getElementById('alg-heat-btn').disabled = !algMixed;
+          dEl.className = algWarn ? 'alert-box alert-danger' : 'alert-box alert-indigo';
+          dEl.innerHTML = algWarn
+            ? '<strong>Impossibile liquefare!</strong> I ponti chimici formati dagli ioni Ca²⁺ nell\'alginato sono <strong>irreversibili</strong>: il calore non scioglie il gel!'
+            : (algMixed ? '<strong>ALGINATO gelificato:</strong> la reazione chimica ha creato ponti stabili con ioni Ca²⁺ (sfere gialle).' : 'Premi <em>Miscela Polvere + Acqua</em> per avviare la reazione chimica di presa dell\'alginato.');
+        }
+      }
+
+      collType.addEventListener('change', () => { algWarn = false; updateCollUI(); });
+      agarTemp.addEventListener('input', updateCollUI);
+      document.getElementById('alg-mix-btn').addEventListener('click', () => { algMixed = true; algWarn = false; updateCollUI(); });
+      document.getElementById('alg-heat-btn').addEventListener('click', () => { algWarn = true; updateCollUI(); });
+      document.getElementById('alg-reset-btn').addEventListener('click', () => { algMixed = false; algWarn = false; updateCollUI(); });
+      updateCollUI();
+
+      function animateColl() {
+        const w = cColl.width, h = cColl.height;
+        ctxCo.clearRect(0, 0, w, h);
+        collTick += 0.03;
+
+        const isAgar = collType.value === 'agar';
+        const isGel = isAgar ? parseInt(agarTemp.value, 10) <= 45 : algMixed;
+
+        // Sfondo acqua
+        ctxCo.fillStyle = 'rgba(14, 165, 233, 0.14)';
+        ctxCo.fillRect(0, 0, w, h);
+
+        // Catene polimeriche
+        ctxCo.strokeStyle = isGel ? '#38bdf8' : '#2dd4bf';
+        ctxCo.lineWidth = isGel ? 4 : 3;
+        for (let r = 0; r < 5; r++) {
+          ctxCo.beginPath();
+          const baseY = 55 + r * 48;
+          for (let x = 30; x <= w - 30; x += 25) {
+            const amp = isGel ? 6 : 16;
+            const y = baseY + Math.sin(x * 0.025 + collTick * (isGel ? 0.3 : 1.8) + r) * amp;
+            if (x === 30) ctxCo.moveTo(x, y); else ctxCo.lineTo(x, y);
+          }
+          ctxCo.stroke();
+        }
+
+        // Reticolo 3D se Gel
+        if (isGel) {
+          for (let c = 0; c < 7; c++) {
+            const lx = 80 + c * 90;
+            ctxCo.strokeStyle = isAgar ? 'rgba(56, 189, 248, 0.5)' : '#facc15';
+            ctxCo.lineWidth = isAgar ? 2 : 3;
+            ctxCo.beginPath(); ctxCo.moveTo(lx, 50); ctxCo.lineTo(lx, 250); ctxCo.stroke();
+            if (!isAgar) {
+              // Nodi Ca2+ gialli
+              for (let r = 0; r < 4; r++) {
+                ctxCo.fillStyle = '#facc15';
+                ctxCo.beginPath(); ctxCo.arc(lx, 78 + r * 48, 7, 0, Math.PI * 2); ctxCo.fill();
+              }
+            }
+          }
+        }
+        requestAnimationFrame(animateColl);
+      }
+      animateColl();
+
+      /* ----------------------------------------------------------------------
+         6. GIOCO DELL'OCA SCIENTIFICO (30 DOMANDE + 4 SUPER DIFFICILI + FUOCHI)
+         ---------------------------------------------------------------------- */
+      const OCA_QUESTIONS = [
+        { t: 'MC', q: 'Un aeriforme a temperatura superiore alla temperatura critica (Tc) è definito:', opts: ['Vapore', 'Gas', 'Liquido saturo', 'Solido amorfo'], ans: 1, exp: 'Sopra Tc l\'aeriforme è un GAS (non liquefacibile solo per pressione); sotto Tc è un VAPORE.' },
+        { t: 'VF', q: 'Vero o Falso: La tensione superficiale di un liquido aumenta all\'aumentare della temperatura.', opts: ['Vero', 'Falso'], ans: 1, exp: 'Falso: la tensione superficiale DIMINUISCE all\'aumentare della temperatura perché aumenta la velocità delle particelle.' },
+        { t: 'MC', q: 'Un tensioattivo è una molecola formata da:', opts: ['Due parti lipofile', 'Una parte idrofila e una lipofila', 'Solo atomi metallici', 'Silice pura'], ans: 1, exp: 'La struttura anfifilica (testa idrofila + coda lipofila) permette ai tensioattivi di ridurre la tensione superficiale.' },
+        { t: 'MC', q: 'Come vengono spesso definiti i solidi amorfi (vetri) per la loro struttura disordinata?', opts: ['Monocristalli perfetti', 'Liquidi ad alta viscosità', 'Soluzioni sature', 'Aerosol solidi'], ans: 1, exp: 'I solidi amorfi hanno disposizione disordinata come i liquidi, ma con viscosità altissima.' },
+        { t: 'VF', q: 'Vero o Falso: I solidi cristallini reali sono quasi sempre policristallini (formati da molti grani).', opts: ['Vero', 'Falso'], ans: 0, exp: 'Vero: la condizione policristallina è la più comune; i confini tra i cristalli sono i giunti di grano.' },
+        { t: 'MC', q: 'Come si chiama il parallelepipedo che si ripete periodicamente nel reticolo cristallino?', opts: ['Nodo', 'Cella elementare', 'Dislocazione', 'Menisco'], ans: 1, exp: 'La cella elementare è l\'unità ripetitiva del reticolo, definita da parametri reticolari e angoli.' },
+        { t: 'MC', q: 'Quanti sono i sistemi cristallini fondamentali?', opts: ['3', '5', '7', '12'], ans: 2, exp: 'Sono 7: cubico, tetragonale, ortorombico, trigonale, esagonale, monoclino e triclino.' },
+        { t: 'MC', q: 'Quarzo, tridimite e cristobalite (forme diverse della silice SiO₂) sono un esempio di:', opts: ['Polimorfismo', 'Allotropia', 'Sublimazione', 'Sinterizzazione'], ans: 0, exp: 'Il polimorfismo si ha quando una stessa sostanza esiste in forme cristalline diverse (fondamentale nei rivestimenti dentali).' },
+        { t: 'MC', q: 'Diamante e grafite (entrambi carbonio con legami diversi) sono un esempio di:', opts: ['Emulsione', 'Allotropia', 'Capillarità', 'Brinamento'], ans: 1, exp: 'L\'allotropia indica strutture diverse dello stesso elemento dovute a variazioni di legame.' },
+        { t: 'MC', q: 'Quali difetti reticolari sono i principali responsabili della plasticità dei metalli?', opts: ['Vacanze', 'Dislocazioni', 'Impurezze', 'Bolle di vapore'], ans: 1, exp: 'Le dislocazioni (piani incompleti di atomi) scorrono facilmente sotto sforzo conferendo plasticità.' },
+        { t: 'VF', q: 'Vero o Falso: La mancanza di uno o più atomi in un reticolo cristallino è chiamata "vacanza".', opts: ['Vero', 'Falso'], ans: 0, exp: 'Vero: le vacanze sono difetti puntiformi del reticolo cristallino.' },
+        { t: 'MC', q: 'Quale colorante inorganico conferisce al vetro il colore ROSSO?', opts: ['FeO', 'Fe₂O₃', 'Cu₂O', 'Cr₂O₃'], ans: 2, exp: 'Cu₂O = rosso; FeO = verde-azzurro; Fe₂O₃ = verde bottiglia; Cr₂O₃ = verde-giallo.' },
+        { t: 'MC', q: 'In una soluzione, il componente presente in quantità maggiore è chiamato:', opts: ['Soluto', 'Solvente', 'Precipitato', 'Emulsione'], ans: 1, exp: 'Il solvente è in quantità maggiore, il soluto in quantità minore.' },
+        { t: 'VF', q: 'Vero o Falso: Una soluzione satura contiene soluto indisciolto detto corpo di fondo (precipitato).', opts: ['Vero', 'Falso'], ans: 0, exp: 'Vero: superata la solubilità massima, l\'eccesso di soluto rimane indisciolto sul fondo.' },
+        { t: 'MC', q: 'Un colloide costituito da un liquido disperso in un altro liquido si chiama:', opts: ['Sol', 'Gel', 'Emulsione', 'Aerosol'], ans: 2, exp: 'Emulsione = liquido in liquido; Sol = solido in liquido; Aerosol = particelle in aeriforme.' },
+        { t: 'MC', q: 'Qual è il mezzo disperdente negli IDROCOLLOIDI dentali?', opts: ['Alcol', 'Acqua', 'Mercurio', 'Olio'], ans: 1, exp: 'Gli idrocolloidi hanno l\'acqua come mezzo disperdente e sono usati come materiali da impronta.' },
+        { t: 'MC', q: 'L\'AGAR dentale è un idrocolloide:', opts: ['Irreversibile', 'Reversibile (controllato dalla temperatura)', 'Non utilizzabile in bocca', 'Solido cristallino'], ans: 1, exp: 'L\'agar passa da idrosol a idrogel e viceversa variando la temperatura.' },
+        { t: 'VF', q: 'Vero o Falso: Gli alginati sono idrocolloidi irreversibili perché gelificano tramite reazione chimica.', opts: ['Vero', 'Falso'], ans: 0, exp: 'Vero: una volta formati i legami chimici dell\'idrogel, non possono tornare idrosol.' },
+        { t: 'MC', q: 'Il passaggio diretto dallo stato solido allo stato aeriforme si chiama:', opts: ['Brinamento', 'Sublimazione', 'Condensazione', 'Fusione'], ans: 1, exp: 'Sublimazione = solido → gas; Brinamento = gas → solido.' },
+        { t: 'VF', q: 'Vero o Falso: Durante la fusione di una sostanza pura cristallina la temperatura resta costante.', opts: ['Vero', 'Falso'], ans: 0, exp: 'Vero: coesistono fase solida e liquida a T costante finché tutto il solido non è fuso.' },
+        { t: 'MC', q: 'Che cosa presentano i solidi amorfi (vetri) al posto di una temperatura di fusione netta?', opts: ['Intervallo di rammollimento', 'Sublimazione istantanea', 'Temperatura critica nulla', 'Ebollizione'], ans: 0, exp: 'I vetri rammolliscono gradualmente lungo un intervallo di temperature.' },
+        { t: 'MC', q: 'Quale fenomeno interessa SOLO le particelle superficiali e può avvenire a qualsiasi temperatura?', opts: ['Ebollizione', 'Evaporazione', 'Solidificazione', 'Sinterizzazione'], ans: 1, exp: 'L\'evaporazione avviene a qualsiasi T e coinvolge solo le particelle in superficie.' },
+        { t: 'VF', q: 'Vero o Falso: Durante l\'ebollizione il vapore si forma anche all\'interno della massa liquida coinvolgendo tutte le particelle.', opts: ['Vero', 'Falso'], ans: 0, exp: 'Vero: l\'ebollizione è il punto estremo dell\'evaporazione con formazione di bolle in tutta la massa.' },
+        { t: 'MC', q: 'In un recipiente chiuso, la pressione esercitata dal vapore in equilibrio con il liquido è detta:', opts: ['Tensione superficiale', 'Tensione di vapore', 'Energia reticolare', 'Capillarità'], ans: 1, exp: 'La tensione di vapore si instaura all\'equilibrio dinamico e aumenta all\'aumentare di T.' },
+        { t: 'MC', q: 'Come varia l\'angolo di contatto θ quando la bagnabilità aumenta?', opts: ['Aumenta verso 180°', 'Diminuisce verso 0°', 'Resta sempre 90°', 'Diventa negativo'], ans: 1, exp: 'Più l\'angolo di contatto θ è basso, più la goccia si distende e maggiore è la bagnabilità.' },
+        { t: 'VF', q: 'Vero o Falso: La mordenzatura dello smalto serve ad aumentare l\'energia superficiale del solido migliorando la bagnabilità.', opts: ['Vero', 'Falso'], ans: 0, exp: 'Vero: maggiore energia superficiale del solido e minore tensione superficiale del liquido massimizzano la bagnabilità.' },
+        { t: 'MC', q: 'In un tubo capillare, se l\'angolo di contatto θ è MINORE di 90°, il liquido:', opts: ['Scende sotto il livello esterno', 'Sale sopra il livello esterno (menisco concavo)', 'Solidifica', 'Non entra nel tubo'], ans: 1, exp: 'Con θ < 90° prevale l\'adesione sulle forze di coesione e il liquido sale nel capillare.' },
+        { t: 'MC', q: 'Due superfici solide accostate tra loro presentano pochi punti di contatto reali; per questo motivo:', opts: ['Aderiscono spontaneamente per sinterizzazione a freddo', 'Non aderiscono bene da sole e richiedono l\'interposizione di un liquido chiamato adesivo', 'Basta aumentare la tensione superficiale del solido', 'Si fondono istantaneamente a temperatura ambiente'], ans: 1, exp: 'Due solidi hanno pochissimi punti di contatto reali e NON aderiscono bene da sole: occorre interporre un liquido (adesivo) che bagni entrambe le superfici creando legami stabili.' },
+        { t: 'MC', q: 'La sinterizzazione consiste nell\'unire polveri ceramiche o metalliche mediante riscaldamento:', opts: ['Sopra la temperatura di ebollizione', 'A temperatura inferiore a quella di fusione', 'A 0 °C', 'Solo con acqua'], ans: 1, exp: 'Nella sinterizzazione le particelle si saldano tra loro senza fondere completamente.' },
+        { t: 'MC', q: 'In campo dentale, la metallo-ceramica è un classico esempio di materiale:', opts: ['Elastomero', 'Composito (polifasico)', 'Idrocolloide', 'Vetro organico'], ans: 1, exp: 'Un materiale composito combina fisicamente due o più materiali distinti (metallo + ceramica).' }
+      ];
+
+      /* 4 DOMANDE SUPER DIFFICILI — SFIDA FINALE PER LA VITTORIA */
+      const SUPER_QUESTIONS = [
+        {
+          t: 'SUPER',
+          q: 'Per massimizzare l\'adesione su smalto dentale si esegue la mordenzatura e si usa un liquido con tensioattivo. Quale combinazione di effetti fisici si ottiene?',
+          opts: [
+            'Aumenta l\'energia superficiale del solido, cala la tensione superficiale del liquido, θ diminuisce (< 90°) e si ha risalita capillare',
+            'Cala l\'energia superficiale del solido, aumenta la tensione superficiale del liquido e θ supera 120°',
+            'θ resta fisso a 90° e il liquido scende nel capillare formando un menisco convesso',
+            'Il solido diventa amorfo e la tensione di vapore si azzera'
+          ],
+          ans: 0,
+          exp: 'Mordenzatura (+energia superficiale) + tensioattivo (−tensione superficiale) riducono drasticamente θ (< 90°), massimizzando bagnabilità e penetrazione capillare.'
+        },
+        {
+          t: 'SUPER',
+          q: 'Confrontando silice cristallina pura (SiO₂), una lega metallica (soluzione solida) e un vetro (solido amorfo) durante il riscaldamento, qual è l\'affermazione ESATTA?',
+          opts: [
+            'Tutti e tre fondono a una temperatura unica e costante',
+            'La sostanza pura fonde a T costante (e SiO₂ mostra polimorfismo: quarzo, tridimite, cristobalite), la lega ha un intervallo di fusione e il vetro un intervallo di rammollimento',
+            'Il vetro è un monocristallo perfetto mentre la silice non presenta polimorfismo',
+            'Solo il vetro possiede dislocazioni reticolari responsabili della plasticità'
+          ],
+          ans: 1,
+          exp: 'Sostanza pura = T fusione costante (SiO₂ polimorfa); soluzione solida = intervallo di fusione; solido amorfo/vetro = intervallo di rammollimento.'
+        },
+        {
+          t: 'SUPER',
+          q: 'Quale affermazione distingue correttamente evaporazione, tensione di vapore, temperatura critica (Tc) ed ebollizione?',
+          opts: [
+            'L\'evaporazione avviene solo a 100°C in tutta la massa, mentre l\'ebollizione riguarda solo la superficie',
+            'Sopra Tc si ha un vapore facilmente liquefacibile per compressione',
+            'L\'evaporazione riguarda solo la superficie a qualsiasi T (generando tensione di vapore in recipiente chiuso); l\'ebollizione coinvolge tutta la massa con bolle; sopra Tc l\'aeriforme è un gas non liquefacibile solo per pressione',
+            'La tensione di vapore diminuisce sempre all\'aumentare della temperatura'
+          ],
+          ans: 2,
+          exp: 'Evaporazione = solo superficie a ogni T (equilibrio in chiuso = tensione di vapore); Ebollizione = tutta la massa; T > Tc = GAS.'
+        },
+        {
+          t: 'SUPER',
+          q: 'Mettendo a confronto idrocolloidi da impronta (Agar vs Alginato) e difetti dei metalli, qual è la sintesi corretta?',
+          opts: [
+            'L\'Agar è irreversibile e l\'Alginato è reversibile tramite calore; le vacanze causano la plasticità',
+            'Entrambi sono emulsioni di olio in acqua e gelificano solo sopra i 100°C',
+            'L\'Agar è un idrocolloide reversibile (Sol ↔ Gel termico), l\'Alginato è irreversibile (reazione chimica), e nei metalli policristallini la plasticità dipende dallo scorrimento delle dislocazioni',
+            'L\'Alginato torna fluido scaldandolo perché i legami chimici sono deboli'
+          ],
+          ans: 2,
+          exp: 'Agar = idrocolloide reversibile termico; Alginato = idrocolloide irreversibile chimico; dislocazioni = responsabili della plasticità metallica.'
+        }
+      ];
+
+      /* Caselle Speciali: SOLO bonus/malus posizione o punti (MAI salto turno o tira di nuovo!) */
+      const SPECIAL_TILES = {
+        5:  { cls: 'special-good',  ico: '🔬', lbl: 'Bagnabilità +2' },
+        10: { cls: 'special-bad',   ico: '💨', lbl: 'Bolla -2' },
+        15: { cls: 'special-bonus', ico: '⚡', lbl: '+20 pt Bonus' },
+        20: { cls: 'special-bad',   ico: '🧪', lbl: 'Gel contam. -2' },
+        25: { cls: 'special-good',  ico: '💎', lbl: 'Cristallo +2' }
+      };
+
+      let ocaTwoPlayers = true;
+      let ocaPos = [0, 0];
+      let ocaScore = [0, 0];
+      let ocaCorrect = [0, 0];
+      let ocaTurn = 0; // 0 = Squadra A (Blu), 1 = Squadra B (Arancione)
+      let ocaUsed = new Set();
+      let ocaSuperIdx = 0;
+      let ocaPendingMove = 0;
+      let ocaCurrentQ = null;
+      let ocaIsSuperModal = false;
+      let ocaGameOver = false;
+      let ocaTriggerSuperAfterClose = false;
+
+      function renderOcaBoard() {
+        const board = document.getElementById('oca-board');
+        board.innerHTML = '';
+        for (let i = 0; i <= 30; i++) {
+          const tile = document.createElement('div');
+          let cls = 'oca-tile';
+          let ico = '', lbl = '';
+          if (i === 0) { cls += ' start'; ico = '🏁'; lbl = 'PARTENZA'; }
+          else if (i === 30) { cls += ' finish'; ico = '🏆'; lbl = 'SFIDA FINALE'; }
+          else if (SPECIAL_TILES[i]) { cls += ' ' + SPECIAL_TILES[i].cls; ico = SPECIAL_TILES[i].ico; lbl = SPECIAL_TILES[i].lbl; }
+          tile.className = cls;
+
+          let tokensHtml = '<div class="oca-tokens">';
+          if (ocaPos[0] === i) tokensHtml += '<div class="oca-token token-p1" title="Squadra A">A</div>';
+          if (ocaTwoPlayers && ocaPos[1] === i) tokensHtml += '<div class="oca-token token-p2" title="Squadra B">B</div>';
+          tokensHtml += '</div>';
+
+          tile.innerHTML = `<div class="oca-tile-num">${i}</div>${tokensHtml}<div class="oca-tile-ico">${ico}</div><div class="oca-tile-lbl">${lbl}</div>`;
+          board.appendChild(tile);
+        }
+
+        document.getElementById('stat-a-pos').textContent = `${ocaPos[0]} / 30`;
+        document.getElementById('stat-a-pts').textContent = ocaScore[0];
+        document.getElementById('stat-a-ok').textContent = ocaCorrect[0];
+
+        const cardA = document.getElementById('team-card-a');
+        const cardB = document.getElementById('team-card-b');
+        cardB.style.display = ocaTwoPlayers ? 'block' : 'none';
+        document.getElementById('stat-b-pos').textContent = `${ocaPos[1]} / 30`;
+        document.getElementById('stat-b-pts').textContent = ocaScore[1];
+        document.getElementById('stat-b-ok').textContent = ocaCorrect[1];
+
+        cardA.classList.toggle('active-turn', ocaTurn === 0);
+        cardB.classList.toggle('active-turn', ocaTwoPlayers && ocaTurn === 1);
+
+        document.getElementById('oca-q-used').textContent = `Domande usate: ${ocaUsed.size}/30`;
+
+        const tLbl = document.getElementById('oca-turn-lbl');
+        tLbl.textContent = ocaTurn === 0 ? 'Turno: SQUADRA A (Blu)' : 'Turno: SQUADRA B (Arancione)';
+        tLbl.style.color = ocaTurn === 0 ? '#2563eb' : '#ea580c';
+      }
+
+      function resetOca() {
+        ocaPos = [0, 0]; ocaScore = [0, 0]; ocaCorrect = [0, 0];
+        ocaTurn = 0; ocaUsed.clear(); ocaGameOver = false; ocaIsSuperModal = false;
+        document.getElementById('oca-dice').textContent = '🎲';
+        document.getElementById('oca-log').textContent = 'Nuova partita iniziata! Lancia il dado.';
+        document.getElementById('oca-roll-btn').disabled = false;
+        stopFireworks();
+        renderOcaBoard();
+      }
+
+      function pickOcaQuestion() {
+        if (ocaUsed.size >= OCA_QUESTIONS.length) ocaUsed.clear();
+        const avail = [];
+        for (let i = 0; i < OCA_QUESTIONS.length; i++) if (!ocaUsed.has(i)) avail.push(i);
+        const idx = avail[Math.floor(Math.random() * avail.length)];
+        ocaUsed.add(idx);
+        return { idx, ...OCA_QUESTIONS[idx] };
+      }
+
+      function rollOcaDice() {
+        if (ocaGameOver) return;
+        const diceEl = document.getElementById('oca-dice');
+        const rollBtn = document.getElementById('oca-roll-btn');
+        rollBtn.disabled = true;
+        diceEl.classList.add('rolling');
+        setTimeout(() => {
+          diceEl.classList.remove('rolling');
+          const roll = Math.floor(Math.random() * 6) + 1;
+          diceEl.textContent = roll;
+          ocaPendingMove = roll;
+          openOcaModal(false);
+        }, 420);
+      }
+
+      function openOcaModal(isSuper) {
+        ocaIsSuperModal = isSuper;
+        const modal = document.getElementById('oca-modal');
+        const card = document.getElementById('oca-modal-card');
+        card.classList.toggle('super-challenge', isSuper);
+
+        if (isSuper) {
+          ocaCurrentQ = SUPER_QUESTIONS[ocaSuperIdx % SUPER_QUESTIONS.length];
+          ocaSuperIdx++;
+          document.getElementById('oca-m-badge').textContent = `${ocaTurn === 0 ? 'SQUADRA A' : 'SQUADRA B'} — TRAGUARDO CASELLA 30`;
+          document.getElementById('oca-m-type').textContent = '🔥 SUPER DIFFICILE';
+        } else {
+          ocaCurrentQ = pickOcaQuestion();
+          document.getElementById('oca-m-badge').textContent = `Domanda #${ocaCurrentQ.idx + 1} (Dado: +${ocaPendingMove})`;
+          document.getElementById('oca-m-type').textContent = ocaCurrentQ.t === 'VF' ? 'Vero / Falso' : 'Risposta Multipla';
+        }
+
+        document.getElementById('oca-m-q').textContent = ocaCurrentQ.q;
+        document.getElementById('oca-m-fb').style.display = 'none';
+        document.getElementById('oca-m-close').style.display = 'none';
+
+        const optsEl = document.getElementById('oca-m-opts');
+        optsEl.innerHTML = '';
+        ocaCurrentQ.opts.forEach((opt, i) => {
+          const btn = document.createElement('button');
+          btn.className = 'q-opt-btn';
+          btn.textContent = opt;
+          btn.addEventListener('click', () => handleOcaAnswer(i, btn));
+          optsEl.appendChild(btn);
+        });
+        modal.classList.add('open');
+      }
+
+      function handleOcaAnswer(choice, btn) {
+        document.querySelectorAll('#oca-m-opts .q-opt-btn').forEach(b => b.disabled = true);
+        const fb = document.getElementById('oca-m-fb');
+        const correct = choice === ocaCurrentQ.ans;
+        ocaTriggerSuperAfterClose = false;
+
+        if (ocaIsSuperModal) {
+          if (correct) {
+            btn.classList.add('correct');
+            ocaScore[ocaTurn] += 50;
+            ocaCorrect[ocaTurn]++;
+            ocaGameOver = true;
+            fb.className = 'alert-box alert-success';
+            fb.innerHTML = `<strong>🏆 RISPOSTA ESATTA! VITTORIA UFFICIALE (+50 pt)!</strong><br>${ocaCurrentQ.exp}`;
+          } else {
+            btn.classList.add('wrong');
+            document.querySelectorAll('#oca-m-opts .q-opt-btn')[ocaCurrentQ.ans].classList.add('correct');
+            ocaPos[ocaTurn] = 28;
+            fb.className = 'alert-box alert-danger';
+            fb.innerHTML = `<strong>Sfida Finale fallita!</strong> Arretri alla casella 28 e il turno passa all'altra squadra.<br>${ocaCurrentQ.exp}`;
+          }
+        } else {
+          if (correct) {
+            btn.classList.add('correct');
+            ocaScore[ocaTurn] += 10;
+            ocaCorrect[ocaTurn]++;
+            let target = Math.min(30, ocaPos[ocaTurn] + ocaPendingMove);
+            let extraMsg = '';
+
+            if (target === 5 || target === 25) { target = Math.min(30, target + 2); extraMsg = ' 🎉 Casella Speciale: +2 caselle bonus!'; }
+            else if (target === 10 || target === 20) { target = Math.max(0, target - 2); extraMsg = ' 💨 Imprevisto di laboratorio: -2 caselle!'; }
+            else if (target === 15) { ocaScore[ocaTurn] += 20; extraMsg = ' ⚡ Passaggio di stato: +20 punti bonus!'; }
+
+            ocaPos[ocaTurn] = target;
+
+            if (target === 30) {
+              ocaTriggerSuperAfterClose = true;
+              extraMsg += ' 🔥 Hai raggiunto la casella 30: preparati alla DOMANDA SUPER DIFFICILE!';
+            }
+            fb.className = 'alert-box alert-success';
+            fb.innerHTML = `<strong>Esatto! (+${ocaPendingMove} caselle, +10 pt)</strong>${extraMsg}<br>${ocaCurrentQ.exp}`;
+          } else {
+            btn.classList.add('wrong');
+            document.querySelectorAll('#oca-m-opts .q-opt-btn')[ocaCurrentQ.ans].classList.add('correct');
+            ocaPos[ocaTurn] = Math.max(0, ocaPos[ocaTurn] - 1);
+            fb.className = 'alert-box alert-danger';
+            fb.innerHTML = `<strong>Risposta errata! (-1 casella)</strong><br>${ocaCurrentQ.exp}`;
+          }
+        }
+
+        fb.style.display = 'block';
+        document.getElementById('oca-m-close').style.display = 'inline-flex';
+      }
+
+      document.getElementById('oca-m-close').addEventListener('click', () => {
+        document.getElementById('oca-modal').classList.remove('open');
+
+        if (ocaGameOver) {
+          renderOcaBoard();
+          startVictoryFireworks();
+          return;
+        }
+
+        if (ocaTriggerSuperAfterClose) {
+          ocaTriggerSuperAfterClose = false;
+          renderOcaBoard();
+          openOcaModal(true);
+          return;
+        }
+
+        // ALTERNANZA PERFETTA E INCONDIZIONATA TRA SQUADRA A E SQUADRA B
+        if (ocaTwoPlayers) ocaTurn = 1 - ocaTurn;
+        document.getElementById('oca-log').textContent = `Turno passato a ${ocaTurn === 0 ? 'SQUADRA A (Blu)' : 'SQUADRA B (Arancione)'}. Lancia il dado!`;
+        document.getElementById('oca-roll-btn').disabled = false;
+        renderOcaBoard();
+      });
+
+      document.getElementById('oca-mode-1').addEventListener('click', (e) => {
+        ocaTwoPlayers = false;
+        e.target.className = 'btn btn-indigo btn-sm';
+        document.getElementById('oca-mode-2').className = 'btn btn-outline btn-sm';
+        resetOca();
+      });
+      document.getElementById('oca-mode-2').addEventListener('click', (e) => {
+        ocaTwoPlayers = true;
+        e.target.className = 'btn btn-indigo btn-sm';
+        document.getElementById('oca-mode-1').className = 'btn btn-outline btn-sm';
+        resetOca();
+      });
+      document.getElementById('oca-reset').addEventListener('click', resetOca);
+      document.getElementById('oca-roll-btn').addEventListener('click', rollOcaDice);
+      document.getElementById('oca-dice').addEventListener('click', rollOcaDice);
+      renderOcaBoard();
+
+      /* ----------------------------------------------------------------------
+         6B. MOTORE FUOCHI D'ARTIFICIO SU CANVAS HTML5 + AUDIO CELEBRATIVO
+         ---------------------------------------------------------------------- */
+      const fwOverlay = document.getElementById('fireworks-overlay');
+      const fwCanvas = document.getElementById('fireworks-canvas');
+      const fwCtx = fwCanvas.getContext('2d');
+      let fwRaf = null;
+      let fwRockets = [];
+      let fwParticles = [];
+      let fwMuted = false;
+
+      function playFanfare() {
+        if (fwMuted) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const actx = new AudioCtx();
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, i) => {
+            const osc = actx.createOscillator();
+            const gain = actx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.14, actx.currentTime + i * 0.12);
+            gain.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + i * 0.12 + 0.35);
+            osc.connect(gain); gain.connect(actx.destination);
+            osc.start(actx.currentTime + i * 0.12);
+            osc.stop(actx.currentTime + i * 0.12 + 0.36);
+          });
+        } catch (e) { /* Audio opzionale */ }
+      }
+
+      function spawnRocket() {
+        const colors = ['#fde047', '#38bdf8', '#fb7185', '#34d399', '#c084fc', '#fb923c'];
+        fwRockets.push({
+          x: Math.random() * fwCanvas.width * 0.8 + fwCanvas.width * 0.1,
+          y: fwCanvas.height,
+          vx: (Math.random() - 0.5) * 2.2,
+          vy: -(8.5 + Math.random() * 4.5),
+          targetY: fwCanvas.height * (0.15 + Math.random() * 0.38),
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+
+      function explodeRocket(r) {
+        const count = 55;
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+          const spd = 2 + Math.random() * 5.2;
+          fwParticles.push({
+            x: r.x, y: r.y,
+            vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+            alpha: 1, decay: 0.014 + Math.random() * 0.012,
+            color: r.color, size: 2.2 + Math.random() * 2.2
+          });
+        }
+      }
+
+      function animateFireworks() {
+        fwCtx.fillStyle = 'rgba(5, 8, 22, 0.2)';
+        fwCtx.fillRect(0, 0, fwCanvas.width, fwCanvas.height);
+
+        if (Math.random() < 0.07) spawnRocket();
+
+        for (let i = fwRockets.length - 1; i >= 0; i--) {
+          const r = fwRockets[i];
+          r.x += r.vx; r.y += r.vy; r.vy += 0.08;
+          fwCtx.fillStyle = r.color;
+          fwCtx.beginPath(); fwCtx.arc(r.x, r.y, 3.2, 0, Math.PI * 2); fwCtx.fill();
+          if (r.y <= r.targetY || r.vy >= 0) {
+            explodeRocket(r);
+            fwRockets.splice(i, 1);
+          }
+        }
+
+        for (let i = fwParticles.length - 1; i >= 0; i--) {
+          const p = fwParticles[i];
+          p.x += p.vx; p.y += p.vy; p.vy += 0.06; p.alpha -= p.decay;
+          if (p.alpha <= 0) { fwParticles.splice(i, 1); continue; }
+          fwCtx.globalAlpha = p.alpha;
+          fwCtx.fillStyle = p.color;
+          fwCtx.beginPath(); fwCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2); fwCtx.fill();
+        }
+        fwCtx.globalAlpha = 1;
+        fwRaf = requestAnimationFrame(animateFireworks);
+      }
+
+      function startVictoryFireworks() {
+        fwCanvas.width = window.innerWidth;
+        fwCanvas.height = window.innerHeight;
+        fwRockets = []; fwParticles = [];
+        const winName = ocaTwoPlayers ? (ocaTurn === 0 ? 'SQUADRA A (BLU)' : 'SQUADRA B (ARANCIONE)') : 'GIOCATORE BLU';
+        document.getElementById('vic-title').textContent = `HA VINTO ${winName}!`;
+        document.getElementById('vic-sub').textContent = 'Domanda Super Difficile superata alla perfezione!';
+        document.getElementById('vic-pts').textContent = ocaScore[ocaTurn] + ' pt';
+        document.getElementById('vic-ok').textContent = ocaCorrect[ocaTurn];
+        fwOverlay.classList.add('open');
+        playFanfare();
+        for (let i = 0; i < 4; i++) spawnRocket();
+        if (fwRaf) cancelAnimationFrame(fwRaf);
+        animateFireworks();
+      }
+
+      function stopFireworks() {
+        fwOverlay.classList.remove('open');
+        if (fwRaf) { cancelAnimationFrame(fwRaf); fwRaf = null; }
+      }
+
+      document.getElementById('fw-more-btn').addEventListener('click', () => {
+        playFanfare();
+        for (let i = 0; i < 5; i++) spawnRocket();
+      });
+      document.getElementById('fw-mute-btn').addEventListener('click', (e) => {
+        fwMuted = !fwMuted;
+        e.target.textContent = fwMuted ? '🔇 Audio OFF' : '🔊 Audio ON';
+      });
+      document.getElementById('fw-newgame-btn').addEventListener('click', resetOca);
+
+      /* ----------------------------------------------------------------------
+         7. FLASHCARDS 3D (18 CARTE)
+         ---------------------------------------------------------------------- */
+      const fcData = [
+        { id: 1, cat: 'Stati', q: 'Differenza tra GAS e VAPORE rispetto alla Temperatura Critica (Tc)?', a: 'Sopra Tc è GAS (non liquefacibile solo per pressione); sotto Tc è VAPORE (liquefacibile per compressione).' },
+        { id: 2, cat: 'Stati', q: 'Come si comporta la tensione superficiale all\'aumentare della temperatura?', a: 'Diminuisce, perché aumenta la velocità delle particelle del liquido.' },
+        { id: 3, cat: 'Stati', q: 'Differenza chiave tra evaporazione ed ebollizione?', a: 'Evaporazione: a qualsiasi T, SOLO particelle superficiali. Ebollizione: a T specifica, TUTTE le particelle con bolle interne.' },
+        { id: 4, cat: 'Stati', q: 'Cos\'è la tensione di vapore?', a: 'La pressione esercitata dal vapore in un recipiente chiuso quando si raggiunge l\'equilibrio dinamico con il liquido.' },
+        { id: 5, cat: 'Solidi', q: 'Differenza tra solido cristallino e solido amorfo (vetro)?', a: 'Cristallino: particelle ordinate in reticolo (Tf netta). Amorfo: disordinato, liquido ad alta viscosità (intervallo di rammollimento).' },
+        { id: 6, cat: 'Solidi', q: 'Cos\'è il polimorfismo? Fai l\'esempio dentale.', a: 'Stessa sostanza in forme cristalline diverse. Es. Silice (SiO₂) nei rivestimenti: quarzo, tridimite e cristobalite.' },
+        { id: 7, cat: 'Solidi', q: 'Cos\'è l\'allotropia? Fai l\'esempio del Carbonio.', a: 'Stesso elemento con strutture diverse per variazione di legame: Diamante (durissimo) e Grafite (lamelle untuose).' },
+        { id: 8, cat: 'Solidi', q: 'Quali difetti reticolari causano la plasticità dei metalli?', a: 'Le dislocazioni (piani incompleti di atomi) che scorrono sotto sollecitazione esterna.' },
+        { id: 9, cat: 'Solidi', q: 'Quali ossidi colorano i vetri di rosso e verde-azzurro?', a: 'Cu₂O conferisce colore rosso; FeO conferisce colore verde-azzurro.' },
+        { id: 10, cat: 'Colloidi', q: 'Differenza tra SOL e GEL?', a: 'SOL: dispersione fluida/viscosa di solido in liquido. GEL: consistenza gelatinosa con reticolo 3D.' },
+        { id: 11, cat: 'Colloidi', q: 'Cosa sono Emulsioni e Aerosol?', a: 'Emulsione: liquido disperso in liquido. Aerosol: particelle liquide o solide disperse in un aeriforme.' },
+        { id: 12, cat: 'Colloidi', q: 'Perché l\'AGAR è un idrocolloide reversibile?', a: 'Perché il passaggio Idrosol ↔ Idrogel è fisico e controllato unicamente dalla temperatura.' },
+        { id: 13, cat: 'Colloidi', q: 'Perché l\'ALGINATO è un idrocolloide irreversibile?', a: 'Perché la gelificazione avviene per reazione chimica (ponti stabili con Ca²⁺) e non può essere invertita.' },
+        { id: 14, cat: 'Superfici', q: 'Come si misura la bagnabilità e quando è elevata?', a: 'Con l\'angolo di contatto θ: più θ è piccolo (verso 0°), più la bagnabilità è elevata.' },
+        { id: 15, cat: 'Superfici', q: 'Come si aumenta la bagnabilità in odontotecnica?', a: 'Aumentando l\'energia superficiale del solido (sabbiatura, mordenzatura) e riducendo la tensione superficiale del liquido (tensioattivi).' },
+        { id: 16, cat: 'Superfici', q: 'Cosa accade in un capillare se θ < 90° oppure θ > 90°?', a: 'Se θ < 90° il liquido sale (menisco concavo); se θ > 90° scende (menisco convesso).' },
+        { id: 17, cat: 'Superfici', q: 'Cos\'è la sinterizzazione?', a: 'Unione di polveri ceramiche e metalliche mediante riscaldamento a temperatura inferiore a quella di fusione.' },
+        { id: 18, cat: 'Superfici', q: 'Perché serve un adesivo liquido per unire due solidi?', a: 'Perché due superfici solide hanno pochissimi punti di contatto reali; l\'adesivo bagna entrambe creando legami.' }
+      ];
+      let fcList = [...fcData], fcIdx = 0;
+      const fcLearned = new Set();
+      const fcEl = document.getElementById('flashcard-el');
+
+      function renderFC() {
+        fcEl.classList.remove('flipped');
+        const it = fcList[fcIdx];
+        document.getElementById('fc-cat-badge').textContent = it.cat + (fcLearned.has(it.id) ? ' · ✅ Imparata' : '');
+        document.getElementById('fc-front-text').textContent = it.q;
+        document.getElementById('fc-back-text').textContent = it.a;
+        document.getElementById('fc-counter').textContent = `${fcIdx + 1} / ${fcList.length}`;
+        document.getElementById('fc-prog-txt').textContent = `${fcLearned.size} / ${fcData.length}`;
+        document.getElementById('fc-prog-fill').style.width = `${(fcLearned.size / fcData.length) * 100}%`;
+      }
+      fcEl.addEventListener('click', () => fcEl.classList.toggle('flipped'));
+      document.getElementById('fc-prev').addEventListener('click', () => { fcIdx = (fcIdx - 1 + fcList.length) % fcList.length; renderFC(); });
+      document.getElementById('fc-next').addEventListener('click', () => { fcIdx = (fcIdx + 1) % fcList.length; renderFC(); });
+      document.getElementById('fc-shuffle').addEventListener('click', () => { fcList.sort(() => Math.random() - 0.5); fcIdx = 0; renderFC(); });
+      document.getElementById('fc-mark-ok').addEventListener('click', () => { fcLearned.add(fcList[fcIdx].id); fcIdx = (fcIdx + 1) % fcList.length; renderFC(); });
+      document.getElementById('fc-mark-rev').addEventListener('click', () => { fcLearned.delete(fcList[fcIdx].id); fcIdx = (fcIdx + 1) % fcList.length; renderFC(); });
+      document.querySelectorAll('#fc-filters .pill-btn').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('#fc-filters .pill-btn').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        fcList = b.dataset.cat === 'Tutte' ? [...fcData] : fcData.filter(f => f.cat === b.dataset.cat);
+        fcIdx = 0; renderFC();
+      }));
+      renderFC();
+
+      /* ----------------------------------------------------------------------
+         8. MEMORY SCIENTIFICO
+         ---------------------------------------------------------------------- */
+      const memPairs = [
+        { id: 1, t: 'Agar', d: 'Idrocolloide reversibile' },
+        { id: 2, t: 'θ < 90°', d: 'Risalita capillare' },
+        { id: 3, t: 'Dislocazioni', d: 'Plasticità dei metalli' },
+        { id: 4, t: 'SiO₂ (Quarzo/Cristobalite)', d: 'Polimorfismo' },
+        { id: 5, t: 'Tensioattivo', d: 'Riduce tensione superficiale' },
+        { id: 6, t: 'Vetro', d: 'Solido amorfo / rammollimento' },
+        { id: 7, t: 'Sinterizzazione', d: 'Polveri unite sotto T fusione' },
+        { id: 8, t: 'Ebollizione', d: 'Vapore in tutta la massa' }
+      ];
+      let memN = 6, memFlip = [], memMatch = 0, memMov = 0, memSec = 0, memInt = null, memLck = false;
+      function startMem(n) {
+        memN = n; clearInterval(memInt); memSec = 0; memMov = 0; memMatch = 0; memFlip = []; memLck = false;
+        document.getElementById('mem-moves').textContent = '0';
+        document.getElementById('mem-timer').textContent = '00:00';
+        document.getElementById('mem-pairs').textContent = `0/${n}`;
+        document.getElementById('mem-feedback').style.display = 'none';
+        const deck = [];
+        memPairs.slice(0, n).forEach(p => { deck.push({ id: p.id, txt: p.t }); deck.push({ id: p.id, txt: p.d }); });
+        deck.sort(() => Math.random() - 0.5);
+        const board = document.getElementById('memory-board'); board.innerHTML = '';
+        deck.forEach(c => {
+          const el = document.createElement('div'); el.className = 'memory-card'; el.dataset.id = c.id;
+          el.innerHTML = `<div class="memory-inner"><div class="memory-front">?</div><div class="memory-back">${c.txt}</div></div>`;
+          el.addEventListener('click', () => {
+            if (memLck || el.classList.contains('flipped') || el.classList.contains('matched')) return;
+            el.classList.add('flipped'); memFlip.push(el);
+            if (memFlip.length === 2) {
+              memMov++; document.getElementById('mem-moves').textContent = memMov;
+              const [a, b] = memFlip;
+              if (a.dataset.id === b.dataset.id) {
+                a.classList.add('matched'); b.classList.add('matched'); memMatch++;
+                document.getElementById('mem-pairs').textContent = `${memMatch}/${memN}`;
+                memFlip = [];
+                if (memMatch === memN) {
+                  clearInterval(memInt);
+                  const fb = document.getElementById('mem-feedback');
+                  fb.textContent = `Ottimo! Completato in ${memMov} mosse (${document.getElementById('mem-timer').textContent}).`;
+                  fb.style.display = 'block';
+                }
+              } else {
+                memLck = true;
+                setTimeout(() => { a.classList.remove('flipped'); b.classList.remove('flipped'); memFlip = []; memLck = false; }, 850);
+              }
+            }
+          });
+          board.appendChild(el);
+        });
+        memInt = setInterval(() => {
+          memSec++;
+          document.getElementById('mem-timer').textContent = `${String(Math.floor(memSec / 60)).padStart(2, '0')}:${String(memSec % 60).padStart(2, '0')}`;
+        }, 1000);
+      }
+      document.getElementById('mem-12').addEventListener('click', e => { e.target.className = 'btn btn-teal btn-sm'; document.getElementById('mem-16').className = 'btn btn-outline btn-sm'; startMem(6); });
+      document.getElementById('mem-16').addEventListener('click', e => { e.target.className = 'btn btn-teal btn-sm'; document.getElementById('mem-12').className = 'btn btn-outline btn-sm'; startMem(8); });
+      document.getElementById('mem-restart').addEventListener('click', () => startMem(memN));
+      startMem(6);
+
+      /* ----------------------------------------------------------------------
+         9. GLOSSARIO (24 VOCI)
+         ---------------------------------------------------------------------- */
+      const glossData = [
+        { t: 'Temperatura Critica (Tc)', c: 'Stati', d: 'Temperatura sopra la quale un aeriforme (gas) non può essere liquefatto per sola pressione.' },
+        { t: 'Tensione Superficiale', c: 'Stati', d: 'Proprietà dei liquidi che li fa comportare come racchiusi in una membrana elastica; diminuisce con T.' },
+        { t: 'Tensioattivo', c: 'Stati', d: 'Molecola con parte idrofila e lipofila che riduce la tensione superficiale dei liquidi.' },
+        { t: 'Tensione di Vapore', c: 'Stati', d: 'Pressione del vapore in equilibrio dinamico con il proprio liquido in un recipiente chiuso.' },
+        { t: 'Evaporazione', c: 'Stati', d: 'Passaggio liquido → aeriforme che avviene a qualsiasi temperatura solo in superficie.' },
+        { t: 'Ebollizione', c: 'Stati', d: 'Passaggio liquido → vapore a T specifica che coinvolge tutta la massa liquida con bolle interne.' },
+        { t: 'Reticolo Cristallino', c: 'Solidi', d: 'Disposizione tridimensionale ordinata e periodica di punti (nodi) nello spazio.' },
+        { t: 'Cella Elementare', c: 'Solidi', d: 'Parallelepipedo di base la cui ripetizione periodica costruisce l\'intero reticolo cristallino.' },
+        { t: 'Polimorfismo', c: 'Solidi', d: 'Capacità di una sostanza di esistere in più forme cristalline (es. SiO₂: quarzo, tridimite, cristobalite).' },
+        { t: 'Allotropia', c: 'Solidi', d: 'Esistenza dello stesso elemento in strutture diverse per variazione di legame (diamante, grafite).' },
+        { t: 'Dislocazione', c: 'Solidi', d: 'Difetto reticolare (piano incompleto di atomi) responsabile della plasticità dei metalli.' },
+        { t: 'Solido Amorfo (Vetro)', c: 'Solidi', d: 'Solido a struttura disordinata (liquido ad alta viscosità) con intervallo di rammollimento.' },
+        { t: 'Soluzione Satura', c: 'Colloidi', d: 'Soluzione che ha raggiunto la solubilità massima e presenta corpo di fondo (precipitato).' },
+        { t: 'Colloide (Sol / Gel)', c: 'Colloidi', d: 'Dispersione di soluto in solvente: Sol (fluido viscoso) e Gel (consistenza gelatinosa).' },
+        { t: 'Idrocolloide Reversibile', c: 'Colloidi', d: 'Colloide in acqua (es. Agar) che passa da idrosol a idrogel e viceversa tramite temperatura.' },
+        { t: 'Idrocolloide Irreversibile', c: 'Colloidi', d: 'Colloide in acqua (es. Alginato) che gelifica chimicamente senza poter tornare idrosol.' },
+        { t: 'Bagnabilità', c: 'Superfici', d: 'Capacità di un liquido di stendersi su un solido; cresce al diminuire dell\'angolo di contatto θ.' },
+        { t: 'Angolo di Contatto (θ)', c: 'Superfici', d: 'Angolo tra la superficie solida bagnata e la tangente alla goccia nel punto di contatto.' },
+        { t: 'Capillarità', c: 'Superfici', d: 'Risalita (θ < 90°) o depressione (θ > 90°) di un liquido entro tubi o spazi molto sottili.' },
+        { t: 'Adesione', c: 'Superfici', d: 'Mutua attrazione tra due sostanze diverse in intimo contatto, facilitata da un adesivo liquido.' },
+        { t: 'Sinterizzazione', c: 'Superfici', d: 'Unione di polveri ceramiche o metalliche mediante riscaldamento sotto la temperatura di fusione.' },
+        { t: 'Plastomeri & Elastomeri', c: 'Materiali', d: 'Polimeri plastici (resine sintetiche) e polimeri elastici (gomme sintetiche es. neoprene).' },
+        { t: 'Materiali Ceramici', c: 'Materiali', d: 'Materiali inorganici divisi in ordinari (silicati come porcellana) e speciali (ossidi puri).' },
+        { t: 'Materiale Composito', c: 'Materiali', d: 'Materiale polifasico formato dalla combinazione fisica di due o più materiali (es. metallo-ceramica).' }
+      ];
+      let gCat = 'Tutti';
+      function renderGloss() {
+        const q = document.getElementById('gloss-search').value.trim().toLowerCase();
+        const f = glossData.filter(i => (gCat === 'Tutti' || i.c === gCat) && (i.t.toLowerCase().includes(q) || i.d.toLowerCase().includes(q)));
+        document.getElementById('gloss-list').innerHTML = f.map(i => `
+          <div style="border:1px solid var(--border-light); border-radius:8px; padding:12px; background:#fff;">
+            <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:4px;">
+              <strong style="color:var(--teal-dark);">${i.t}</strong><span class="badge badge-teal">${i.c}</span>
+            </div>
+            <p style="font-size:0.88rem; color:var(--text-muted);">${i.d}</p>
+          </div>
+        `).join('') || '<p>Nessun termine trovato.</p>';
+      }
+      document.getElementById('gloss-search').addEventListener('input', renderGloss);
+      document.querySelectorAll('#gloss-filters .pill-btn').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('#gloss-filters .pill-btn').forEach(x => x.classList.remove('active'));
+        b.classList.add('active'); gCat = b.dataset.gcat; renderGloss();
+      }));
+      renderGloss();
+
+      /* ----------------------------------------------------------------------
+         10. AREA DOCENTE (PASSWORD: brina1234567)
+         ---------------------------------------------------------------------- */
+      function renderTeacherSolutions(filter = '') {
+        const q = filter.trim().toLowerCase();
+        const body = document.getElementById('teacher-sol-body');
+        const allItems = [
+          ...OCA_QUESTIONS.map((item, idx) => ({ num: String(idx + 1), ...item })),
+          ...SUPER_QUESTIONS.map((item, idx) => ({ num: '🔥 S' + (idx + 1), ...item }))
+        ];
+        body.innerHTML = allItems
+          .filter(it => !q || it.q.toLowerCase().includes(q) || it.exp.toLowerCase().includes(q))
+          .map(it => `<tr><td><strong>${it.num}</strong></td><td>${it.q}</td><td><span class="badge ${it.t === 'SUPER' ? 'badge-amber' : 'badge-indigo'}">${it.t}</span></td><td><strong>${it.opts[it.ans]}</strong></td><td style="font-size:0.82rem; color:var(--text-muted);">${it.exp}</td></tr>`)
+          .join('');
+      }
+      renderTeacherSolutions();
+      document.getElementById('sol-filter').addEventListener('input', e => renderTeacherSolutions(e.target.value));
+
+      document.querySelectorAll('.t-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.t-tab').forEach(b => { b.className = 'btn btn-outline btn-sm t-tab'; });
+          btn.className = 'btn btn-teal btn-sm t-tab';
+          document.querySelectorAll('.teacher-panel').forEach(p => p.classList.toggle('active', p.id === btn.dataset.tp));
+        });
+      });
+
+      const pwdIn = document.getElementById('teacher-pwd');
+      function unlockTeacher() {
+        if (pwdIn.value === 'brina1234567') {
+          document.getElementById('teacher-error').style.display = 'none';
+          document.getElementById('teacher-login-card').style.display = 'none';
+          document.getElementById('teacher-content').style.display = 'block';
+          pwdIn.value = '';
+        } else {
+          document.getElementById('teacher-error').style.display = 'block';
+        }
+      }
+      document.getElementById('teacher-unlock-btn').addEventListener('click', unlockTeacher);
+      pwdIn.addEventListener('keydown', e => { if (e.key === 'Enter') unlockTeacher(); });
+      document.getElementById('teacher-lock-btn').addEventListener('click', () => {
+        document.getElementById('teacher-content').style.display = 'none';
+        document.getElementById('teacher-login-card').style.display = 'block';
+      });
+      document.getElementById('print-exam-btn').addEventListener('click', () => window.print());
+    })();
+  </script>
+</body>
+</html>
