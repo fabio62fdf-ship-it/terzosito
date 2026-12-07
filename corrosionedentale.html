@@ -1,0 +1,1816 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CorroLab Dental — La Corrosione in Campo Dentale</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & RESET (Zero dipendenze esterne, alta leggibilità BES/DSA)
+       ========================================================================== */
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+
+      /* Palette Scientifico-Clinica */
+      --navy: #0f172a;
+      --primary: #0e7490;       /* Ciano clinico scuro */
+      --primary-hover: #155e75;
+      --primary-light: #cffafe;
+      --secondary: #0284c7;     /* Blu elettrico */
+      --secondary-light: #e0f2fe;
+
+      /* Accenti Semantici */
+      --success: #059669;
+      --success-bg: #d1fae5;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --danger: #e11d48;
+      --danger-bg: #ffe4e6;
+
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.09);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.65;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ==========================================================================
+       HEADER & NAVIGAZIONE
+       ========================================================================== */
+    header.app-header {
+      background: linear-gradient(135deg, #0f172a 0%, #0e7490 100%);
+      color: #ffffff;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow-md);
+    }
+
+    .header-top {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 12px 20px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 42px; height: 42px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-title { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+    .brand-subtitle { font-size: 0.8rem; color: #cbd5e1; }
+    .header-badge {
+      font-size: 0.78rem;
+      background: rgba(255, 255, 255, 0.15);
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      white-space: nowrap;
+    }
+
+    nav.main-nav {
+      background: rgba(15, 23, 42, 0.4);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    nav.main-nav::-webkit-scrollbar { display: none; }
+
+    .nav-list {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 8px 16px;
+      display: flex;
+      gap: 6px;
+      list-style: none;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: transparent;
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.14); color: #ffffff; }
+    .nav-btn.active { background: #ffffff; color: var(--primary); box-shadow: 0 2px 8px rgba(0,0,0,0.18); }
+    .nav-btn.teacher-tab { margin-left: auto; border: 1px solid rgba(255, 255, 255, 0.28); }
+    .nav-btn.teacher-tab.active { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
+
+    /* ==========================================================================
+       LAYOUT PRINCIPALE & COMPONENTI
+       ========================================================================== */
+    main.app-main {
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 18px 60px;
+      flex: 1;
+    }
+
+    .view-section { display: none; animation: fadeIn 0.26s ease; }
+    .view-section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .section-header { margin-bottom: 22px; }
+    .section-header h2 { font-size: 1.7rem; font-weight: 800; color: var(--navy); margin-bottom: 6px; }
+    .section-header p { color: var(--text-muted); font-size: 0.98rem; max-width: 820px; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+    .card-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+
+    .badge {
+      display: inline-flex; align-items: center;
+      padding: 3px 10px; border-radius: 999px;
+      font-size: 0.76rem; font-weight: 700;
+    }
+    .badge-cyan { background: var(--primary-light); color: var(--primary-hover); }
+    .badge-blue { background: var(--secondary-light); color: #0369a1; }
+    .badge-green { background: var(--success-bg); color: #065f46; }
+    .badge-amber { background: var(--warning-bg); color: #92400e; }
+    .badge-red { background: var(--danger-bg); color: #9f1239; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 9px 16px; border-radius: var(--radius-sm);
+      font-family: inherit; font-size: 0.9rem; font-weight: 600;
+      cursor: pointer; border: 1px solid transparent; transition: all 0.16s ease;
+    }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--secondary); color: #ffffff; }
+    .btn-secondary:hover { background: #0369a1; }
+    .btn-outline { background: #ffffff; color: var(--text-main); border-color: var(--border); }
+    .btn-outline:hover { background: var(--bg-subtle); }
+    .btn-danger { background: var(--danger); color: #ffffff; }
+    .btn-danger:hover { background: #be123c; }
+    .btn-sm { padding: 6px 11px; font-size: 0.82rem; }
+
+    .formula-box {
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: 'Courier New', Courier, monospace;
+      padding: 13px 16px;
+      border-radius: var(--radius-sm);
+      margin: 10px 0;
+      font-size: 0.9rem;
+      overflow-x: auto;
+      border-left: 4px solid #38bdf8;
+    }
+
+    .alert-box {
+      padding: 13px 15px;
+      border-radius: var(--radius-sm);
+      margin: 10px 0;
+      font-size: 0.92rem;
+      border-left: 4px solid;
+    }
+    .alert-info { background: var(--secondary-light); border-color: var(--secondary); color: #0c4a6e; }
+    .alert-warn { background: var(--warning-bg); border-color: var(--warning); color: #78350f; }
+    .alert-danger { background: var(--danger-bg); border-color: var(--danger); color: #881337; }
+    .alert-success { background: var(--success-bg); border-color: var(--success); color: #064e3b; }
+
+    /* ==========================================================================
+       MODULI TEORICI & ACCORDION
+       ========================================================================== */
+    .module-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+    .module-tab-btn {
+      flex: 1; min-width: 210px; text-align: left; padding: 14px 16px;
+      border-radius: var(--radius-md); border: 2px solid var(--border-light);
+      background: #ffffff; cursor: pointer; transition: all 0.2s;
+    }
+    .module-tab-btn:hover { border-color: var(--primary); }
+    .module-tab-btn.active { border-color: var(--primary); background: #ecfeff; }
+    .module-tab-num { font-size: 0.76rem; text-transform: uppercase; font-weight: 800; color: var(--primary); }
+    .module-tab-title { font-size: 1.02rem; font-weight: 700; color: var(--navy); margin-top: 2px; }
+    .module-panel { display: none; }
+    .module-panel.active { display: block; animation: fadeIn 0.25s ease; }
+
+    .accordion-item {
+      border: 1px solid var(--border-light); border-radius: var(--radius-sm);
+      margin-bottom: 10px; background: #ffffff; overflow: hidden;
+    }
+    .accordion-header {
+      width: 100%; text-align: left; padding: 14px 16px; background: #ffffff;
+      border: none; font-family: inherit; font-size: 1rem; font-weight: 700;
+      color: var(--navy); cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+    }
+    .accordion-header:hover { background: var(--bg-subtle); }
+    .accordion-chevron { transition: transform 0.22s ease; color: var(--primary); }
+    .accordion-item.open .accordion-chevron { transform: rotate(180deg); }
+    .accordion-body { display: none; padding: 14px 16px 16px; border-top: 1px solid var(--border-light); }
+    .accordion-item.open .accordion-body { display: block; }
+
+    /* Barre Allergologiche & Checklist */
+    .allergy-bar-wrap { margin-bottom: 12px; }
+    .allergy-bar-label { display: flex; justify-content: space-between; font-weight: 700; font-size: 0.9rem; margin-bottom: 4px; }
+    .allergy-track { height: 13px; background: var(--bg-page); border-radius: 999px; overflow: hidden; }
+    .allergy-fill { height: 100%; border-radius: 999px; }
+
+    .checklist-item {
+      display: flex; align-items: flex-start; gap: 11px; padding: 11px 13px;
+      border: 1px solid var(--border-light); border-radius: var(--radius-sm);
+      margin-bottom: 9px; cursor: pointer; background: #ffffff; transition: all 0.16s;
+    }
+    .checklist-item:hover { border-color: var(--success); background: #f0fdf4; }
+    .checklist-item input { width: 19px; height: 19px; margin-top: 2px; accent-color: var(--success); flex-shrink: 0; }
+    .checklist-item.checked { background: #ecfdf5; border-color: #6ee7b7; }
+    .checklist-item.checked span { text-decoration: line-through; color: var(--text-muted); }
+
+    /* ==========================================================================
+       LABORATORI VIRTUALI & DASHBOARD CINETICA
+       ========================================================================== */
+    .lab-selector { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .lab-tab-btn {
+      padding: 10px 15px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+      background: #ffffff; font-family: inherit; font-weight: 700; font-size: 0.9rem;
+      cursor: pointer; color: var(--navy); transition: all 0.2s;
+    }
+    .lab-tab-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+    .lab-panel { display: none; }
+    .lab-panel.active { display: block; animation: fadeIn 0.25s ease; }
+
+    .lab-grid { display: grid; grid-template-columns: 340px 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 900px) { .lab-grid { grid-template-columns: 1fr; } }
+
+    .control-group { margin-bottom: 14px; }
+    .control-group label { display: block; font-weight: 700; font-size: 0.86rem; margin-bottom: 5px; color: var(--navy); }
+    .control-group select, .control-group input[type="range"] {
+      width: 100%; padding: 8px 10px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); font-family: inherit; font-size: 0.9rem; background: #ffffff;
+    }
+    .control-group input[type="range"] { padding: 0; accent-color: var(--primary); cursor: pointer; }
+
+    .sim-stage {
+      background: #0f172a;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      color: #ffffff;
+      box-shadow: var(--shadow-md);
+    }
+
+    .sim-canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: var(--radius-sm);
+      background: #0b1120;
+      border: 1px solid #1e293b;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .metric-box {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+    .metric-label { font-size: 0.72rem; text-transform: uppercase; color: #94a3b8; letter-spacing: 0.04em; }
+    .metric-val { font-family: 'Courier New', monospace; font-size: 1.3rem; font-weight: 800; color: #38bdf8; margin-top: 2px; }
+
+    /* ==========================================================================
+       TAVOLA POTENZIALI STANDARD E0
+       ========================================================================== */
+    .table-wrap { overflow-x: auto; }
+    table.std-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      background: #ffffff;
+    }
+    table.std-table th, table.std-table td {
+      border: 1px solid var(--border-light);
+      padding: 9px 11px;
+      text-align: left;
+      vertical-align: middle;
+    }
+    table.std-table th { background: var(--navy); color: #ffffff; font-weight: 700; white-space: nowrap; }
+    table.std-table tr:nth-child(even) { background: var(--bg-subtle); }
+    table.std-table tr:hover { background: #ecfeff; }
+    .e0-pos { color: #059669; font-weight: 800; font-family: monospace; font-size: 0.95rem; }
+    .e0-neg { color: #e11d48; font-weight: 800; font-family: monospace; font-size: 0.95rem; }
+
+    /* ==========================================================================
+       FLASHCARDS 3D & MEMORY
+       ========================================================================== */
+    .sub-tabs { display: flex; gap: 10px; margin-bottom: 18px; }
+    .flashcard-container { perspective: 1000px; max-width: 620px; margin: 18px auto; }
+    .flashcard {
+      width: 100%; min-height: 250px; position: relative;
+      transform-style: preserve-3d; transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1); cursor: pointer;
+    }
+    .flashcard.flipped { transform: rotateY(180deg); }
+    .flashcard-face {
+      position: absolute; inset: 0; backface-visibility: hidden;
+      border-radius: var(--radius-lg); padding: 26px;
+      display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+      box-shadow: var(--shadow-md); border: 2px solid var(--border-light);
+    }
+    .flashcard-front { background: #ffffff; }
+    .flashcard-back {
+      background: linear-gradient(135deg, #0e7490 0%, #0284c7 100%);
+      color: #ffffff; transform: rotateY(180deg); border-color: var(--primary);
+    }
+
+    .memory-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px;
+      max-width: 820px; margin: 18px auto;
+    }
+    @media (max-width: 640px) { .memory-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; } }
+    .memory-card { aspect-ratio: 4 / 3; perspective: 800px; cursor: pointer; }
+    .memory-inner { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.4s ease; }
+    .memory-card.flipped .memory-inner, .memory-card.matched .memory-inner { transform: rotateY(180deg); }
+    .memory-front, .memory-back {
+      position: absolute; inset: 0; backface-visibility: hidden; border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center; text-align: center;
+      padding: 8px; font-size: 0.82rem; font-weight: 700; box-shadow: var(--shadow-sm);
+    }
+    .memory-front { background: linear-gradient(135deg, #0f172a, #0e7490); color: #ffffff; font-size: 1.35rem; }
+    .memory-back { background: #ffffff; border: 2px solid var(--secondary); color: var(--navy); transform: rotateY(180deg); line-height: 1.25; }
+    .memory-card.matched .memory-back { background: #ecfdf5; border-color: var(--success); color: #065f46; }
+
+    /* ==========================================================================
+       GLOSSARIO & QUIZ
+       ========================================================================== */
+    .search-bar {
+      width: 100%; padding: 11px 14px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); font-family: inherit; font-size: 0.96rem; margin-bottom: 12px;
+    }
+    .filter-pills { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 14px; }
+    .pill-btn {
+      padding: 6px 13px; border-radius: 999px; border: 1px solid var(--border);
+      background: #ffffff; font-family: inherit; font-size: 0.84rem; font-weight: 600;
+      cursor: pointer; color: var(--text-muted);
+    }
+    .pill-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
+    .quiz-option {
+      display: block; width: 100%; text-align: left; padding: 12px 15px; margin-bottom: 9px;
+      border-radius: var(--radius-sm); border: 2px solid var(--border-light); background: #ffffff;
+      font-family: inherit; font-size: 0.94rem; cursor: pointer; transition: all 0.15s;
+    }
+    .quiz-option:hover:not(:disabled) { border-color: var(--secondary); background: #f0f9ff; }
+    .quiz-option.correct { border-color: var(--success); background: var(--success-bg); color: #064e3b; font-weight: 700; }
+    .quiz-option.wrong { border-color: var(--danger); background: var(--danger-bg); color: #881337; }
+
+    /* Stampa Verifica */
+    #printable-exam { display: none; }
+    @media print {
+      body * { visibility: hidden; }
+      #printable-exam, #printable-exam * { visibility: visible; }
+      #printable-exam {
+        display: block !important; position: absolute; left: 0; top: 0; width: 100%;
+        padding: 10mm; background: #ffffff; color: #000000; font-size: 10.5pt; line-height: 1.45;
+      }
+    }
+
+    footer.app-footer {
+      text-align: center; padding: 16px; font-size: 0.83rem;
+      color: var(--text-muted); border-top: 1px solid var(--border-light); background: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       HEADER & NAVIGAZIONE
+       ======================================================================== -->
+  <header class="app-header">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M9 3h6"/><path d="M10 3v6.5L4.5 19a2 2 0 0 0 1.7 3h11.6a2 2 0 0 0 1.7-3L14 9.5V3"/>
+            <path d="M6.5 15h11"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">CorroLab Dental</div>
+          <div class="brand-subtitle">La Corrosione in Campo Dentale · Chimica Elettrochimica &amp; Odontotecnica</div>
+        </div>
+      </div>
+      <div class="header-badge">IP Odontotecnici · 4º e 5º Anno</div>
+    </div>
+
+    <nav class="main-nav" aria-label="Navigazione principale">
+      <ul class="nav-list">
+        <li><button class="nav-btn active" data-view="teoria">1. Le Basi (Teoria)</button></li>
+        <li><button class="nav-btn" data-view="laboratori">2. Laboratori Virtuali</button></li>
+        <li><button class="nav-btn" data-view="tavola">3. Tavola E° &amp; Cinetica</button></li>
+        <li><button class="nav-btn" data-view="clinica">4. Casi Clinici</button></li>
+        <li><button class="nav-btn" data-view="giochi">5. Flashcards &amp; Memory</button></li>
+        <li><button class="nav-btn" data-view="glossario">6. Glossario</button></li>
+        <li><button class="nav-btn" data-view="quiz">7. Quiz Finale</button></li>
+        <li><button class="nav-btn teacher-tab" data-view="docente">Area Docente</button></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="app-main">
+
+    <!-- ======================================================================
+         1. LE BASI (TEORIA — 3 MODULI)
+         ====================================================================== -->
+    <section id="view-teoria" class="view-section active">
+      <div class="section-header">
+        <h2>Percorso Teorico: Le Basi della Corrosione Dentale</h2>
+        <p>I tre moduli fondamentali tratti dagli appunti del corso: meccanismi chimici ed elettrochimici, effetti locali e sistemici sul paziente, e protocolli di prevenzione.</p>
+      </div>
+
+      <div class="module-tabs">
+        <button class="module-tab-btn active" data-mod="mod1">
+          <div class="module-tab-num">Modulo 1</div>
+          <div class="module-tab-title">Cos'è la Corrosione &amp; Morfologie</div>
+        </button>
+        <button class="module-tab-btn" data-mod="mod2">
+          <div class="module-tab-num">Modulo 2</div>
+          <div class="module-tab-title">Effetti Locali, Dentali e Sistemici</div>
+        </button>
+        <button class="module-tab-btn" data-mod="mod3">
+          <div class="module-tab-num">Modulo 3</div>
+          <div class="module-tab-title">Prevenzione (Laboratorio &amp; Studio)</div>
+        </button>
+      </div>
+
+      <!-- MODULO 1 -->
+      <div id="mod1" class="module-panel active">
+        <div class="accordion-item open">
+          <button class="accordion-header">
+            <span>1.1 Corrosione a Umido vs a Secco e Morfologie</span>
+            <span class="accordion-chevron">&#9662;</span>
+          </button>
+          <div class="accordion-body">
+            <p>La <strong>corrosione</strong> è la degradazione spontanea dei metalli che tendono a ritornare allo stato di composti (ossidi, solfuri, sali), più stabili rispetto allo stato elementare.</p>
+            <div class="grid-2" style="margin-top:12px;">
+              <div class="alert-box alert-info" style="margin:0;">
+                <strong>Corrosione a umido (Elettrochimica):</strong> interessa i materiali dentali a contatto con la <strong>saliva</strong> (elettrolita). Avviene tramite due processi complementari simultanei: <em>anodico</em> (ossidazione) e <em>catodico</em> (riduzione).
+              </div>
+              <div class="alert-box alert-warn" style="margin:0;">
+                <strong>Corrosione a secco (Chimica diretta):</strong> avviene in ambiente gassoso (gas respiratori O<sub>2</sub>, CO<sub>2</sub>, H<sub>2</sub>S o ossidazione ad alta temperatura in fusione).
+              </div>
+            </div>
+            <ul style="padding-left:20px; margin-top:14px; display:grid; gap:7px;">
+              <li><strong>Uniforme (Diffusa):</strong> attacco su tutta la superficie con assottigliamento o film superficiali di ossidi/solfuri (<em>tarnish</em> su Ag e Cu).</li>
+              <li><strong>Vaiolatura (Pitting):</strong> corrosione localizzata su metalli passivabili (Cr-Co, acciaio, Ti) innescata da <strong>cloruri (Cl<sup>-</sup>) e ossigeno</strong>; forma <strong>forellini a punta di spillo</strong> che si ampliano in profondità <strong>a caverna (sottosquadro)</strong> fino a perforare il manufatto.</li>
+              <li><strong>Selettiva:</strong> colpisce parti specifiche della lega: <em>intragranulare</em> (fasi meno nobili o grani segregati) e <em>intergranulare</em> (lungo i bordi dei grani, indebolendo la struttura senza segni esterni evidenti).</li>
+              <li><strong>Interstiziale (Aerazione differenziale):</strong> in fessure, porosità o sotto placca/tartaro; l'interno povero di O<sub>2</sub> diventa <strong>anodo</strong> rispetto all'esterno ossigenato (<strong>catodo</strong>).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="accordion-item">
+          <button class="accordion-header">
+            <span>1.2 Cinetica della Corrosione Galvanica: pH, [O₂] e ΔE°</span>
+            <span class="accordion-chevron">&#9662;</span>
+          </button>
+          <div class="accordion-body">
+            <p>Quando due metalli con diverso potenziale standard <strong>E°</strong> sono immersi nella saliva, il metallo meno nobile funge da <strong>Anodo</strong> (si ossida: M &rarr; M<sup>n+</sup> + ne<sup>-</sup>) e il più nobile da <strong>Catodo</strong>.</p>
+            <div class="formula-box">
+              Anodo (ossidazione): M &rarr; M<sup>n+</sup> + n e<sup>-</sup><br>
+              Catodo (ambiente neutro/aerato): O<sub>2</sub> + 2 H<sub>2</sub>O + 4 e<sup>-</sup> &rarr; 4 OH<sup>-</sup><br>
+              Catodo (ambiente acido): 2 H<sup>+</sup> + 2 e<sup>-</sup> &rarr; H<sub>2</sub> &nbsp; oppure &nbsp; O<sub>2</sub> + 4 H<sup>+</sup> + 4 e<sup>-</sup> &rarr; 2 H<sub>2</sub>O
+            </div>
+            <p>La <strong>velocità di corrosione</strong> aumenta drasticamente in presenza di:</p>
+            <ol style="padding-left:20px; margin-top:6px; display:grid; gap:5px;">
+              <li><strong>Elevata differenza di potenziale (&Delta;E°):</strong> maggiore forza motrice elettrica tra anodo e catodo.</li>
+              <li><strong>Acidità dell'elettrolita (pH basso):</strong> l'eccesso di ioni H<sup>+</sup> (da placca batterica o bevande acide) sottrae rapidamente elettroni al catodo e destabilizza i film passivi.</li>
+              <li><strong>Alta concentrazione di Ossigeno [O<sub>2</sub>] al catodo:</strong> l'ossigeno disciolto intercetta gli elettroni accelerando la reazione catodica e quindi la dissoluzione anodica.</li>
+              <li><strong>Rapporto geometrico sfavorevole:</strong> area anodica molto più piccola dell'area catodica (es. piccola saldatura meno nobile).</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODULO 2 -->
+      <div id="mod2" class="module-panel">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title"><span class="badge badge-red">Effetti Locali &amp; Dentali</span></div>
+            <ul style="padding-left:18px; display:grid; gap:6px; font-size:0.93rem;">
+              <li><strong>Shock galvanico (elettrico pulpare):</strong> fitta dolorosa acuta su denti con restauri metallici.</li>
+              <li><strong>Gusto metallico:</strong> più frequente al mattino, tende a ridursi nel tempo.</li>
+              <li><strong>Bruciore, formicolio e prurito</strong> sui bordi della lingua e sulle guance a contatto con i manufatti.</li>
+              <li><strong>Lesioni mucose:</strong> stomatiti, ulcerazioni, afte, tatuaggi gengivali, iperplasie gengivali, parodontiti croniche con riassorbimento osseo.</li>
+              <li><strong>Dolori seminevralgici</strong> a carico del nervo <strong>trigemino</strong> e alitosi.</li>
+              <li><strong>Dissoluzione dei cementi dentali</strong>, in particolare quelli ad elevata concentrazione di <strong>Zinco (Zn)</strong>.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span class="badge badge-amber">Effetti Sistemici &amp; Allergie</span></div>
+            <p style="font-size:0.9rem; margin-bottom:10px;">Gli ioni metallici diffondono tramite <strong>saliva</strong> (tubo digerente) e <strong>sangue</strong> (organismo), causando eczemi, dermatiti, disturbi oftalmici, neurologici, gastroenterici, riniti, faringiti e acufeni.</p>
+            <div class="allergy-bar-wrap">
+              <div class="allergy-bar-label"><span>Nichel (Ni) — Cross-sensibilizzazione bigiotteria/piercing</span><span>9,0%</span></div>
+              <div class="allergy-track"><div class="allergy-fill" style="width:90%; background:var(--danger);"></div></div>
+            </div>
+            <div class="allergy-bar-wrap">
+              <div class="allergy-bar-label"><span>Cromo (Cr)</span><span>5,3%</span></div>
+              <div class="allergy-track"><div class="allergy-fill" style="width:53%; background:var(--warning);"></div></div>
+            </div>
+            <div class="allergy-bar-wrap">
+              <div class="allergy-bar-label"><span>Cobalto (Co)</span><span>3,0%</span></div>
+              <div class="allergy-track"><div class="allergy-fill" style="width:30%; background:var(--secondary);"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODULO 3 -->
+      <div id="mod3" class="module-panel">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <div class="card-title" style="margin:0;">Checklist di Prevenzione (Salvataggio Automatico)</div>
+            <span id="checklist-progress" class="badge badge-green">0 / 6 completati</span>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="checklist-item"><input type="checkbox" class="prev-check" data-id="p1" /><span><strong>Fusione impeccabile:</strong> evitare segregazioni, porosità e tensioni interne (incrudimento).</span></label>
+              <label class="checklist-item"><input type="checkbox" class="prev-check" data-id="p2" /><span><strong>Scelta delle leghe:</strong> preferire leghe nobili ISO o leghe non nobili con efficace <strong>passivazione</strong> (Ti, Cr-Co).</span></label>
+              <label class="checklist-item"><input type="checkbox" class="prev-check" data-id="p3" /><span><strong>Saldature compatibili:</strong> non saldare leghe diverse e non usare leghe d'apporto meno nobili.</span></label>
+            </div>
+            <div>
+              <label class="checklist-item"><input type="checkbox" class="prev-check" data-id="p4" /><span><strong>Lucidatura a specchio:</strong> ridurre la rugosità superficiale per rendere omogeneo lo strato passivato.</span></label>
+              <label class="checklist-item"><input type="checkbox" class="prev-check" data-id="p5" /><span><strong>Forme igieniche:</strong> evitare sottosquadri e fessure che trattengono cibo e placca batterica.</span></label>
+              <label class="checklist-item"><input type="checkbox" class="prev-check" data-id="p6" /><span><strong>Esame clinico orale:</strong> l'odontoiatra deve evitare accostamenti bimetallici (es. Oro + Amalgama).</span></label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         2. LABORATORI VIRTUALI (3 LABORATORI POTENZIATI)
+         ====================================================================== -->
+    <section id="view-laboratori" class="view-section">
+      <div class="section-header">
+        <h2>Laboratori Virtuali Interattivi</h2>
+        <p>Simulazioni dinamiche ad alta precisione per osservare la cinetica galvanica, la formazione dei forellini da pitting (punta di spillo e caverna) e la passivazione.</p>
+      </div>
+
+      <div class="lab-selector">
+        <button class="lab-tab-btn active" data-lab="lab1">Lab 1: Cella Galvanica &amp; Cinetica (pH, O₂, ΔE°)</button>
+        <button class="lab-tab-btn" data-lab="lab2">Lab 2: Pitting da Cloruri &amp; O₂ (Punta di spillo / Caverna)</button>
+        <button class="lab-tab-btn" data-lab="lab3">Lab 3: Passivazione vs Solfuri &amp; Cementi Zn</button>
+      </div>
+
+      <!-- ================= LAB 1: CELLA GALVANICA & CINETICA ================= -->
+      <div id="lab1" class="lab-panel active">
+        <div class="lab-grid">
+          <div class="card">
+            <div class="card-title">Controlli Elettrochimici</div>
+            <div class="control-group">
+              <label for="metalA">Metallo / Lega A (Sinistra)</label>
+              <select id="metalA"></select>
+            </div>
+            <div class="control-group">
+              <label for="metalB">Metallo / Lega B (Destra)</label>
+              <select id="metalB"></select>
+            </div>
+            <div class="control-group">
+              <label for="phSlider">1) pH Salivare: <strong id="phVal">6.8</strong> (<span id="phTag">Neutro</span>)</label>
+              <input type="range" id="phSlider" min="3.5" max="7.5" step="0.1" value="6.8" />
+              <small style="color:var(--text-muted);">pH basso (placca/acidi) accelera la corrosione e la riduzione H⁺.</small>
+            </div>
+            <div class="control-group">
+              <label for="o2Slider">2) Ossigeno disciolto [O₂]: <strong id="o2Val">6.0</strong> mg/L</label>
+              <input type="range" id="o2Slider" min="1.0" max="9.0" step="0.5" value="6.0" />
+              <small style="color:var(--text-muted);">Più O₂ al catodo = riduzione più rapida = anodo si consuma prima.</small>
+            </div>
+            <button class="btn btn-outline btn-sm" id="goto-table-btn" style="width:100%;">Apri Tavola Potenziali Standard E° &rarr;</button>
+          </div>
+
+          <div class="sim-stage">
+            <canvas id="canvas-lab1" class="sim-canvas" width="700" height="290"></canvas>
+
+            <div class="metrics-grid">
+              <div class="metric-box">
+                <div class="metric-label">Diff. Potenziale (&Delta;E°)</div>
+                <div id="readout-de" class="metric-val">1.70 V</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Corrente Stimata (I_corr)</div>
+                <div id="readout-icorr" class="metric-val">42.5 &mu;A</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Velocità di Corrosione</div>
+                <div id="readout-speed" style="margin-top:4px;"><span class="badge badge-red">ALTA</span></div>
+              </div>
+            </div>
+
+            <div class="grid-2" style="margin-top:12px; gap:12px;">
+              <div class="formula-box" id="lab1-redox-box" style="margin:0; font-size:0.82rem;"></div>
+              <div style="background:#0b1120; border:1px solid #1e293b; border-radius:8px; padding:8px;">
+                <div style="font-size:0.74rem; color:#94a3b8; margin-bottom:4px; font-weight:700;">GRAFICO CINETICO: Velocità vs pH / [O₂] / ΔE°</div>
+                <canvas id="canvas-kinetics" width="320" height="105" style="width:100%; height:auto; display:block;"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= LAB 2: PITTING DA DEPASSIVAZIONE (CANVAS) ================= -->
+      <div id="lab2" class="lab-panel">
+        <div class="lab-grid">
+          <div class="card">
+            <div class="card-title">Parametri Depassivazione &amp; Pitting</div>
+            <div class="control-group">
+              <label for="pitMode">Fenomeno da Visualizzare</label>
+              <select id="pitMode">
+                <option value="pitting" selected>Pitting (Vaiolatura da Cl⁻ e O₂)</option>
+                <option value="crevice">Corrosione Interstiziale (Sotto placca/fessura)</option>
+              </select>
+            </div>
+            <div class="control-group" id="morphGroup">
+              <label for="pitMorph">Morfologia del Forellino</label>
+              <select id="pitMorph">
+                <option value="pinhole">A punta di spillo (Pinhole stretto)</option>
+                <option value="cavern" selected>A caverna / sottosquadro (Undercut)</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label for="clSlider">Concentrazione Cloruri [Cl⁻]: <strong id="clVal">Alta</strong></label>
+              <input type="range" id="clSlider" min="1" max="3" step="1" value="3" />
+            </div>
+            <div class="control-group">
+              <label for="pitO2Slider">Aerazione superficiale [O₂]: <strong id="pitO2Val">Alta (Catodo esterno)</strong></label>
+              <input type="range" id="pitO2Slider" min="1" max="3" step="1" value="3" />
+            </div>
+            <div class="control-group">
+              <label for="pitTimeSlider">Stadio Temporale: <strong id="pitPhaseLabel">Fase 4 — Caverna autocatalitica</strong></label>
+              <input type="range" id="pitTimeSlider" min="0" max="100" step="1" value="100" />
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-primary btn-sm" id="pit-play-btn" style="flex:1;">&#9654; Play Animazione</button>
+              <button class="btn btn-outline btn-sm" id="pit-reset-btn">Reset Fase 0</button>
+            </div>
+            <div id="pit-explanation" class="alert-box alert-danger" style="margin-top:12px; font-size:0.86rem;"></div>
+          </div>
+
+          <div class="sim-stage">
+            <canvas id="canvas-lab2" class="sim-canvas" width="700" height="360"></canvas>
+            <div class="metrics-grid">
+              <div class="metric-box">
+                <div class="metric-label">pH Esterno (Saliva)</div>
+                <div class="metric-val" style="color:#38bdf8;">7.0</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">pH Interno al Pit (Idrolisi)</div>
+                <div id="pit-ph-readout" class="metric-val" style="color:#f43f5e;">2.4</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Stato Film Passivo Cr₂O₃</div>
+                <div id="pit-film-readout" style="margin-top:4px;"><span class="badge badge-red">DEPASSIVATO</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= LAB 3: PASSIVAZIONE VS ATTACCO CHIMICO ================= -->
+      <div id="lab3" class="lab-panel">
+        <div class="lab-grid">
+          <div class="card">
+            <div class="card-title">Test di Attacco Chimico Orale</div>
+            <div class="control-group">
+              <label for="matLab3">Materiale Protesico / Cemento</label>
+              <select id="matLab3">
+                <option value="aupt">Lega Nobile Oro-Platino (Au-Pt)</option>
+                <option value="ticrco" selected>Titanio / Cr-Co (Passivabile)</option>
+                <option value="agcu">Lega ricca di Ag-Cu (Senza Pd adeguato)</option>
+                <option value="zn">Cemento dentale ad alto contenuto di Zinco (Zn)</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label for="agentLab3">Agente Chimico / Ambientale</label>
+              <select id="agentLab3">
+                <option value="sulfur" selected>Zolfo alimentare (uova / gas H₂S)</option>
+                <option value="gas">Gas respiratori (O₂ / CO₂)</option>
+                <option value="galv">Correnti galvaniche + saliva acida</option>
+              </select>
+            </div>
+            <div id="lab3-desc" class="alert-box alert-success"></div>
+          </div>
+
+          <div class="sim-stage">
+            <svg id="svg-lab3" viewBox="0 0 640 270" style="width:100%; height:auto; display:block; background:#0b1120; border-radius:8px;">
+              <text id="l3-banner" x="320" y="34" text-anchor="middle" fill="#fde047" font-size="15" font-weight="800"></text>
+              <g id="l3-particles">
+                <circle cx="160" cy="78" r="10" fill="#facc15"/><text x="160" y="82" text-anchor="middle" font-size="10" font-weight="800" fill="#000">S</text>
+                <circle cx="320" cy="92" r="10" fill="#facc15"/><text x="320" y="96" text-anchor="middle" font-size="10" font-weight="800" fill="#000">S</text>
+                <circle cx="480" cy="78" r="10" fill="#facc15"/><text x="480" y="82" text-anchor="middle" font-size="10" font-weight="800" fill="#000">S</text>
+              </g>
+              <rect id="l3-layer" x="45" y="128" width="550" height="32" rx="4" fill="#10b981" />
+              <text id="l3-layer-txt" x="320" y="149" text-anchor="middle" fill="#022c22" font-size="13" font-weight="800"></text>
+              <rect id="l3-bulk" x="45" y="160" width="550" height="86" rx="6" fill="#64748b" />
+              <text id="l3-bulk-txt" x="320" y="208" text-anchor="middle" fill="#f8fafc" font-size="15" font-weight="800"></text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         3. TAVOLA INTERATTIVA DEI POTENZIALI STANDARD E°
+         ====================================================================== -->
+    <section id="view-tavola" class="view-section">
+      <div class="section-header">
+        <h2>Tavola dei Potenziali Standard di Riduzione E° (V vs SHE, 25 °C)</h2>
+        <p>Clicca su <strong>"Imposta A"</strong> e <strong>"Imposta B"</strong> per selezionare due metalli/leghe e calcolare subito &Delta;E° nel Laboratorio Galvanico.</p>
+      </div>
+
+      <div class="alert-box alert-info" style="margin-bottom:16px;">
+        <strong>Nota Chimica Fondamentale:</strong> Titanio (E° = &minus;1,63 V) e Cromo (E° = &minus;0,74 V) hanno potenziali termodinamici fortemente negativi (molto reattivi), ma in bocca risultano <strong>estremamente resistenti</strong> grazie alla formazione istantanea di una pellicola di ossido passivante (<strong>TiO<sub>2</sub></strong> e <strong>Cr<sub>2</sub>O<sub>3</sub></strong>) che ne innalza la nobiltà pratica.
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table class="std-table">
+            <thead>
+              <tr>
+                <th>Metallo / Lega</th>
+                <th>Semireazione di Riduzione</th>
+                <th>E° (V)</th>
+                <th>Comportamento</th>
+                <th>Note Cliniche / Odontotecniche</th>
+                <th>Testa in Lab 1</th>
+              </tr>
+            </thead>
+            <tbody id="e0-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         4. CASI CLINICI (4 SCENARI)
+         ====================================================================== -->
+    <section id="view-clinica" class="view-section">
+      <div class="section-header">
+        <h2>Casi Clinici Diagnostici</h2>
+        <p>Esamina i 4 casi reali, identifica il meccanismo corrosivo responsabile e seleziona l'intervento odontotecnico/clinico risolutivo.</p>
+      </div>
+      <div id="cases-container" class="grid-2"></div>
+    </section>
+
+    <!-- ======================================================================
+         5. FLASHCARDS 3D (18 CARTE) & MEMORY SCIENTIFICO
+         ====================================================================== -->
+    <section id="view-giochi" class="view-section">
+      <div class="section-header">
+        <h2>Flashcards 3D &amp; Memory Scientifico</h2>
+        <p>Consolida la terminologia, le reazioni e i meccanismi di depassivazione in modo attivo.</p>
+      </div>
+
+      <div class="sub-tabs">
+        <button class="btn btn-primary" id="tab-fc-btn">Flashcards 3D (18 carte)</button>
+        <button class="btn btn-outline" id="tab-mem-btn">Memory Scientifico</button>
+      </div>
+
+      <!-- FLASHCARDS -->
+      <div id="panel-fc" class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <div class="filter-pills" id="fc-filters" style="margin:0;">
+            <button class="pill-btn active" data-cat="Tutte">Tutte (18)</button>
+            <button class="pill-btn" data-cat="Meccanismi">Meccanismi &amp; E°</button>
+            <button class="pill-btn" data-cat="Pitting">Pitting &amp; Cl⁻</button>
+            <button class="pill-btn" data-cat="Clinica">Effetti Clinici</button>
+            <button class="pill-btn" data-cat="Prevenzione">Prevenzione</button>
+          </div>
+          <button class="btn btn-outline btn-sm" id="fc-shuffle">Mescola</button>
+        </div>
+
+        <div class="flashcard-container">
+          <div class="flashcard" id="flashcard-el">
+            <div class="flashcard-face flashcard-front">
+              <span id="fc-cat-badge" class="badge badge-cyan" style="margin-bottom:12px;"></span>
+              <h3 id="fc-front-text" style="font-size:1.2rem;"></h3>
+              <p style="font-size:0.8rem; color:var(--text-muted); margin-top:16px;">Clicca per girare la carta</p>
+            </div>
+            <div class="flashcard-face flashcard-back">
+              <span style="font-size:0.76rem; text-transform:uppercase; opacity:0.85; margin-bottom:8px;">Risposta</span>
+              <p id="fc-back-text" style="font-size:1.02rem;"></p>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" id="fc-prev">&larr; Precedente</button>
+          <span id="fc-counter" style="align-self:center; font-size:0.88rem; font-weight:700; color:var(--text-muted);"></span>
+          <button class="btn btn-outline btn-sm" id="fc-next">Successiva &rarr;</button>
+        </div>
+      </div>
+
+      <!-- MEMORY -->
+      <div id="panel-mem" class="card" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:12px;">
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-primary btn-sm" id="mem-12">12 Carte (6 coppie)</button>
+            <button class="btn btn-outline btn-sm" id="mem-16">16 Carte (8 coppie)</button>
+          </div>
+          <div style="display:flex; gap:14px; font-weight:700; font-size:0.92rem;">
+            <span>Mosse: <strong id="mem-moves">0</strong></span>
+            <span>Tempo: <strong id="mem-timer">00:00</strong></span>
+            <span>Coppie: <strong id="mem-pairs">0/6</strong></span>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="mem-restart">Nuova Partita</button>
+        </div>
+        <div id="mem-feedback" class="alert-box alert-success" style="display:none;"></div>
+        <div id="memory-board" class="memory-grid"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         6. GLOSSARIO RICERCABILE (24 VOCI)
+         ====================================================================== -->
+    <section id="view-glossario" class="view-section">
+      <div class="section-header">
+        <h2>Glossario Tecnico-Clinico (24 Voci)</h2>
+        <p>Cerca rapidamente definizioni di elettrochimica, metallurgia odontotecnica e patologia orale.</p>
+      </div>
+      <div class="card">
+        <input type="text" id="gloss-search" class="search-bar" placeholder="Cerca termine (es. Depassivazione, Caverna, E°, Cloruri, Lichen)..." />
+        <div class="filter-pills" id="gloss-filters">
+          <button class="pill-btn active" data-gcat="Tutti">Tutti (24)</button>
+          <button class="pill-btn" data-gcat="Chimica">Chimica</button>
+          <button class="pill-btn" data-gcat="Laboratorio">Laboratorio</button>
+          <button class="pill-btn" data-gcat="Clinica">Clinica</button>
+        </div>
+        <div id="gloss-list" class="grid-2"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         7. QUIZ FINALE (12 DOMANDE)
+         ====================================================================== -->
+    <section id="view-quiz" class="view-section">
+      <div class="section-header">
+        <h2>Quiz Finale di Autovalutazione (12 Domande)</h2>
+        <p>Verifica la tua preparazione su potenziali E°, cinetica (pH e O₂), pitting da cloruri, effetti clinici e prevenzione.</p>
+      </div>
+
+      <div class="card" id="quiz-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+          <span id="quiz-step" class="badge badge-blue">Domanda 1 di 12</span>
+          <span id="quiz-score-live" style="font-weight:700; color:var(--primary);">Punteggio: 0</span>
+        </div>
+        <h3 id="quiz-question" style="font-size:1.12rem; margin-bottom:14px;"></h3>
+        <div id="quiz-options"></div>
+        <div id="quiz-feedback" class="alert-box" style="display:none;"></div>
+        <div style="margin-top:14px; display:flex; justify-content:flex-end;">
+          <button class="btn btn-primary" id="quiz-next-btn" style="display:none;">Prossima Domanda &rarr;</button>
+        </div>
+      </div>
+
+      <div class="card" id="quiz-result" style="display:none;">
+        <h3 style="font-size:1.35rem; margin-bottom:8px;">Risultato Finale</h3>
+        <p id="quiz-final-score" style="font-size:1.1rem; font-weight:700; color:var(--primary); margin-bottom:14px;"></p>
+        <div id="quiz-review-list"></div>
+        <button class="btn btn-primary" id="quiz-restart" style="margin-top:14px;">Ripeti il Quiz</button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         8. AREA DOCENTE (PASSWORD: brina1234567)
+         ====================================================================== -->
+    <section id="view-docente" class="view-section">
+      <div class="section-header">
+        <h2>Area Riservata Docente</h2>
+        <p>Strumenti di valutazione, soluzioni complete, guida didattica UdA (4 ore) e verifica pronta per la stampa in PDF.</p>
+      </div>
+
+      <div id="teacher-login-card" class="card" style="max-width:440px; margin:20px auto;">
+        <div class="card-title">Accesso Riservato</div>
+        <input type="password" id="teacher-pwd" class="search-bar" placeholder="Inserisci password docente..." />
+        <div id="teacher-error" class="alert-box alert-danger" style="display:none; padding:9px;">Password non corretta.</div>
+        <button class="btn btn-primary" id="teacher-unlock-btn" style="width:100%;">Sblocca Area Docente</button>
+      </div>
+
+      <div id="teacher-content" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+          <span class="badge badge-green" style="font-size:0.88rem; padding:6px 14px;">Modalità Docente Attiva</span>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-secondary btn-sm" id="print-exam-btn">Stampa / Salva PDF Verifica</button>
+            <button class="btn btn-danger btn-sm" id="teacher-lock-btn">Blocca / Esci</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Chiavi di Risposta (Quiz 12 domande)</div>
+            <ol id="teacher-quiz-keys" style="padding-left:18px; font-size:0.86rem; display:grid; gap:4px;"></ol>
+          </div>
+          <div class="card">
+            <div class="card-title">Guida UdA (4 ore) &amp; Strategie BES/DSA</div>
+            <ul style="padding-left:18px; font-size:0.88rem; display:grid; gap:6px;">
+              <li><strong>Ora 1:</strong> Teoria Modulo 1 + Tavola E° + Lab 1 (pH, O₂, ΔE°).</li>
+              <li><strong>Ora 2:</strong> Lab 2 (Pitting a punta di spillo/caverna) + Lab 3 (Solfuri e cementi Zn).</li>
+              <li><strong>Ora 3:</strong> Modulo 2 &amp; 3 + Risoluzione Casi Clinici in piccoli gruppi.</li>
+              <li><strong>Ora 4:</strong> Flashcards/Memory di consolidamento + Verifica scritta stampabile.</li>
+            </ul>
+            <div class="alert-box alert-info" style="font-size:0.85rem; margin-top:12px;">
+              <strong>Supporto BES/DSA:</strong> usare i simulatori Canvas come mediatori visivi, fornire la Tavola E° come formulario compensativo durante la verifica e privilegiare risposte strutturate.
+            </div>
+          </div>
+        </div>
+
+        <div class="card table-wrap">
+          <div class="card-title">Rubrica di Valutazione Analitica (4 Livelli)</div>
+          <table class="std-table">
+            <thead>
+              <tr><th>Criterio</th><th>Base (6)</th><th>Intermedio (7-8)</th><th>Avanzato (9)</th><th>Eccellente (10)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Elettrochimica &amp; E°</strong></td><td>Usa la tavola E° con guida.</td><td>Calcola ΔE° e identifica anodo/catodo.</td><td>Collega ΔE°, pH e [O₂] alla velocità di corrosione.</td><td>Argomenta cinetica, redox bilanciate e passivazione di Ti/Cr.</td></tr>
+              <tr><td><strong>Pitting &amp; Depassivazione</strong></td><td>Riconosce il pitting come corrosione localizzata.</td><td>Spiega il ruolo di Cl⁻ e O₂.</td><td>Descrive le 4 fasi da punta di spillo a caverna e calo del pH.</td><td>Collega idrolisi acida nel pit al rischio di frattura protesica.</td></tr>
+              <tr><td><strong>Clinica &amp; Prevenzione</strong></td><td>Cita sintomi base e lucidatura.</td><td>Distingue effetti locali/sistemici e regole di laboratorio.</td><td>Diagnostica casi clinici proponendo leghe e protocolli idonei.</td><td>Padronanza completa di prevenzione clinica e odontotecnica.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       VERIFICA STAMPABILE (visibile solo in stampa)
+       ======================================================================== -->
+  <div id="printable-exam">
+    <h1 style="font-size:15pt; margin-bottom:4px;">VERIFICA DI CHIMICA DEI MATERIALI DENTALI — LA CORROSIONE</h1>
+    <p style="margin-bottom:12px;">Cognome e Nome: __________________________________ &nbsp; Classe: ______ &nbsp; Data: ___/___/_____</p>
+    <hr style="margin-bottom:12px;" />
+    <h2 style="font-size:11.5pt; margin-bottom:6px;">PARTE A — Quesiti a Risposta Multipla (1 pt ciascuno)</h2>
+    <ol style="padding-left:18px; margin-bottom:14px;">
+      <li style="margin-bottom:6px;">Come varia la velocità di corrosione galvanica se diminuisce il pH salivare e aumenta [O₂] al catodo?<br>[ ] Diminuisce &nbsp;&nbsp; [ ] Aumenta notevolmente &nbsp;&nbsp; [ ] Resta invariata</li>
+      <li style="margin-bottom:6px;">Nel pitting su una lega passivata (es. Cr-Co), quali ioni rompono localmente il film di Cr₂O₃?<br>[ ] Ioni Cloruro (Cl⁻) &nbsp;&nbsp; [ ] Ioni Calcio (Ca²⁺) &nbsp;&nbsp; [ ] Ioni Sodio (Na⁺)</li>
+      <li style="margin-bottom:6px;">Perché il Titanio (E° = &minus;1,63 V) resiste alla corrosione nel cavo orale?<br>[ ] È un metallo nobile come l'oro &nbsp;&nbsp; [ ] Forma un film passivo compatto di TiO₂ &nbsp;&nbsp; [ ] Non conduce elettricità</li>
+      <li style="margin-bottom:6px;">All'interno di una caverna da pitting, l'idrolisi dei cationi metallici provoca:<br>[ ] Aumento del pH fino a 10 &nbsp;&nbsp; [ ] Abbassamento del pH fino a 2-3 &nbsp;&nbsp; [ ] Riformazione immediata del film</li>
+      <li style="margin-bottom:6px;">Quale metallo presenta la più alta prevalenza allergologica (9%)?<br>[ ] Nichel (Ni) &nbsp;&nbsp; [ ] Platino (Pt) &nbsp;&nbsp; [ ] Oro (Au)</li>
+    </ol>
+    <h2 style="font-size:11.5pt; margin-bottom:6px;">PARTE B — Domande Aperte (2,5 pt ciascuna)</h2>
+    <ol style="padding-left:18px;">
+      <li style="margin-bottom:28px;">Descrivi le 4 fasi del <strong>Pitting</strong> spiegando come un forellino "a punta di spillo" si trasforma in una "caverna" nascosta sotto la superficie.</li>
+      <li style="margin-bottom:28px;">Spiega perché accoppiare una corona in Oro (E° = +1,50 V) e un'otturazione in Amalgama (E_misto ≈ &minus;0,20 V) provoca shock galvanico e rilascio di ioni tossici, e indica 3 regole preventive.</li>
+    </ol>
+  </div>
+
+  <footer class="app-footer">
+    <strong>CorroLab Dental</strong> — Applicazione Didattica Offline per Istituti Professionali Odontotecnici.
+  </footer>
+
+  <!-- ========================================================================
+       JAVASCRIPT APPLICATIVO
+       ======================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ----------------------------------------------------------------------
+         DATI METALLI & POTENZIALI STANDARD E0 (vs SHE, 25°C)
+         ---------------------------------------------------------------------- */
+      const METALS = [
+        { id: 'au',   name: 'Oro (Au)',              rx: 'Au³⁺ + 3e⁻ → Au',          e0:  1.50, n: 3, ion: 'Au³⁺',  color: '#fbbf24', type: 'Nobile',      note: 'Massima stabilità termodinamica; funge quasi sempre da catodo.' },
+        { id: 'pt',   name: 'Platino (Pt)',          rx: 'Pt²⁺ + 2e⁻ → Pt',          e0:  1.18, n: 2, ion: 'Pt²⁺',  color: '#e2e8f0', type: 'Nobile',      note: 'Estremamente stabile, usato in leghe nobili di alta qualità.' },
+        { id: 'pd',   name: 'Palladio (Pd)',         rx: 'Pd²⁺ + 2e⁻ → Pd',          e0:  0.95, n: 2, ion: 'Pd²⁺',  color: '#cbd5e1', type: 'Nobile',      note: 'Riduce il tarnish (solfuri) nelle leghe ricche di Argento.' },
+        { id: 'ag',   name: 'Argento (Ag)',          rx: 'Ag⁺ + e⁻ → Ag',            e0:  0.80, n: 1, ion: 'Ag⁺',   color: '#d4d4d8', type: 'Seminobile',  note: 'Soggetto ad annerimento (Ag₂S) con lo zolfo alimentare.' },
+        { id: 'cu',   name: 'Rame (Cu)',             rx: 'Cu²⁺ + 2e⁻ → Cu',          e0:  0.34, n: 2, ion: 'Cu²⁺',  color: '#ea580c', type: 'Non nobile',  note: 'Forma solfuri scuri e pigmentazioni in corrosione interstiziale.' },
+        { id: 'sn',   name: 'Stagno (Sn)',           rx: 'Sn²⁺ + 2e⁻ → Sn',          e0: -0.14, n: 2, ion: 'Sn²⁺',  color: '#94a3b8', type: 'Non nobile',  note: 'Componente dell\'amalgama dentale; si ossida facilmente.' },
+        { id: 'amal', name: 'Amalgama dentale',      rx: 'Ag-Sn-Hg → Sn²⁺/Hg²⁺ + 2e⁻', e0: -0.20, n: 2, ion: 'Hg²⁺', color: '#71717a', type: 'Non nobile',  note: 'Potenziale misto ≈ -0,20 V; anodica verso l\'oro (libera Hg).' },
+        { id: 'ni',   name: 'Nichel (Ni)',           rx: 'Ni²⁺ + 2e⁻ → Ni',          e0: -0.25, n: 2, ion: 'Ni²⁺',  color: '#a1a1aa', type: 'Non nobile',  note: 'Alto potere allergizzante (9% popolazione).' },
+        { id: 'co',   name: 'Cobalto (Co)',          rx: 'Co²⁺ + 2e⁻ → Co',          e0: -0.28, n: 2, ion: 'Co²⁺',  color: '#64748b', type: 'Passivabile', note: 'Base delle leghe scheletrate Cr-Co; allergia 3%.' },
+        { id: 'fe',   name: 'Ferro (Fe)',            rx: 'Fe²⁺ + 2e⁻ → Fe',          e0: -0.44, n: 2, ion: 'Fe²⁺',  color: '#78716c', type: 'Non nobile',  note: 'Base dell\'acciaio inox (protetto dal Cr).' },
+        { id: 'cr',   name: 'Cromo (Cr)',            rx: 'Cr³⁺ + 3e⁻ → Cr',          e0: -0.74, n: 3, ion: 'Cr³⁺',  color: '#9ca3af', type: 'Passivabile', note: 'E° negativo ma si passiva istantaneamente con film di Cr₂O₃!' },
+        { id: 'zn',   name: 'Zinco (Zn)',            rx: 'Zn²⁺ + 2e⁻ → Zn',          e0: -0.76, n: 2, ion: 'Zn²⁺',  color: '#cbd5e1', type: 'Non nobile',  note: 'Presente in cementi dentali (soggetti a dissoluzione) e amalgame.' },
+        { id: 'ti',   name: 'Titanio (Ti)',          rx: 'Ti²⁺ + 2e⁻ → Ti',          e0: -1.63, n: 2, ion: 'Ti²⁺',  color: '#94a3b8', type: 'Passivabile', note: 'E° molto negativo ma altamente biocompatibile grazie a TiO₂!' }
+      ];
+
+      /* ----------------------------------------------------------------------
+         1. NAVIGAZIONE & MODULI
+         ---------------------------------------------------------------------- */
+      const navBtns = document.querySelectorAll('.nav-btn');
+      const views = document.querySelectorAll('.view-section');
+
+      function switchView(viewName) {
+        navBtns.forEach(b => b.classList.toggle('active', b.dataset.view === viewName));
+        views.forEach(v => v.classList.toggle('active', v.id === 'view-' + viewName));
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      navBtns.forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.view)));
+
+      document.querySelectorAll('.module-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.module-tab-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          document.querySelectorAll('.module-panel').forEach(p => p.classList.toggle('active', p.id === btn.dataset.mod));
+        });
+      });
+
+      document.querySelectorAll('.accordion-header').forEach(h => {
+        h.addEventListener('click', () => h.parentElement.classList.toggle('open'));
+      });
+
+      // Checklist prevenzione
+      const checks = document.querySelectorAll('.prev-check');
+      const savedChecks = JSON.parse(localStorage.getItem('corrolab_v2_checks') || '{}');
+      function updateChecklist() {
+        let done = 0;
+        checks.forEach(c => {
+          const lbl = c.closest('.checklist-item');
+          if (c.checked) { done++; lbl.classList.add('checked'); } else lbl.classList.remove('checked');
+        });
+        document.getElementById('checklist-progress').textContent = `${done} / ${checks.length} completati`;
+      }
+      checks.forEach(c => {
+        if (savedChecks[c.dataset.id]) c.checked = true;
+        c.addEventListener('change', () => {
+          savedChecks[c.dataset.id] = c.checked;
+          localStorage.setItem('corrolab_v2_checks', JSON.stringify(savedChecks));
+          updateChecklist();
+        });
+      });
+      updateChecklist();
+
+      // Switch Lab tabs
+      document.querySelectorAll('.lab-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.lab-tab-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          document.querySelectorAll('.lab-panel').forEach(p => p.classList.toggle('active', p.id === btn.dataset.lab));
+        });
+      });
+
+      document.getElementById('goto-table-btn').addEventListener('click', () => switchView('tavola'));
+
+      /* ----------------------------------------------------------------------
+         2. TAVOLA E0 INTERATTIVA & POPOLAMENTO SELETTORI LAB 1
+         ---------------------------------------------------------------------- */
+      const selA = document.getElementById('metalA');
+      const selB = document.getElementById('metalB');
+      const e0Body = document.getElementById('e0-table-body');
+
+      METALS.forEach(m => {
+        const optA = new Option(`${m.name} (E° = ${m.e0 > 0 ? '+' : ''}${m.e0.toFixed(2)} V)`, m.id);
+        const optB = new Option(`${m.name} (E° = ${m.e0 > 0 ? '+' : ''}${m.e0.toFixed(2)} V)`, m.id);
+        selA.add(optA);
+        selB.add(optB);
+
+        const tr = document.createElement('tr');
+        const badgeCls = m.type === 'Nobile' ? 'badge-green' : (m.type === 'Passivabile' ? 'badge-cyan' : 'badge-amber');
+        tr.innerHTML = `
+          <td><strong>${m.name}</strong></td>
+          <td style="font-family:monospace;">${m.rx}</td>
+          <td class="${m.e0 >= 0 ? 'e0-pos' : 'e0-neg'}">${m.e0 > 0 ? '+' : ''}${m.e0.toFixed(2)} V</td>
+          <td><span class="badge ${badgeCls}">${m.type}</span></td>
+          <td style="font-size:0.83rem; color:var(--text-muted);">${m.note}</td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-outline btn-sm set-a-btn" data-id="${m.id}">Imposta A</button>
+            <button class="btn btn-primary btn-sm set-b-btn" data-id="${m.id}">Imposta B</button>
+          </td>
+        `;
+        e0Body.appendChild(tr);
+      });
+
+      selA.value = 'au';
+      selB.value = 'amal';
+
+      e0Body.addEventListener('click', (e) => {
+        if (e.target.classList.contains('set-a-btn')) {
+          selA.value = e.target.dataset.id;
+          updateLab1State();
+          switchView('laboratori');
+          document.querySelector('[data-lab="lab1"]').click();
+        } else if (e.target.classList.contains('set-b-btn')) {
+          selB.value = e.target.dataset.id;
+          updateLab1State();
+          switchView('laboratori');
+          document.querySelector('[data-lab="lab1"]').click();
+        }
+      });
+
+      /* ----------------------------------------------------------------------
+         3. LABORATORIO 1 — CELLA GALVANICA & CINETICA (CANVAS ANIMATO)
+         ---------------------------------------------------------------------- */
+      const phSlider = document.getElementById('phSlider');
+      const o2Slider = document.getElementById('o2Slider');
+      const cLab1 = document.getElementById('canvas-lab1');
+      const ctx1 = cLab1.getContext('2d');
+      const cKin = document.getElementById('canvas-kinetics');
+      const ctxK = cKin.getContext('2d');
+
+      let lab1State = { mA: METALS[0], mB: METALS[6], ph: 6.8, o2: 6.0, deltaE: 1.70, icorr: 40, speedFactor: 1 };
+      let lab1Tick = 0;
+
+      function updateLab1State() {
+        const mA = METALS.find(m => m.id === selA.value);
+        const mB = METALS.find(m => m.id === selB.value);
+        const ph = parseFloat(phSlider.value);
+        const o2 = parseFloat(o2Slider.value);
+
+        document.getElementById('phVal').textContent = ph.toFixed(1);
+        document.getElementById('phTag').textContent = ph < 5.0 ? 'Molto acido' : (ph < 6.5 ? 'Acido' : 'Neutro');
+        document.getElementById('o2Val').textContent = o2.toFixed(1);
+
+        const deltaE = Math.abs(mA.e0 - mB.e0);
+        // Modello didattico cinetico: I_corr cresce con ΔE°, [O2] e acidità (7.5 - pH)
+        const phFactor = 1 + Math.pow((7.5 - ph) / 2.2, 1.45);
+        const o2Factor = 0.35 + (o2 / 6.0);
+        const icorr = deltaE < 0.02 ? 0 : +(deltaE * 18 * phFactor * o2Factor).toFixed(1);
+
+        lab1State = { mA, mB, ph, o2, deltaE, icorr, speedFactor: Math.min(4.5, Math.max(0.2, icorr / 25)) };
+
+        document.getElementById('readout-de').textContent = deltaE.toFixed(2) + ' V';
+        document.getElementById('readout-icorr').textContent = icorr.toFixed(1) + ' µA';
+
+        const spdEl = document.getElementById('readout-speed');
+        if (icorr < 5) spdEl.innerHTML = '<span class="badge badge-green">BASSA / NULLA</span>';
+        else if (icorr < 25) spdEl.innerHTML = '<span class="badge badge-cyan">MODERATA</span>';
+        else if (icorr < 60) spdEl.innerHTML = '<span class="badge badge-amber">ALTA (Rischio clinico)</span>';
+        else spdEl.innerHTML = '<span class="badge badge-red">CRITICA (Shock galvanico)</span>';
+
+        // Semireazioni Redox bilanciate
+        const redoxBox = document.getElementById('lab1-redox-box');
+        if (deltaE < 0.02) {
+          redoxBox.innerHTML = '<strong>Equilibrio:</strong> nessuna differenza di potenziale significativa tra i due metalli.';
+        } else {
+          const anode = mA.e0 < mB.e0 ? mA : mB;
+          const cathode = mA.e0 < mB.e0 ? mB : mA;
+          const cathRx = ph < 5.5
+            ? 'O₂ + 4H⁺ + 4e⁻ → 2H₂O  (e 2H⁺ + 2e⁻ → H₂)'
+            : 'O₂ + 2H₂O + 4e⁻ → 4OH⁻';
+          redoxBox.innerHTML = `
+            <div style="color:#fb7185;"><strong>ANODO (${anode.name}):</strong> M → ${anode.ion} + ${anode.n}e⁻ (Ossidazione)</div>
+            <div style="color:#38bdf8; margin-top:4px;"><strong>CATODO (${cathode.name}):</strong> ${cathRx}</div>
+            <div style="color:#fde047; margin-top:4px;"><strong>&Delta;E° = E°(${cathode.e0.toFixed(2)}) &minus; E°(${anode.e0.toFixed(2)}) = ${deltaE.toFixed(2)} V</strong></div>
+          `;
+        }
+        drawKineticsChart();
+      }
+
+      function drawKineticsChart() {
+        const w = cKin.width, h = cKin.height;
+        ctxK.clearRect(0, 0, w, h);
+        // Assi
+        ctxK.strokeStyle = '#334155'; ctxK.lineWidth = 1;
+        ctxK.beginPath(); ctxK.moveTo(28, 10); ctxK.lineTo(28, h - 18); ctxK.lineTo(w - 10, h - 18); ctxK.stroke();
+        ctxK.fillStyle = '#94a3b8'; ctxK.font = '10px sans-serif';
+        ctxK.fillText('I_corr', 2, 16);
+        ctxK.fillText('pH 3.5', 28, h - 5);
+        ctxK.fillText('pH 7.5', w - 42, h - 5);
+
+        // Curva teorica I_corr vs pH a ΔE° e [O2] correnti
+        ctxK.strokeStyle = '#38bdf8'; ctxK.lineWidth = 2;
+        ctxK.beginPath();
+        for (let i = 0; i <= 40; i++) {
+          const p = 3.5 + (i / 40) * 4.0;
+          const pf = 1 + Math.pow((7.5 - p) / 2.2, 1.45);
+          const o2f = 0.35 + (lab1State.o2 / 6.0);
+          const ic = lab1State.deltaE * 18 * pf * o2f;
+          const x = 28 + (i / 40) * (w - 42);
+          const y = (h - 18) - Math.min(1, ic / 140) * (h - 32);
+          if (i === 0) ctxK.moveTo(x, y); else ctxK.lineTo(x, y);
+        }
+        ctxK.stroke();
+
+        // Punto attuale
+        const cx = 28 + ((lab1State.ph - 3.5) / 4.0) * (w - 42);
+        const cy = (h - 18) - Math.min(1, lab1State.icorr / 140) * (h - 32);
+        ctxK.fillStyle = '#f43f5e';
+        ctxK.beginPath(); ctxK.arc(cx, cy, 5, 0, Math.PI * 2); ctxK.fill();
+      }
+
+      function animateLab1() {
+        const w = cLab1.width, h = cLab1.height;
+        ctx1.clearRect(0, 0, w, h);
+
+        // Saliva
+        ctx1.fillStyle = 'rgba(14, 165, 233, 0.16)';
+        ctx1.fillRect(0, 105, w, h - 105);
+        ctx1.strokeStyle = '#38bdf8'; ctx1.lineWidth = 2;
+        ctx1.beginPath(); ctx1.moveTo(0, 105); ctx1.lineTo(w, 105); ctx1.stroke();
+        ctx1.fillStyle = '#7dd3fc'; ctx1.font = 'bold 12px sans-serif';
+        ctx1.fillText(`SALIVA (pH ${lab1State.ph.toFixed(1)} · [O₂] ${lab1State.o2.toFixed(1)} mg/L)`, 16, 126);
+
+        const aIsAnode = lab1State.mA.e0 < lab1State.mB.e0;
+        const active = lab1State.deltaE >= 0.02;
+
+        // Metallo A (sinistra) e B (destra)
+        const drawElectrode = (x, m, isAnode) => {
+          const wear = active && isAnode ? Math.min(14, lab1State.icorr / 10) : 0;
+          ctx1.fillStyle = m.color;
+          ctx1.fillRect(x + wear / 2, 140, 140 - wear, 110);
+          ctx1.strokeStyle = '#ffffff'; ctx1.lineWidth = 2;
+          ctx1.strokeRect(x + wear / 2, 140, 140 - wear, 110);
+          ctx1.fillStyle = '#0f172a'; ctx1.font = 'bold 14px sans-serif'; ctx1.textAlign = 'center';
+          ctx1.fillText(m.name, x + 70, 190);
+          ctx1.font = 'bold 12px sans-serif';
+          ctx1.fillText(active ? (isAnode ? 'ANODO (−)' : 'CATODO (+)') : 'EQUILIBRIO', x + 70, 212);
+          ctx1.textAlign = 'left';
+        };
+        drawElectrode(90, lab1State.mA, aIsAnode);
+        drawElectrode(470, lab1State.mB, !aIsAnode);
+
+        if (active) {
+          lab1Tick += lab1State.speedFactor * 1.6;
+          // Arco circuito elettroni
+          ctx1.strokeStyle = '#facc15'; ctx1.lineWidth = 3;
+          ctx1.setLineDash([8, 8]);
+          ctx1.lineDashOffset = aIsAnode ? -lab1Tick : lab1Tick;
+          ctx1.beginPath();
+          ctx1.moveTo(160, 140);
+          ctx1.bezierCurveTo(160, 35, 540, 35, 540, 140);
+          ctx1.stroke();
+          ctx1.setLineDash([]);
+
+          ctx1.fillStyle = '#fde047'; ctx1.font = 'bold 13px sans-serif'; ctx1.textAlign = 'center';
+          ctx1.fillText(aIsAnode ? 'Flusso elettroni (e⁻): A (Anodo) → B (Catodo)' : 'Flusso elettroni (e⁻): B (Anodo) → A (Catodo)', 350, 46);
+
+          // Particelle cationi rilasciati dall'anodo
+          const anX = aIsAnode ? 230 : 470;
+          const dir = aIsAnode ? 1 : -1;
+          const anIon = aIsAnode ? lab1State.mA.ion : lab1State.mB.ion;
+          for (let i = 0; i < 4; i++) {
+            const prog = ((lab1Tick * 0.015 + i * 0.25) % 1);
+            const px = anX + dir * prog * 90;
+            const py = 160 + i * 22 - prog * 18;
+            ctx1.fillStyle = `rgba(244, 63, 94, ${1 - prog})`;
+            ctx1.beginPath(); ctx1.arc(px, py, 12, 0, Math.PI * 2); ctx1.fill();
+            ctx1.fillStyle = '#ffffff'; ctx1.font = 'bold 9px sans-serif';
+            ctx1.fillText(anIon, px, py + 3);
+          }
+
+          // Bollicine/O2 al catodo
+          const catX = aIsAnode ? 470 : 230;
+          for (let i = 0; i < 3; i++) {
+            const prog = ((lab1Tick * 0.02 + i * 0.33) % 1);
+            const bx = catX + (i - 1) * 14;
+            const by = 220 - prog * 90;
+            ctx1.strokeStyle = `rgba(56, 189, 248, ${1 - prog})`;
+            ctx1.beginPath(); ctx1.arc(bx, by, 5, 0, Math.PI * 2); ctx1.stroke();
+          }
+          ctx1.textAlign = 'left';
+        }
+        requestAnimationFrame(animateLab1);
+      }
+
+      [selA, selB, phSlider, o2Slider].forEach(el => el.addEventListener('input', updateLab1State));
+      updateLab1State();
+      animateLab1();
+
+      /* ----------------------------------------------------------------------
+         4. LABORATORIO 2 — PITTING DA DEPASSIVAZIONE (CANVAS 4 FASI)
+         ---------------------------------------------------------------------- */
+      const cLab2 = document.getElementById('canvas-lab2');
+      const ctx2 = cLab2.getContext('2d');
+      const pitMode = document.getElementById('pitMode');
+      const pitMorph = document.getElementById('pitMorph');
+      const clSlider = document.getElementById('clSlider');
+      const pitO2Slider = document.getElementById('pitO2Slider');
+      const pitTimeSlider = document.getElementById('pitTimeSlider');
+      const pitPlayBtn = document.getElementById('pit-play-btn');
+      let pitPlaying = false;
+      let pitAnimTick = 0;
+
+      function updatePitUI() {
+        const clNames = ['', 'Bassa', 'Media', 'Alta (Saliva/NaCl)'];
+        const o2Names = ['', 'Bassa', 'Media', 'Alta (Catodo esterno)'];
+        document.getElementById('clVal').textContent = clNames[clSlider.value];
+        document.getElementById('pitO2Val').textContent = o2Names[pitO2Slider.value];
+        document.getElementById('morphGroup').style.display = pitMode.value === 'pitting' ? 'block' : 'none';
+
+        const t = parseInt(pitTimeSlider.value, 10);
+        const phaseLbl = document.getElementById('pitPhaseLabel');
+        const expEl = document.getElementById('pit-explanation');
+        const phEl = document.getElementById('pit-ph-readout');
+        const filmEl = document.getElementById('pit-film-readout');
+
+        if (t < 20) {
+          phaseLbl.textContent = 'Fase 1 — Film passivo integro';
+          phEl.textContent = '7.0';
+          filmEl.innerHTML = '<span class="badge badge-green">INTEGRO (Cr₂O₃)</span>';
+          expEl.className = 'alert-box alert-success';
+          expEl.innerHTML = '<strong>Fase 1:</strong> Lo strato sottile di ossido (Cr₂O₃ / TiO₂) isola completamente il metallo base dalla saliva.';
+        } else if (t < 45) {
+          phaseLbl.textContent = 'Fase 2 — Attacco Cl⁻ e depassivazione';
+          phEl.textContent = '5.8';
+          filmEl.innerHTML = '<span class="badge badge-amber">ROTTO LOCALMENTE</span>';
+          expEl.className = 'alert-box alert-warn';
+          expEl.innerHTML = '<strong>Fase 2:</strong> Gli ioni Cloruro (Cl⁻) adsorbono e rompono il film passivo in un punto debole; l\'esterno ricco di O₂ resta catodico.';
+        } else if (t < 75) {
+          phaseLbl.textContent = 'Fase 3 — Forellino a punta di spillo';
+          phEl.textContent = '3.6';
+          filmEl.innerHTML = '<span class="badge badge-red">DEPASSIVATO</span>';
+          expEl.className = 'alert-box alert-danger';
+          expEl.innerHTML = '<strong>Fase 3:</strong> Nel punto depassivato (piccolo anodo) il metallo si ossida rapidamente scavando un forellino stretto a <em>punta di spillo</em>.';
+        } else {
+          phaseLbl.textContent = 'Fase 4 — Propagazione autocatalitica';
+          phEl.textContent = '2.4';
+          filmEl.innerHTML = '<span class="badge badge-red">CAVITÀ PROFONDA</span>';
+          expEl.className = 'alert-box alert-danger';
+          expEl.innerHTML = '<strong>Fase 4:</strong> Dentro il pit l\'O₂ si esaurisce, l\'idrolisi (Mⁿ⁺ + nH₂O → M(OH)ₙ + nH⁺) porta il pH a 2.4 e richiama Cl⁻: il foro si allarga <strong>a caverna</strong> sotto la superficie!';
+        }
+      }
+
+      function drawLab2() {
+        const w = cLab2.width, h = cLab2.height;
+        ctx2.clearRect(0, 0, w, h);
+        pitAnimTick += 0.04;
+
+        const t = parseInt(pitTimeSlider.value, 10) / 100; // 0..1
+        const isCrevice = pitMode.value === 'crevice';
+        const isCavern = pitMorph.value === 'cavern';
+        const clLvl = parseInt(clSlider.value, 10);
+
+        // Saliva superiore
+        ctx2.fillStyle = 'rgba(14, 165, 233, 0.18)';
+        ctx2.fillRect(0, 0, w, 120);
+        ctx2.fillStyle = '#7dd3fc'; ctx2.font = 'bold 12px sans-serif';
+        ctx2.fillText('SALIVA OSSIGENATA — AMPIO CATODO ESTERNO (O₂ + 2H₂O + 4e⁻ → 4OH⁻)', 16, 24);
+
+        // Metallo base
+        ctx2.fillStyle = '#64748b';
+        ctx2.fillRect(0, 142, w, h - 142);
+
+        // Film passivo Cr2O3 (azzurro compatto)
+        ctx2.fillStyle = '#38bdf8';
+        ctx2.fillRect(0, 120, w, 22);
+        ctx2.fillStyle = '#0f172a'; ctx2.font = 'bold 11px sans-serif';
+        ctx2.fillText('FILM PASSIVO Cr₂O₃ / TiO₂', 16, 135);
+
+        // Se Crevice: disegna placca/resina che copre la zona centrale
+        if (isCrevice) {
+          ctx2.fillStyle = 'rgba(234, 179, 8, 0.85)';
+          ctx2.beginPath();
+          ctx2.moveTo(220, 120);
+          ctx2.quadraticCurveTo(350, 55, 480, 120);
+          ctx2.fill();
+          ctx2.fillStyle = '#422006'; ctx2.font = 'bold 12px sans-serif'; ctx2.textAlign = 'center';
+          ctx2.fillText('DEPOSITO PLACCA / FESSURA RESINA (O₂ SCARSO)', 350, 102);
+          ctx2.textAlign = 'left';
+        }
+
+        // Scavo del Pit (da Fase 2 a Fase 4)
+        if (t >= 0.2) {
+          const p = (t - 0.2) / 0.8; // 0..1
+          const depth = p * 175;
+          const mouthW = isCrevice ? 70 : (14 + p * 8);
+
+          // Rottura del film passivo
+          ctx2.fillStyle = '#0b1120';
+          ctx2.fillRect(350 - mouthW / 2, 120, mouthW, 24);
+
+          // Forma dello scavo: punta di spillo vs caverna/sottosquadro
+          ctx2.fillStyle = '#4c0519'; // Ambiente acido rosso scuro nel pit
+          ctx2.beginPath();
+          if (isCrevice) {
+            ctx2.moveTo(350 - mouthW / 2, 142);
+            ctx2.lineTo(350 - mouthW / 2 - p * 35, 142 + depth);
+            ctx2.lineTo(350 + mouthW / 2 + p * 35, 142 + depth);
+            ctx2.lineTo(350 + mouthW / 2, 142);
+          } else if (!isCavern || p < 0.45) {
+            // Punta di spillo (pinhole)
+            ctx2.moveTo(350 - mouthW / 2, 142);
+            ctx2.lineTo(350 - 3, 142 + depth);
+            ctx2.lineTo(350 + 3, 142 + depth);
+            ctx2.lineTo(350 + mouthW / 2, 142);
+          } else {
+            // Caverna / sottosquadro (undercut)
+            const cavR = (p - 0.35) * 110;
+            ctx2.moveTo(350 - mouthW / 2, 142);
+            ctx2.lineTo(350 - mouthW / 2, 175);
+            ctx2.bezierCurveTo(350 - cavR, 185, 350 - cavR, 142 + depth, 350, 142 + depth);
+            ctx2.bezierCurveTo(350 + cavR, 142 + depth, 350 + cavR, 185, 350 + mouthW / 2, 175);
+            ctx2.lineTo(350 + mouthW / 2, 142);
+          }
+          ctx2.closePath();
+          ctx2.fill();
+
+          // Etichette interne al pit
+          if (p > 0.35) {
+            ctx2.fillStyle = '#fecdd3'; ctx2.font = 'bold 11px sans-serif'; ctx2.textAlign = 'center';
+            ctx2.fillText('ANODO (M → Mⁿ⁺ + ne⁻)', 350, 142 + depth * 0.52);
+            ctx2.fillStyle = '#fde047';
+            ctx2.fillText(`H⁺ + Cl⁻ (pH ≈ ${(7 - p * 4.6).toFixed(1)})`, 350, 142 + depth * 0.75);
+            ctx2.textAlign = 'left';
+          }
+        }
+
+        // Molecole O2 in superficie (catodo)
+        const o2Count = parseInt(pitO2Slider.value, 10) * 2;
+        for (let i = 0; i < o2Count; i++) {
+          const ox = (i < o2Count / 2 ? 70 + i * 60 : 480 + (i - o2Count / 2) * 60);
+          const oy = 65 + Math.sin(pitAnimTick + i) * 10;
+          ctx2.fillStyle = '#38bdf8';
+          ctx2.beginPath(); ctx2.arc(ox, oy, 11, 0, Math.PI * 2); ctx2.fill();
+          ctx2.fillStyle = '#0f172a'; ctx2.font = 'bold 10px sans-serif'; ctx2.textAlign = 'center';
+          ctx2.fillText('O₂', ox, oy + 4);
+        }
+
+        // Ioni Cl- che migrano verso il punto di depassivazione
+        for (let i = 0; i < clLvl * 2; i++) {
+          const prog = (pitAnimTick * 0.35 + i * 0.2) % 1;
+          const cx = 350 + Math.sin(i * 2.1) * (80 * (1 - prog));
+          const cy = 40 + prog * (t >= 0.2 ? 125 : 75);
+          ctx2.fillStyle = '#22c55e';
+          ctx2.beginPath(); ctx2.arc(cx, cy, 10, 0, Math.PI * 2); ctx2.fill();
+          ctx2.fillStyle = '#052e16'; ctx2.font = 'bold 9px sans-serif'; ctx2.textAlign = 'center';
+          ctx2.fillText('Cl⁻', cx, cy + 3);
+        }
+        ctx2.textAlign = 'left';
+
+        if (pitPlaying) {
+          let cur = parseInt(pitTimeSlider.value, 10);
+          if (cur < 100) {
+            pitTimeSlider.value = cur + 1;
+            updatePitUI();
+          } else {
+            pitPlaying = false;
+            pitPlayBtn.innerHTML = '&#9654; Play Animazione';
+          }
+        }
+        requestAnimationFrame(drawLab2);
+      }
+
+      [pitMode, pitMorph, clSlider, pitO2Slider, pitTimeSlider].forEach(el => el.addEventListener('input', updatePitUI));
+      pitPlayBtn.addEventListener('click', () => {
+        if (parseInt(pitTimeSlider.value, 10) >= 100) pitTimeSlider.value = 0;
+        pitPlaying = !pitPlaying;
+        pitPlayBtn.innerHTML = pitPlaying ? '&#10074;&#10074; Pausa' : '&#9654; Play Animazione';
+      });
+      document.getElementById('pit-reset-btn').addEventListener('click', () => {
+        pitPlaying = false;
+        pitPlayBtn.innerHTML = '&#9654; Play Animazione';
+        pitTimeSlider.value = 0;
+        updatePitUI();
+      });
+      updatePitUI();
+      drawLab2();
+
+      /* ----------------------------------------------------------------------
+         5. LABORATORIO 3 — PASSIVAZIONE VS SOLFURI & CEMENTI ZINCO
+         ---------------------------------------------------------------------- */
+      const mat3 = document.getElementById('matLab3');
+      const agent3 = document.getElementById('agentLab3');
+      function updateLab3() {
+        const m = mat3.value, a = agent3.value;
+        const b = document.getElementById('l3-banner');
+        const lay = document.getElementById('l3-layer');
+        const lt = document.getElementById('l3-layer-txt');
+        const bt = document.getElementById('l3-bulk-txt');
+        const d = document.getElementById('lab3-desc');
+
+        b.textContent = a === 'sulfur' ? 'AGENTE: Zolfo alimentare (uova / H₂S)' : (a === 'gas' ? 'AGENTE: Gas respiratori (O₂ / CO₂)' : 'AGENTE: Correnti galvaniche + saliva acida');
+
+        if (m === 'aupt') {
+          lay.setAttribute('fill', '#fbbf24'); lt.textContent = 'SUPERFICIE NOBILE STABILE'; lt.setAttribute('fill', '#451a03');
+          bt.textContent = 'ORO-PLATINO: RESISTENZA TOTALE';
+          d.className = 'alert-box alert-success'; d.innerHTML = '<strong>Stabilità Nobile:</strong> Au e Pt non formano solfuri né ossidi instabili.';
+        } else if (m === 'ticrco') {
+          lay.setAttribute('fill', '#10b981'); lt.textContent = 'PELLICOLA PASSIVANTE TiO₂ / Cr₂O₃ INTEGRA'; lt.setAttribute('fill', '#022c22');
+          bt.textContent = 'METALLO SOTTOSTANTE PROTETTO';
+          d.className = 'alert-box alert-success'; d.innerHTML = '<strong>Passivazione:</strong> il film di ossido protegge efficacemente contro zolfo e gas orali.';
+        } else if (m === 'agcu') {
+          lay.setAttribute('fill', '#334155'); lt.textContent = 'SOLFURI SCURI Ag₂S / CuS (TARNISH)'; lt.setAttribute('fill', '#f8fafc');
+          bt.textContent = 'ANNERIMENTO SUPERFICIALE ANTIESTETICO';
+          d.className = 'alert-box alert-danger'; d.innerHTML = '<strong>Tarnish:</strong> lo zolfo reagisce con Ag e Cu formando solfuri scuri. L\'aggiunta di Palladio (Pd) previene il fenomeno.';
+        } else {
+          lay.setAttribute('fill', '#e11d48'); lt.textContent = 'DISSOLUZIONE DEL CEMENTO ALLO ZINCO (Zn²⁺)'; lt.setAttribute('fill', '#ffffff');
+          bt.textContent = 'PERDITA DI TENUTA MARGINALE DELLA PROTESI';
+          d.className = 'alert-box alert-danger'; d.innerHTML = '<strong>Dissoluzione Cementi Zn:</strong> le correnti galvaniche e l\'acidità sciolgono rapidamente i cementi ad alta concentrazione di Zinco.';
+        }
+      }
+      [mat3, agent3].forEach(el => el.addEventListener('change', updateLab3));
+      updateLab3();
+
+      /* ----------------------------------------------------------------------
+         6. CASI CLINICI (4 SCENARI)
+         ---------------------------------------------------------------------- */
+      const cases = [
+        { id: 1, title: 'Paziente 1 — Shock pulpare (Oro + Amalgama)', desc: 'Corona in oro (+1,50 V) a contatto con amalgama (−0,20 V). Gusto metallico al mattino e scosse masticando.', dOpts: ['Corrosione galvanica bimetallica', 'Pitting da cloruri', 'Corrosione a secco'], cd: 0, rOpts: ['Eliminare l\'accostamento bimetallico sostituendo l\'amalgama', 'Usare collutorio acido', 'Non intervenire'], cr: 0, exp: 'ΔE° ≈ 1,70 V genera microcorrenti, shock galvanico e rilascio di ioni Hg dall\'amalgama anodica.' },
+        { id: 2, title: 'Paziente 2 — Rottura improvvisa di un gancio Cr-Co', desc: 'Un gancio di scheletrato presenta un minuscolo forellino esterno ma si spezza di netto rivelando una cavità interna nascosta.', dOpts: ['Pitting a caverna (depassivazione da Cl⁻)', 'Tarnish da uova', 'Allergia al cobalto'], cd: 0, rOpts: ['Lucidatura a specchio e controllo porosità in fusione', 'Saldare con stagno', 'Lasciare la superficie ruvida'], cr: 0, exp: 'I cloruri hanno depassivato il Cr₂O₃ creando un forellino che si è allargato a caverna per idrolisi acida interna.' },
+        { id: 3, title: 'Paziente 3 — Stomatite ed eczema alle mani', desc: 'Portatore di protesi contenente Nichel sviluppa arrossamento linguale, stomatite ed eczema cutaneo.', dOpts: ['Ipersensibilità/allergia da ioni Ni²⁺ (9%)', 'Corrosione a secco', 'Dissoluzione cementi'], cd: 0, rOpts: ['Sostituire con lega biocompatibile nickel-free (Ti o Cr-Co)', 'Lucidare con pasta al nichel', 'Saldare con rame'], cr: 0, exp: 'Il Nichel è il principale allergene metallico (9%) con cross-sensibilizzazione da bigiotteria.' },
+        { id: 4, title: 'Paziente 4 — Ponte scuro e cemento sciolto', desc: 'Lega ad alto Ag-Cu priva di Palladio annerita in superficie, con decementazione del cemento allo zinco.', dOpts: ['Tarnish da solfuri + dissoluzione cemento allo Zn', 'Passivazione eccessiva', 'Corrosione intergranulare'], cd: 0, rOpts: ['Scegliere leghe nobili con adeguato Pd e cementi resistenti', 'Aumentare zolfo nella dieta', 'Non lucidare'], cr: 0, exp: 'Lo zolfo forma Ag₂S/CuS scuri e l\'ambiente elettrochimico dissolve i cementi ricchi di Zinco.' }
+      ];
+      const cWrap = document.getElementById('cases-container');
+      cases.forEach(c => {
+        const d = document.createElement('div'); d.className = 'card';
+        d.innerHTML = `
+          <div class="card-title"><span class="badge badge-blue">Caso #${c.id}</span> ${c.title}</div>
+          <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:12px;">${c.desc}</p>
+          <div class="control-group"><label>Diagnosi:</label><select class="cd"><option value="-1">-- Scegli --</option>${c.dOpts.map((o,i)=>`<option value="${i}">${o}</option>`).join('')}</select></div>
+          <div class="control-group"><label>Rimedio:</label><select class="cr"><option value="-1">-- Scegli --</option>${c.rOpts.map((o,i)=>`<option value="${i}">${o}</option>`).join('')}</select></div>
+          <button class="btn btn-primary btn-sm chk">Verifica</button>
+          <div class="alert-box fb" style="display:none; margin-top:10px;"></div>
+        `;
+        d.querySelector('.chk').addEventListener('click', () => {
+          const dv = +d.querySelector('.cd').value, rv = +d.querySelector('.cr').value, fb = d.querySelector('.fb');
+          if (dv === c.cd && rv === c.cr) { fb.className = 'alert-box alert-success fb'; fb.innerHTML = `<strong>Corretto!</strong> ${c.exp}`; }
+          else { fb.className = 'alert-box alert-danger fb'; fb.innerHTML = '<strong>Riprova!</strong> Rileggi i sintomi e i metalli coinvolti.'; }
+          fb.style.display = 'block';
+        });
+        cWrap.appendChild(d);
+      });
+
+      /* ----------------------------------------------------------------------
+         7. FLASHCARDS (18 CARTE) & MEMORY
+         ---------------------------------------------------------------------- */
+      const fcBtn = document.getElementById('tab-fc-btn'), memBtn = document.getElementById('tab-mem-btn');
+      fcBtn.addEventListener('click', () => { fcBtn.className='btn btn-primary'; memBtn.className='btn btn-outline'; document.getElementById('panel-fc').style.display='block'; document.getElementById('panel-mem').style.display='none'; });
+      memBtn.addEventListener('click', () => { memBtn.className='btn btn-primary'; fcBtn.className='btn btn-outline'; document.getElementById('panel-mem').style.display='block'; document.getElementById('panel-fc').style.display='none'; });
+
+      const fcData = [
+        { cat: 'Meccanismi', q: 'Come si calcola ΔE° di una cella galvanica?', a: 'ΔE° = E°(catodo) − E°(anodo). Maggiore è ΔE°, maggiore è la spinta alla corrosione.' },
+        { cat: 'Meccanismi', q: 'Perché il Titanio (E° = −1,63 V) resiste in bocca?', a: 'Perché si passiva istantaneamente formando un film compatto di biossido di titanio (TiO₂).' },
+        { cat: 'Meccanismi', q: 'Che effetto ha un pH salivare acido sulla velocità di corrosione?', a: 'La aumenta drasticamente: gli ioni H⁺ accelerano la reazione catodica e destabilizzano i film passivi.' },
+        { cat: 'Meccanismi', q: 'Che effetto ha un aumento di [O₂] al catodo?', a: 'Accelera la riduzione catodica (O₂ + 2H₂O + 4e⁻ → 4OH⁻), aumentando il consumo dell\'anodo.' },
+        { cat: 'Meccanismi', q: 'Quale metallo funge da Anodo nella coppia Oro/Amalgama?', a: 'L\'Amalgama (E_misto ≈ −0,20 V), che si ossida liberando ioni Sn²⁺ e Hg²⁺.' },
+        { cat: 'Pitting', q: 'Quali ioni innescano la depassivazione nel Pitting?', a: 'Gli ioni Cloruro (Cl⁻), piccoli e mobili, che rompono localmente il film di Cr₂O₃ o TiO₂.' },
+        { cat: 'Pitting', q: 'Quali sono le due morfologie tipiche del Pitting?', a: 'A punta di spillo (pinhole stretto) e a caverna / sottosquadro (undercut nascosto sotto la superficie).' },
+        { cat: 'Pitting', q: 'Perché il pH dentro un pit scende fino a 2-3?', a: 'Per idrolisi acida dei cationi metallici (Mⁿ⁺ + nH₂O → M(OH)ₙ + nH⁺) in ambiente privo di O₂.' },
+        { cat: 'Pitting', q: 'Qual è il pericolo clinico del pitting a caverna?', a: 'L\'orifizio esterno resta microscopico mentre l\'interno si svuota, causando fratture improvvise di ganci e protesi.' },
+        { cat: 'Pitting', q: 'Cos\'è la corrosione interstiziale (crevice)?', a: 'Corrosione da aerazione differenziale in fessure o sotto placca: l\'interno povero di O₂ diventa anodo.' },
+        { cat: 'Clinica', q: 'Cos\'è lo shock galvanico?', a: 'Dolore elettrico pulpare acuto provocato da microcorrenti tra restauri metallici diversi.' },
+        { cat: 'Clinica', q: 'Quali sono i 3 principali metalli allergizzanti (con %)?', a: 'Nichel (9%), Cromo (5,3%) e Cobalto (3%).' },
+        { cat: 'Clinica', q: 'Quali cementi dentali si dissolvono più facilmente per corrosione?', a: 'I cementi dentali ad elevata concentrazione di Zinco (Zn).' },
+        { cat: 'Clinica', q: 'Quali sintomi locali indicano elettrogalvanismo?', a: 'Gusto metallico al mattino, bruciore/formicolio linguale, stomatiti, alitosi e dolori al trigemino.' },
+        { cat: 'Prevenzione', q: 'Perché la lucidatura a specchio previene il pitting?', a: 'Elimina difetti e rugosità, rendendo continuo e omogeneo lo strato passivato ed evitando placca.' },
+        { cat: 'Prevenzione', q: 'Quale elemento riduce il tarnish nelle leghe d\'Argento?', a: 'Il Palladio (Pd), che rende trascurabile la formazione di solfuri scuri.' },
+        { cat: 'Prevenzione', q: 'Perché evitare saldature con leghe d\'apporto meno nobili?', a: 'Perché una piccola area anodica accoppiata a un grande catodo si corrode velocissimamente.' },
+        { cat: 'Prevenzione', q: 'Cosa deve fare l\'odontoiatra prima di inserire una nuova protesi?', a: 'Mappare i metalli già presenti in bocca per evitare accostamenti bimetallici.' }
+      ];
+      let fcList = [...fcData], fcIdx = 0;
+      const fcEl = document.getElementById('flashcard-el');
+      function renderFC() {
+        fcEl.classList.remove('flipped');
+        const it = fcList[fcIdx];
+        document.getElementById('fc-cat-badge').textContent = it.cat;
+        document.getElementById('fc-front-text').textContent = it.q;
+        document.getElementById('fc-back-text').textContent = it.a;
+        document.getElementById('fc-counter').textContent = `${fcIdx + 1} / ${fcList.length}`;
+      }
+      fcEl.addEventListener('click', () => fcEl.classList.toggle('flipped'));
+      document.getElementById('fc-prev').addEventListener('click', () => { fcIdx = (fcIdx - 1 + fcList.length) % fcList.length; renderFC(); });
+      document.getElementById('fc-next').addEventListener('click', () => { fcIdx = (fcIdx + 1) % fcList.length; renderFC(); });
+      document.getElementById('fc-shuffle').addEventListener('click', () => { fcList.sort(() => Math.random() - 0.5); fcIdx = 0; renderFC(); });
+      document.querySelectorAll('#fc-filters .pill-btn').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('#fc-filters .pill-btn').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        fcList = b.dataset.cat === 'Tutte' ? [...fcData] : fcData.filter(f => f.cat === b.dataset.cat);
+        fcIdx = 0; renderFC();
+      }));
+      renderFC();
+
+      // Memory
+      const memPairs = [
+        { id: 1, t: 'Cloruri (Cl⁻)', d: 'Depassivano localmente il film di Cr₂O₃' },
+        { id: 2, t: 'Pitting a caverna', d: 'Scavo nascosto per idrolisi acida (pH 2-3)' },
+        { id: 3, t: 'Titanio (E° −1,63 V)', d: 'Protetto dal film passivo TiO₂' },
+        { id: 4, t: 'Oro (E° +1,50 V)', d: 'Metallo nobile, funge sempre da catodo' },
+        { id: 5, t: 'pH acido + O₂ alto', d: 'Accelerano la velocità di corrosione' },
+        { id: 6, t: 'Nichel (9%)', d: 'Principale causa di allergia ai metalli' },
+        { id: 7, t: 'Zolfo (H₂S / uova)', d: 'Causa tarnish (solfuri scuri Ag₂S/CuS)' },
+        { id: 8, t: 'Cementi allo Zn', d: 'Soggetti a dissoluzione elettrochimica' }
+      ];
+      let memN = 6, memFlip = [], memMatch = 0, memMov = 0, memSec = 0, memInt = null, memLck = false;
+      function startMem(n) {
+        memN = n; clearInterval(memInt); memSec = 0; memMov = 0; memMatch = 0; memFlip = []; memLck = false;
+        document.getElementById('mem-moves').textContent = '0';
+        document.getElementById('mem-timer').textContent = '00:00';
+        document.getElementById('mem-pairs').textContent = `0/${n}`;
+        document.getElementById('mem-feedback').style.display = 'none';
+        const deck = [];
+        memPairs.slice(0, n).forEach(p => { deck.push({ id: p.id, txt: p.t }); deck.push({ id: p.id, txt: p.d }); });
+        deck.sort(() => Math.random() - 0.5);
+        const board = document.getElementById('memory-board'); board.innerHTML = '';
+        deck.forEach(c => {
+          const el = document.createElement('div'); el.className = 'memory-card'; el.dataset.id = c.id;
+          el.innerHTML = `<div class="memory-inner"><div class="memory-front">?</div><div class="memory-back">${c.txt}</div></div>`;
+          el.addEventListener('click', () => {
+            if (memLck || el.classList.contains('flipped') || el.classList.contains('matched')) return;
+            el.classList.add('flipped'); memFlip.push(el);
+            if (memFlip.length === 2) {
+              memMov++; document.getElementById('mem-moves').textContent = memMov;
+              const [a, b] = memFlip;
+              if (a.dataset.id === b.dataset.id) {
+                a.classList.add('matched'); b.classList.add('matched'); memMatch++;
+                document.getElementById('mem-pairs').textContent = `${memMatch}/${memN}`;
+                memFlip = [];
+                if (memMatch === memN) {
+                  clearInterval(memInt);
+                  const fb = document.getElementById('mem-feedback');
+                  fb.textContent = `Ottimo! Completato in ${memMov} mosse (${document.getElementById('mem-timer').textContent}).`;
+                  fb.style.display = 'block';
+                }
+              } else {
+                memLck = true;
+                setTimeout(() => { a.classList.remove('flipped'); b.classList.remove('flipped'); memFlip = []; memLck = false; }, 850);
+              }
+            }
+          });
+          board.appendChild(el);
+        });
+        memInt = setInterval(() => {
+          memSec++;
+          document.getElementById('mem-timer').textContent = `${String(Math.floor(memSec/60)).padStart(2,'0')}:${String(memSec%60).padStart(2,'0')}`;
+        }, 1000);
+      }
+      document.getElementById('mem-12').addEventListener('click', e => { e.target.className='btn btn-primary btn-sm'; document.getElementById('mem-16').className='btn btn-outline btn-sm'; startMem(6); });
+      document.getElementById('mem-16').addEventListener('click', e => { e.target.className='btn btn-primary btn-sm'; document.getElementById('mem-12').className='btn btn-outline btn-sm'; startMem(8); });
+      document.getElementById('mem-restart').addEventListener('click', () => startMem(memN));
+      startMem(6);
+
+      /* ----------------------------------------------------------------------
+         8. GLOSSARIO (24 VOCI)
+         ---------------------------------------------------------------------- */
+      const glossData = [
+        { t: 'Potenziale Standard E°', c: 'Chimica', d: 'Potenziale di riduzione di una semicella rispetto all\'elettrodo standard a idrogeno (SHE, 25 °C).' },
+        { t: 'Anodo', c: 'Chimica', d: 'Polo negativo (metallo meno nobile) dove avviene l\'ossidazione (M → Mⁿ⁺ + ne⁻) e la corrosione.' },
+        { t: 'Catodo', c: 'Chimica', d: 'Polo positivo (metallo più nobile o mucosa) dove avviene la riduzione (es. O₂ o H⁺).' },
+        { t: 'Passivazione', c: 'Chimica', d: 'Formazione spontanea di un film protettivo di ossido (TiO₂, Cr₂O₃) che protegge il metallo sottostante.' },
+        { t: 'Depassivazione', c: 'Chimica', d: 'Rottura locale del film passivo causata soprattutto da ioni cloruro (Cl⁻) o abrasione.' },
+        { t: 'Pitting (Vaiolatura)', c: 'Chimica', d: 'Corrosione localizzata che forma forellini a punta di spillo o a caverna fino alla perforazione.' },
+        { t: 'Pitting a punta di spillo', c: 'Chimica', d: 'Forellino superficiale stretto e profondo originato in un punto depassivato.' },
+        { t: 'Pitting a caverna (Undercut)', c: 'Chimica', d: 'Ampliamento nascosto sotto la superficie per idrolisi acida interna (pH 2-3).' },
+        { t: 'Idrolisi acida nel pit', c: 'Chimica', d: 'Reazione Mⁿ⁺ + nH₂O → M(OH)ₙ + nH⁺ che abbassa drasticamente il pH nel forellino.' },
+        { t: 'Aerazione differenziale', c: 'Chimica', d: 'Cella di concentrazione di O₂: la zona povera di O₂ (fessura/pit) funge da anodo.' },
+        { t: 'Corrosione interstiziale', c: 'Chimica', d: 'Attacco localizzato in fessure metallo-resina, porosità o sotto depositi di placca.' },
+        { t: 'Tarnish', c: 'Chimica', d: 'Offuscamento/annerimento superficiale da solfuri di Ag e Cu (zolfo alimentare).' },
+        { t: 'Corrosione a umido', c: 'Chimica', d: 'Degradazione elettrochimica in presenza di acqua o soluzioni elettrolitiche (saliva).' },
+        { t: 'Corrosione a secco', c: 'Chimica', d: 'Attacco chimico diretto in ambiente gassoso senza fase liquida.' },
+        { t: 'Corrosione intergranulare', c: 'Laboratorio', d: 'Attacco selettivo lungo i bordi dei grani cristallini che indebolisce la lega.' },
+        { t: 'Segregazione', c: 'Laboratorio', d: 'Disomogeneità di composizione nei grani dovuta a fusione o raffreddamento scorretti.' },
+        { t: 'Lega d\'apporto', c: 'Laboratorio', d: 'Materiale usato per saldare; se meno nobile crea una coppia galvanica distruttiva.' },
+        { t: 'Lucidatura a specchio', c: 'Laboratorio', d: 'Finitura che elimina rugosità, stabilizza il film passivo e previene l\'accumulo di placca.' },
+        { t: 'Shock galvanico', c: 'Clinica', d: 'Dolore elettrico pulpare acuto da contatto tra restauri metallici diversi.' },
+        { t: 'Tatuaggio gengivale', c: 'Clinica', d: 'Pigmentazione scura permanente della gengiva da deposito di ioni metallici.' },
+        { t: 'Stomatite da contatto', c: 'Clinica', d: 'Infiammazione della mucosa orale indotta da ioni metallici o allergia.' },
+        { t: 'Lichen planus', c: 'Clinica', d: 'Lesione infiammatoria cronica orale spesso correlata a elettrogalvanismo.' },
+        { t: 'Dissoluzione cementi Zn', c: 'Clinica', d: 'Degradazione accelerata dei cementi dentali ad alto tenore di Zinco.' },
+        { t: 'Cross-sensibilizzazione', c: 'Clinica', d: 'Allergia a metalli dentali (Ni 9%, Cr 5,3%, Co 3%) innescata anche da bigiotteria o piercing.' }
+      ];
+      let gCat = 'Tutti';
+      function renderGloss() {
+        const q = document.getElementById('gloss-search').value.trim().toLowerCase();
+        const f = glossData.filter(i => (gCat === 'Tutti' || i.c === gCat) && (i.t.toLowerCase().includes(q) || i.d.toLowerCase().includes(q)));
+        document.getElementById('gloss-list').innerHTML = f.map(i => `
+          <div style="border:1px solid var(--border-light); border-radius:8px; padding:12px; background:#fff;">
+            <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:4px;">
+              <strong style="color:var(--primary);">${i.t}</strong><span class="badge badge-cyan">${i.c}</span>
+            </div>
+            <p style="font-size:0.88rem; color:var(--text-muted);">${i.d}</p>
+          </div>
+        `).join('') || '<p>Nessun termine trovato.</p>';
+      }
+      document.getElementById('gloss-search').addEventListener('input', renderGloss);
+      document.querySelectorAll('#gloss-filters .pill-btn').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('#gloss-filters .pill-btn').forEach(x => x.classList.remove('active'));
+        b.classList.add('active'); gCat = b.dataset.gcat; renderGloss();
+      }));
+      renderGloss();
+
+      /* ----------------------------------------------------------------------
+         9. QUIZ FINALE (12 DOMANDE)
+         ---------------------------------------------------------------------- */
+      const quizData = [
+        { q: 'Come si calcola la differenza di potenziale ΔE° di una coppia galvanica?', opts: ['E°(catodo) − E°(anodo)', 'E°(anodo) − E°(catodo)', 'E°(catodo) + E°(anodo)'], ans: 0, exp: 'ΔE° è sempre la differenza tra il potenziale più alto (catodo) e quello più basso (anodo).' },
+        { q: 'Cosa succede alla velocità di corrosione se il pH salivare scende da 7.0 a 4.5?', opts: ['Diminuisce', 'Aumenta drasticamente', 'Si azzera'], ans: 1, exp: 'L\'aumento di [H⁺] accelera la semireazione catodica e destabilizza i film passivi.' },
+        { q: 'Quale effetto ha un\'alta concentrazione di Ossigeno [O₂] al catodo?', opts: ['Rallenta la corrosione', 'Accelera la corrosione consumando più elettroni', 'Non ha alcun effetto'], ans: 1, exp: 'Più O₂ al catodo accelera O₂ + 2H₂O + 4e⁻ → 4OH⁻, aumentando la dissoluzione dell\'anodo.' },
+        { q: 'Perché il Titanio (E° = −1,63 V) è altamente resistente alla corrosione in bocca?', opts: ['Perché forma un film passivo compatto di TiO₂', 'Perché è più nobile dell\'oro', 'Perché non reagisce con l\'ossigeno'], ans: 0, exp: 'La passivazione con TiO₂ innalza enormemente la nobiltà pratica del Titanio.' },
+        { q: 'Quali ioni rompono localmente il film di Cr₂O₃ innescando il Pitting?', opts: ['Ioni Cloruro (Cl⁻)', 'Ioni Calcio (Ca²⁺)', 'Ioni Potassio (K⁺)'], ans: 0, exp: 'Gli ioni Cl⁻ sono piccoli e mobili: adsorbono e depassivano localmente il film protettivo.' },
+        { q: 'Perché un forellino "a punta di spillo" si trasforma in una "caverna" nascosta?', opts: ['Per idrolisi acida interna (pH 2-3) e migrazione di Cl⁻', 'Perché il pH sale a 11', 'Perché si forma oro puro'], ans: 0, exp: 'Dentro il pit l\'O₂ cala e Mⁿ⁺ + nH₂O → M(OH)ₙ + nH⁺ rende l\'ambiente fortemente acido e autocatalitico.' },
+        { q: 'Nella coppia Oro (+1,50 V) e Amalgama (−0,20 V), quale materiale si corrode?', opts: ['L\'Oro', 'L\'Amalgama (anodo), liberando Hg e Sn', 'Nessuno dei due'], ans: 1, exp: 'L\'amalgama ha potenziale più basso, quindi funge da anodo e si disgrega.' },
+        { q: 'Quale elemento alimentare causa il tarnish (solfuri scuri) su Ag e Cu?', opts: ['Zolfo (es. uova / H₂S)', 'Calcio', 'Magnesio'], ans: 0, exp: 'Lo zolfo forma Ag₂S e CuS scuri; il Palladio (Pd) previene questo fenomeno.' },
+        { q: 'Quale metallo presenta la più alta prevalenza allergologica (9%)?', opts: ['Cobalto (3%)', 'Cromo (5,3%)', 'Nichel (9%)'], ans: 2, exp: 'Il Nichel è il principale sensibilizzante, spesso legato a cross-sensibilizzazione da bigiotteria.' },
+        { q: 'Quali cementi dentali subiscono maggiormente dissoluzione per corrosione?', opts: ['Cementi ad alta concentrazione di Zinco (Zn)', 'Cementi all\'oro', 'Cementi al titanio'], ans: 0, exp: 'Le correnti galvaniche e l\'acidità dissolvono rapidamente i cementi ricchi di Zinco.' },
+        { q: 'Quale condizione geometrica rende la corrosione galvanica più veloce?', opts: ['Area anodica molto piccola e area catodica grande', 'Area anodica grande e catodica piccola', 'Superficie lucidata a specchio'], ans: 0, exp: 'Una piccola saldatura anodica su una grande protesi concentra tutta la corrente corrosiva.' },
+        { q: 'Quale lavorazione in laboratorio riduce al minimo il rischio di pitting?', opts: ['Lucidatura a specchio (minore rugosità)', 'Lasciare porosità di fusione', 'Saldare leghe diverse'], ans: 0, exp: 'Una superficie liscia a specchio rende omogeneo lo strato passivato e impedisce ristagni di placca.' }
+      ];
+      let qIdx = 0, qScore = 0, qErr = [];
+      function renderQuiz() {
+        const it = quizData[qIdx];
+        document.getElementById('quiz-step').textContent = `Domanda ${qIdx + 1} di ${quizData.length}`;
+        document.getElementById('quiz-score-live').textContent = `Punteggio: ${qScore}`;
+        document.getElementById('quiz-question').textContent = it.q;
+        document.getElementById('quiz-feedback').style.display = 'none';
+        document.getElementById('quiz-next-btn').style.display = 'none';
+        const optBox = document.getElementById('quiz-options'); optBox.innerHTML = '';
+        it.opts.forEach((o, i) => {
+          const b = document.createElement('button'); b.className = 'quiz-option'; b.textContent = o;
+          b.addEventListener('click', () => {
+            document.querySelectorAll('.quiz-option').forEach(x => x.disabled = true);
+            const fb = document.getElementById('quiz-feedback');
+            if (i === it.ans) { b.classList.add('correct'); qScore++; fb.className = 'alert-box alert-success'; fb.innerHTML = `<strong>Esatto!</strong> ${it.exp}`; }
+            else { b.classList.add('wrong'); document.querySelectorAll('.quiz-option')[it.ans].classList.add('correct'); qErr.push({ q: it.q, r: it.opts[it.ans], e: it.exp }); fb.className = 'alert-box alert-danger'; fb.innerHTML = `<strong>Errato.</strong> ${it.exp}`; }
+            document.getElementById('quiz-score-live').textContent = `Punteggio: ${qScore}`;
+            fb.style.display = 'block';
+            const nb = document.getElementById('quiz-next-btn'); nb.style.display = 'inline-flex';
+            nb.textContent = qIdx === quizData.length - 1 ? 'Vedi Risultato' : 'Prossima Domanda →';
+          });
+          optBox.appendChild(b);
+        });
+      }
+      document.getElementById('quiz-next-btn').addEventListener('click', () => {
+        qIdx++;
+        if (qIdx < quizData.length) renderQuiz();
+        else {
+          document.getElementById('quiz-box').style.display = 'none';
+          document.getElementById('quiz-result').style.display = 'block';
+          const voto = ((qScore / quizData.length) * 10).toFixed(1);
+          document.getElementById('quiz-final-score').textContent = `Risposte corrette: ${qScore} / ${quizData.length} (Voto indicativo: ${voto}/10)`;
+          document.getElementById('quiz-review-list').innerHTML = qErr.length ? qErr.map(e => `<div class="alert-box alert-warn"><strong>${e.q}</strong><br>Corretta: <em>${e.r}</em> — ${e.e}</div>`).join('') : '<div class="alert-box alert-success"><strong>Perfetto!</strong> Nessun errore.</div>';
+        }
+      });
+      document.getElementById('quiz-restart').addEventListener('click', () => {
+        qIdx = 0; qScore = 0; qErr = [];
+        document.getElementById('quiz-result').style.display = 'none';
+        document.getElementById('quiz-box').style.display = 'block';
+        renderQuiz();
+      });
+      renderQuiz();
+
+      /* ----------------------------------------------------------------------
+         10. AREA DOCENTE (PASSWORD: brina1234567)
+         ---------------------------------------------------------------------- */
+      document.getElementById('teacher-quiz-keys').innerHTML = quizData.map(it => `<li><strong>${it.opts[it.ans]}</strong> — ${it.exp}</li>`).join('');
+      const pwdIn = document.getElementById('teacher-pwd');
+      function unlockTeacher() {
+        if (pwdIn.value === 'brina1234567') {
+          document.getElementById('teacher-error').style.display = 'none';
+          document.getElementById('teacher-login-card').style.display = 'none';
+          document.getElementById('teacher-content').style.display = 'block';
+          pwdIn.value = '';
+        } else {
+          document.getElementById('teacher-error').style.display = 'block';
+        }
+      }
+      document.getElementById('teacher-unlock-btn').addEventListener('click', unlockTeacher);
+      pwdIn.addEventListener('keydown', e => { if (e.key === 'Enter') unlockTeacher(); });
+      document.getElementById('teacher-lock-btn').addEventListener('click', () => {
+        document.getElementById('teacher-content').style.display = 'none';
+        document.getElementById('teacher-login-card').style.display = 'block';
+      });
+      document.getElementById('print-exam-btn').addEventListener('click', () => window.print());
+    })();
+  </script>
+</body>
+</html>
