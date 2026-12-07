@@ -1,0 +1,1993 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CompoLab 3D – Resine Composite in Odontotecnica</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Google Fonts: Inter & Atkinson Hyperlegible for DSA mode -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* DSA / High Legibility Mode */
+    body.dsa-mode {
+      font-family: 'Atkinson Hyperlegible', 'Verdana', sans-serif !important;
+      letter-spacing: 0.045em !important;
+      word-spacing: 0.14em !important;
+      line-height: 1.8 !important;
+      background-color: #faf8f2 !important;
+      color: #111827 !important;
+    }
+    body.dsa-mode p, body.dsa-mode li, body.dsa-mode span, body.dsa-mode button {
+      line-height: 1.75 !important;
+    }
+
+    /* 3D Flashcard Flip */
+    .perspective-1000 { perspective: 1000px; }
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card-inner.flipped { transform: rotateY(180deg); }
+    .flip-card-front, .flip-card-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-card-back { transform: rotateY(180deg); }
+
+    .canvas-box {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    /* Monopoly Board 6x6 perimeter grid (20 tiles) */
+    .monopoly-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-template-rows: repeat(6, minmax(68px, 1fr));
+      gap: 4px;
+    }
+    @media (min-width: 640px) {
+      .monopoly-grid {
+        grid-template-rows: repeat(6, minmax(84px, 1fr));
+        gap: 6px;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-40 border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-400 to-indigo-600 flex items-center justify-center shadow-md shrink-0">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="18" height="18" rx="4"/>
+            <circle cx="8.5" cy="9" r="2.2" fill="currentColor"/>
+            <circle cx="15.5" cy="14.5" r="2.8" fill="currentColor"/>
+            <circle cx="15.5" cy="7.5" r="1.2" fill="currentColor"/>
+            <circle cx="8.5" cy="16" r="1.3" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-tight">
+            CompoLab <span class="text-sky-400">3D</span>
+          </h1>
+          <p id="hdr-subtitle" class="text-xs text-slate-300 leading-tight"></p>
+        </div>
+      </div>
+
+      <!-- Right Controls: Language + DSA Toggle -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center bg-slate-800 p-1 rounded-xl border border-slate-700" role="group" aria-label="Language selector">
+          <button onclick="setLang('it')" id="btn-lang-it" class="px-2.5 py-1.5 text-xs font-bold rounded-lg transition">🇮🇹 ITA</button>
+          <button onclick="setLang('es')" id="btn-lang-es" class="px-2.5 py-1.5 text-xs font-bold rounded-lg transition">🇪🇸 ESP</button>
+          <button onclick="setLang('en')" id="btn-lang-en" class="px-2.5 py-1.5 text-xs font-bold rounded-lg transition">🇬🇧 ENG</button>
+        </div>
+
+        <button onclick="toggleDSA()" id="btn-dsa" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-amber-400/50 bg-slate-800 text-amber-300 hover:bg-slate-700 transition flex items-center gap-1.5">
+          <span>Aa</span>
+          <span id="lbl-dsa"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-slate-800/90 border-t border-slate-700/80 overflow-x-auto">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 flex items-center gap-1 py-1.5 min-w-max" id="main-nav"></div>
+    </nav>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6">
+
+    <!-- ==================== TAB 1: 3D FILLERS VIEWER ==================== -->
+    <section id="tab-3d" class="tab-section space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
+          <div>
+            <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-800 mb-2" id="t3d-badge"></span>
+            <h2 class="text-2xl font-extrabold text-slate-900" id="t3d-title"></h2>
+            <p class="text-sm text-slate-600 mt-1" id="t3d-desc"></p>
+          </div>
+          <!-- 5 Filler Categories -->
+          <div class="flex flex-wrap gap-1.5" id="filler-3d-buttons"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- 3D Viewport -->
+          <div class="lg:col-span-7 flex flex-col">
+            <div class="canvas-box rounded-2xl bg-slate-950 border border-slate-800 h-[360px] sm:h-[430px] shadow-inner" id="three-container">
+              <div class="absolute top-3 left-3 bg-slate-900/85 backdrop-blur text-slate-200 text-xs px-3 py-1.5 rounded-lg border border-slate-700 pointer-events-none" id="t3d-hint"></div>
+              <div class="absolute bottom-3 right-3 flex gap-2">
+                <button onclick="zoom3D(-1.1)" class="w-9 h-9 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-white font-bold border border-slate-600">+</button>
+                <button onclick="zoom3D(1.1)" class="w-9 h-9 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-white font-bold border border-slate-600">−</button>
+                <button onclick="reset3DCamera()" class="px-3 h-9 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-white text-xs font-bold border border-slate-600" id="btn-3d-reset"></button>
+              </div>
+            </div>
+
+            <!-- 3D Legend -->
+            <div class="mt-3 flex flex-wrap items-center gap-4 bg-slate-100 rounded-xl p-3 text-xs font-semibold text-slate-700 border border-slate-200">
+              <div class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded bg-sky-400/40 border border-sky-500 inline-block"></span><span id="leg-mat"></span></div>
+              <div class="flex items-center gap-2"><span class="w-4 h-4 rounded-full bg-amber-400 inline-block shadow"></span><span id="leg-macro"></span></div>
+              <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-cyan-400 inline-block shadow"></span><span id="leg-micro"></span></div>
+              <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block shadow"></span><span id="leg-nano"></span></div>
+              <div class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full border-2 border-fuchsia-400 inline-block"></span><span id="leg-sil"></span></div>
+            </div>
+          </div>
+
+          <!-- Filler Properties Comparison Panel -->
+          <div class="lg:col-span-5 bg-slate-50 rounded-2xl p-5 border border-slate-200 flex flex-col justify-between space-y-4">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <h3 class="text-lg font-extrabold text-slate-900" id="f3d-name"></h3>
+                <span class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-sky-300 font-mono text-xs font-bold" id="f3d-size"></span>
+              </div>
+              <p class="text-sm text-slate-700 leading-relaxed mb-4" id="f3d-desc"></p>
+
+              <!-- Visual Property Bars -->
+              <div class="space-y-3" id="f3d-bars"></div>
+            </div>
+
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-950">
+              <span class="font-extrabold uppercase block mb-0.5" id="f3d-procon-lbl"></span>
+              <span id="f3d-procon-txt"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary Comparison Table -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 overflow-x-auto">
+        <h3 class="text-lg font-extrabold text-slate-900 mb-3" id="t3d-tbl-title"></h3>
+        <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[640px]" id="t3d-comp-table"></table>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: LAB 1 - THE 4 COMPONENTS & WHY ==================== -->
+    <section id="tab-lab1" class="tab-section hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 mb-2" id="l1-badge"></span>
+        <h2 class="text-2xl font-extrabold text-slate-900" id="l1-title"></h2>
+        <p class="text-sm text-slate-600 mt-1 mb-5" id="l1-desc"></p>
+
+        <!-- 4 Component Selector Buttons -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6" id="l1-comp-btns"></div>
+
+        <!-- Component Deep-Dive + Interactive Micro-Lab -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left: Why & Technical Details -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-3">
+              <div class="flex items-center gap-2">
+                <span class="text-2xl" id="l1-c-icon"></span>
+                <h3 class="text-xl font-extrabold text-slate-900" id="l1-c-title"></h3>
+              </div>
+              <div class="bg-indigo-50 border-l-4 border-indigo-500 p-3 rounded-r-xl">
+                <div class="text-xs font-extrabold uppercase text-indigo-800" id="l1-why-lbl"></div>
+                <p class="text-sm text-indigo-950 font-medium mt-0.5" id="l1-c-why"></p>
+              </div>
+              <p class="text-sm text-slate-700 leading-relaxed" id="l1-c-chem"></p>
+              <div class="bg-rose-50 border border-rose-200 rounded-xl p-3 text-xs text-rose-950">
+                <strong id="l1-warn-lbl"></strong> <span id="l1-c-warn"></span>
+              </div>
+            </div>
+
+            <!-- Interactive Control specific to selected component -->
+            <div class="bg-white rounded-2xl p-4 border-2 border-slate-200 space-y-3" id="l1-interactive-ctrl"></div>
+          </div>
+
+          <!-- Right: Live 2D Simulation Canvas -->
+          <div class="lg:col-span-7 bg-slate-950 rounded-2xl p-3.5 border border-slate-800 space-y-2.5">
+            <div class="flex justify-between items-center text-xs text-slate-300 px-1">
+              <span class="font-bold" id="l1-sim-title"></span>
+              <span class="font-mono text-sky-400 font-bold" id="l1-sim-status"></span>
+            </div>
+            <canvas id="canvas-lab1" class="w-full h-[310px] sm:h-[340px] rounded-xl bg-slate-900 block"></canvas>
+            <div class="text-xs text-slate-300 bg-slate-900/90 border border-slate-700 rounded-xl p-3" id="l1-sim-caption"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: LAB 2 - PROPERTIES & SHRINKAGE ==================== -->
+    <section id="tab-lab2" class="tab-section hidden space-y-6">
+      <!-- Part A: Natural Tooth vs Composite vs Ceramic -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 mb-2" id="l2a-badge"></span>
+        <h2 class="text-2xl font-extrabold text-slate-900" id="l2a-title"></h2>
+        <p class="text-sm text-slate-600 mt-1 mb-5" id="l2a-desc"></p>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5" id="l2a-cards"></div>
+
+        <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl text-sm text-amber-950" id="l2a-callout"></div>
+      </div>
+
+      <!-- Part B: Polymerization Shrinkage & Incremental Layering Lab -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 mb-2" id="l2b-badge"></span>
+        <h2 class="text-2xl font-extrabold text-slate-900" id="l2b-title"></h2>
+        <p class="text-sm text-slate-600 mt-1 mb-5" id="l2b-desc"></p>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-5 space-y-4">
+            <div class="grid grid-cols-2 gap-2.5">
+              <button onclick="setLayerMode('bulk')" id="btn-layer-bulk" class="p-3 rounded-xl border-2 font-bold text-sm transition text-left"></button>
+              <button onclick="setLayerMode('incremental')" id="btn-layer-inc" class="p-3 rounded-xl border-2 font-bold text-sm transition text-left"></button>
+            </div>
+
+            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
+              <div>
+                <div class="flex justify-between text-xs font-bold text-slate-800 mb-1">
+                  <label for="slider-filler-load" id="l2b-lbl-load"></label>
+                  <span id="l2b-val-load" class="font-mono text-sky-700">78%</span>
+                </div>
+                <input type="range" id="slider-filler-load" min="40" max="85" value="78" class="w-full accent-sky-600 cursor-pointer" oninput="updateLab2B()" />
+              </div>
+
+              <button onclick="triggerCureLab2B()" id="btn-l2b-cure" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow transition"></button>
+            </div>
+
+            <div class="p-4 rounded-2xl border-2 transition text-sm" id="l2b-result-box"></div>
+          </div>
+
+          <div class="lg:col-span-7 bg-slate-950 rounded-2xl p-3.5 border border-slate-800">
+            <canvas id="canvas-lab2b" class="w-full h-[290px] rounded-xl bg-slate-900 block"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: MONOPOLY (COMPOPOLY - 2 PLAYERS, 52 QUESTIONS) ==================== -->
+    <section id="tab-monopoly" class="tab-section hidden space-y-5">
+      <!-- Top Bar + Collapsible Rules -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 mb-1" id="mp-badge"></span>
+            <h2 class="text-2xl font-extrabold text-slate-900" id="mp-title"></h2>
+            <p class="text-sm text-slate-600" id="mp-desc"></p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="toggleMonopolyRules()" id="btn-mp-rules" class="px-4 py-2 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-900 font-bold text-xs sm:text-sm border border-indigo-300 transition"></button>
+            <button onclick="resetMonopoly()" id="btn-mp-reset" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs sm:text-sm transition"></button>
+          </div>
+        </div>
+
+        <!-- Regolamento Chiaro e Visibile -->
+        <div id="mp-rules-box" class="mt-4 bg-indigo-50/80 border-2 border-indigo-200 rounded-2xl p-4 sm:p-5 text-sm text-indigo-950 space-y-2">
+          <h3 class="font-extrabold text-base text-indigo-900 flex items-center gap-2">📜 <span id="mp-rules-title"></span></h3>
+          <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm leading-relaxed" id="mp-rules-list"></ol>
+        </div>
+      </div>
+
+      <!-- Board + Controls Layout -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        <!-- 20-Tile Square Monopoly Board -->
+        <div class="xl:col-span-8 bg-slate-900 p-2.5 sm:p-4 rounded-2xl shadow-lg border border-slate-800">
+          <div class="monopoly-grid relative" id="mp-board">
+            <!-- Rendered by JS: 20 perimeter tiles + center hub -->
+          </div>
+        </div>
+
+        <!-- Players HUD + Action Panel + Log -->
+        <div class="xl:col-span-4 space-y-4">
+          <!-- Player 1 & Player 2 Cards -->
+          <div class="grid grid-cols-2 gap-3">
+            <div id="mp-p1-card" class="rounded-2xl p-3.5 border-2 transition bg-white">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase text-sky-700" id="mp-p1-name"></span>
+                <span class="w-4 h-4 rounded-full bg-sky-500 inline-block shadow"></span>
+              </div>
+              <div class="text-xl font-extrabold font-mono text-slate-900 mt-1" id="mp-p1-money">1000 €</div>
+              <div class="text-[11px] font-semibold text-slate-500 mt-0.5" id="mp-p1-props"></div>
+            </div>
+            <div id="mp-p2-card" class="rounded-2xl p-3.5 border-2 transition bg-white">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase text-orange-700" id="mp-p2-name"></span>
+                <span class="w-4 h-4 rounded-full bg-orange-500 inline-block shadow"></span>
+              </div>
+              <div class="text-xl font-extrabold font-mono text-slate-900 mt-1" id="mp-p2-money">1000 €</div>
+              <div class="text-[11px] font-semibold text-slate-500 mt-0.5" id="mp-p2-props"></div>
+            </div>
+          </div>
+
+          <!-- Dice & Turn Control -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3 text-center">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500" id="mp-turn-banner"></div>
+            <div class="flex items-center justify-center gap-4">
+              <div id="mp-dice-box" class="w-16 h-16 rounded-2xl bg-slate-900 text-white text-3xl font-extrabold flex items-center justify-center shadow-inner border-2 border-slate-700">🎲</div>
+              <button onclick="rollMonopolyDice()" id="btn-mp-roll" class="flex-1 py-4 px-4 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white font-extrabold text-sm sm:text-base shadow-md transition"></button>
+            </div>
+            <div class="text-xs text-slate-500 font-semibold" id="mp-deck-status"></div>
+          </div>
+
+          <!-- Live Question Confirmation Card (appears when player lands on a tile) -->
+          <div id="mp-question-panel" class="hidden bg-white rounded-2xl p-4 sm:p-5 border-2 border-indigo-500 shadow-md space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-lg bg-indigo-100 text-indigo-800 text-xs font-extrabold" id="mp-q-type"></span>
+              <span class="text-xs font-bold text-slate-500" id="mp-q-tile-name"></span>
+            </div>
+            <p class="text-sm font-extrabold text-slate-900 leading-snug" id="mp-q-text"></p>
+            <div class="space-y-2" id="mp-q-opts"></div>
+            <div id="mp-q-feedback" class="hidden p-3 rounded-xl text-xs font-semibold leading-relaxed"></div>
+            <button onclick="finishMonopolyTurn()" id="btn-mp-continue" class="hidden w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition"></button>
+          </div>
+
+          <!-- Event Log -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200">
+            <div class="text-xs font-extrabold uppercase text-slate-500 mb-2" id="mp-log-title"></div>
+            <div id="mp-log" class="space-y-1.5 max-h-40 overflow-y-auto text-xs text-slate-700"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: GLOSSARY ==================== -->
+    <section id="tab-glossary" class="tab-section hidden space-y-5">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <h2 class="text-2xl font-extrabold text-slate-900 mb-1" id="glo-title"></h2>
+        <p class="text-sm text-slate-600 mb-4" id="glo-desc"></p>
+        <div class="flex flex-col sm:flex-row gap-3 mb-5">
+          <input type="text" id="glo-search" oninput="renderGlossary()" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500 text-sm" />
+          <div class="flex flex-wrap gap-1.5" id="glo-filters"></div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="glo-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: FLASHCARDS ==================== -->
+    <section id="tab-flashcards" class="tab-section hidden space-y-5">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 max-w-3xl mx-auto">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900" id="fc-title"></h2>
+            <p class="text-sm text-slate-600" id="fc-desc"></p>
+          </div>
+          <button onclick="shuffleFlashcards()" id="btn-fc-shuffle" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-300 transition"></button>
+        </div>
+
+        <div class="mb-5">
+          <div class="flex justify-between text-xs font-bold text-slate-600 mb-1">
+            <span id="fc-counter">1 / 16</span>
+            <span class="text-emerald-600" id="fc-known-count"></span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+            <div id="fc-progress" class="h-full bg-sky-600 transition-all duration-300" style="width: 6%"></div>
+          </div>
+        </div>
+
+        <div class="perspective-1000 w-full h-[260px] sm:h-[280px] cursor-pointer mb-5" onclick="flipFlashcard()">
+          <div id="fc-inner" class="flip-card-inner">
+            <div class="flip-card-front bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center text-center shadow-lg border border-slate-700">
+              <span class="text-xs uppercase tracking-widest text-sky-400 font-bold mb-3" id="fc-front-lbl"></span>
+              <h3 class="text-xl sm:text-2xl font-extrabold leading-snug" id="fc-front-text"></h3>
+              <span class="text-xs text-slate-400 mt-5" id="fc-tap-hint"></span>
+            </div>
+            <div class="flip-card-back bg-gradient-to-br from-sky-50 to-white text-slate-900 rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center text-center shadow-lg border-2 border-sky-400">
+              <span class="text-xs uppercase tracking-widest text-sky-700 font-bold mb-3" id="fc-back-lbl"></span>
+              <p class="text-base sm:text-lg font-semibold leading-relaxed" id="fc-back-text"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <button onclick="prevFlashcard()" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm transition" id="btn-fc-prev"></button>
+          <div class="flex gap-2">
+            <button onclick="markFlashcard(false)" class="px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-sm border border-amber-300 transition" id="btn-fc-review"></button>
+            <button onclick="markFlashcard(true)" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow transition" id="btn-fc-known"></button>
+          </div>
+          <button onclick="nextFlashcard()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition" id="btn-fc-next"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 7: TEACHER GUIDE (PASSWORD: brina1234567) ==================== -->
+    <section id="tab-teacher" class="tab-section hidden space-y-5">
+      <div id="teacher-login" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 max-w-md mx-auto text-center space-y-4">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-900 text-amber-400 flex items-center justify-center text-2xl shadow">🔒</div>
+        <h2 class="text-xl font-extrabold text-slate-900" id="tg-login-title"></h2>
+        <p class="text-sm text-slate-600" id="tg-login-desc"></p>
+        <div class="space-y-3">
+          <input type="password" id="teacher-pwd" onkeydown="if(event.key==='Enter') unlockTeacher()" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500 text-center font-mono" />
+          <p id="teacher-pwd-err" class="text-xs font-bold text-rose-600 hidden"></p>
+          <button onclick="unlockTeacher()" id="btn-tg-unlock" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition shadow"></button>
+        </div>
+      </div>
+
+      <div id="teacher-content" class="hidden space-y-6">
+        <div class="bg-slate-900 text-white rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold" id="tg-panel-title"></h2>
+            <p class="text-xs text-slate-300 mt-0.5" id="tg-panel-sub"></p>
+          </div>
+          <button onclick="logoutTeacher()" id="btn-tg-logout" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition"></button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5" id="teacher-cards"></div>
+
+        <!-- All 52 Monopoly Questions & Annotated Keys -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <h3 class="text-lg font-extrabold text-slate-900" id="tg-keys-title"></h3>
+            <input type="text" id="tg-keys-search" oninput="renderTeacherKeys()" placeholder="Filtra domande..." class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs w-56" />
+          </div>
+          <div class="space-y-2.5 max-h-[520px] overflow-y-auto pr-1" id="tg-keys-list"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
+    <span id="footer-text"></span>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // 1. GLOBAL STATE & TRI-LINGUAL UI DICTIONARY
+    // =========================================================================
+    let currentLang = 'it';
+    let currentTab = '3d';
+    let isTeacherUnlocked = false;
+    let currentFiller3D = 'hybrid';
+    let currentLab1Comp = 'matrix';
+    let currentLayerMode = 'bulk';
+
+    const UI = {
+      it: {
+        subtitle: "Scienza dei Materiali Dentali • Resine Composite (EN ISO 4049:2000)",
+        dsa: "Modalità DSA",
+        tabs: [
+          { id: '3d', icon: '🔬', label: 'Riempitivi 3D' },
+          { id: 'lab1', icon: '🧪', label: 'Lab 1: 4 Componenti' },
+          { id: 'lab2', icon: '⚖️', label: 'Lab 2: Proprietà' },
+          { id: 'monopoly', icon: '🎲', label: 'CompoPoly (52)' },
+          { id: 'glossary', icon: '📖', label: 'Glossario' },
+          { id: 'flashcards', icon: '🗂️', label: 'Flashcards' },
+          { id: 'teacher', icon: '🔒', label: 'Guida Docente' }
+        ],
+        t3dBadge: "MICROSTRUTTURA 3D DEI RIEMPITIVI",
+        t3dTitle: "Confronto 3D delle Cariche Inorganiche nei Compositi",
+        t3dDesc: "Ruota il cubo di matrice resinosa per osservare la distribuzione granulometrica dei riempitivi e come questa trasforma lucidabilità, resistenza e stabilità cromatica.",
+        t3dHint: "🖱️ Trascina per ruotare • Rotella o +/- per zoom",
+        t3dReset: "Reset",
+        legMat: "Matrice organica (BIS-GMA/UDMA)",
+        legMacro: "Macroparticelle (8–25 µm)",
+        legMicro: "Particelle fini / Micro (0,2–5 µm)",
+        legNano: "Nanoparticelle (20–75 nm)",
+        legSil: "Rivestimento Silano",
+        proconLbl: "Bilancio Clinico-Tecnico",
+        tblTitle: "Tabella Comparativa delle Categorie di Compositi",
+        l1Badge: "LABORATORIO 1 • COMPOSIZIONE E PERCHÉ",
+        l1Title: "I 4 Componenti Fondamentali delle Resine Composite",
+        l1Desc: "Esplora ciascuno dei 4 componenti essenziali, scopri il perché chimico-tecnologico della sua presenza e interagisci con la simulazione dedicata.",
+        whyLbl: "PERCHÉ È NECESSARIO?",
+        warnLbl: "Attenzione critica:",
+        l2aBadge: "LABORATORIO 2 • PARTE A",
+        l2aTitle: "Integrazione Biodinamica: Dente Naturale vs Composito vs Ceramica",
+        l2aDesc: "Confronta i parametri meccanici reali: in protesi non vince il materiale più duro in assoluto, ma quello che si integra con l'antagonista e l'ATM.",
+        l2bBadge: "LABORATORIO 2 • PARTE B",
+        l2bTitle: "Retrazione da Polimerizzazione e Stratificazione Incrementale",
+        l2bDesc: "Durante la poliaddizione i legami deboli di Van der Waals sono sostituiti da legami covalenti corti: il volume si contrae (<2% nei moderni). Confronta tecnica Bulk vs Incrementale.",
+        l2bLblLoad: "Percentuale Riempitivo Inorganico (%)",
+        l2bCureBtn: "💡 Avvia Fotopolimerizzazione (470 nm)",
+        mpBadge: "GIOCO DA TAVOLO DIDATTICO • 2 GIOCATORI",
+        mpTitle: "CompoPoly – Il Monopoli delle Resine Composite",
+        mpDesc: "Sfida a turni alternati sul tabellone con mazzo dinamico di 52 domande (Scelta Multipla & Vero/Falso non banali).",
+        mpRulesBtn: "📜 Mostra/Nascondi Regolamento",
+        mpResetBtn: "🔄 Nuova Partita",
+        mpRulesTitle: "Regolamento Ufficiale CompoPoly (Leggi prima di iniziare)",
+        mpRules: [
+          "Si gioca in 2 giocatori (Giocatore 1 🔵 e Giocatore 2 🟠) che si alternano esattamente UN turno a testa. Entrambi partono da VIA con 1000 € di budget laboratorio.",
+          "Nel proprio turno, il giocatore clicca su 'Lancia il Dado' e avanza sulla casella di destinazione.",
+          "REGOLA CHIAVE (Conferma della Posizione): per CONFERMARE l'arrivo sulla casella, il giocatore deve rispondere correttamente a una domanda estratta a sorte dal mazzo da 52 domande (senza ripetizioni).",
+          "Se risponde CORRETTAMENTE: la posizione è confermata! Se la casella è libera la acquista (+150 € bonus produzione o proprietà); se è dell'avversario paga metà pedaggio ridotto grazie alla competenza tecnica.",
+          "Se risponde SBAGLIATO: la posizione NON viene confermata! Il segnalino arretra alla casella di partenza del turno e paga una penale di rifacimento (-100 €).",
+          "Passando dal VIA si incassano +200 €. Vince chi raggiunge per primo 2200 € oppure chi possiede il patrimonio maggiore (Budget + Proprietà) quando il docente chiude la partita."
+        ],
+        mpP1: "Giocatore 1",
+        mpP2: "Giocatore 2",
+        mpProps: "Proprietà:",
+        mpRollBtn: "🎲 Lancia il Dado",
+        mpTurnOf: "Turno di:",
+        mpDeck: "Domande rimaste nel mazzo:",
+        mpContinue: "Conferma e Passa il Turno →",
+        mpLogTitle: "Cronaca di Laboratorio",
+        gloTitle: "Glossario Triidioma delle Resine Composite",
+        gloDesc: "24 termini tecnici dal modulo Resine Composite (EN ISO 4049), filtrabili per categoria.",
+        gloPlaceholder: "Cerca (es. BIS-GMA, Silano, Canforochinone, Effetto cuneo)...",
+        gloCats: { all: "Tutti", comp: "4 Componenti", fill: "Riempitivi", prop: "Proprietà", clin: "Impieghi & Luce" },
+        fcTitle: "Flashcards Interattive (16 Carte)",
+        fcDesc: "Clicca sulla carta per girarla e ripassa tutti i concetti d'esame.",
+        fcShuffle: "🔀 Mescola",
+        fcFrontLbl: "Domanda / Concetto",
+        fcBackLbl: "Risposta Tecnica",
+        fcTapHint: "Clicca per girare la carta",
+        fcPrev: "← Prec.",
+        fcNext: "Succ. →",
+        fcReview: "Da ripassare",
+        fcKnown: "✓ Conosco",
+        fcKnownCount: "Conosciute",
+        tgLoginTitle: "Area Riservata Docente",
+        tgLoginDesc: "Inserisci la password docente per accedere a guida didattica, strategie DSA e tutte le 52 domande commentate di CompoPoly.",
+        tgPwdPlaceholder: "Password docente...",
+        tgUnlock: "Sblocca Guida Docente",
+        tgErr: "Password errata. Riprova.",
+        tgPanelTitle: "👩‍🏫 Guida Docente – Resine Composite",
+        tgPanelSub: "Area riservata per classi 3ª–5ª Odontotecnico • 52 chiavi commentate",
+        tgLogout: "🔒 Esci (Blocca)",
+        tgKeysTitle: "Banca Completa delle 52 Domande CompoPoly con Chiavi Commentate",
+        footer: "CompoLab 3D • App Didattica per Scienza dei Materiali Dentali (Resine Composite)"
+      },
+      es: {
+        subtitle: "Ciencia de los Materiales Dentales • Resinas Compuestas (EN ISO 4049:2000)",
+        dsa: "Modo Dislexia",
+        tabs: [
+          { id: '3d', icon: '🔬', label: 'Rellenos 3D' },
+          { id: 'lab1', icon: '🧪', label: 'Lab 1: 4 Componentes' },
+          { id: 'lab2', icon: '⚖️', label: 'Lab 2: Propiedades' },
+          { id: 'monopoly', icon: '🎲', label: 'CompoPoly (52)' },
+          { id: 'glossary', icon: '📖', label: 'Glosario' },
+          { id: 'flashcards', icon: '🗂️', label: 'Tarjetas' },
+          { id: 'teacher', icon: '🔒', label: 'Guía Docente' }
+        ],
+        t3dBadge: "MICROESTRUCTURA 3D DE RELLENOS",
+        t3dTitle: "Comparación 3D de Cargas Inorgánicas en Composites",
+        t3dDesc: "Rota el cubo de matriz resinosa para observar la granulometría del relleno y cómo transforma el pulido, la resistencia y la estabilidad de color.",
+        t3dHint: "🖱️ Arrastra para rotar • Rueda o +/- para zoom",
+        t3dReset: "Reset",
+        legMat: "Matriz orgánica (BIS-GMA/UDMA)",
+        legMacro: "Macropartículas (8–25 µm)",
+        legMicro: "Partículas finas / Micro (0,2–5 µm)",
+        legNano: "Nanopartículas (20–75 nm)",
+        legSil: "Recubrimiento Silano",
+        proconLbl: "Balance Clínico-Técnico",
+        tblTitle: "Tabla Comparativa de Categorías de Composites",
+        l1Badge: "LABORATORIO 1 • COMPOSICIÓN Y PORQUÉ",
+        l1Title: "Los 4 Componentes Fundamentales de las Resinas Compuestas",
+        l1Desc: "Explora cada componente esencial, comprende el porqué químico-tecnológico de su función e interactúa con su simulación.",
+        whyLbl: "¿POR QUÉ ES NECESARIO?",
+        warnLbl: "Atención crítica:",
+        l2aBadge: "LABORATORIO 2 • PARTE A",
+        l2aTitle: "Integración Biodinámica: Diente Natural vs Composite vs Cerámica",
+        l2aDesc: "Compara parámetros mecánicos reales: en prótesis no gana el material más duro, sino el que se integra con el antagonista y la ATM.",
+        l2bBadge: "LABORATORIO 2 • PARTE B",
+        l2bTitle: "Contracción de Polimerización y Estratificación Incremental",
+        l2bDesc: "En la poliadición los enlaces débiles de Van der Waals pasan a covalentes cortos: el volumen se contrae (<2% modernos). Compara Bulk vs Incremental.",
+        l2bLblLoad: "Porcentaje de Relleno Inorgánico (%)",
+        l2bCureBtn: "💡 Iniciar Fotopolimerización (470 nm)",
+        mpBadge: "JUEGO DE MESA DIDÁCTICO • 2 JUGADORES",
+        mpTitle: "CompoPoly – El Monopoly de las Resinas Compuestas",
+        mpDesc: "Partida por turnos alternos con mazo dinámico de 52 preguntas (Opción Múltiple y Verdadero/Falso exigentes).",
+        mpRulesBtn: "📜 Mostrar/Ocultar Reglamento",
+        mpResetBtn: "🔄 Nueva Partida",
+        mpRulesTitle: "Reglamento Oficial CompoPoly (Leer antes de empezar)",
+        mpRules: [
+          "Juegan 2 jugadores (Jugador 1 🔵 y Jugador 2 🟠) alternando exactamente UN turno cada uno. Ambos salen desde SALIDA con 1000 € de presupuesto.",
+          "En su turno, el jugador pulsa 'Lanzar Dado' y avanza a la casilla de destino.",
+          "REGLA CLAVE (Confirmación de Posición): para CONFIRMAR su llegada a la casilla, debe responder bien una pregunta aleatoria del mazo de 52 preguntas (sin repeticiones).",
+          "Si acierta: ¡posición confirmada! Si la casilla está libre la adquiere; si es del rival paga un peaje reducido.",
+          "Si falla: la posición NO se confirma. La ficha retrocede a su casilla anterior y paga una penalización de repetición (-100 €).",
+          "Al pasar por SALIDA se cobran +200 €. Gana quien alcance 2200 € primero o tenga mayor patrimonio al finalizar la clase."
+        ],
+        mpP1: "Jugador 1",
+        mpP2: "Jugador 2",
+        mpProps: "Propiedades:",
+        mpRollBtn: "🎲 Lanzar Dado",
+        mpTurnOf: "Turno de:",
+        mpDeck: "Preguntas restantes en el mazo:",
+        mpContinue: "Confirmar y Pasar Turno →",
+        mpLogTitle: "Registro de Laboratorio",
+        gloTitle: "Glosario Trilingüe de Resinas Compuestas",
+        gloDesc: "24 términos técnicos del módulo Resinas Compuestas (EN ISO 4049), filtrables por categoría.",
+        gloPlaceholder: "Buscar (ej. BIS-GMA, Silano, Canforoquinona, Efecto cuña)...",
+        gloCats: { all: "Todos", comp: "4 Componentes", fill: "Rellenos", prop: "Propiedades", clin: "Usos y Luz" },
+        fcTitle: "Tarjetas Interactivas (16 Cartas)",
+        fcDesc: "Haz clic en la tarjeta para girarla y repasar los conceptos de examen.",
+        fcShuffle: "🔀 Mezclar",
+        fcFrontLbl: "Pregunta / Concepto",
+        fcBackLbl: "Respuesta Técnica",
+        fcTapHint: "Haz clic para girar",
+        fcPrev: "← Ant.",
+        fcNext: "Sig. →",
+        fcReview: "Repasar",
+        fcKnown: "✓ Lo sé",
+        fcKnownCount: "Dominadas",
+        tgLoginTitle: "Área Reservada Docente",
+        tgLoginDesc: "Introduce la contraseña docente para acceder a la guía didáctica, estrategias de dislexia y las 52 preguntas comentadas.",
+        tgPwdPlaceholder: "Contraseña docente...",
+        tgUnlock: "Desbloquear Guía Docente",
+        tgErr: "Contraseña incorrecta. Inténtalo de nuevo.",
+        tgPanelTitle: "👩‍🏫 Guía Docente – Resinas Compuestas",
+        tgPanelSub: "Área reservada para 3.º–5.º Prótesis Dental • 52 claves comentadas",
+        tgLogout: "🔒 Salir (Bloquear)",
+        tgKeysTitle: "Banco Completo de 52 Preguntas CompoPoly con Claves Comentadas",
+        footer: "CompoLab 3D • App Didáctica para Ciencia de los Materiales Dentales (Resinas Compuestas)"
+      },
+      en: {
+        subtitle: "Dental Materials Science • Composite Resins (EN ISO 4049:2000)",
+        dsa: "Dyslexia Mode",
+        tabs: [
+          { id: '3d', icon: '🔬', label: '3D Fillers' },
+          { id: 'lab1', icon: '🧪', label: 'Lab 1: 4 Components' },
+          { id: 'lab2', icon: '⚖️', label: 'Lab 2: Properties' },
+          { id: 'monopoly', icon: '🎲', label: 'CompoPoly (52)' },
+          { id: 'glossary', icon: '📖', label: 'Glossary' },
+          { id: 'flashcards', icon: '🗂️', label: 'Flashcards' },
+          { id: 'teacher', icon: '🔒', label: 'Teacher Guide' }
+        ],
+        t3dBadge: "3D FILLER MICROSTRUCTURE",
+        t3dTitle: "3D Comparison of Inorganic Fillers in Composites",
+        t3dDesc: "Rotate the resin matrix cube to inspect filler particle size distribution and see how it alters polishability, strength, and color stability.",
+        t3dHint: "🖱️ Drag to rotate • Scroll or +/- to zoom",
+        t3dReset: "Reset",
+        legMat: "Organic matrix (BIS-GMA/UDMA)",
+        legMacro: "Macroparticles (8–25 µm)",
+        legMicro: "Fine / Micro particles (0.2–5 µm)",
+        legNano: "Nanoparticles (20–75 nm)",
+        legSil: "Silane Coating",
+        proconLbl: "Clinical-Technical Balance",
+        tblTitle: "Comparative Table of Composite Categories",
+        l1Badge: "VIRTUAL LAB 1 • COMPOSITION & WHY",
+        l1Title: "The 4 Core Components of Dental Composite Resins",
+        l1Desc: "Explore each essential component, understand the chemical-technical reason behind its role, and interact with its dedicated simulation.",
+        whyLbl: "WHY IS IT NEEDED?",
+        warnLbl: "Critical note:",
+        l2aBadge: "VIRTUAL LAB 2 • PART A",
+        l2aTitle: "Biodynamic Integration: Natural Tooth vs Composite vs Ceramic",
+        l2aDesc: "Compare real mechanical metrics: in prosthetics, the hardest material is not always best—harmonious wear with antagonists and TMJ is vital.",
+        l2bBadge: "VIRTUAL LAB 2 • PART B",
+        l2bTitle: "Polymerization Shrinkage & Incremental Layering",
+        l2bDesc: "During addition curing, weak Van der Waals bonds become short covalent bonds, shrinking volume (<2% modern). Compare Bulk vs Incremental.",
+        l2bLblLoad: "Inorganic Filler Loading (%)",
+        l2bCureBtn: "💡 Start Light Curing (470 nm)",
+        mpBadge: "EDUCATIONAL BOARD GAME • 2 PLAYERS",
+        mpTitle: "CompoPoly – Composite Resins Monopoly",
+        mpDesc: "Turn-based 2-player board challenge powered by a dynamic deck of 52 non-trivial questions (Multiple Choice & True/False).",
+        mpRulesBtn: "📜 Show/Hide Rules",
+        mpResetBtn: "🔄 New Game",
+        mpRulesTitle: "Official CompoPoly Rules (Read before playing)",
+        mpRules: [
+          "2 players (Player 1 🔵 and Player 2 🟠) alternate strictly ONE turn at a time. Both start at GO with €1000 lab budget.",
+          "On your turn, click 'Roll Dice' and move to the destination tile.",
+          "CORE RULE (Position Confirmation): to CONFIRM landing on the tile, you MUST correctly answer a random question drawn from the 52-question deck (no repeats).",
+          "If CORRECT: position is confirmed! You claim an unowned tile (or pay reduced rent on an opponent's tile).",
+          "If WRONG: position is NOT confirmed! Your token returns to its previous tile and you pay a remake penalty (-€100).",
+          "Passing GO awards +€200. First player to reach €2200 (or highest net worth when class ends) wins!"
+        ],
+        mpP1: "Player 1",
+        mpP2: "Player 2",
+        mpProps: "Properties:",
+        mpRollBtn: "🎲 Roll Dice",
+        mpTurnOf: "Current Turn:",
+        mpDeck: "Questions left in deck:",
+        mpContinue: "Confirm & End Turn →",
+        mpLogTitle: "Lab Event Log",
+        gloTitle: "Tri-lingual Composite Resins Glossary",
+        gloDesc: "24 technical terms from Composite Resins (EN ISO 4049), filterable by category.",
+        gloPlaceholder: "Search (e.g. BIS-GMA, Silane, Camphorquinone, Wedge effect)...",
+        gloCats: { all: "All", comp: "4 Components", fill: "Fillers", prop: "Properties", clin: "Uses & Light" },
+        fcTitle: "Interactive Flashcards (16 Cards)",
+        fcDesc: "Click the card to flip it and review all exam concepts.",
+        fcShuffle: "🔀 Shuffle",
+        fcFrontLbl: "Question / Concept",
+        fcBackLbl: "Technical Answer",
+        fcTapHint: "Click to flip card",
+        fcPrev: "← Prev",
+        fcNext: "Next →",
+        fcReview: "Review again",
+        fcKnown: "✓ I know it",
+        fcKnownCount: "Mastered",
+        tgLoginTitle: "Teacher Restricted Area",
+        tgLoginDesc: "Enter the teacher password to access the didactic map, dyslexia strategies, and all 52 annotated CompoPoly questions.",
+        tgPwdPlaceholder: "Teacher password...",
+        tgUnlock: "Unlock Teacher Guide",
+        tgErr: "Incorrect password. Please try again.",
+        tgPanelTitle: "👩‍🏫 Teacher Guide – Composite Resins",
+        tgPanelSub: "Restricted guide for Years 3–5 Dental Technology • 52 annotated keys",
+        tgLogout: "🔒 Logout (Lock)",
+        tgKeysTitle: "Complete Bank of 52 CompoPoly Questions & Answer Keys",
+        footer: "CompoLab 3D • Educational App for Dental Materials Science (Composite Resins)"
+      }
+    };
+
+    // =========================================================================
+    // 2. FILLER 3D DATA (5 CATEGORIES)
+    // =========================================================================
+    const FILLERS_3D = {
+      macro: {
+        size: "8–25 µm",
+        bars: { polish: 25, strength: 75, wear: 45, color: 40, lowShrink: 80 },
+        it: { name: "Macrofills", desc: "Prima generazione (Tipo 1 Classe 1). Particelle grandi e dure immerse nella matrice. Il consumo selettivo della matrice espone le grandi particelle rendendo la superficie ruvida.", procon: "PRO: buona resistenza meccanica iniziale. CONTRO: pessima lucidabilità, ruvidità superficiale, ritenzione di placca e pigmentazione." },
+        es: { name: "Macrofills", desc: "Primera generación (Tipo 1 Clase 1). Partículas grandes y duras en la matriz. El desgaste de la matriz expone las partículas dejando la superficie áspera.", procon: "PRO: buena resistencia inicial. CONTRA: mal pulido, rugosidad superficial, retención de placa y pigmentación." },
+        en: { name: "Macrofills", desc: "First generation (Type 1 Class 1). Large hard particles in the matrix. Selective matrix wear exposes large particles, creating a rough surface.", procon: "PRO: good initial strength. CON: poor polishability, surface roughness, plaque retention, and staining." }
+      },
+      small: {
+        size: "~5 µm (1–8 µm)",
+        bars: { polish: 55, strength: 85, wear: 75, color: 55, lowShrink: 82 },
+        it: { name: "Small Particles", desc: "Seconda generazione di macroriempiti con particelle vetrose ridotte intorno ai 5 µm. Resistenza all'usura superiore a macro e microfills.", procon: "PRO: ottima resistenza all'usura e compressione. CONTRO: stabilità cromatica non eccezionale e ruvidità percepibile sul dente asciutto." },
+        es: { name: "Small Particles", desc: "Segunda generación con partículas vítreas reducidas (~5 µm). Resistencia al desgaste superior a macro y microfills.", procon: "PRO: gran resistencia al desgaste y compresión. CONTRA: estabilidad de color limitada y rugosidad visible en diente seco." },
+        en: { name: "Small Particles", desc: "Second-generation macrofills with smaller glass particles (~5 µm). Better wear resistance than macrofills and microfills.", procon: "PRO: strong wear and compressive resistance. CON: moderate color stability and noticeable roughness on dry teeth." }
+      },
+      micro: {
+        size: "< 1 µm (0,04–0,6 µm)",
+        bars: { polish: 95, strength: 45, wear: 60, color: 45, lowShrink: 42 },
+        it: { name: "Microfills", desc: "Particelle microfini (spesso silice colloidale prepolimerizzata, Tipo 2). Superfici estremamente levigate e lucidabili, ma alta percentuale di matrice.", procon: "PRO: lucidabilità eccellente. CONTRO: minore resistenza a compressione, alto assorbimento d'acqua e dilatazione termica, scarsa stabilità colore e bassa mascheratura." },
+        es: { name: "Microfills", desc: "Partículas microfinas (sílice coloidal prepolimerizada, Tipo 2). Superficies muy pulibles, pero con mayor proporción de matriz resinosa.", procon: "PRO: pulido excelente. CONTRA: menor resistencia a compresión, mayor absorción de agua y expansión térmica, difícil enmascaramiento." },
+        en: { name: "Microfills", desc: "Microfine particles (often prepolymerized colloidal silica, Type 2). Extremely smooth and polishable, but higher resin matrix fraction.", procon: "PRO: outstanding polishability. CON: lower compressive strength, higher water sorption & thermal expansion, poor border masking." }
+      },
+      nano: {
+        size: "20–75 nm (0,04 µm)",
+        bars: { polish: 96, strength: 62, wear: 68, color: 65, lowShrink: 60 },
+        it: { name: "Nano-Filled", desc: "Riempitivo di dimensioni nanometriche (~0,04 µm / 20–75 nm). Comportamento estetico simile ai microfills con lucidabilità elevatissima.", procon: "PRO: altissima lucidabilità e lucentezza duratura. CONTRO: elevata trasparenza (abbassa il valore cromatico protesico) e minore resistenza rispetto agli ibridi." },
+        es: { name: "Nano-Filled", desc: "Relleno de tamaño nanométrico (~0,04 µm / 20–75 nm). Comportamiento estético similar a microfills con altísima capacidad de pulido.", procon: "PRO: pulido y brillo excelentes. CONTRA: elevada transparencia (baja el valor cromático protésico) y menor resistencia que los híbridos." },
+        en: { name: "Nano-Filled", desc: "Nano-sized filler particles (~0.04 µm / 20–75 nm). Aesthetic behavior similar to microfills with ultra-high polishability.", procon: "PRO: superb gloss and polishability. CON: high translucency (lowers prosthetic shade value) and lower strength than hybrids." }
+      },
+      hybrid: {
+        size: "Misto (20 nm – 5 µm)",
+        bars: { polish: 92, strength: 95, wear: 92, color: 90, lowShrink: 92 },
+        it: { name: "Ibridi & Nano-Ibridi", desc: "Miscela calibrata di particelle di differenti misure (fini + micro/nano). Le particelle più piccole riempiono gli spazi tra le più grandi massimizzando il carico inorganico.", procon: "PRO: uniscono i pregi di tutte le categorie — alta resistenza meccanica e all'abrasione, ottima lucidabilità, bassa contrazione (<2%) e massima stabilità cromatica." },
+        es: { name: "Híbridos y Nano-Híbridos", desc: "Mezcla calibrada de partículas de distintos tamaños (finas + micro/nano). Las menores ocupan los huecos maximizando la carga inorgánica.", procon: "PRO: reúnen las ventajas de todas las categorías — alta resistencia mecánica y al desgaste, excelente pulido, baja contracción (<2%) y estabilidad de color." },
+        en: { name: "Hybrids & Nano-Hybrids", desc: "Calibrated mix of multiple particle sizes (fine + micro/nano). Smaller particles pack into gaps between larger ones, maximizing inorganic loading.", procon: "PRO: combines strengths of all classes — top mechanical & wear resistance, high polishability, low shrinkage (<2%), and superior color stability." }
+      }
+    };
+
+    // =========================================================================
+    // 3. LAB 1: 4 COMPONENTS & WHY DATA
+    // =========================================================================
+    const COMP_DATA = {
+      matrix: {
+        icon: "🧬",
+        it: { short: "1. Matrice Organica", title: "Matrice Resinosa (Fase Continua)", why: "È il costituente chimicamente attivo che ingloba le cariche, rende il composito modellabile e indurisce per poliaddizione formando la rete polimerica.", chem: "Composta da monomeri dimetacrilati: BIS-GMA (molto viscoso, base principale), UDMA, BIS-MA e diluenti a bassa viscosità come TEGDMA, EGDMA o MMA per regolare la lavorabilità.", warn: "È l'unico componente che assorbe acqua (cambio colore e degrado) e causa contrazione da polimerizzazione. Nei compositi moderni la matrice è stata ridotta dal 40% al 20% in massa." },
+        es: { short: "1. Matriz Orgánica", title: "Matriz Resinosa (Fase Continua)", why: "Es el constituyente químicamente activo que dispersa las cargas, permite el modelado y endurece por poliadición formando la red polimérica.", chem: "Compuesta por monómeros dimetacrilatos: BIS-GMA (alta viscosidad), UDMA, BIS-MA y diluyentes como TEGDMA, EGDMA o MMA para ajustar la fluidez.", warn: "Es el único componente que absorbe agua (cambio de color y degradación) y genera contracción. En composites modernos se redujo del 40% al 20% en masa." },
+        en: { short: "1. Organic Matrix", title: "Resin Matrix (Continuous Phase)", why: "The chemically active phase that binds fillers, enables sculpting, and hardens via addition polymerization into a cross-linked network.", chem: "Made of dimethacrylate monomers: BIS-GMA (viscous backbone), UDMA, BIS-MA, plus low-viscosity diluents like TEGDMA, EGDMA, or MMA.", warn: "The only component that absorbs water (staining & degradation) and causes shrinkage. Modern composites reduced matrix from 40% down to 20% by mass." }
+      },
+      filler: {
+        icon: "💎",
+        it: { short: "2. Riempitivo Inorganico", title: "Riempitivo / Carica (Fase Dispersa)", why: "Conferisce durezza, resistenza meccanica e all'usura, migliora traslucenza/estetica e RIDUCE sia la dilatazione termica sia la contrazione da polimerizzazione.", chem: "Particelle inorganiche durissime: vetro di bario, solfato di bario, borosilicato, ossido di zirconio (ZrO₂), ossido di alluminio (Al₂O₃), biossido di silicio (SiO₂). Bario e stronzio conferiscono radiopacità.", warn: "Non può assorbire liquidi, ma se non è silanizzato si distacca dalla matrice durante la masticazione." },
+        es: { short: "2. Relleno Inorgánico", title: "Relleno / Carga (Fase Dispersa)", why: "Aporta dureza, resistencia mecánica y al desgaste, mejora la translucidez estética y REDUCE la expansión térmica y la contracción de polimerización.", chem: "Partículas inorgánicas muy duras: vidrio de bario, sulfato de bario, borosilicato, ZrO₂, Al₂O₃, SiO₂. Bario y estroncio aportan radiopacidad radiológica.", warn: "No absorbe líquidos, pero sin silanización se desprende de la matriz bajo carga masticatoria." },
+        en: { short: "2. Inorganic Filler", title: "Filler / Reinforcement (Dispersed Phase)", why: "Provides hardness, mechanical & wear resistance, improves translucency, and REDUCES both thermal expansion and polymerization shrinkage.", chem: "Very hard inorganic particles: barium glass, barium sulfate, borosilicate, ZrO₂, Al₂O₃, SiO₂. Barium and strontium provide radiopacity for X-rays.", warn: "Cannot absorb water, yet without silane coupling it debonds from the matrix under chewing stress." }
+      },
+      silane: {
+        icon: "🔗",
+        it: { short: "3. Agente Legante (Silano)", title: "Silano (Fase Intermedia Bifunzionale)", why: "Unisce chimicamente due fasi incompatibili: la matrice organica IDROFOBA e il riempitivo inorganico IDROFILO, trasferendo gli sforzi masticatori dalla matrice alle particelle dure.", chem: "Molecola bifunzionale con un gruppo ossidrile (–OH) polare attratto dai gruppi –OH superficiali del riempitivo, e un gruppo metacrilato apolare (C=C) che copolimerizza con la matrice.", warn: "Senza il trattamento silanico si assiste al crollo immediato di tutte le proprietà meccaniche, infiltrazione d'acqua all'interfaccia e distacco delle cariche!" },
+        es: { short: "3. Agente de Unión (Silano)", title: "Silano (Fase Intermedia Bifuncional)", why: "Une químicamente dos fases opuestas: la matriz orgánica HIDRÓFOBA y el relleno inorgánico HIDRÓFILO, transfiriendo las fuerzas masticatorias al relleno duro.", chem: "Molécula bifuncional con un grupo hidroxilo (–OH) polar atraído por el relleno y un grupo metacrilato no polar (C=C) que enlaza con la resina.", warn: "Sin silano se produce un colapso de todas las propiedades mecánicas, filtración en la interfaz y pérdida de partículas." },
+        en: { short: "3. Coupling Agent (Silane)", title: "Silane (Bifunctional Interface)", why: "Chemically bonds two opposite phases: the HYDROPHOBIC organic matrix and the HYDROPHILIC inorganic filler, transferring chewing stress to hard particles.", chem: "Bifunctional molecule featuring a polar hydroxyl (–OH) group attracted to filler surface –OH groups, and a nonpolar methacrylate (C=C) group bonding to resin.", warn: "Without silane treatment, all mechanical properties collapse, water infiltrates the interface, and fillers debond!" }
+      },
+      activator: {
+        icon: "💡",
+        it: { short: "4. Attivatore & Luce", title: "Fotoiniziatore (Canforochinone) & Additivi", why: "Avvia la scissione omolitica dei doppi legami C=C generando radicali liberi su comando (light curing), garantendo tempo di modellazione illimitato prima dell'irraggiamento.", chem: "Canforochinone (α-dichetone) + Ammina terziaria attivati da luce azzurra visibile tra 450 e 500 nm (picco massimo a 470 nm). Abbandonato il vecchio benzoino metiletere con UV (365 nm) per danni biologici e scarsa polimerizzazione.", warn: "Una lunghezza d'onda errata o un tempo/intensità (mW/cm²) insufficienti riducono il grado di conversione, abbassando modulo elastico e aumentando l'assorbimento d'acqua." },
+        es: { short: "4. Activador y Luz", title: "Fotoiniciador (Canforoquinona) y Aditivos", why: "Inicia la ruptura homolítica de los dobles enlaces C=C generando radicales libres a demanda (light curing), con tiempo de modelado ilimitado antes de irradiar.", chem: "Canforoquinona (α-dicetona) + Amina terciaria activados con luz azul visible entre 450 y 500 nm (pico máximo 470 nm). Se abandonó la luz UV (365 nm) por daños y curado deficiente.", warn: "Una longitud de onda inadecuada o baja intensidad (mW/cm²) reducen el grado de conversión, bajando el módulo elástico y elevando la absorción de agua." },
+        en: { short: "4. Activator & Light", title: "Photoinitiator (Camphorquinone) & Additives", why: "Triggers homolytic cleavage of C=C double bonds generating free radicals on command (light curing), giving unlimited sculpting time before light exposure.", chem: "Camphorquinone (α-diketone) + Tertiary amine activated by visible blue light at 450–500 nm (peak absorption at 470 nm). Old UV (365 nm) benzoin methyl ether was abandoned.", warn: "Wrong wavelength or insufficient irradiance (mW/cm²) lowers degree of conversion, dropping elastic modulus and increasing water sorption." }
+      }
+    };
+
+    // =========================================================================
+    // 4. MONOPOLY BOARD (20 TILES) & 52 NON-TRIVIAL QUESTIONS (MCQ + T/F)
+    // =========================================================================
+    const BOARD_TILES = [
+      { id: 0, type: 'go', color: 'bg-emerald-600', it: 'VIA (+200€)', es: 'SALIDA (+200€)', en: 'GO (+200€)', price: 0 },
+      { id: 1, type: 'prop', color: 'bg-sky-600', it: 'BIS-GMA', es: 'BIS-GMA', en: 'BIS-GMA', price: 180 },
+      { id: 2, type: 'prop', color: 'bg-sky-600', it: 'UDMA / TEGDMA', es: 'UDMA / TEGDMA', en: 'UDMA / TEGDMA', price: 200 },
+      { id: 3, type: 'bonus', color: 'bg-amber-500', it: 'Scala Vita', es: 'Escala Vita', en: 'Vita Shade', price: 0 },
+      { id: 4, type: 'prop', color: 'bg-indigo-600', it: 'Vetro di Bario', es: 'Vidrio Bario', en: 'Barium Glass', price: 220 },
+      { id: 5, type: 'prop', color: 'bg-indigo-600', it: 'Silice SiO₂', es: 'Sílice SiO₂', en: 'Silica SiO₂', price: 240 },
+      { id: 6, type: 'prop', color: 'bg-purple-600', it: 'Macrofills', es: 'Macrofills', en: 'Macrofills', price: 200 },
+      { id: 7, type: 'prop', color: 'bg-purple-600', it: 'Microfills', es: 'Microfills', en: 'Microfills', price: 220 },
+      { id: 8, type: 'prop', color: 'bg-purple-600', it: 'Ibridi Moderni', es: 'Híbridos', en: 'Modern Hybrids', price: 320 },
+      { id: 9, type: 'prop', color: 'bg-fuchsia-600', it: 'Silano –OH', es: 'Silano –OH', en: 'Silane –OH', price: 280 },
+      { id: 10, type: 'lab', color: 'bg-slate-600', it: 'Lampada LED', es: 'Lámpara LED', en: 'LED Curing', price: 0 },
+      { id: 11, type: 'prop', color: 'bg-cyan-600', it: 'Canforochinone', es: 'Canforoquinona', en: 'Camphorquinone', price: 300 },
+      { id: 12, type: 'prop', color: 'bg-cyan-600', it: 'Luce 470 nm', es: 'Luz 470 nm', en: '470 nm Light', price: 260 },
+      { id: 13, type: 'prop', color: 'bg-teal-600', it: 'Nano-Ibridi', es: 'Nano-Híbridos', en: 'Nano-Hybrids', price: 340 },
+      { id: 14, type: 'prop', color: 'bg-teal-600', it: 'Fibre Vetro', es: 'Fibras Vidrio', en: 'Glass Fibers', price: 320 },
+      { id: 15, type: 'bonus', color: 'bg-emerald-500', it: 'Stratificazione', es: 'Estratificación', en: 'Layering', price: 0 },
+      { id: 16, type: 'prop', color: 'bg-rose-600', it: 'Retrazione <2%', es: 'Contracción <2%', en: 'Shrinkage <2%', price: 280 },
+      { id: 17, type: 'prop', color: 'bg-rose-600', it: 'Usura 22 µm', es: 'Desgaste 22 µm', en: 'Wear 22 µm', price: 260 },
+      { id: 18, type: 'prop', color: 'bg-orange-600', it: 'Conservativa', es: 'Conservadora', en: 'Restorative', price: 300 },
+      { id: 19, type: 'prop', color: 'bg-orange-600', it: 'Protesi Fissa', es: 'Prótesis Fija', en: 'Fixed Prosth.', price: 360 }
+    ];
+
+    // 52 RIGOROUS QUESTIONS (Mix of 4-option MCQ and True/False)
+    // Format: { t: 'mc'|'tf', it: [q, optsArray, ansIdx, exp], es: [...], en: [...] }
+    const MONOPOLY_QUESTIONS = [
+      { t:'mc', it:["Secondo quale normativa europea/internazionale sono classificate le resine composite dentali?","EN ISO 4049:2000|EN ISO 6872:2015|EN ISO 1567:1999|EN ISO 9001:2015",0,"Le resine composite polimeriche dentali sono classificate secondo la norma EN ISO 4049:2000."], es:["¿Según qué norma europea/internacional se clasifican las resinas compuestas dentales?","EN ISO 4049:2000|EN ISO 6872:2015|EN ISO 1567:1999|EN ISO 9001:2015",0,"Las resinas compuestas dentales se clasifican según EN ISO 4049:2000."], en:["Under which standard are dental polymer-based composite resins classified?","EN ISO 4049:2000|EN ISO 6872:2015|EN ISO 1567:1999|EN ISO 9001:2015",0,"Dental composite resins are classified under EN ISO 4049:2000."] },
+      { t:'mc', it:["Quali sono i 4 componenti fondamentali della composizione classica di una resina composita?","Matrice organica, riempitivo inorganico, agente legante (silano) e attivatore|Matrice ceramica, monomeri vinilici, zolfo e ossidi metallici|PMMA lineare, idrochinone, plastificante e fibre metalliche|Silicone Si-O, riempitivo organico, eugenolo e pigmenti",0,"La composizione classica comprende matrice resinosa organica, riempitivo inorganico, agente legante (silano) e attivatore."], es:["¿Cuáles son los 4 componentes fundamentales de una resina compuesta clásica?","Matriz orgánica, relleno inorgánico, silano y activador|Matriz cerámica, monómeros vinílicos, azufre y óxidos|PMMA lineal, hidroquinona, plastificante y fibras|Silicona Si-O, relleno orgánico, eugenol y pigmentos",0,"La composición clásica incluye matriz orgánica, relleno inorgánico, agente de unión (silano) y activador."], en:["What are the 4 core components of a classic dental composite resin?","Organic matrix, inorganic filler, silane coupling agent, and activator|Ceramic matrix, vinyl monomers, sulfur, and metal oxides|Linear PMMA, hydroquinone, plasticizer, and metal fibers|Si-O silicone, organic filler, eugenol, and pigments",0,"Classic composition: organic matrix, inorganic filler, silane coupling agent, and activator."] },
+      { t:'tf', it:["VERO o FALSO: Nella resina composita, il riempitivo inorganico costituisce la fase continua chimicamente attiva.","Vero|Falso",1,"FALSO: La fase continua chimicamente attiva è la MATRICE resinosa organica; il riempitivo è la fase dispersa inorganica."], es:["VERDADERO o FALSO: En el composite, el relleno inorgánico constituye la fase continua químicamente activa.","Verdadero|Falso",1,"FALSO: La fase continua químicamente activa es la MATRIZ resinosa orgánica; el relleno es la fase dispersa."], en:["TRUE or FALSE: In a composite resin, the inorganic filler is the chemically active continuous phase.","True|False",1,"FALSE: The chemically active continuous phase is the organic resin MATRIX; the filler is the dispersed inorganic phase."] },
+      { t:'mc', it:["Cosa significa la sigla BIS-GMA, la matrice resinosa più utilizzata nei compositi?","Bisfenolglicidilmetacrilato|Bisfenolglutaraldeidemetacrilato|Boro-isocianato glicolmetacrilato|Bis-uretano glicerilmetacrilato",0,"BIS-GMA sta per Bisfenolglicidilmetacrilato."], es:["¿Qué significa la sigla BIS-GMA, la matriz resinosa más empleada?","Bisfenolglicidilmetacrilato|Bisfenolglutaraldehídometacrilato|Boro-isocianato glicolmetacrilato|Bis-uretano glicerilmetacrilato",0,"BIS-GMA significa Bisfenolglicidilmetacrilato."], en:["What does the acronym BIS-GMA stand for?","Bisphenol A-glycidyl methacrylate|Bisphenol glutaraldehyde methacrylate|Boron-isocyanate glycol methacrylate|Bis-urethane glyceryl methacrylate",0,"BIS-GMA stands for Bisphenol A-glycidyl methacrylate."] },
+      { t:'mc', it:["Quale tra questi monomeri NON appartiene all'elenco classico delle matrici acriliche dei compositi?","Cis-poliisoprene|UDMA (Uretandimetacrilato)|TEGDMA (Trietilenglicoldimetacrilato)|EGDMA (Etilenglicoldimetacrilato)",0,"Il cis-poliisoprene è la gomma naturale (caucciù), non un monomero acrilico per matrici composite."], es:["¿Cuál de estos monómeros NO pertenece a las matrices acrílicas clásicas de composites?","Cis-poliisopreno|UDMA|TEGDMA|EGDMA",0,"El cis-poliisopreno es caucho natural, no un monómero acrílico de matriz."], en:["Which of these monomers is NOT a classic composite acrylic matrix monomer?","Cis-polyisoprene|UDMA|TEGDMA|EGDMA",0,"Cis-polyisoprene is natural rubber, not a composite resin matrix monomer."] },
+      { t:'tf', it:["VERO o FALSO: La matrice resinosa dei compositi indurisce mediante reazione di policondensazione con espulsione di acqua.","Vero|Falso",1,"FALSO: La matrice polimerizza per POLIADDIZIONE del monomero liquido senza eliminazione di molecole piccole."], es:["VERDADERO o FALSO: La matriz resinosa de los composites endurece por policondensación expulsando agua.","Verdadero|Falso",1,"FALSO: La matriz endurece por POLIADICIÓN del monómero sin liberar moléculas pequeñas."], en:["TRUE or FALSE: The composite resin matrix hardens by polycondensation releasing water.","True|False",1,"FALSE: The matrix polymerizes via ADDITION polymerization with no small-molecule byproduct."] },
+      { t:'mc', it:["Perché vengono aggiunti Bario e Stronzio al riempitivo di una resina composita?","Per rendere la massa radiopaca e individuabile agli esami radiologici|Per abbassare la temperatura di transizione vetrosa della matrice|Per fungere da fotoiniziatori a 470 nm al posto del canforochinone|Per aumentare l'assorbimento di acqua migliorando la traslucenza",0,"Bario e stronzio conferiscono radiopacità, utile anche per individuare frammenti ingeriti o inalati."], es:["¿Por qué se añaden Bario y Estroncio al relleno de una resina compuesta?","Para hacer la masa radiopaca y visible en radiografías|Para bajar la temperatura de transición vítrea|Para actuar como fotoiniciadores a 470 nm|Para aumentar la absorción de agua",0,"Bario y estroncio confieren radiopacidad diagnóstica y de seguridad clínica."], en:["Why are Barium and Strontium added to composite fillers?","To make the composite radiopaque for X-ray detection|To lower the matrix glass transition temperature|To act as 470 nm photoinitiators instead of camphorquinone|To increase water absorption for translucency",0,"Barium and strontium impart radiopacity for radiographic detection."] },
+      { t:'mc', it:["Quale fenomeno fisico-chimico spiega l'origine della contrazione da polimerizzazione?","Sostituzione di legami deboli e lunghi di Van der Waals con legami covalenti forti e corti|Evaporazione dell'acqua contenuta nelle particelle di vetro di bario|Espansione termica delle particelle di silice sotto la lampada LED|Rottura dei ponti di silano tra matrice e riempitivo",0,"I nuovi legami covalenti sono più corti delle interazioni di Van der Waals tra monomeri liberi: il polimero occupa meno volume."], es:["¿Qué fenómeno químico-físico origina la contracción de polimerización?","Sustitución de enlaces débiles y largos de Van der Waals por covalentes cortos y fuertes|Evaporación de agua del vidrio de bario|Expansión térmica de la sílice con luz LED|Ruptura de los puentes de silano",0,"Los enlaces covalentes son más cortos que las fuerzas de Van der Waals entre monómeros, reduciendo el volumen final."], en:["Which physico-chemical phenomenon causes polymerization shrinkage?","Replacement of weak, long Van der Waals bonds with strong, short covalent bonds|Evaporation of water inside barium glass fillers|Thermal expansion of silica under LED light|Breakage of silane bridges during curing",0,"Short covalent bonds replace longer Van der Waals interactions between monomers, reducing total volume."] },
+      { t:'tf', it:["VERO o FALSO: L'aggiunta di riempitivo inorganico aumenta il coefficiente di dilatazione termica e la contrazione finale.","Vero|Falso",1,"FALSO: Il riempitivo RIDUCE sia il coefficiente di dilatazione termica sia la contrazione da polimerizzazione finale."], es:["VERDADERO o FALSO: Añadir relleno inorgánico aumenta el coeficiente de dilatación térmica y la contracción final.","Verdadero|Falso",1,"FALSO: El relleno REDUCE tanto la dilatación térmica como la contracción de polimerización."], en:["TRUE or FALSE: Adding inorganic filler increases thermal expansion and final polymerization shrinkage.","True|False",1,"FALSE: Inorganic filler REDUCES both thermal expansion and polymerization shrinkage."] },
+      { t:'mc', it:["Come riesce il silano a legare due materiali con caratteristiche chimiche opposte (matrice idrofoba e riempitivo idrofilo)?","Possiede un gruppo –OH polare per il riempitivo e un gruppo metacrilato C=C apolare per la matrice|Fonde termicamente la superficie del vetro a 470 nm|Trasforma la matrice organica in una fase inorganica idrofila|Crea legami ionici deboli reversibili solo in presenza di acqua",0,"Il silano è bifunzionale: –OH polare si lega ai gruppi ossidrilici del riempitivo, mentre il gruppo metacrilato (C=C) si lega alla matrice."], es:["¿Cómo logra el silano unir una matriz hidrófoba y un relleno hidrófilo?","Tiene un grupo –OH polar para el relleno y un grupo metacrilato C=C apolar para la matriz|Funde térmicamente el vidrio a 470 nm|Convierte la matriz orgánica en hidrófila|Forma enlaces iónicos débiles solo con agua",0,"El silano es bifuncional: –OH polar enlaza el relleno y el metacrilato C=C enlaza la matriz resinosa."], en:["How does silane bond a hydrophobic resin matrix to a hydrophilic inorganic filler?","It has a polar –OH group for the filler and a nonpolar C=C methacrylate group for the matrix|It thermally melts the glass surface at 470 nm|It converts the organic matrix into a hydrophilic ceramic|It forms reversible ionic bonds only in water",0,"Silane is bifunctional: polar –OH binds filler surface hydroxyls, nonpolar methacrylate C=C copolymerizes with resin."] },
+      { t:'tf', it:["VERO o FALSO: Senza il trattamento con silano, le proprietà meccaniche del composito restano invariate grazie all'incastro fisico.","Vero|Falso",1,"FALSO: Senza l'agente legante silanico si assiste a un drastico decadimento di tutte le proprietà meccaniche."], es:["VERDADERO o FALSO: Sin silano, las propiedades mecánicas se mantienen iguales por retención física.","Verdadero|Falso",1,"FALSO: Sin agente de unión silánico decaen drásticamente todas las propiedades mecánicas."], en:["TRUE or FALSE: Without silane, composite mechanical properties stay unchanged due to physical interlocking.","True|False",1,"FALSE: Without silane coupling, all mechanical properties severely degrade."] },
+      { t:'mc', it:["Qual è l'intervallo di lunghezza d'onda e il picco massimo di assorbimento del canforochinone?","450–500 nm (luce azzurra visibile), picco massimo a 470 nm|300–365 nm (luce UV), picco massimo a 365 nm|600–700 nm (luce rossa), picco massimo a 650 nm|100–250 nm (UV-C), picco massimo a 200 nm",0,"Il canforochinone (α-dichetone) assorbe tra 450 e 500 nm (luce azzurra) con picco massimo a 470 nm."], es:["¿Cuál es el rango de longitud de onda y pico máximo de la canforoquinona?","450–500 nm (luz azul visible), pico máximo a 470 nm|300–365 nm (UV), pico a 365 nm|600–700 nm (luz roja), pico a 650 nm|100–250 nm (UV-C), pico a 200 nm",0,"La canforoquinona absorbe entre 450 y 500 nm (luz azul) con pico máximo a 470 nm."], en:["What is the absorption range and peak wavelength of camphorquinone?","450–500 nm (visible blue light), peak at 470 nm|300–365 nm (UV), peak at 365 nm|600–700 nm (red light), peak at 650 nm|100–250 nm (UV-C), peak at 200 nm",0,"Camphorquinone absorbs visible blue light (450–500 nm) with peak absorption at 470 nm."] },
+      { t:'mc', it:["Quale attivatore veniva usato in passato con la luce UV a 365 nm prima di essere abbandonato?","Benzoino metiletere|Perossido di idrogeno|Canforochinone|Ossido di zirconio",0,"In passato si usava il benzoino metiletere con UV (365 nm), abbandonato per scarsa polimerizzazione e danni da esposizione UV."], es:["¿Qué fotoiniciador se usaba antiguamente con luz UV de 365 nm antes de abandonarse?","Benzoína metiléter|Peróxido de hidrógeno|Canforoquinona|Óxido de circonio",0,"Se usaba benzoína metiléter con UV (365 nm), descartado por riesgos UV y polimerización inadecuada."], en:["Which initiator was previously used with 365 nm UV light before being discontinued?","Benzoin methyl ether|Hydrogen peroxide|Camphorquinone|Zirconium oxide",0,"Benzoin methyl ether with 365 nm UV light was abandoned due to UV hazards and inadequate curing."] },
+      { t:'tf', it:["VERO o FALSO: Il canforochinone forma radicali liberi in presenza di un'ammina terziaria e luce azzurra visibile.","Vero|Falso",0,"VERO: L'α-dichetone (canforochinone) interagisce con un'ammina terziaria sotto luce azzurra (450–500 nm) generando radicali liberi."], es:["VERDADERO o FALSO: La canforoquinona forma radicales libres en presencia de una amina terciaria y luz azul visible.","Verdadero|Falso",0,"VERDADERO: La canforoquinona reacciona con una amina terciaria bajo luz azul (450–500 nm) generando radicales libres."], en:["TRUE or FALSE: Camphorquinone forms free radicals in the presence of a tertiary amine and visible blue light.","True|False",0,"TRUE: Camphorquinone works with a tertiary amine under 450–500 nm blue light to yield free radicals."] },
+      { t:'mc', it:["Nella classificazione dei riempitivi (Tipo 1), a quale Classe appartengono le macroparticelle da 8 a 25 µm?","Classe 1|Classe 2|Classe 3|Classe 4",0,"Nel Tipo 1: Classe 1 = Macroparticelle (8–25 µm), Classe 2 = Particelle fini (1–8 µm), Classe 3 = Microparticelle (<1 µm), Classe 4 = Ibridi."], es:["En la clasificación de rellenos (Tipo 1), ¿a qué Clase pertenecen las macropartículas de 8 a 25 µm?","Clase 1|Clase 2|Clase 3|Clase 4",0,"Tipo 1: Clase 1 = Macropartículas (8–25 µm), Clase 2 = Finas (1–8 µm), Clase 3 = Micro (<1 µm), Clase 4 = Híbridos."], en:["In filler classification (Type 1), which Class includes macroparticles from 8 to 25 µm?","Class 1|Class 2|Class 3|Class 4",0,"Type 1: Class 1 = Macro (8–25 µm), Class 2 = Fine (1–8 µm), Class 3 = Micro (<1 µm), Class 4 = Hybrids."] },
+      { t:'mc', it:["Cosa caratterizza i riempitivi di Tipo 2 nella classificazione tabellare?","Particelle di polimero prepolimerizzato che inglobano microparticelle di silice colloidale (0,02–0,04 µm)|Esclusivamente fibre lunghe di vetro ceramico da 21 mm|Complessi agglomerati di zirconio tetragonale da 1 a 25 µm|Solo particelle di vetro di bario non silanizzate",0,"Il Tipo 2 è costituito da particelle di polimero prepolimerizzato contenenti silice colloidale da 0,02–0,04 µm."], es:["¿Qué caracteriza a los rellenos de Tipo 2 en la clasificación?","Partículas de polímero prepolimerizado con micropartículas de sílice coloidal (0,02–0,04 µm)|Solo fibras de vidrio de 21 mm|Complejos aglomerados de circonio tetragonal|Solo vidrio de bario sin silano",0,"El Tipo 2 usa polímero prepolimerizado que engloba sílice coloidal (0,02–0,04 µm)."], en:["What characterizes Type 2 fillers in the classification table?","Prepolymerized polymer particles containing colloidal silica microparticles (0.02–0.04 µm)|Only 21 mm ceramic glass fibers|Agglomerated tetragonal zirconia complexes|Unsilanized barium glass only",0,"Type 2 uses prepolymerized polymer particles embedding colloidal silica (0.02–0.04 µm)."] },
+      { t:'mc', it:["Qual è il principale svantaggio dei compositi Microfills rispetto agli Ibridi?","Minore resistenza alla compressione, maggior assorbimento d'acqua ed espansione termica sfavorevole|Impossibilità di ottenere una superficie lucida e levigata|Durezza 9 volte superiore allo smalto naturale|Impossibilità di fotopolimerizzazione con luce azzurra",0,"I microfills sono lucidabilissimi ma hanno minore resistenza a compressione, più assorbimento d'acqua e scarsa stabilità cromatica."], es:["¿Cuál es la principal desventaja de los Microfills frente a los Híbridos?","Menor resistencia a compresión, mayor absorción de agua y expansión térmica desfavorable|Imposibilidad de pulirse|Dureza 9 veces superior al esmalte|No fotopolimerizan con luz azul",0,"Los microfills pulen muy bien pero tienen menor resistencia mecánica, mayor absorción de agua y peor estabilidad de color."], en:["What is the main drawback of Microfills compared to Hybrids?","Lower compressive strength, higher water absorption, and unfavorable thermal expansion|Inability to achieve a polished surface|Hardness 9x greater than natural enamel|Cannot be light-cured with blue light",0,"Microfills polish superbly but have lower compressive strength, higher water sorption, and poorer color stability."] },
+      { t:'tf', it:["VERO o FALSO: I compositi Microfills presentano un alto valore cromatico e mascherano facilmente i bordi del restauro.","Vero|Falso",1,"FALSO: I microfills risultano più traslucidi, con risultati cromatici BASSI di valore e notevole difficoltà nella mascheratura dei bordi."], es:["VERDADERO o FALSO: Los Microfills tienen alto valor cromático y enmascaran fácilmente los bordes.","Verdadero|Falso",1,"FALSO: Son demasiado translúcidos, dan bajo valor cromático y dificultan enmascarar los bordes."], en:["TRUE or FALSE: Microfills have high shade value and easily mask restoration margins.","True|False",1,"FALSE: Microfills are overly translucent, giving low shade value and difficulty masking margins."] },
+      { t:'mc', it:["Quale caratteristica contraddistingue i compositi 'Small Particles' (diametro ~5 µm)?","Buona resistenza all'usura (migliore di macro e microfills), ma ruvidità apprezzabile sul dente asciutto|Lucidabilità a specchio superiore ai nano-filled|Assenza totale di riempitivo inorganico vetroso|Resistenza alla compressione inferiore ai microfills",0,"Gli small particles (2ª generazione) resistono bene all'usura ma mantengono una leggera ruvidità visibile sul dente asciutto."], es:["¿Qué caracteriza a los composites 'Small Particles' (~5 µm)?","Buena resistencia al desgaste, pero rugosidad apreciable en diente seco|Pulido espejo superior a nano-filled|Ausencia total de carga vítrea|Menor compresión que microfills",0,"Ofrecen buena resistencia al desgaste pero muestran cierta rugosidad en el diente seco."], en:["What characterizes 'Small Particles' composites (~5 µm)?","Good wear resistance (better than macro/microfills), but noticeable roughness on dry teeth|Mirror polish superior to nano-filled|Complete absence of glass filler|Lower compressive strength than microfills",0,"Small particles offer strong wear resistance yet retain slight roughness visible on a dry tooth."] },
+      { t:'mc', it:["Perché i compositi Ibridi moderni combinano particelle inorganiche di dimensioni differenti?","Per accomunare alta resistenza meccanica/abrasione e ottima lucidabilità, riducendo espansione termica e assorbimento d'acqua|Per aumentare la percentuale di matrice resinosa oltre il 50%|Per evitare l'uso del silano sulle particelle più grandi|Per rendere il materiale trasparente come un vetro puro",0,"Le particelle di varie misure si impaccano densamente, sommando resistenza dei macro e lucidabilità dei micro."], es:["¿Por qué los composites Híbridos modernos combinan partículas de diferentes tamaños?","Para unir alta resistencia mecánica/desgaste y buen pulido, reduciendo expansión térmica y absorción de agua|Para subir la matriz por encima del 50%|Para eliminar el uso de silano|Para lograr transparencia de vidrio puro",0,"Combinan alta carga mecánica con excelente acabado superficial y mayor estabilidad de color."], en:["Why do modern Hybrid composites combine filler particles of different sizes?","To combine high mechanical/wear strength and polishability while lowering thermal expansion and water sorption|To raise resin matrix above 50%|To avoid using silane on larger particles|To make the composite completely clear like glass",0,"Multi-size packing unites mechanical strength, polishability, and color stability."] },
+      { t:'tf', it:["VERO o FALSO: I compositi Nano-Filled puri (solo particelle ~0,04 µm) offrono sempre una resistenza meccanica superiore agli ibridi.","Vero|Falso",1,"FALSO: Le particelle molto piccole dei nano-filled puri non offrono la stessa resistenza degli ibridi e danno eccessiva trasparenza (calo di valore)."], es:["VERDADERO o FALSO: Los Nano-Filled puros (~0,04 µm) siempre tienen mayor resistencia mecánica que los híbridos.","Verdadero|Falso",1,"FALSO: Sus partículas tan pequeñas no igualan la resistencia de los híbridos y bajan el valor cromático por exceso de transparencia."], en:["TRUE or FALSE: Pure Nano-Filled composites (~0.04 µm) always have higher mechanical strength than hybrids.","True|False",1,"FALSE: Very tiny particles alone do not match hybrid strength and cause excessive translucency (lower value)."] },
+      { t:'mc', it:["Qual è il vantaggio dei compositi 'Ibridi di nuova generazione' (Nano-ibridi)?","Abbinano particelle nano a particelle maggiori: ottima lucidabilità senza perdere resistenza e lavorabilità|Polimerizzano senza lampada e senza attivatore chimico|Non contengono alcuna matrice organica acrilica|Hanno durezza 9 volte superiore allo smalto",0,"I nano-ibridi uniscono lucidabilità delle nanoparticelle con la resistenza meccanica e lavorabilità delle particelle maggiori."], es:["¿Cuál es la ventaja de los Híbridos de nueva generación (Nano-híbridos)?","Combinan nanopartículas con partículas mayores: gran pulido sin perder resistencia ni trabajabilidad|Polimerizan sin luz ni activador|No contienen matriz orgánica|Son 9 veces más duros que el esmalte",0,"Garantizan excelente pulido manteniendo alta resistencia y buena trabajabilidad."], en:["What is the advantage of next-generation Hybrid (Nano-hybrid) composites?","They pair nanoparticles with larger particles: great polishability without sacrificing strength or handling|They cure without light or chemical activator|They contain zero organic matrix|They are 9x harder than enamel",0,"Nano-hybrids deliver high polishability alongside strong mechanical properties and handling."] },
+      { t:'mc', it:["Fino a quante volte può essere superiore la durezza della ceramica rispetto al dente naturale?","Fino a 9 volte superiore, con rischio di abrasione dei denti antagonisti|Esattamente identica (1 volta)|La metà del dente naturale|Fino a 50 volte superiore",0,"La ceramica può avere durezza fino a 9 volte superiore al dente naturale, rischiando di abradere gli antagonisti."], es:["¿Hasta cuántas veces puede superar la dureza de la cerámica a la del diente natural?","Hasta 9 veces superior, con riesgo de abrasión del antagonista|Exactamente igual|La mitad del diente natural|Hasta 50 veces superior",0,"La cerámica puede ser hasta 9 veces más dura que el diente natural, arriesgando desgaste del antagonista."], en:["Up to how many times harder can dental ceramic be compared to a natural tooth?","Up to 9 times harder, risking wear of opposing teeth|Exactly equal (1x)|Half as hard as natural enamel|Up to 50 times harder",0,"Ceramics can be up to 9x harder than natural teeth, risking antagonist abrasion."] },
+      { t:'tf', it:["VERO o FALSO: In campo protesico, scegliere sempre il materiale più duro in assoluto garantisce la migliore integrazione biodinamica.","Vero|Falso",1,"FALSO: Un materiale troppo duro non si consuma, può abradere l'antagonista, causare microfratture e impedire la funzionalizzazione creando problemi all'ATM."], es:["VERDADERO o FALSO: En prótesis, elegir siempre el material más duro garantiza la mejor integración biodinámica.","Verdadero|Falso",1,"FALSO: Un material demasiado duro puede desgastar antagonistas, provocar microfracturas e impedir la funcionalización afectando la ATM."], en:["TRUE or FALSE: In prosthetics, always choosing the hardest material guarantees optimal biodynamic integration.","True|False",1,"FALSE: An overly hard material risks antagonist wear, microfractures, and lack of functional wear harming the TMJ."] },
+      { t:'mc', it:["Quali sono i valori indicativi di resistenza alla flessione del dente naturale rispetto al composito?","Dente naturale ~145 MPa vs Composito ~135 MPa|Dente naturale ~45 MPa vs Composito ~350 MPa|Dente naturale ~900 MPa vs Composito ~100 MPa|Dente naturale ~15 MPa vs Composito ~15 MPa",0,"La resistenza alla flessione del composito (135 MPa) è molto vicina e leggermente inferiore a quella del dente naturale (145 MPa)."], es:["¿Cuáles son los valores de resistencia a la flexión del diente natural frente al composite?","Diente ~145 MPa vs Composite ~135 MPa|Diente ~45 MPa vs Composite ~350 MPa|Diente ~900 MPa vs Composite ~100 MPa|Diente ~15 MPa vs Composite ~15 MPa",0,"El composite (135 MPa) se acerca mucho sin superar al diente natural (145 MPa)."], en:["What are the approximate flexural strength values of natural tooth vs composite?","Natural tooth ~145 MPa vs Composite ~135 MPa|Tooth ~45 MPa vs Composite ~350 MPa|Tooth ~900 MPa vs Composite ~100 MPa|Tooth ~15 MPa vs Composite ~15 MPa",0,"Composite flexural strength (135 MPa) closely matches and stays slightly below natural tooth (145 MPa)."] },
+      { t:'mc', it:["Perché è fondamentale che un composito NON sia molto più rigido/resistente alla flessione del dente naturale?","Per evitare un 'effetto cuneo' che potrebbe fratturare le pareti naturali del dente|Perché altrimenti non può essere lucidato con gommini|Perché aumenterebbe la retrazione volumetrica oltre il 20%|Perché impedirebbe l'adesione del silano",0,"Un restauro troppo rigido rispetto al dente agisce da cuneo sotto carico masticatorio, fratturando le pareti dentali residue."], es:["¿Por qué el composite NO debe superar excesivamente la resistencia a flexión del diente natural?","Para evitar un 'efecto cuña' que fracture las paredes naturales del diente|Porque impediría el pulido|Porque subiría la contracción al 20%|Porque bloquearía el silano",0,"Una restauración demasiado rígida puede generar un efecto cuña y fracturar las paredes dentarias."], en:["Why must a composite NOT vastly exceed the natural tooth's flexural rigidity?","To avoid a 'wedge effect' that could fracture the natural tooth walls|Because it could no longer be polished|Because shrinkage would exceed 20%|Because silane would stop working",0,"An overly rigid inlay/restoration can act as a wedge under load, fracturing remaining tooth walls."] },
+      { t:'mc', it:["Qual è il valore di resistenza alla compressione del dente naturale rispetto ai compositi moderni?","Dente naturale ~393 MPa vs Composito 350–400 MPa|Dente naturale ~100 MPa vs Composito 50 MPa|Dente naturale ~1200 MPa vs Composito 150 MPa|Dente naturale ~393 MPa vs Composito 900 MPa",0,"La resistenza a compressione del composito (350–400 MPa) replica fedelmente quella del dente naturale (393 MPa)."], es:["¿Cuál es la resistencia a la compresión del diente natural frente al composite?","Diente ~393 MPa vs Composite 350–400 MPa|Diente ~100 MPa vs Composite 50 MPa|Diente ~1200 MPa vs Composite 150 MPa|Diente ~393 MPa vs Composite 900 MPa",0,"Los composites (350–400 MPa) igualan muy bien la compresión del diente natural (393 MPa)."], en:["What is the compressive strength of natural tooth vs modern composites?","Natural tooth ~393 MPa vs Composite 350–400 MPa|Tooth ~100 MPa vs Composite 50 MPa|Tooth ~1200 MPa vs Composite 150 MPa|Tooth ~393 MPa vs Composite 900 MPa",0,"Composites (350–400 MPa) closely match natural tooth compressive strength (393 MPa)."] },
+      { t:'mc', it:["Cosa indica l'unità di misura MPa (Megapascal)?","Una pressione pari a 1 N/mm² (circa 10 bar)|La lunghezza d'onda della lampada fotopolimerizzatrice|La quantità di acqua assorbita per centimetro quadrato|Il numero medio di monomeri per catena",0,"1 MPa corrisponde a 1 Newton per millimetro quadrato (circa 10 bar)."], es:["¿Qué indica la unidad MPa (Megapascal)?","Una presión equivalente a 1 N/mm² (unos 10 bar)|La longitud de onda de la lámpara|El agua absorbida por cm²|El número de monómeros por cadena",0,"1 MPa equivale a 1 N/mm² (aproximadamente 10 bar)."], en:["What does the unit MPa (Megapascal) represent?","A pressure/stress of 1 N/mm² (approx. 10 bar)|The curing lamp wavelength|Water absorbed per square centimeter|Average monomers per chain",0,"1 MPa equals 1 N/mm² (roughly 10 bar)."] },
+      { t:'tf', it:["VERO o FALSO: Il parametro KIC misura la tenacità a frattura (resistenza alla propagazione di una cricca) e nei compositi raggiunge fino a 2,8 KIC max.","Vero|Falso",0,"VERO: KIC esprime la tenacità a frattura (dentina ~2 KIC, composito fino a 2,8 KIC max)."], es:["VERDADERO o FALSO: El parámetro KIC mide la tenacidad a la fractura y en composites alcanza hasta 2,8 KIC máx.","Verdadero|Falso",0,"VERDADERO: KIC mide la tenacidad a la fractura (dentina ~2 KIC, composite hasta 2,8 KIC máx.)."], en:["TRUE or FALSE: KIC measures fracture toughness (crack growth resistance) and composites reach up to 2.8 KIC max.","True|False",0,"TRUE: KIC indicates fracture toughness (dentin ~2 KIC, composite up to 2.8 KIC max)."] },
+      { t:'mc', it:["Qual è la retrazione volumetrica dei compositi fotopolimerizzabili più moderni?","Inferiore al 2%|Compresa tra il 10% e il 15%|Superiore al 20%|Esattamente pari allo 0%",0,"I compositi fotopolimerizzabili moderni hanno una retrazione volumetrica inferiore al 2%."], es:["¿Cuál es la contracción volumétrica de los composites fotopolimerizables modernos?","Inferior al 2%|Entre el 10% y el 15%|Superior al 20%|Exactamente 0%",0,"Los composites fotopolimerizables actuales presentan una contracción volumétrica inferior al 2%."], en:["What is the volumetric shrinkage of modern light-cured composites?","Less than 2%|Between 10% and 15%|Greater than 20%|Exactly 0%",0,"Modern light-cured composites achieve volumetric shrinkage below 2%."] },
+      { t:'mc', it:["Quale conseguenza clinica grave può causare un'eccessiva retrazione da polimerizzazione in conservativa diretta?","Distacco dalle pareti cavitarie, infiltrazione marginale e carie secondarie|Aumento eccessivo della radiopacità del restauro|Trasformazione del composito in ceramica vetrosa|Sbiancamento permanente dello smalto adiacente",0,"Una retrazione eccessiva stacca il composito dalle pareti, creando gap marginali, infiltrazioni e carie secondarie."], es:["¿Qué consecuencia clínica grave provoca una contracción excesiva en restauradora directa?","Despegue de las paredes cavitarias, filtración marginal y caries secundaria|Exceso de radiopacidad|Conversión en cerámica|Blanqueamiento del esmalte",0,"Provoca pérdida de sellado marginal, microfiltración y riesgo de caries secundaria."], en:["What serious clinical issue can excessive shrinkage cause in direct restorations?","Detachment from cavity walls, marginal leakage, and secondary caries|Excessive radiopacity|Conversion into glass ceramic|Permanent enamel bleaching",0,"Excessive shrinkage pulls composite off cavity walls, causing marginal gaps, leakage, and secondary caries."] },
+      { t:'tf', it:["VERO o FALSO: La tecnica di stratificazione incrementale combinata ai sistemi adesivi aiuta a compensare e ridurre gli effetti della retrazione.","Vero|Falso",0,"VERO: Applicare piccoli incrementi successivi riduce il volume polimerizzato per volta e limita lo stress sulle pareti adesive."], es:["VERDADERO o FALSO: La estratificación incremental combinada con sistemas adhesivos ayuda a compensar la contracción.","Verdadero|Falso",0,"VERDADERO: Polimerizar por capas pequeñas reduce el estrés de contracción sobre las paredes."], en:["TRUE or FALSE: Incremental layering combined with adhesive systems helps compensate for polymerization shrinkage.","True|False",0,"TRUE: Curing small increments lowers shrinkage stress on bonded cavity walls."] },
+      { t:'mc', it:["Come avviene tipicamente il meccanismo di usura/abrasione di una resina composita?","Consumo graduale della matrice organica seguito dal distacco delle particelle superficiali di riempitivo|Scioglimento immediato delle particelle di zirconio nella saliva|Frattura esclusiva delle fibre di vetro interne|Corrosione elettrolitica del silano",0,"La matrice più tenera si consuma gradualmente fino a lasciare esposte e far distaccare le particelle dure superficiali."], es:["¿Cómo ocurre típicamente el desgaste/abrasión de una resina compuesta?","Desgaste gradual de la matriz orgánica seguido del desprendimiento de partículas superficiales|Disolución del circonio en saliva|Fractura exclusiva de fibras internas|Corrosión electrolítica del silano",0,"La matriz orgánica se desgasta progresivamente provocando la pérdida de las partículas superficiales."], en:["How does wear/abrasion typically occur in a dental composite resin?","Gradual wear of the organic matrix followed by dislodgement of surface filler particles|Dissolution of zirconia in saliva|Fracture of internal fibers only|Electrolytic corrosion of silane",0,"Gradual organic matrix wear exposes and eventually dislodges surface filler particles."] },
+      { t:'mc', it:["A quanto ammonta circa l'usura dei compositi moderni dopo 200.000 cicli masticatori (carico 15 N)?","Circa 22 µm (molto simile al dente naturale)|Circa 2,2 mm|Circa 500 µm|0 µm (usura nulla)",0,"I compositi moderni mostrano un'usura di circa 22 µm dopo 200.000 cicli a 15 N, molto vicina a quella del dente naturale."], es:["¿Cuál es el desgaste aproximado de los composites modernos tras 200.000 ciclos (15 N)?","Unos 22 µm (muy similar al diente natural)|Unos 2,2 mm|Unos 500 µm|0 µm",0,"Ronda los 22 µm tras 200.000 ciclos a 15 N, muy parecido al diente natural."], en:["Approximately how much wear do modern composites show after 200,000 cycles (15 N)?","Around 22 µm (very similar to natural teeth)|Around 2.2 mm|Around 500 µm|0 µm (zero wear)",0,"Modern composites wear ~22 µm after 200,000 cycles at 15 N, closely matching natural teeth."] },
+      { t:'tf', it:["VERO o FALSO: Un'usura eccessiva di un elemento protesico può causare perdita di dimensione verticale con problemi gnatologici.","Vero|Falso",0,"VERO: La perdita di altezza occlusale altera la dimensione verticale e l'equilibrio gnatologico."], es:["VERDADERO o FALSO: Un desgaste excesivo de una prótesis puede causar pérdida de dimensión vertical y problemas gnatológicos.","Verdadero|Falso",0,"VERDADERO: El desgaste excesivo reduce la dimensión vertical afectando la oclusión."], en:["TRUE or FALSE: Excessive wear of a prosthetic tooth can cause loss of vertical dimension and gnathological issues.","True|False",0,"TRUE: Excessive occlusal wear reduces vertical dimension and disrupts gnathological balance."] },
+      { t:'mc', it:["Fino a quale estensione possono arrivare i ponti 'metal free' con sottostruttura in composito rinforzato con fibre di vetro ceramico?","Fino a 21 mm di estensione|Massimo 3 mm|Oltre 120 mm|Solo corone singole, mai ponti",0,"I compositi rinforzati con fibre di vetro ceramico permettono sottostrutture metal-free per ponti fino a 21 mm."], es:["¿Hasta qué extensión permiten los puentes 'metal free' con subestructura de composite con fibras de vidrio?","Hasta 21 mm de extensión|Máximo 3 mm|Más de 120 mm|Solo coronas unitarias",0,"Permiten subestructuras metal-free para puentes de hasta 21 mm de extensión."], en:["Up to what span can metal-free bridges with glass-fiber reinforced composite substructures reach?","Up to 21 mm span|Maximum 3 mm|Over 120 mm|Single crowns only, never bridges",0,"Glass-fiber reinforced composites can build metal-free bridge substructures up to 21 mm."] },
+      { t:'tf', it:["VERO o FALSO: Nei compositi con fibre di vetro ceramico, un'eventuale cricca iniziale si propaga molto più velocemente fino alla rottura totale.","Vero|Falso",1,"FALSO: Le fibre arrestano/ostacolano la propagazione della frattura iniziale, evitando la perdita del restauro."], es:["VERDADERO o FALSO: En composites con fibras de vidrio, una grieta inicial se propaga mucho más rápido.","Verdadero|Falso",1,"FALSO: Las fibras frenan la propagación de la fractura inicial protegiendo la restauración."], en:["TRUE or FALSE: In glass-fiber reinforced composites, an initial crack propagates much faster to catastrophic failure.","True|False",1,"FALSE: Fibers impede crack propagation, preventing catastrophic failure of the restoration."] },
+      { t:'mc', it:["Quale relazione lega il Grado di Conversione di un composito al suo Modulo Elastico?","Maggiore è il grado di conversione, maggiore è il modulo elastico e le prestazioni meccaniche|Maggiore è il grado di conversione, minore è il modulo elastico|Il modulo elastico dipende solo dal colore della scala Vita|Non esiste alcuna relazione tra conversione e rigidezza",0,"Un grado di conversione più alto (buona intensità mW/cm² e tempo di esposizione) aumenta modulo elastico e resistenza."], es:["¿Qué relación existe entre el Grado de Conversión y el Módulo Elástico?","A mayor grado de conversión, mayor módulo elástico y mejores propiedades mecánicas|A mayor conversión, menor módulo elástico|Solo depende del color Vita|No existe relación",0,"Mayor conversión (buena intensidad mW/cm² y tiempo) eleva el módulo elástico y la resistencia."], en:["How does Degree of Conversion relate to a composite's Elastic Modulus?","Higher degree of conversion yields higher elastic modulus and mechanical performance|Higher conversion lowers elastic modulus|Elastic modulus depends only on Vita shade|There is no relationship",0,"Greater conversion (proper irradiance mW/cm² and time) increases elastic modulus and strength."] },
+      { t:'mc', it:["Quale dei componenti del composito è responsabile dell'assorbimento di acqua?","Unicamente la matrice resinosa organica (il riempitivo inorganico non assorbe liquidi)|Esclusivamente le particelle di quarzo e silice|Solo i pigmenti inorganici fluorescenti|Solo gli atomi di bario radiopachi",0,"Il riempitivo inorganico non assorbe liquidi: l'assorbimento d'acqua è a carico della sola matrice resinosa."], es:["¿Qué componente del composite es responsable de la absorción de agua?","Únicamente la matriz resinosa orgánica (el relleno no absorbe líquidos)|Solo las partículas de sílice|Solo los pigmentos inorgánicos|Solo el bario radiopaco",0,"El relleno no absorbe agua; el fenómeno afecta exclusivamente a la matriz resinosa."], en:["Which composite component is responsible for water absorption?","Solely the organic resin matrix (inorganic fillers do not absorb water)|Only silica particles|Only inorganic pigments|Only radiopaque barium",0,"Inorganic fillers cannot absorb liquids; water sorption occurs strictly in the organic matrix."] },
+      { t:'mc', it:["Qual è la PRIMA conseguenza visibile dell'assorbimento di acqua in un composito?","Cambio di colore (decadimento estetico), seguito da degrado superficiale e indebolimento strutturale|Aumento immediato della durezza Vickers|Riduzione del 50% della radiopacità|Trasformazione da fotopolimerizzante ad autopolimerizzante",0,"L'assorbimento di acqua causa dapprima instabilità cromatica/cambio colore, poi degrado superficiale e perdita meccanica."], es:["¿Cuál es la PRIMERA consecuencia visible de la absorción de agua en un composite?","Cambio de color (deterioro estético), seguido de degradación superficial y debilitamiento|Aumento de dureza Vickers|Pérdida de radiopacidad|Cambio a autopolimerizable",0,"Primero altera el color y luego degrada la superficie debilitando la estructura."], en:["What is the FIRST visible consequence of water absorption in a composite?","Color change (aesthetic decline), followed by surface degradation and structural weakening|Immediate increase in Vickers hardness|50% drop in radiopacity|Shift to self-curing",0,"Water sorption first causes discoloration, then surface degradation and mechanical weakening."] },
+      { t:'tf', it:["VERO o FALSO: Nei compositi di ultima generazione la percentuale in massa di matrice resinosa è stata ridotta dal 40% al 20% circa.","Vero|Falso",0,"VERO: Ridurre la matrice dal 40% al 20% in massa limita drasticamente l'assorbimento d'acqua e la contrazione."], es:["VERDADERO o FALSO: En los composites de última generación la matriz resinosa se redujo del 40% al 20% en masa.","Verdadero|Falso",0,"VERDADERO: Bajar la matriz al 20% en masa minimiza la absorción de agua y la contracción."], en:["TRUE or FALSE: In latest-generation composites, resin matrix mass was reduced from ~40% down to ~20%.","True|False",0,"TRUE: Cutting resin matrix from 40% to 20% by mass sharply limits water sorption and shrinkage."] },
+      { t:'tf', it:["VERO o FALSO: Il grado di conversione finale di un composito è controllato al 100% dal produttore e non dipende dall'operatore.","Vero|Falso",1,"FALSO: Il grado di conversione dipende fortemente dall'operatore (lampada, distanza, tempo di esposizione, spessore strati)."], es:["VERDADERO o FALSO: El grado de conversión final depende al 100% del fabricante y no del operador.","Verdadero|Falso",1,"FALSO: Depende críticamente del operador (lámpara, técnica, tiempo e intensidad)."], en:["TRUE or FALSE: Final degree of conversion is 100% controlled by the manufacturer and independent of the operator.","True|False",1,"FALSE: Conversion strongly depends on the operator (curing unit, technique, exposure time)."] },
+      { t:'mc', it:["Quali sono i 3 fattori pratici da cui dipende la buona riuscita del fotoindurimento?","Apparecchio (lampada), tecnica di fotoindurimento e materiale da polimerizzazione|Solo la temperatura ambiente, l'umidità e la scala colori|Il tipo di gesso del modello, il motore di lucidatura e lo spessore del metallo|La quantità di zolfo, l'idrochinone e il raffreddamento in muffola",0,"Lampada, tecnica operatoria e materiale controllano qualità della luce, intensità (mW/cm²) e tempo di indurimento."], es:["¿De qué 3 factores prácticos depende el éxito del fotoendurecimiento?","Aparato (lámpara), técnica de fotoendurecimiento y material|Solo temperatura ambiente y escala de color|Yeso del modelo y pulido|Azufre e hidroquinona",0,"Aparato, técnica y material controlan calidad de luz, intensidad y tiempo."], en:["Which 3 practical factors govern successful light curing?","Curing unit, curing technique, and composite material|Room temperature, humidity, and shade guide only|Model stone, polishing wheel, and metal thickness|Sulfur, hydroquinone, and flask cooling",0,"Unit, technique, and material control light quality, irradiance, and curing time."] },
+      { t:'mc', it:["Perché i compositi fotopolimerizzabili ('light curing') offrono un tempo di lavorazione praticamente illimitato?","Perché la pasta resta modellabile finché non viene irradiata con la luce di lunghezza d'onda specifica|Perché non contengono alcun iniziatore chimico|Perché polimerizzano solo dopo immersione in acqua bollente|Perché contengono eugenolo che blocca permanentemente la reazione",0,"La fotopolimerizzazione parte su comando all'irraggiamento (450–500 nm), consentendo una modellazione accurata senza fretta."], es:["¿Por qué los composites 'light curing' ofrecen un tiempo de trabajo prácticamente ilimitado?","Porque la pasta sigue modelable hasta irradiarla con la luz específica|Porque no llevan iniciador|Porque curan en agua hirviendo|Porque llevan eugenol",0,"La reacción solo se dispara al aplicar la luz azul (450–500 nm)."], en:["Why do light-curing composites offer virtually unlimited working time?","Because the paste remains sculptable until exposed to specific curing light|Because they contain no initiator|Because they only cure in boiling water|Because eugenol blocks curing permanently",0,"Curing starts on demand upon blue light irradiation (450–500 nm)."] },
+      { t:'tf', it:["VERO o FALSO: I compositi per ponti e corone sono confezionati in siringhe opache impenetrabili alla luce per evitare polimerizzazioni accidentali.","Vero|Falso",0,"VERO: Le siringhe opache proteggono i fotoiniziatori dalla luce ambientale prevenendo indurimenti prematuri."], es:["VERDADERO o FALSO: Los composites se envasan en jeringas opacas a la luz para evitar polimerizaciones accidentales.","Verdadero|Falso",0,"VERDADERO: Impiden que la luz ambiental active prematuramente el fotoiniciador."], en:["TRUE or FALSE: Crown-and-bridge composites are packaged in opaque light-proof syringes to prevent accidental curing.","True|False",0,"TRUE: Light-proof syringes shield photoinitiators from ambient light."] },
+      { t:'mc', it:["Qual è la differenza tra compositi 'monomassa' e compositi 'per stratificazione'?","Monomassa: una pasta a opacità media per tinta; Stratificazione: masse diverse (dentine opache + smalti traslucidi)|Monomassa: solo per denti posteriori; Stratificazione: solo per protesi mobili|Monomassa: autopolimerizzanti; Stratificazione: solo UV a 365 nm|Monomassa: senza riempitivo; Stratificazione: senza matrice",0,"La stratificazione usa dentine più opache internamente e smalti più traslucidi esternamente per imitare l'istologia dentale."], es:["¿Cuál es la diferencia entre composites 'monomasa' y 'para estratificación'?","Monomasa: una pasta de opacidad media por tono; Estratificación: dentinas opacas + esmaltes translúcidos|Monomasa: solo posteriores; Estratificación: solo removibles|Monomasa: autocurado; Estratificación: UV 365 nm|Monomasa: sin relleno; Estratificación: sin matriz",0,"La estratificación reproduce la estructura histológica natural combinando dentinas opacas y esmaltes translúcidos."], en:["What distinguishes 'mono-mass' composites from 'layering' composites?","Mono-mass: single medium-opacity paste per shade; Layering: opaque dentins + translucent enamels|Mono-mass: posteriors only; Layering: dentures only|Mono-mass: self-cure; Layering: UV 365 nm|Mono-mass: unfilled; Layering: no matrix",0,"Layering kits combine opaque dentins and translucent enamels to mimic natural tooth histology."] },
+      { t:'mc', it:["Come si definisce correttamente la 'Conservativa Indiretta' con resine composite?","Ricostruzioni parziali preparate dal dentista, realizzate dall'odontotecnico in laboratorio e cementate in situ|Ricostruzioni eseguite interamente dal dentista alla poltrona in un'unica seduta|Sostituzione di un'intera arcata con protesi mobile totale|Solo la cementazione di perni metallici radicolari",0,"Nella conservativa indiretta (es. intarsi, faccette) la realizzazione avviene in laboratorio odontotecnico prima della cementazione clinica."], es:["¿Cómo se define la 'Conservadora Indirecta' con resinas compuestas?","Reconstrucciones parciales preparadas por el dentista, fabricadas por el protésico en laboratorio y cementadas en boca|Reconstrucciones directas en clínica|Prótesis totales removibles|Solo cementado de pernos metálicos",0,"El odontotécnico confecciona la restauración parcial en laboratorio y el clínico la cementa en situ."], en:["How is 'Indirect Restorative' work with composite resins defined?","Partial restorations prepared by the dentist, fabricated by the dental technician in the lab, and bonded in situ|Direct chairside fillings in one visit|Complete removable dentures|Metal post cementation only",0,"Indirect restorations (inlays, veneers) are lab-fabricated by the dental technician and bonded clinically."] },
+      { t:'tf', it:["VERO o FALSO: Un vantaggio clinico dei compositi in protesi fissa è la possibilità di eseguire riparazioni o interventi additivi direttamente nel cavo orale.","Vero|Falso",0,"VERO: A differenza delle ceramiche cotte in forno, i compositi consentono riparazioni additive dirette in bocca."], es:["VERDADERO o FALSO: Una ventaja de los composites en prótesis fija es permitir reparaciones aditivas directamente en boca.","Verdadero|Falso",0,"VERDADERO: Permiten reparaciones y retoques aditivos directos en la cavidad oral."], en:["TRUE or FALSE: A key advantage of composites in fixed prosthetics is the ability to perform direct additive repairs intraorally.","True|False",0,"TRUE: Composites allow direct intraoral additive repairs, even onto conditioned ceramics."] },
+      { t:'mc', it:["Quale scala colori è lo standard più diffuso per definire le tinte dei compositi per ponti e corone?","Scala colori Vita|Scala Mohs|Scala Vickers|Scala Rockwell",0,"Le paste dei compositi protesici seguono generalmente la scala colori Vita."], es:["¿Qué escala de color es el estándar más difundido para composites de coronas y puentes?","Escala de colores Vita|Escala Mohs|Escala Vickers|Escala Rockwell",0,"Los composites protésicos se clasifican habitualmente según la escala Vita."], en:["Which shade guide is most widely used for crown-and-bridge composites?","Vita shade guide|Mohs scale|Vickers scale|Rockwell scale",0,"Prosthetic composite pastes generally follow the Vita shade guide."] },
+      { t:'mc', it:["Quale di questi impieghi NON è tipico delle resine composite moderne secondo il modulo?","Fusione a cera persa di scheletrati metallici in cromo-cobalto|Rivestimento estetico di ponti e corone, intarsi e faccette|Portaimpronte individuali e basi protesiche definitive|Compositi per cementazione ad alta adesione",0,"Le resine composite si usano per rivestimenti estetici, intarsi, faccette, portaimpronte, basi protesiche e cementazioni, non per fusioni metalliche."], es:["¿Cuál de estos usos NO corresponde a las resinas compuestas?","Colado a la cera perdida de esqueletos metálicos|Recubrimiento estético de coronas, incrustaciones y carillas|Cubetas individuales y bases protésicas|Composites de cementación adhesiva",0,"Los composites se usan en estética, prótesis, cubetas y cementación, no en colados metálicos."], en:["Which application is NOT typical of modern composite resins?","Lost-wax casting of cobalt-chrome metal frameworks|Aesthetic veneering of crowns/bridges, inlays, and veneers|Custom trays and definitive denture bases|Adhesive luting/cementation composites",0,"Composites are used for veneering, inlays, veneers, custom trays, bases, and luting—not metal casting."] },
+      { t:'mc', it:["Che tipo di riempitivi conferiscono maggiore rigidità (alto modulo elastico) nei compositi altamente caricati?","Riempitivi a granulometria maggiore e forma irregolare distribuiti in modo disomogeneo (ibridi)|Solo silice colloidale nanometrica sferica al 10%|Esclusivamente polimeri termoplastici morbidi|Solo pigmenti fluorescenti organici",0,"Riempitivi a granulometria maggiore e forma irregolare (ibridi altamente caricati) aumentano densità, viscosità e modulo elastico."], es:["¿Qué tipo de relleno aporta mayor rigidez (alto módulo elástico) en composites altamente cargados?","Rellenos de mayor granulometría y forma irregular en distribución heterogénea (híbridos)|Solo sílice coloidal al 10%|Solo termoplásticos blandos|Solo pigmentos fluorescentes",0,"Los rellenos híbridos de mayor granulometría y forma irregular elevan densidad y módulo elástico."], en:["What filler profile provides higher stiffness (high elastic modulus) in heavily filled composites?","Larger, irregularly shaped fillers in heterogeneous hybrid distributions|10% spherical nano-silica only|Soft linear thermoplastics only|Fluorescent pigments only",0,"Heavily filled hybrids with larger irregular particles maximize density, viscosity, and elastic modulus."] },
+      { t:'tf', it:["VERO o FALSO: Due elementi antagonisti realizzati entrambi con materiali molto duri e privi di usura possono causare microfratture e fallimento protesico.","Vero|Falso",0,"VERO: L'assenza di usura fisiologica impedisce l'adattamento occlusale generando picchi di stress, microfratture e disturbi ATM."], es:["VERDADERO o FALSO: Dos dientes antagonistas hechos ambos con materiales muy duros sin desgaste pueden provocar microfracturas y fracaso protésico.","Verdadero|Falso",0,"VERDADERO: El contacto rígido sin desgaste induce microfracturas y sobrecarga en la ATM."], en:["TRUE or FALSE: Opposing restorations both made of very hard, non-wearing materials can cause microfractures and prosthetic failure.","True|False",0,"TRUE: Rigid non-wearing contacts generate stress peaks, microfractures, and TMJ overload."] }
+    ];
+
+    // =========================================================================
+    // 5. GLOSSARY (24 TERMS) & FLASHCARDS (16 CARDS)
+    // =========================================================================
+    const GLOSSARY = [
+      { cat:'comp', it:["Resina composita","Materiale multifase (EN ISO 4049) composto da matrice polimerica organica, riempitivo inorganico, agente legante (silano) e attivatore."], es:["Resina compuesta","Material multifase (EN ISO 4049) formado por matriz orgánica, relleno inorgánico, silano y activador."], en:["Composite resin","Multiphase material (EN ISO 4049) made of organic polymer matrix, inorganic filler, silane coupling agent, and activator."] },
+      { cat:'comp', it:["BIS-GMA","Bisfenolglicidilmetacrilato: monomero dimetacrilato principale della matrice resinosa, ad alto peso molecolare e alta viscosità."], es:["BIS-GMA","Bisfenolglicidilmetacrilato: monómero dimetacrilato principal de la matriz resinosa, de alta viscosidad."], en:["BIS-GMA","Bisphenol A-glycidyl methacrylate: primary high-MW, viscous dimethacrylate monomer in composite matrices."] },
+      { cat:'comp', it:["UDMA / TEGDMA","Monomeri dimetacrilati usati come matrice (Uretandimetacrilato) o diluenti (Trietilenglicoldimetacrilato) per regolare la viscosità."], es:["UDMA / TEGDMA","Monómeros dimetacrilatos usados como matriz (UDMA) o diluyentes (TEGDMA) para ajustar viscosidad."], en:["UDMA / TEGDMA","Dimethacrylate monomers used as matrix (UDMA) or viscosity-reducing diluents (TEGDMA)."] },
+      { cat:'comp', it:["Riempitivo inorganico","Fase dispersa dura (vetro di bario, SiO₂, ZrO₂, Al₂O₃, borosilicato) che aumenta resistenza, estetica e riduce contrazione e dilatazione termica."], es:["Relleno inorgánico","Fase dispersa dura (vidrio de bario, SiO₂, ZrO₂, Al₂O₃) que eleva resistencia y reduce contracción y expansión térmica."], en:["Inorganic filler","Hard dispersed phase (barium glass, SiO₂, ZrO₂, Al₂O₃) boosting strength and reducing shrinkage & thermal expansion."] },
+      { cat:'comp', it:["Silano (Agente legante)","Molecola bifunzionale (gruppo –OH polare + metacrilato C=C apolare) che unisce chimicamente riempitivo idrofilo e matrice idrofoba."], es:["Silano (Agente de unión)","Molécula bifuncional (–OH polar + metacrilato C=C apolar) que une químicamente relleno hidrófilo y matriz hidrófoba."], en:["Silane (Coupling agent)","Bifunctional molecule (polar –OH + nonpolar C=C methacrylate) chemically bonding hydrophilic filler to hydrophobic matrix."] },
+      { cat:'comp', it:["Canforochinone","α-dichetone fotoiniziatore che, con un'ammina terziaria e luce azzurra (450–500 nm, picco 470 nm), genera radicali liberi."], es:["Canforoquinona","α-dicetona fotoiniciadora que, con amina terciaria y luz azul (450–500 nm, pico 470 nm), genera radicales libres."], en:["Camphorquinone","α-diketone photoinitiator generating free radicals with a tertiary amine under blue light (450–500 nm, peak 470 nm)."] },
+      { cat:'comp', it:["Radiopacità","Proprietà conferita dall'aggiunta di Bario e Stronzio al riempitivo per rendere il composito visibile alle radiografie."], es:["Radiopacidad","Propiedad aportada por Bario y Estroncio en el relleno para hacer visible el composite en radiografías."], en:["Radiopacity","Property imparted by adding Barium and Strontium to fillers so composites appear clearly on X-rays."] },
+      { cat:'fill', it:["Macrofills","Compositi di prima generazione con macroparticelle (8–25 µm): buona resistenza iniziale ma scarsa lucidabilità e superficie ruvida."], es:["Macrofills","Composites de primera generación (8–25 µm): buena resistencia inicial pero superficie áspera y mal pulido."], en:["Macrofills","First-generation composites (8–25 µm): good initial strength but poor polishability and rough surface."] },
+      { cat:'fill', it:["Small Particles","Seconda generazione di macroriempiti (~5 µm): buona resistenza all'usura, ma lieve ruvidità percepibile sul dente asciutto."], es:["Small Particles","Segunda generación (~5 µm): buena resistencia al desgaste pero ligera rugosidad visible en diente seco."], en:["Small Particles","Second-generation macrofills (~5 µm): good wear resistance, yet slight roughness visible on dry teeth."] },
+      { cat:'fill', it:["Microfills","Compositi con particelle microfini (<1 µm / silice colloidale prepolimerizzata): alta lucidabilità ma minore resistenza e alto assorbimento d'acqua."], es:["Microfills","Composites microfinos (<1 µm): excelente pulido pero menor resistencia mecánica y mayor absorción de agua."], en:["Microfills","Microfine composites (<1 µm): superb polishability but lower compressive strength and higher water sorption."] },
+      { cat:'fill', it:["Compositi Ibridi","Miscela di particelle di varie dimensioni che unisce alta resistenza meccanica/usura, ottima lucidabilità e stabilità cromatica."], es:["Composites Híbridos","Mezcla de partículas de varios tamaños que une alta resistencia mecánica/desgaste, gran pulido y estabilidad de color."], en:["Hybrid composites","Multi-size filler blend combining high mechanical/wear strength, polishability, and color stability."] },
+      { cat:'fill', it:["Nano-Filled","Compositi caricati solo con nanoparticelle (~0,04 µm): lucidabilità altissima ma elevata trasparenza che abbassa il valore cromatico."], es:["Nano-Filled","Composites con solo nanopartículas (~0,04 µm): pulido altísimo pero exceso de transparencia que baja el valor."], en:["Nano-Filled","Composites with nanoparticles only (~0.04 µm): ultra-high polishability but high translucency lowering shade value."] },
+      { cat:'fill', it:["Nano-Ibridi","Ibridi di nuova generazione: abbinano nanoparticelle a particelle maggiori per massima lucidabilità senza perdere resistenza."], es:["Nano-Híbridos","Híbridos de nueva generación: unen nanopartículas y partículas mayores logrando gran pulido y resistencia."], en:["Nano-Hybrids","Next-gen hybrids pairing nanoparticles with larger fillers for peak polishability without losing strength."] },
+      { cat:'fill', it:["Compositi con Fibre","Compositi rinforzati con fibre di vetro ceramico che frenano le fratture; usati per ponti metal-free fino a 21 mm."], es:["Composites con Fibras","Reforzados con fibras de vidrio cerámico que frenan grietas; aptos para puentes metal-free hasta 21 mm."], en:["Fiber-reinforced composites","Reinforced with ceramic glass fibers impeding crack growth; used for metal-free bridges up to 21 mm."] },
+      { cat:'prop', it:["Retrazione da polimerizzazione","Contrazione volumetrica (<2% nei moderni) dovuta alla sostituzione di legami Van der Waals lunghi con legami covalenti corti."], es:["Contracción de polimerización","Reducción de volumen (<2% modernos) al sustituir fuerzas de Van der Waals largas por enlaces covalentes cortos."], en:["Polymerization shrinkage","Volumetric contraction (<2% modern) caused by short covalent bonds replacing longer Van der Waals forces."] },
+      { cat:'prop', it:["Grado di conversione","Percentuale di monomeri effettivamente polimerizzati: dipende dall'operatore (luce, tempo) e governa modulo elastico e assorbimento d'acqua."], es:["Grado de conversión","Porcentaje de monómeros polimerizados: depende del operador y determina módulo elástico y absorción de agua."], en:["Degree of conversion","Percentage of polymerized monomers: operator-dependent, governing elastic modulus and water sorption."] },
+      { cat:'prop', it:["Effetto cuneo","Frattura delle pareti dentali naturali causata da un restauro (es. intarsio) con rigidità/resistenza a flessione eccessivamente superiore al dente."], es:["Efecto cuña","Fractura de paredes dentarias causada por una restauración excesivamente más rígida a flexión que el diente."], en:["Wedge effect","Fracture of natural tooth walls caused by a restoration with excessively higher flexural stiffness than the tooth."] },
+      { cat:'prop', it:["Tenacità a frattura (KIC)","Misura della resistenza del materiale alla propagazione di una cricca (dentina ~2 KIC; composito fino a 2,8 KIC max)."], es:["Tenacidad a la fractura (KIC)","Resistencia del material a la propagación de una grieta (dentina ~2 KIC; composite hasta 2,8 KIC máx.)."], en:["Fracture toughness (KIC)","Resistance of a material to crack propagation (dentin ~2 KIC; composite up to 2.8 KIC max)."] },
+      { cat:'prop', it:["Resistenza all'abrasione","Nei compositi moderni ~22 µm dopo 200.000 cicli (15 N), simile al dente naturale per preservare antagonisti e ATM."], es:["Resistencia a la abrasión","En composites modernos ~22 µm tras 200.000 ciclos (15 N), similar al diente natural protegiendo antagonistas y ATM."], en:["Wear resistance","Modern composites ~22 µm after 200,000 cycles (15 N), matching natural teeth to protect antagonists and TMJ."] },
+      { cat:'prop', it:["Assorbimento di acqua","Fenomeno a carico della sola matrice resinosa: causa cambio colore e degrado superficiale (ridotto portando la matrice al 20%)."], es:["Absorción de agua","Afecta solo a la matriz resinosa: produce cambio de color y degradación superficial (reducida bajando la matriz al 20%)."], en:["Water absorption","Occurs strictly in the organic matrix: causes discoloration and surface degradation (curbed by 20% matrix mass)."] },
+      { cat:'clin', it:["Light Curing","Fotopolimerizzazione con luce azzurra visibile (450–500 nm): offre tempo di modellazione illimitato prima dell'irraggiamento."], es:["Light Curing","Fotopolimerización con luz azul visible (450–500 nm): ofrece tiempo de modelado ilimitado antes de irradiar."], en:["Light Curing","Visible blue light curing (450–500 nm): provides unlimited working/sculpting time prior to irradiation."] },
+      { cat:'clin', it:["Stratificazione incrementale","Applicazione e fotopolimerizzazione a piccoli strati successivi per compensare lo stress da retrazione ed evitare infiltrazioni."], es:["Estratificación incremental","Aplicación y curado por capas pequeñas para compensar la contracción y evitar filtración marginal."], en:["Incremental layering","Placing and curing small successive increments to offset shrinkage stress and prevent marginal leakage."] },
+      { cat:'clin', it:["Monomassa vs Stratificazione","Monomassa: singola opacità media (scala Vita). Stratificazione: dentine opache + smalti traslucidi per mimetismo istologico."], es:["Monomasa vs Estratificación","Monomasa: opacidad media única (Vita). Estratificación: dentinas opacas + esmaltes translúcidos."], en:["Mono-mass vs Layering","Mono-mass: single medium opacity (Vita). Layering: opaque dentins + translucent enamels for natural histology."] },
+      { cat:'clin', it:["Conservativa Diretta / Indiretta","Diretta: ricostruzione in bocca dal clinico. Indiretta: fabbricata in laboratorio dall'odontotecnico e cementata in situ."], es:["Conservadora Directa / Indirecta","Directa: en boca por el odontólogo. Indirecta: fabricada en laboratorio protésico y cementada en boca."], en:["Direct / Indirect Restorative","Direct: built chairside by the dentist. Indirect: lab-fabricated by the dental technician and bonded in situ."] }
+    ];
+
+    const FLASHCARDS = [
+      { it:["Quali sono i 4 componenti di una resina composita?","1) Matrice organica (BIS-GMA/UDMA), 2) Riempitivo inorganico, 3) Agente legante (Silano), 4) Attivatore (es. Canforochinone)."], es:["¿Cuáles son los 4 componentes de una resina compuesta?","1) Matriz orgánica (BIS-GMA/UDMA), 2) Relleno inorgánico, 3) Silano, 4) Activador (ej. Canforoquinona)."], en:["What are the 4 components of a composite resin?","1) Organic matrix (BIS-GMA/UDMA), 2) Inorganic filler, 3) Silane coupling agent, 4) Activator (e.g. Camphorquinone)."] },
+      { it:["Perché il silano è definito 'bifunzionale'?","Ha un gruppo –OH polare (lega il riempitivo idrofilo) e un gruppo metacrilato C=C apolare (lega la matrice idrofoba)."], es:["¿Por qué el silano es 'bifuncional'?","Tiene un grupo –OH polar (une el relleno hidrófilo) y un grupo metacrilato C=C apolar (une la matriz hidrófoba)."], en:["Why is silane called 'bifunctional'?","It has a polar –OH group (bonds hydrophilic filler) and a nonpolar C=C methacrylate group (bonds hydrophobic matrix)."] },
+      { it:["Quale lunghezza d'onda attiva il canforochinone?","Luce azzurra visibile tra 450 e 500 nm, con picco massimo di assorbimento a 470 nm (in presenza di ammina terziaria)."], es:["¿Qué longitud de onda activa la canforoquinona?","Luz azul visible entre 450 y 500 nm, con pico máximo de absorción a 470 nm (con amina terciaria)."], en:["What wavelength activates camphorquinone?","Visible blue light between 450 and 500 nm, peak absorption at 470 nm (with a tertiary amine)."] },
+      { it:["Perché fu abbandonata la fotopolimerizzazione UV a 365 nm?","Perché il benzoino metiletere con UV causava potenziali danni biologici da esposizione prolungata e non garantiva polimerizzazione adeguata."], es:["¿Por qué se abandonó la fotopolimerización UV a 365 nm?","Porque la benzoína metiléter con UV presentaba riesgos biológicos por radiación y no garantizaba un curado adecuado."], en:["Why was 365 nm UV light curing abandoned?","Because benzoin methyl ether with UV posed biological radiation hazards and gave inadequate curing depth."] },
+      { it:["Cosa provoca a livello molecolare la retrazione da polimerizzazione?","La sostituzione di legami deboli e lunghi di Van der Waals (tra monomeri) con legami covalenti forti e corti (nel polimero)."], es:["¿Qué causa a nivel molecular la contracción de polimerización?","La sustitución de enlaces débiles y largos de Van der Waals por enlaces covalentes fuertes y cortos."], en:["What causes polymerization shrinkage at the molecular level?","Replacement of weak, long Van der Waals interactions with strong, short covalent bonds."] },
+      { it:["Qual è la retrazione volumetrica dei compositi moderni e come si compensa?","È inferiore al 2%; si compensa in clinica con stratificazione incrementale e sistemi adesivi."], es:["¿Cuál es la contracción volumétrica de los composites modernos y cómo se compensa?","Inferior al 2%; se compensa mediante estratificación incremental y sistemas adhesivos."], en:["What is modern composite volumetric shrinkage and how is it offset?","Less than 2%; offset clinically via incremental layering and adhesive systems."] },
+      { it:["Quali elementi chimici rendono radiopaco il riempitivo?","Bario e Stronzio (es. vetro di bario, solfato di bario) per facilitare l'individuazione radiologica."], es:["¿Qué elementos hacen radiopaco al relleno?","Bario y Estroncio (ej. vidrio de bario, sulfato de bario) para detección radiográfica."], en:["Which elements make the filler radiopaque?","Barium and Strontium (e.g. barium glass, barium sulfate) for radiographic visibility."] },
+      { it:["Confronta Macrofills vs Microfills.","Macrofills (8–25 µm): resistenti ma ruvidi/poco lucidabili. Microfills (<1 µm): lucidabilissimi ma bassa compressione e alto assorbimento d'acqua."], es:["Compara Macrofills vs Microfills.","Macrofills (8–25 µm): resistentes pero ásperos. Microfills (<1 µm): gran pulido pero menor compresión y mayor absorción de agua."], en:["Compare Macrofills vs Microfills.","Macrofills (8–25 µm): strong but rough. Microfills (<1 µm): highly polishable but lower compressive strength and higher water sorption."] },
+      { it:["Perché gli Ibridi e Nano-Ibridi sono i compositi più performanti?","Mescolano particelle di varie dimensioni: uniscono resistenza meccanica e all'abrasione con ottima lucidabilità e stabilità cromatica."], es:["¿Por qué los Híbridos y Nano-Híbridos son los más completos?","Mezclan distintos tamaños: unen alta resistencia mecánica/desgaste con gran pulido y estabilidad de color."], en:["Why are Hybrids and Nano-Hybrids the highest-performing composites?","Multi-size fillers combine top mechanical/wear strength with high polishability and color stability."] },
+      { it:["Perché un materiale ceramico (fino a 9× più duro del dente) può creare problemi?","Può abradere i denti antagonisti, causare microfratture da contatto rigido e impedire la funzionalizzazione con problemi all'ATM."], es:["¿Por qué una cerámica (hasta 9× más dura que el diente) puede causar problemas?","Puede desgastar antagonistas, provocar microfracturas e impedir la funcionalización afectando la ATM."], en:["Why can ceramic (up to 9x harder than enamel) cause biodynamic issues?","It can wear opposing teeth, induce rigid-contact microfractures, and hinder functional wear affecting the TMJ."] },
+      { it:["Confronta i valori meccanici Dente Naturale vs Composito.","Flessione: 145 vs 135 MPa • Compressione: 393 vs 350–400 MPa • Tenacità: 2 vs 2,8 KIC max."], es:["Compara valores mecánicos Diente Natural vs Composite.","Flexión: 145 vs 135 MPa • Compresión: 393 vs 350–400 MPa • Tenacidad: 2 vs 2,8 KIC máx."], en:["Compare mechanical values of Natural Tooth vs Composite.","Flexural: 145 vs 135 MPa • Compressive: 393 vs 350–400 MPa • Toughness: 2 vs 2.8 KIC max."] },
+      { it:["Cos'è l'effetto cuneo in conservativa/protesi?","Se un restauro è più rigido alla flessione del dente naturale, sotto carico masticatorio può fratturare le pareti dentali residue."], es:["¿Qué es el efecto cuña?","Si una restauración es más rígida a flexión que el diente, bajo carga masticatoria puede fracturar las paredes dentarias."], en:["What is the wedge effect?","If a restoration is stiffer in flexure than the natural tooth, chewing loads can fracture the remaining tooth walls."] },
+      { it:["Qual è il limite di estensione dei ponti metal-free con compositi a fibre di vetro?","Fino a 21 mm di estensione; le fibre impediscono inoltre la propagazione delle fratture iniziali."], es:["¿Cuál es la extensión máxima de puentes metal-free con composites de fibra de vidrio?","Hasta 21 mm de extensión; además las fibras frenan la propagación de grietas."], en:["What is the span limit for glass-fiber reinforced metal-free composite bridges?","Up to 21 mm span; the fibers also arrest initial crack propagation."] },
+      { it:["Come è cambiata la percentuale di matrice resinosa per ridurre l'assorbimento d'acqua?","È stata ridotta dal 40% dei primi compositi al 20% in massa nei compositi di ultima generazione."], es:["¿Cómo cambió el porcentaje de matriz para reducir la absorción de agua?","Se redujo del 40% en los primeros composites al 20% en masa en los de última generación."], en:["How did resin matrix percentage change to reduce water absorption?","Reduced from 40% in early composites down to 20% by mass in latest-generation composites."] },
+      { it:["Qual è l'usura media dei compositi moderni dopo 200.000 cicli a 15 N?","Circa 22 µm, un valore molto simile a quello del dente naturale."], es:["¿Cuál es el desgaste medio de los composites modernos tras 200.000 ciclos a 15 N?","Unos 22 µm, muy similar al desgaste del diente natural."], en:["What is average wear of modern composites after 200,000 cycles at 15 N?","Around 22 µm, very close to natural tooth wear."] },
+      { it:["Differenza tra tecnica Monomassa e Stratificazione?","Monomassa: 1 pasta di opacità media per tinta Vita. Stratificazione: masse opache (dentina) + traslucide (smalto) per resa naturale."], es:["¿Diferencia entre Monomasa y Estratificación?","Monomasa: 1 pasta de opacidad media por tono Vita. Estratificación: dentinas opacas + esmaltes translúcidos."], en:["Difference between Mono-mass and Layering composites?","Mono-mass: 1 medium-opacity paste per Vita shade. Layering: opaque dentins + translucent enamels."] }
+    ];
+
+    // =========================================================================
+    // 6. TEACHER GUIDE CARDS
+    // =========================================================================
+    const TEACHER_CARDS = {
+      it: [
+        { title: "🗺️ Mappa Didattica Resine Composite (EN ISO 4049)", body: "• 3° Anno: I 4 componenti e il loro 'perché', distinzione fase organica/inorganica, visuale 3D dei riempitivi.\n• 4° Anno: Fotoindurimento (canforochinone 470 nm vs UV 365 nm), meccanismo della contrazione da polimerizzazione e stratificazione incrementale.\n• 5° Anno: Integrazione biodinamica (Dente vs Composito vs Ceramica 9×), effetto cuneo, ponti metal-free con fibre fino a 21 mm e impieghi clinico-protesici." },
+        { title: "🎲 Come usare CompoPoly in Classe (52 Domande)", body: "• Dividere la classe in 2 squadre (Blu vs Arancio) alla LIM: ogni turno risponde una coppia diversa.\n• Le 52 domande sono pescate senza ripetizione fino a esaurimento del mazzo, garantendo che le domande cambino sempre.\n• L'obbligo di confermare la posizione con una domanda non banale trasforma il gioco in un'interrogazione formativa ad alto coinvolgimento." },
+        { title: "♿ Strategie Inclusive per DSA / Dislessia", body: "• Attivare 'Modalità DSA' (font Atkinson Hyperlegible, interlinea 1.8, sfondo crema).\n• Nel Lab 1 far cliccare prima 'Senza Silano' vs 'Con Silano' per ancorare visivamente il concetto di interfaccia.\n• Consentire l'uso del Glossario come mappa compensativa durante le sfide a squadre di CompoPoly." },
+        { title: "🧪 Focus di Laboratorio (Silano & Luce 470 nm)", body: "• Insistere su due errori classici d'esame: 1) credere che il riempitivo assorba acqua (è solo la matrice!); 2) credere che un composito più rigido del dente sia migliore (effetto cuneo!)." }
+      ],
+      es: [
+        { title: "🗺️ Mapa Didáctico Resinas Compuestas (EN ISO 4049)", body: "• 3.º Curso: Los 4 componentes y su 'porqué', matriz/relleno y visor 3D de granulometrías.\n• 4.º Curso: Fotoendurecimiento (canforoquinona 470 nm vs UV 365 nm), contracción de polimerización y estratificación incremental.\n• 5.º Curso: Integración biodinámica (Diente vs Composite vs Cerámica 9×), efecto cuña y puentes con fibras hasta 21 mm." },
+        { title: "🎲 Uso de CompoPoly en el Aula (52 Preguntas)", body: "• Dividir la clase en 2 equipos (Azul vs Naranja): las 52 preguntas salen sin repetirse en orden aleatorio.\n• Confirmar cada casilla con una pregunta técnica convierte el tablero en una evaluación formativa dinámica." },
+        { title: "♿ Estrategias Inclusivas (Dislexia / DUA)", body: "• Activar 'Modo Dislexia' en la cabecera.\n• Mostrar la simulación de Silano y la longitud de onda (470 nm) antes de las definiciones teóricas." },
+        { title: "🧪 Errores Típicos de Examen a Prevenir", body: "• Recordar que solo la matriz absorbe agua (no el relleno) y que un material más rígido que el diente puede fracturarlo (efecto cuña)." }
+      ],
+      en: [
+        { title: "🗺️ Didactic Map Composite Resins (EN ISO 4049)", body: "• Year 3: The 4 components & their 'why', organic/inorganic phases, 3D filler architecture.\n• Year 4: Light curing (camphorquinone 470 nm vs UV 365 nm), shrinkage mechanism, incremental layering.\n• Year 5: Biodynamic integration (Tooth vs Composite vs Ceramic 9x), wedge effect, fiber bridges up to 21 mm." },
+        { title: "🎲 Running CompoPoly in Class (52 Questions)", body: "• Split the class into 2 teams (Blue vs Orange): all 52 questions are shuffled without repetition.\n• Requiring a correct answer to confirm board position turns gameplay into high-engagement formative assessment." },
+        { title: "♿ Inclusive Strategies (Dyslexia / SEN)", body: "• Toggle 'Dyslexia Mode' in the header.\n• Demonstrate the Silane load test and 470 nm curing wavelength visually before text-based review." },
+        { title: "🧪 Common Exam Misconceptions", body: "• Emphasize that only the organic matrix absorbs water (never fillers) and that overly stiff restorations cause wedge-effect tooth fractures." }
+      ]
+    };
+
+    // =========================================================================
+    // 7. LANGUAGE, DSA & NAVIGATION
+    // =========================================================================
+    function setLang(lang) {
+      currentLang = lang;
+      ['it', 'es', 'en'].forEach(l => {
+        const b = document.getElementById('btn-lang-' + l);
+        b.className = l === lang
+          ? 'px-2.5 py-1.5 text-xs font-bold rounded-lg transition bg-sky-500 text-slate-950 shadow'
+          : 'px-2.5 py-1.5 text-xs font-bold rounded-lg transition text-slate-300 hover:text-white';
+      });
+      renderAllUI();
+    }
+
+    function toggleDSA() {
+      document.body.classList.toggle('dsa-mode');
+      const btn = document.getElementById('btn-dsa');
+      if (document.body.classList.contains('dsa-mode')) {
+        btn.classList.add('bg-amber-400', 'text-slate-950');
+        btn.classList.remove('bg-slate-800', 'text-amber-300');
+      } else {
+        btn.classList.remove('bg-amber-400', 'text-slate-950');
+        btn.classList.add('bg-slate-800', 'text-amber-300');
+      }
+    }
+
+    function switchTab(tabId) {
+      currentTab = tabId;
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+      const el = document.getElementById('tab-' + tabId);
+      if (el) el.classList.remove('hidden');
+      renderNav();
+      if (tabId === '3d') resize3D();
+      if (tabId === 'lab1') resizeLab1();
+      if (tabId === 'lab2') { resizeLab2B(); drawLab2B(); }
+    }
+
+    function renderNav() {
+      const nav = document.getElementById('main-nav');
+      nav.innerHTML = UI[currentLang].tabs.map(tab => {
+        const active = tab.id === currentTab;
+        const icon = (tab.id === 'teacher' && isTeacherUnlocked) ? '🔓' : tab.icon;
+        return `<button onclick="switchTab('${tab.id}')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 whitespace-nowrap ${
+          active ? 'bg-sky-500 text-slate-950 shadow' : 'text-slate-300 hover:bg-slate-700/70 hover:text-white'
+        }"><span>${icon}</span><span>${tab.label}</span></button>`;
+      }).join('');
+    }
+
+    function renderAllUI() {
+      const t = UI[currentLang];
+      document.getElementById('hdr-subtitle').textContent = t.subtitle;
+      document.getElementById('lbl-dsa').textContent = t.dsa;
+      document.getElementById('footer-text').textContent = t.footer;
+      renderNav();
+
+      // Tab 1: 3D Fillers
+      document.getElementById('t3d-badge').textContent = t.t3dBadge;
+      document.getElementById('t3d-title').textContent = t.t3dTitle;
+      document.getElementById('t3d-desc').textContent = t.t3dDesc;
+      document.getElementById('t3d-hint').textContent = t.t3dHint;
+      document.getElementById('btn-3d-reset').textContent = t.t3dReset;
+      document.getElementById('leg-mat').textContent = t.legMat;
+      document.getElementById('leg-macro').textContent = t.legMacro;
+      document.getElementById('leg-micro').textContent = t.legMicro;
+      document.getElementById('leg-nano').textContent = t.legNano;
+      document.getElementById('leg-sil').textContent = t.legSil;
+      document.getElementById('f3d-procon-lbl').textContent = t.proconLbl;
+      document.getElementById('t3d-tbl-title').textContent = t.tblTitle;
+      renderFiller3DUI();
+
+      // Tab 2: Lab 1 (4 Components)
+      document.getElementById('l1-badge').textContent = t.l1Badge;
+      document.getElementById('l1-title').textContent = t.l1Title;
+      document.getElementById('l1-desc').textContent = t.l1Desc;
+      document.getElementById('l1-why-lbl').textContent = t.whyLbl;
+      document.getElementById('l1-warn-lbl').textContent = t.warnLbl;
+      renderLab1UI();
+
+      // Tab 3: Lab 2 (Properties & Shrinkage)
+      document.getElementById('l2a-badge').textContent = t.l2aBadge;
+      document.getElementById('l2a-title').textContent = t.l2aTitle;
+      document.getElementById('l2a-desc').textContent = t.l2aDesc;
+      document.getElementById('l2b-badge').textContent = t.l2bBadge;
+      document.getElementById('l2b-title').textContent = t.l2bTitle;
+      document.getElementById('l2b-desc').textContent = t.l2bDesc;
+      document.getElementById('l2b-lbl-load').textContent = t.l2bLblLoad;
+      document.getElementById('btn-l2b-cure').textContent = t.l2bCureBtn;
+      renderLab2A();
+      updateLab2B();
+
+      // Tab 4: Monopoly
+      document.getElementById('mp-badge').textContent = t.mpBadge;
+      document.getElementById('mp-title').textContent = t.mpTitle;
+      document.getElementById('mp-desc').textContent = t.mpDesc;
+      document.getElementById('btn-mp-rules').textContent = t.mpRulesBtn;
+      document.getElementById('btn-mp-reset').textContent = t.mpResetBtn;
+      document.getElementById('mp-rules-title').textContent = t.mpRulesTitle;
+      document.getElementById('mp-rules-list').innerHTML = t.mpRules.map(r => `<li>${r}</li>`).join('');
+      document.getElementById('mp-p1-name').textContent = t.mpP1;
+      document.getElementById('mp-p2-name').textContent = t.mpP2;
+      document.getElementById('btn-mp-roll').textContent = t.mpRollBtn;
+      document.getElementById('btn-mp-continue').textContent = t.mpContinue;
+      document.getElementById('mp-log-title').textContent = t.mpLogTitle;
+      renderMonopolyBoard();
+      updateMonopolyHUD();
+
+      // Tab 5: Glossary
+      document.getElementById('glo-title').textContent = t.gloTitle;
+      document.getElementById('glo-desc').textContent = t.gloDesc;
+      document.getElementById('glo-search').placeholder = t.gloPlaceholder;
+      renderGlossaryFilters();
+      renderGlossary();
+
+      // Tab 6: Flashcards
+      document.getElementById('fc-title').textContent = t.fcTitle;
+      document.getElementById('fc-desc').textContent = t.fcDesc;
+      document.getElementById('btn-fc-shuffle').textContent = t.fcShuffle;
+      document.getElementById('fc-front-lbl').textContent = t.fcFrontLbl;
+      document.getElementById('fc-back-lbl').textContent = t.fcBackLbl;
+      document.getElementById('fc-tap-hint').textContent = t.fcTapHint;
+      document.getElementById('btn-fc-prev').textContent = t.fcPrev;
+      document.getElementById('btn-fc-next').textContent = t.fcNext;
+      document.getElementById('btn-fc-review').textContent = t.fcReview;
+      document.getElementById('btn-fc-known').textContent = t.fcKnown;
+      renderFlashcard();
+
+      // Tab 7: Teacher
+      document.getElementById('tg-login-title').textContent = t.tgLoginTitle;
+      document.getElementById('tg-login-desc').textContent = t.tgLoginDesc;
+      document.getElementById('teacher-pwd').placeholder = t.tgPwdPlaceholder;
+      document.getElementById('btn-tg-unlock').textContent = t.tgUnlock;
+      document.getElementById('teacher-pwd-err').textContent = t.tgErr;
+      document.getElementById('tg-panel-title').textContent = t.tgPanelTitle;
+      document.getElementById('tg-panel-sub').textContent = t.tgPanelSub;
+      document.getElementById('btn-tg-logout').textContent = t.tgLogout;
+      document.getElementById('tg-keys-title').textContent = t.tgKeysTitle;
+      if (isTeacherUnlocked) renderTeacherContent();
+    }
+
+    // =========================================================================
+    // 8. 3D FILLERS VIEWER (THREE.JS)
+    // =========================================================================
+    let scene3D, camera3D, renderer3D, fillerGroup;
+    let isDrag3D = false, px3D = 0, py3D = 0, tRotX = 0.35, tRotY = 0.55;
+
+    function init3D() {
+      const box = document.getElementById('three-container');
+      if (!box || typeof THREE === 'undefined') return;
+      const w = box.clientWidth || 600, h = box.clientHeight || 400;
+
+      scene3D = new THREE.Scene();
+      camera3D = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
+      camera3D.position.set(0, 0.3, 8.8);
+
+      renderer3D = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer3D.setSize(w, h);
+      renderer3D.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      box.insertBefore(renderer3D.domElement, box.firstChild);
+
+      scene3D.add(new THREE.AmbientLight(0xffffff, 0.7));
+      const d1 = new THREE.DirectionalLight(0x38bdf8, 0.9);
+      d1.position.set(5, 8, 9);
+      scene3D.add(d1);
+      const d2 = new THREE.DirectionalLight(0xf59e0b, 0.5);
+      d2.position.set(-7, -4, -6);
+      scene3D.add(d2);
+
+      fillerGroup = new THREE.Group();
+      scene3D.add(fillerGroup);
+
+      const dom = renderer3D.domElement;
+      dom.addEventListener('mousedown', e => { isDrag3D = true; px3D = e.clientX; py3D = e.clientY; });
+      window.addEventListener('mouseup', () => { isDrag3D = false; });
+      window.addEventListener('mousemove', e => {
+        if (!isDrag3D) return;
+        tRotY += (e.clientX - px3D) * 0.008;
+        tRotX += (e.clientY - py3D) * 0.008;
+        px3D = e.clientX; py3D = e.clientY;
+      });
+      dom.addEventListener('touchstart', e => {
+        if (e.touches.length === 1) { isDrag3D = true; px3D = e.touches[0].clientX; py3D = e.touches[0].clientY; }
+      }, { passive: true });
+      dom.addEventListener('touchend', () => { isDrag3D = false; });
+      dom.addEventListener('touchmove', e => {
+        if (!isDrag3D || e.touches.length !== 1) return;
+        tRotY += (e.touches[0].clientX - px3D) * 0.009;
+        tRotX += (e.touches[0].clientY - py3D) * 0.009;
+        px3D = e.touches[0].clientX; py3D = e.touches[0].clientY;
+      }, { passive: true });
+      dom.addEventListener('wheel', e => { e.preventDefault(); zoom3D(e.deltaY > 0 ? 0.7 : -0.7); }, { passive: false });
+
+      buildFiller3D(currentFiller3D);
+    }
+
+    function buildFiller3D(type) {
+      if (!fillerGroup) return;
+      while (fillerGroup.children.length > 0) fillerGroup.remove(fillerGroup.children[0]);
+
+      // Translucent organic resin matrix cube
+      const cubeGeo = new THREE.BoxGeometry(4.4, 4.4, 4.4);
+      const cubeMat = new THREE.MeshPhongMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.14, side: THREE.DoubleSide });
+      fillerGroup.add(new THREE.Mesh(cubeGeo, cubeMat));
+      const edges = new THREE.LineSegments(new THREE.EdgesGeometry(cubeGeo), new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55 }));
+      fillerGroup.add(edges);
+
+      const macroMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.35, metalness: 0.15 });
+      const microMat = new THREE.MeshStandardMaterial({ color: 0x22d3ee, roughness: 0.25, metalness: 0.15 });
+      const nanoMat = new THREE.MeshStandardMaterial({ color: 0x34d399, roughness: 0.2, metalness: 0.1 });
+      const silaneMat = new THREE.MeshBasicMaterial({ color: 0xe879f9, wireframe: true, transparent: true, opacity: 0.38 });
+
+      const addParticles = (count, minR, maxR, mat, irregular, addSilane) => {
+        for (let i = 0; i < count; i++) {
+          const r = minR + Math.random() * (maxR - minR);
+          const geo = irregular ? new THREE.DodecahedronGeometry(r, 0) : new THREE.SphereGeometry(r, 12, 12);
+          const mesh = new THREE.Mesh(geo, mat);
+          const lim = 2.0 - r;
+          mesh.position.set((Math.random() * 2 - 1) * lim, (Math.random() * 2 - 1) * lim, (Math.random() * 2 - 1) * lim);
+          mesh.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
+          fillerGroup.add(mesh);
+          if (addSilane) {
+            const halo = new THREE.Mesh(new THREE.SphereGeometry(r * 1.16, 8, 8), silaneMat);
+            halo.position.copy(mesh.position);
+            fillerGroup.add(halo);
+          }
+        }
+      };
+
+      if (type === 'macro') {
+        addParticles(15, 0.42, 0.62, macroMat, true, true);
+      } else if (type === 'small') {
+        addParticles(38, 0.24, 0.34, macroMat, true, true);
+      } else if (type === 'micro') {
+        addParticles(110, 0.08, 0.12, microMat, false, false);
+      } else if (type === 'nano') {
+        addParticles(190, 0.045, 0.075, nanoMat, false, false);
+      } else if (type === 'hybrid') {
+        addParticles(14, 0.30, 0.42, macroMat, true, true);
+        addParticles(42, 0.12, 0.18, microMat, false, false);
+        addParticles(110, 0.045, 0.07, nanoMat, false, false);
+      }
+    }
+
+    function setFiller3D(type) {
+      currentFiller3D = type;
+      buildFiller3D(type);
+      renderFiller3DUI();
+    }
+
+    function renderFiller3DUI() {
+      const keys = ['macro', 'small', 'micro', 'nano', 'hybrid'];
+      document.getElementById('filler-3d-buttons').innerHTML = keys.map(k => {
+        const active = k === currentFiller3D;
+        return `<button onclick="setFiller3D('${k}')" class="px-3 py-2 rounded-xl text-xs font-bold transition ${
+          active ? 'bg-slate-900 text-sky-400 border-2 border-sky-500 shadow' : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-2 border-transparent'
+        }">${FILLERS_3D[k][currentLang].name}</button>`;
+      }).join('');
+
+      const item = FILLERS_3D[currentFiller3D];
+      const info = item[currentLang];
+      document.getElementById('f3d-name').textContent = info.name;
+      document.getElementById('f3d-size').textContent = item.size;
+      document.getElementById('f3d-desc').textContent = info.desc;
+      document.getElementById('f3d-procon-txt').textContent = info.procon;
+
+      const barLabels = {
+        it: { polish: "Lucidabilità & Estetica", strength: "Resistenza Meccanica", wear: "Resistenza all'Usura", color: "Stabilità Cromatica", lowShrink: "Controllo Contrazione" },
+        es: { polish: "Pulido y Estética", strength: "Resistencia Mecánica", wear: "Resistencia al Desgaste", color: "Estabilidad de Color", lowShrink: "Control Contracción" },
+        en: { polish: "Polishability & Aesthetics", strength: "Mechanical Strength", wear: "Wear Resistance", color: "Color Stability", lowShrink: "Shrinkage Control" }
+      }[currentLang];
+
+      document.getElementById('f3d-bars').innerHTML = Object.keys(barLabels).map(bk => {
+        const val = item.bars[bk];
+        const col = val >= 80 ? 'bg-emerald-500' : (val >= 55 ? 'bg-sky-500' : 'bg-amber-500');
+        return `<div>
+          <div class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>${barLabels[bk]}</span><span class="font-mono">${val}%</span></div>
+          <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full ${col} transition-all duration-500" style="width:${val}%"></div></div>
+        </div>`;
+      }).join('');
+
+      // Comparison Table
+      const th = {
+        it: ["Categoria", "Granulometria", "Lucidabilità", "Resistenza Mecc.", "Stabilità Colore"],
+        es: ["Categoría", "Granulometría", "Pulido", "Resistencia Mec.", "Estabilidad Color"],
+        en: ["Category", "Particle Size", "Polishability", "Mech. Strength", "Color Stability"]
+      }[currentLang];
+      document.getElementById('t3d-comp-table').innerHTML = `
+        <thead><tr class="bg-slate-100 text-slate-700">
+          ${th.map(h => `<th class="p-2.5 border-b border-slate-200 font-extrabold">${h}</th>`).join('')}
+        </tr></thead>
+        <tbody>
+          ${keys.map(k => {
+            const f = FILLERS_3D[k];
+            const hl = k === currentFiller3D ? 'bg-sky-50 font-bold' : 'hover:bg-slate-50';
+            return `<tr class="border-b border-slate-100 ${hl} cursor-pointer" onclick="setFiller3D('${k}')">
+              <td class="p-2.5 text-slate-900 font-bold">${f[currentLang].name}</td>
+              <td class="p-2.5 font-mono text-xs text-slate-600">${f.size}</td>
+              <td class="p-2.5">${f.bars.polish}%</td>
+              <td class="p-2.5">${f.bars.strength}%</td>
+              <td class="p-2.5">${f.bars.color}%</td>
+            </tr>`;
+          }).join('')}
+        </tbody>`;
+    }
+
+    function zoom3D(d) { if (camera3D) camera3D.position.z = Math.max(4.8, Math.min(14, camera3D.position.z + d)); }
+    function reset3DCamera() { tRotX = 0.35; tRotY = 0.55; if (camera3D) camera3D.position.set(0, 0.3, 8.8); }
+    function resize3D() {
+      const box = document.getElementById('three-container');
+      if (!renderer3D || !camera3D || !box) return;
+      const w = box.clientWidth, h = box.clientHeight;
+      if (w > 0 && h > 0) { camera3D.aspect = w / h; camera3D.updateProjectionMatrix(); renderer3D.setSize(w, h); }
+    }
+
+    // =========================================================================
+    // 9. LAB 1: 4 COMPONENTS & INTERACTIVE SIMULATIONS
+    // =========================================================================
+    let lab1SilaneOn = true;
+    let lab1Wavelength = 470;
+    let lab1MatrixPct = 20;
+    let lab1Radiopaque = true;
+    let lab1Time = 0;
+
+    function setLab1Comp(c) {
+      currentLab1Comp = c;
+      renderLab1UI();
+    }
+
+    function renderLab1UI() {
+      const keys = ['matrix', 'filler', 'silane', 'activator'];
+      document.getElementById('l1-comp-btns').innerHTML = keys.map(k => {
+        const active = k === currentLab1Comp;
+        return `<button onclick="setLab1Comp('${k}')" class="p-3 rounded-xl border-2 text-left transition ${
+          active ? 'bg-indigo-50 border-indigo-500 text-indigo-950 shadow-sm' : 'bg-white border-slate-200 hover:bg-slate-50 text-slate-700'
+        }"><div class="text-lg">${COMP_DATA[k].icon}</div><div class="text-xs sm:text-sm font-extrabold mt-0.5">${COMP_DATA[k][currentLang].short}</div></button>`;
+      }).join('');
+
+      const item = COMP_DATA[currentLab1Comp];
+      const info = item[currentLang];
+      document.getElementById('l1-c-icon').textContent = item.icon;
+      document.getElementById('l1-c-title').textContent = info.title;
+      document.getElementById('l1-c-why').textContent = info.why;
+      document.getElementById('l1-c-chem').textContent = info.chem;
+      document.getElementById('l1-c-warn').textContent = info.warn;
+
+      const ctrl = document.getElementById('l1-interactive-ctrl');
+      if (currentLab1Comp === 'matrix') {
+        const lbl = currentLang === 'it' ? 'Quota Matrice Resinosa (% in massa)' : (currentLang === 'es' ? 'Proporción Matriz (% en masa)' : 'Resin Matrix Share (% by mass)');
+        ctrl.innerHTML = `
+          <div class="flex justify-between text-xs font-bold text-slate-800"><span>${lbl}</span><span class="font-mono text-indigo-700">${lab1MatrixPct}%</span></div>
+          <input type="range" min="18" max="45" value="${lab1MatrixPct}" class="w-full accent-indigo-600 cursor-pointer" oninput="lab1MatrixPct=parseInt(this.value,10);renderLab1UI()" />
+          <div class="flex justify-between text-[11px] text-slate-500 font-semibold"><span>20% (Moderni)</span><span>40% (Primi compositi)</span></div>`;
+      } else if (currentLab1Comp === 'filler') {
+        const lbl = currentLang === 'it' ? 'Aggiungi Bario / Stronzio (Radiopacità RX)' : (currentLang === 'es' ? 'Añadir Bario / Estroncio (Radiopacidad RX)' : 'Add Barium / Strontium (X-Ray Radiopacity)');
+        ctrl.innerHTML = `
+          <label class="flex items-center justify-between cursor-pointer text-sm font-bold text-slate-800">
+            <span>☢️ ${lbl}</span>
+            <input type="checkbox" ${lab1Radiopaque ? 'checked' : ''} onchange="lab1Radiopaque=this.checked;renderLab1UI()" class="w-5 h-5 accent-sky-600" />
+          </label>`;
+      } else if (currentLab1Comp === 'silane') {
+        const b1 = currentLang === 'it' ? '🔗 Con Silano (Legame chimico)' : (currentLang === 'es' ? '🔗 Con Silano (Enlace químico)' : '🔗 With Silane (Bonded)');
+        const b2 = currentLang === 'it' ? '💥 Senza Silano (Distacco)' : (currentLang === 'es' ? '💥 Sin Silano (Despegue)' : '💥 Without Silane (Debond)');
+        ctrl.innerHTML = `
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="lab1SilaneOn=true;renderLab1UI()" class="py-2.5 px-3 rounded-xl text-xs font-extrabold border-2 transition ${lab1SilaneOn ? 'bg-emerald-50 border-emerald-500 text-emerald-900' : 'bg-slate-50 border-slate-200 text-slate-600'}">${b1}</button>
+            <button onclick="lab1SilaneOn=false;renderLab1UI()" class="py-2.5 px-3 rounded-xl text-xs font-extrabold border-2 transition ${!lab1SilaneOn ? 'bg-rose-50 border-rose-500 text-rose-900' : 'bg-slate-50 border-slate-200 text-slate-600'}">${b2}</button>
+          </div>`;
+      } else {
+        const lbl = currentLang === 'it' ? 'Lunghezza d\'onda Lampada (λ)' : (currentLang === 'es' ? 'Longitud de onda Lámpara (λ)' : 'Curing Lamp Wavelength (λ)');
+        ctrl.innerHTML = `
+          <div class="flex justify-between text-xs font-bold text-slate-800"><span>${lbl}</span><span class="font-mono text-sky-700">${lab1Wavelength} nm</span></div>
+          <input type="range" min="350" max="550" value="${lab1Wavelength}" class="w-full accent-sky-600 cursor-pointer" oninput="lab1Wavelength=parseInt(this.value,10);renderLab1UI()" />
+          <div class="flex justify-between text-[11px] font-semibold"><span class="text-purple-600">365 nm (UV vecchio)</span><span class="text-sky-600 font-bold">470 nm (Picco CQ)</span><span class="text-emerald-600">550 nm</span></div>`;
+      }
+      updateLab1Caption();
+    }
+
+    function updateLab1Caption() {
+      const titleEl = document.getElementById('l1-sim-title');
+      const statEl = document.getElementById('l1-sim-status');
+      const capEl = document.getElementById('l1-sim-caption');
+      if (currentLab1Comp === 'matrix') {
+        titleEl.textContent = "H₂O Absorption & Matrix Volume";
+        statEl.textContent = `Matrix: ${lab1MatrixPct}%`;
+        capEl.textContent = lab1MatrixPct <= 24
+          ? (currentLang === 'it' ? "✅ Composito di ultima generazione (~20% matrice): minimo assorbimento d'acqua e alta stabilità cromatica." : "✅ Modern composite (~20% matrix): minimal water sorption & high color stability.")
+          : (currentLang === 'it' ? "⚠️ Alta quota di matrice (~40%): maggiore ingresso di molecole H₂O → cambio di colore e degrado superficiale." : "⚠️ High matrix share (~40%): greater H₂O sorption → staining & surface degradation.");
+      } else if (currentLab1Comp === 'filler') {
+        titleEl.textContent = "X-Ray Radiopacity & Mechanical Reinforcement";
+        statEl.textContent = lab1Radiopaque ? "Ba / Sr: ON" : "Ba / Sr: OFF";
+        capEl.textContent = lab1Radiopaque
+          ? (currentLang === 'it' ? "✅ Bario e Stronzio presenti: il restauro è chiaramente radiopaco agli esami RX (sicurezza clinica)." : "✅ Barium/Strontium present: restoration is clearly radiopaque on X-ray.")
+          : (currentLang === 'it' ? "⚠️ Senza Bario/Stronzio: il composito risulta radiotrasparente e difficile da distinguere da carie secondarie o frammenti." : "⚠️ No Barium/Strontium: composite appears radiolucent on X-ray.");
+      } else if (currentLab1Comp === 'silane') {
+        titleEl.textContent = "Chewing Load Stress Transfer Test";
+        statEl.textContent = lab1SilaneOn ? "SILANE ACTIVE" : "NO SILANE!";
+        capEl.textContent = lab1SilaneOn
+          ? (currentLang === 'it' ? "✅ Il silano (–OH ↔ C=C) trasferisce lo sforzo masticatorio dalla matrice alle particelle dure: interfaccia integra." : "✅ Silane (–OH ↔ C=C) transfers chewing stress from matrix to hard fillers: intact interface.")
+          : (currentLang === 'it' ? "🚨 SENZA SILANO: sotto carico compaiono microfessure all'interfaccia, entra acqua e le particelle si distaccano!" : "🚨 NO SILANE: microcracks open at the interface under load, water enters, and fillers debond!");
+      } else {
+        const eff = Math.round(Math.max(0, 100 - Math.abs(lab1Wavelength - 470) * 2.2));
+        titleEl.textContent = "Camphorquinone Photoactivation Spectrum";
+        statEl.textContent = `λ = ${lab1Wavelength} nm • Conv: ${eff}%`;
+        capEl.textContent = lab1Wavelength < 400
+          ? (currentLang === 'it' ? "⚠️ Zona UV (365 nm): vecchio sistema al benzoino metiletere, oggi abbandonato per rischi UV e scarsa profondità di cura." : "⚠️ UV range (365 nm): obsolete benzoin methyl ether system, abandoned for UV hazards.")
+          : (eff >= 65
+            ? (currentLang === 'it' ? "✅ Finestra ottimale (450–500 nm, picco 470 nm): il canforochinone + ammina terziaria genera radicali liberi ad alta efficienza!" : "✅ Optimal window (450–500 nm, peak 470 nm): camphorquinone + tertiary amine generates free radicals efficiently!")
+            : (currentLang === 'it' ? "⚠️ Fuori picco di assorbimento: basso grado di conversione → calo modulo elastico e maggior assorbimento d'acqua." : "⚠️ Off peak absorption: low conversion → lower elastic modulus & higher water sorption."));
+      }
+    }
+
+    function resizeLab1() {
+      const c = document.getElementById('canvas-lab1');
+      if (c && c.clientWidth > 0) { c.width = c.clientWidth; c.height = c.clientHeight; }
+    }
+
+    function drawLab1() {
+      const c = document.getElementById('canvas-lab1');
+      if (!c || c.width === 0) return;
+      const ctx = c.getContext('2d');
+      const w = c.width, h = c.height;
+      ctx.clearRect(0, 0, w, h);
+      lab1Time += 0.04;
+
+      if (currentLab1Comp === 'matrix') {
+        // Show matrix background + water molecules entering based on lab1MatrixPct
+        ctx.fillStyle = `rgba(56, 189, 248, ${0.12 + (lab1MatrixPct / 100) * 0.4})`;
+        ctx.fillRect(20, 40, w - 40, h - 60);
+        // Filler islands (inorganic, impermeable)
+        const fCount = Math.round((100 - lab1MatrixPct) / 6);
+        for (let i = 0; i < fCount; i++) {
+          const fx = 60 + ((i * 73) % (w - 120));
+          const fy = 75 + ((i * 59) % (h - 115));
+          ctx.fillStyle = '#f59e0b';
+          ctx.beginPath(); ctx.arc(fx, fy, 16, 0, Math.PI * 2); ctx.fill();
+        }
+        // Water droplets penetrating matrix
+        const drops = Math.round((lab1MatrixPct - 15) * 0.9);
+        for (let d = 0; d < drops; d++) {
+          const dx = 40 + ((d * 61) % (w - 80));
+          const dy = 18 + ((lab1Time * 28 + d * 37) % (h - 45));
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath(); ctx.arc(dx, dy, 5, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 12px Inter, sans-serif'; ctx.textAlign = 'left';
+        ctx.fillText('H₂O → Matrice organica', 26, 26);
+      } else if (currentLab1Comp === 'filler') {
+        // Simulated X-Ray tooth silhouette with composite restoration
+        ctx.fillStyle = '#020617'; ctx.fillRect(0, 0, w, h);
+        const cx = w / 2, cy = h / 2;
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.35)';
+        ctx.beginPath(); ctx.roundRect(cx - 85, cy - 105, 170, 210, 40); ctx.fill();
+        // Restoration zone
+        ctx.fillStyle = lab1Radiopaque ? 'rgba(248, 250, 252, 0.92)' : 'rgba(30, 41, 59, 0.85)';
+        ctx.beginPath(); ctx.roundRect(cx - 48, cy - 85, 96, 80, 16); ctx.fill();
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = lab1Radiopaque ? '#0f172a' : '#94a3b8';
+        ctx.font = 'bold 14px Inter, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(lab1Radiopaque ? 'RADIOPACO (Ba/Sr)' : 'RADIOTRASPARENTE', cx, cy - 40);
+      } else if (currentLab1Comp === 'silane') {
+        // Chewing load arrow pulsing on top
+        const load = Math.abs(Math.sin(lab1Time)) * 18;
+        const cx = w / 2, cy = h / 2 + 12;
+        // Matrix block
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.18)';
+        ctx.fillRect(30, 50, w - 60, h - 75);
+        // Load arrow
+        ctx.fillStyle = '#f43f5e';
+        ctx.fillRect(cx - 6, 12 + load * 0.4, 12, 26);
+        ctx.beginPath(); ctx.moveTo(cx - 16, 36 + load * 0.4); ctx.lineTo(cx + 16, 36 + load * 0.4); ctx.lineTo(cx, 54 + load * 0.4); ctx.fill();
+
+        // Central inorganic filler particle
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath(); ctx.arc(cx, cy + (lab1SilaneOn ? load * 0.15 : load * 0.6), 54, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13px Inter, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('Riempitivo (Idrofilo)', cx, cy + 5 + (lab1SilaneOn ? load * 0.15 : load * 0.6));
+
+        if (lab1SilaneOn) {
+          // Draw 12 silane chemical bridges around particle
+          for (let a = 0; a < 12; a++) {
+            const ang = (a / 12) * Math.PI * 2;
+            const x1 = cx + Math.cos(ang) * 54, y1 = cy + load * 0.15 + Math.sin(ang) * 54;
+            const x2 = cx + Math.cos(ang) * 82, y2 = cy + load * 0.15 + Math.sin(ang) * 82;
+            ctx.strokeStyle = '#e879f9'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+          }
+          ctx.fillStyle = '#f0abfc'; ctx.font = 'bold 11px Inter, sans-serif';
+          ctx.fillText('–OH (Riempitivo) ══ Silano ══ C=C (Matrice)', cx, h - 32);
+        } else {
+          // Draw red debonding gap crack
+          ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 4; ctx.setLineDash([6, 4]);
+          ctx.beginPath(); ctx.arc(cx, cy + load * 0.6, 62 + load * 0.4, 0, Math.PI * 2); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#fda4af'; ctx.font = 'bold 12px Inter, sans-serif';
+          ctx.fillText('⚠️ GAP INTERFACCIA / DISTACCO!', cx, h - 32);
+        }
+      } else {
+        // Wavelength light beam + Camphorquinone absorption curve
+        const beamCol = lab1Wavelength < 410 ? '#a855f7' : (lab1Wavelength <= 500 ? '#38bdf8' : '#22c55e');
+        const eff = Math.max(0, 1 - Math.abs(lab1Wavelength - 470) / 45);
+        // Light cone
+        ctx.fillStyle = beamCol; ctx.globalAlpha = 0.25 + 0.15 * Math.sin(lab1Time * 2);
+        ctx.beginPath(); ctx.moveTo(w / 2 - 22, 15); ctx.lineTo(w / 2 + 22, 15); ctx.lineTo(w / 2 + 120, h - 40); ctx.lineTo(w / 2 - 120, h - 40); ctx.fill();
+        ctx.globalAlpha = 1;
+        // Absorption bell curve centered at 470nm
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.beginPath();
+        for (let nm = 350; nm <= 550; nm += 4) {
+          const x = 40 + ((nm - 350) / 200) * (w - 80);
+          const peak = Math.exp(-Math.pow((nm - 470) / 22, 2));
+          const y = h - 40 - peak * (h - 110);
+          if (nm === 350) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        // Current wavelength marker
+        const curX = 40 + ((lab1Wavelength - 350) / 200) * (w - 80);
+        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(curX, 30); ctx.lineTo(curX, h - 40); ctx.stroke();
+        // Active radicals spawning if near 470nm
+        const radCount = Math.round(eff * 16);
+        for (let r = 0; r < radCount; r++) {
+          const rx = w / 2 + Math.cos(lab1Time + r * 1.1) * (35 + (r * 7) % 85);
+          const ry = h - 75 + Math.sin(lab1Time * 1.4 + r) * 28;
+          ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(rx, ry, 5, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 12px Inter, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(`Picco Canforochinone: 470 nm • Radicali attivi: ${Math.round(eff * 100)}%`, w / 2, h - 14);
+      }
+    }
+
+    // =========================================================================
+    // 10. LAB 2: PROPERTIES COMPARISON & SHRINKAGE SIMULATOR
+    // =========================================================================
+    let lab2Curing = 0;
+
+    function renderLab2A() {
+      const cardsData = {
+        it: [
+          { title: "🦷 Dente Naturale", border: "border-emerald-400 bg-emerald-50/60", items: ["Flessione: 145 MPa", "Tenacità (Dentina): 2 KIC", "Compressione: 393 MPa", "Usura fisiologica equilibrata"] },
+          { title: "✨ Resina Composita", border: "border-sky-400 bg-sky-50/60", items: ["Flessione: 135 MPa (no effetto cuneo)", "Tenacità: fino a 2,8 KIC max", "Compressione: 350–400 MPa", "Usura ~22 µm (200k cicli, 15 N)"] },
+          { title: "🏺 Ceramica Dentale", border: "border-amber-400 bg-amber-50/60", items: ["Durezza fino a 9× il dente naturale", "Rischio abrasione antagonisti", "Microfratture in contatti rigidi", "Impedita funzionalizzazione (ATM)"] }
+        ],
+        es: [
+          { title: "🦷 Diente Natural", border: "border-emerald-400 bg-emerald-50/60", items: ["Flexión: 145 MPa", "Tenacidad (Dentina): 2 KIC", "Compresión: 393 MPa", "Desgaste fisiológico equilibrado"] },
+          { title: "✨ Resina Compuesta", border: "border-sky-400 bg-sky-50/60", items: ["Flexión: 135 MPa (sin efecto cuña)", "Tenacidad: hasta 2,8 KIC máx.", "Compresión: 350–400 MPa", "Desgaste ~22 µm (200k ciclos, 15 N)"] },
+          { title: "🏺 Cerámica Dental", border: "border-amber-400 bg-amber-50/60", items: ["Dureza hasta 9× el diente natural", "Riesgo abrasión antagonistas", "Microfracturas en contactos rígidos", "Posibles problemas en ATM"] }
+        ],
+        en: [
+          { title: "🦷 Natural Tooth", border: "border-emerald-400 bg-emerald-50/60", items: ["Flexural: 145 MPa", "Toughness (Dentin): 2 KIC", "Compressive: 393 MPa", "Balanced physiological wear"] },
+          { title: "✨ Composite Resin", border: "border-sky-400 bg-sky-50/60", items: ["Flexural: 135 MPa (no wedge effect)", "Toughness: up to 2.8 KIC max", "Compressive: 350–400 MPa", "Wear ~22 µm (200k cycles, 15 N)"] },
+          { title: "🏺 Dental Ceramic", border: "border-amber-400 bg-amber-50/60", items: ["Hardness up to 9x natural tooth", "Risk of antagonist abrasion", "Microfractures on rigid contacts", "Impaired functional wear (TMJ)"] }
+        ]
+      }[currentLang];
+
+      document.getElementById('l2a-cards').innerHTML = cardsData.map(c => `
+        <div class="rounded-2xl p-4 border-2 ${c.border}">
+          <h3 class="font-extrabold text-base text-slate-900 mb-2">${c.title}</h3>
+          <ul class="space-y-1 text-xs sm:text-sm text-slate-800 font-medium">${c.items.map(i => `<li>• ${i}</li>`).join('')}</ul>
+        </div>`).join('');
+
+      document.getElementById('l2a-callout').textContent = currentLang === 'it'
+        ? "💡 Regola d'oro: Il composito è oggi il materiale più vicino per peso, elasticità e durezza al dente naturale. Con l'aggiunta di fibre di vetro ceramico si realizzano persino ponti metal-free fino a 21 mm!"
+        : (currentLang === 'es'
+          ? "💡 Regla de oro: El composite es el material más cercano al diente natural en peso, elasticidad y dureza. Con fibras de vidrio cerámico permite puentes metal-free hasta 21 mm."
+          : "💡 Golden Rule: Composite closely mimics natural teeth in weight, elasticity, and hardness. Adding glass fibers even enables metal-free bridges up to 21 mm!");
+    }
+
+    function setLayerMode(m) {
+      currentLayerMode = m;
+      lab2Curing = 0;
+      updateLab2B();
+    }
+
+    function triggerCureLab2B() {
+      lab2Curing = 0.05;
+      const anim = () => {
+        lab2Curing = Math.min(1, lab2Curing + 0.04);
+        drawLab2B();
+        if (lab2Curing < 1) requestAnimationFrame(anim);
+        else updateLab2B();
+      };
+      anim();
+    }
+
+    function updateLab2B() {
+      const load = parseInt(document.getElementById('slider-filler-load').value, 10);
+      document.getElementById('l2b-val-load').textContent = load + '%';
+
+      const bBulk = document.getElementById('btn-layer-bulk');
+      const bInc = document.getElementById('btn-layer-inc');
+      bBulk.className = `p-3 rounded-xl border-2 font-bold text-xs sm:text-sm transition text-left ${currentLayerMode === 'bulk' ? 'bg-rose-50 border-rose-500 text-rose-950' : 'bg-white border-slate-200 text-slate-700'}`;
+      bInc.className = `p-3 rounded-xl border-2 font-bold text-xs sm:text-sm transition text-left ${currentLayerMode === 'incremental' ? 'bg-emerald-50 border-emerald-500 text-emerald-950' : 'bg-white border-slate-200 text-slate-700'}`;
+      bBulk.innerHTML = currentLang === 'it' ? "1. Massa Unica (Bulk)<div class='text-[11px] opacity-75 font-normal'>Alto volume simultaneo</div>" : (currentLang === 'es' ? "1. Masa Única (Bulk)<div class='text-[11px] opacity-75 font-normal'>Alto volumen simultáneo</div>" : "1. Single Bulk Mass<div class='text-[11px] opacity-75 font-normal'>High simultaneous volume</div>");
+      bInc.innerHTML = currentLang === 'it' ? "2. Stratificazione Incrementale<div class='text-[11px] opacity-75 font-normal'>Piccoli strati obliqui</div>" : (currentLang === 'es' ? "2. Estratificación Incremental<div class='text-[11px] opacity-75 font-normal'>Capas pequeñas oblicuas</div>" : "2. Incremental Layering<div class='text-[11px] opacity-75 font-normal'>Small oblique layers</div>");
+
+      const shrinkPct = (4.8 - (load - 40) * 0.068).toFixed(2);
+      const box = document.getElementById('l2b-result-box');
+      if (currentLayerMode === 'bulk' && parseFloat(shrinkPct) > 2.2) {
+        box.className = "p-4 rounded-2xl border-2 bg-rose-50 border-rose-400 text-rose-950 text-xs sm:text-sm";
+        box.innerHTML = `<strong>⚠️ Retrazione stimata: ${shrinkPct}%</strong><br/>${currentLang === 'it' ? 'In massa unica lo stress stacca il composito dalle pareti cavitarie → rischio infiltrazione marginale e carie secondaria.' : 'Single bulk stress detaches composite from cavity walls → marginal leakage risk.'}`;
+      } else {
+        box.className = "p-4 rounded-2xl border-2 bg-emerald-50 border-emerald-400 text-emerald-950 text-xs sm:text-sm";
+        box.innerHTML = `<strong>✅ Retrazione controllata: ${shrinkPct}%</strong><br/>${currentLang === 'it' ? 'La stratificazione incrementale + alto carico inorganico + sistema adesivo mantengono il sigillo marginale integro!' : 'Incremental layering + high filler loading + adhesives preserve marginal seal!'}`;
+      }
+      drawLab2B();
+    }
+
+    function resizeLab2B() {
+      const c = document.getElementById('canvas-lab2b');
+      if (c && c.clientWidth > 0) { c.width = c.clientWidth; c.height = c.clientHeight; }
+    }
+
+    function drawLab2B() {
+      const c = document.getElementById('canvas-lab2b');
+      if (!c || c.width === 0) return;
+      const ctx = c.getContext('2d');
+      const w = c.width, h = c.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const load = parseInt(document.getElementById('slider-filler-load').value, 10);
+      const shrinkFactor = (90 - load) / 45; // higher when less filler
+      const cx = w / 2;
+
+      // Tooth cavity walls (U-shape)
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(cx - 150, 50, 40, 190);
+      ctx.fillRect(cx + 110, 50, 40, 190);
+      ctx.fillRect(cx - 150, 200, 300, 40);
+
+      // Blue curing light flash if curing
+      if (lab2Curing > 0 && lab2Curing < 0.95) {
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
+        ctx.fillRect(cx - 110, 10, 220, 190);
+      }
+
+      if (currentLayerMode === 'bulk') {
+        const gap = lab2Curing * shrinkFactor * 16;
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(cx - 110 + gap, 60 + gap * 0.6, 220 - gap * 2, 140 - gap * 0.6);
+        if (gap > 4) {
+          ctx.fillStyle = '#f43f5e';
+          ctx.font = 'bold 12px Inter, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('⚠️ GAP MARGINALE (Infiltrazione)', cx, 36);
+        }
+      } else {
+        // 3 incremental layers cleanly sealed to walls
+        const colors = ['#0284c7', '#0ea5e9', '#38bdf8'];
+        for (let i = 0; i < 3; i++) {
+          const yTop = 155 - i * 46;
+          ctx.fillStyle = colors[i];
+          ctx.fillRect(cx - 109, yTop, 218, 44);
+          ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5;
+          ctx.strokeRect(cx - 109, yTop, 218, 44);
+        }
+        ctx.fillStyle = '#34d399';
+        ctx.font = 'bold 12px Inter, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('✅ SIGILLO MARGINALE INTEGRO (3 Strati)', cx, 36);
+      }
+    }
+
+    // =========================================================================
+    // 11. COMPOPOLY (2-PLAYER MONOPOLY WITH 52-QUESTION SHUFFLED DECK)
+    // =========================================================================
+    const MP_GRID_POS = [
+      // Bottom row right->left (0..5), Left col bottom->top (6..10), Top row left->right (11..15), Right col top->bottom (16..19)
+      [6,6],[6,5],[6,4],[6,3],[6,2],[6,1],
+      [5,1],[4,1],[3,1],[2,1],[1,1],
+      [1,2],[1,3],[1,4],[1,5],[1,6],
+      [2,6],[3,6],[4,6],[5,6]
+    ];
+
+    let mpState = {
+      players: [
+        { id: 0, pos: 0, prevPos: 0, money: 1000, props: [], color: 'bg-sky-500' },
+        { id: 1, pos: 0, prevPos: 0, money: 1000, props: [], color: 'bg-orange-500' }
+      ],
+      turn: 0,
+      deck: [],
+      pendingTile: null,
+      currentQ: null,
+      answered: false,
+      winner: null,
+      logs: []
+    };
+
+    function shuffleDeck52() {
+      mpState.deck = MONOPOLY_QUESTIONS.map((_, i) => i);
+      for (let i = mpState.deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [mpState.deck[i], mpState.deck[j]] = [mpState.deck[j], mpState.deck[i]];
+      }
+    }
+
+    function resetMonopoly() {
+      mpState.players = [
+        { id: 0, pos: 0, prevPos: 0, money: 1000, props: [], color: 'bg-sky-500' },
+        { id: 1, pos: 0, prevPos: 0, money: 1000, props: [], color: 'bg-orange-500' }
+      ];
+      mpState.turn = 0;
+      mpState.pendingTile = null;
+      mpState.currentQ = null;
+      mpState.answered = false;
+      mpState.winner = null;
+      mpState.logs = [];
+      shuffleDeck52();
+      document.getElementById('mp-question-panel').classList.add('hidden');
+      document.getElementById('btn-mp-roll').disabled = false;
+      document.getElementById('mp-dice-box').textContent = '🎲';
+      addMpLog(currentLang === 'it' ? 'Nuova partita iniziata! 52 domande mescolate.' : 'New game started! 52 questions shuffled.');
+      renderMonopolyBoard();
+      updateMonopolyHUD();
+    }
+
+    function toggleMonopolyRules() {
+      document.getElementById('mp-rules-box').classList.toggle('hidden');
+    }
+
+    function addMpLog(msg) {
+      mpState.logs.unshift(msg);
+      if (mpState.logs.length > 25) mpState.logs.pop();
+      document.getElementById('mp-log').innerHTML = mpState.logs.map(l => `<div class="p-1.5 rounded-lg bg-slate-50 border border-slate-100">${l}</div>`).join('');
+    }
+
+    function renderMonopolyBoard() {
+      const board = document.getElementById('mp-board');
+      let html = '';
+
+      BOARD_TILES.forEach((tile, idx) => {
+        const [r, c] = MP_GRID_POS[idx];
+        const owner = mpState.players.find(p => p.props.includes(idx));
+        const p1Here = mpState.players[0].pos === idx;
+        const p2Here = mpState.players[1].pos === idx;
+        const ownerRing = owner ? (owner.id === 0 ? 'ring-2 ring-sky-400' : 'ring-2 ring-orange-400') : '';
+
+        html += `<div style="grid-row:${r};grid-column:${c};" class="bg-slate-800 rounded-xl overflow-hidden flex flex-col justify-between border border-slate-700 ${ownerRing} relative">
+          <div class="${tile.color} h-2.5 w-full"></div>
+          <div class="p-1 text-center flex-1 flex flex-col justify-center">
+            <div class="text-[10px] sm:text-[11px] font-extrabold text-white leading-tight">${tile[currentLang]}</div>
+            ${tile.price > 0 ? `<div class="text-[9px] font-mono text-slate-300 mt-0.5">${tile.price}€</div>` : ''}
+          </div>
+          <div class="flex justify-center gap-1 pb-1 min-h-[16px]">
+            ${p1Here ? `<span class="w-3.5 h-3.5 rounded-full bg-sky-400 border-2 border-white shadow"></span>` : ''}
+            ${p2Here ? `<span class="w-3.5 h-3.5 rounded-full bg-orange-400 border-2 border-white shadow"></span>` : ''}
+          </div>
+        </div>`;
+      });
+
+      // Center Hub (rows 2..5, cols 2..5)
+      html += `<div style="grid-row:2/6;grid-column:2/6;" class="bg-slate-950/90 rounded-2xl border border-slate-700 flex flex-col items-center justify-center p-4 text-center">
+        <div class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Compo<span class="text-sky-400">Poly</span></div>
+        <div class="text-[11px] sm:text-xs text-slate-400 mt-1">EN ISO 4049 • 52 Questions</div>
+        ${mpState.winner !== null
+          ? `<div class="mt-3 px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-sm">🏆 ${mpState.winner === 0 ? UI[currentLang].mpP1 : UI[currentLang].mpP2} WINS!</div>`
+          : `<div class="mt-3 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs font-bold text-sky-300">${UI[currentLang].mpTurnOf} ${mpState.turn === 0 ? '🔵 ' + UI[currentLang].mpP1 : '🟠 ' + UI[currentLang].mpP2}</div>`
+        }
+      </div>`;
+
+      board.innerHTML = html;
+    }
+
+    function updateMonopolyHUD() {
+      const t = UI[currentLang];
+      const p1 = mpState.players[0], p2 = mpState.players[1];
+      document.getElementById('mp-p1-money').textContent = p1.money + ' €';
+      document.getElementById('mp-p2-money').textContent = p2.money + ' €';
+      document.getElementById('mp-p1-props').textContent = `${t.mpProps} ${p1.props.length}`;
+      document.getElementById('mp-p2-props').textContent = `${t.mpProps} ${p2.props.length}`;
+
+      document.getElementById('mp-p1-card').className = `rounded-2xl p-3.5 border-2 transition ${mpState.turn === 0 ? 'bg-sky-50 border-sky-500 shadow' : 'bg-white border-slate-200 opacity-80'}`;
+      document.getElementById('mp-p2-card').className = `rounded-2xl p-3.5 border-2 transition ${mpState.turn === 1 ? 'bg-orange-50 border-orange-500 shadow' : 'bg-white border-slate-200 opacity-80'}`;
+
+      document.getElementById('mp-turn-banner').textContent = `${t.mpTurnOf} ${mpState.turn === 0 ? '🔵 ' + t.mpP1 : '🟠 ' + t.mpP2}`;
+      document.getElementById('mp-deck-status').textContent = `${t.mpDeck} ${mpState.deck.length} / ${MONOPOLY_QUESTIONS.length}`;
+    }
+
+    function rollMonopolyDice() {
+      if (mpState.winner !== null || mpState.pendingTile !== null) return;
+      const roll = 1 + Math.floor(Math.random() * 6);
+      const diceFaces = ['⚀','⚁','⚂','⚃','⚄','⚅'];
+      document.getElementById('mp-dice-box').textContent = diceFaces[roll - 1];
+      document.getElementById('btn-mp-roll').disabled = true;
+
+      const player = mpState.players[mpState.turn];
+      player.prevPos = player.pos;
+      const nextPos = (player.pos + roll) % BOARD_TILES.length;
+      if (player.pos + roll >= BOARD_TILES.length) {
+        player.money += 200;
+        addMpLog(`${mpState.turn === 0 ? '🔵' : '🟠'} VIA! +200 €`);
+      }
+      player.pos = nextPos;
+      mpState.pendingTile = BOARD_TILES[nextPos];
+      renderMonopolyBoard();
+      updateMonopolyHUD();
+
+      // Draw next unique question from 52-question shuffled deck
+      if (mpState.deck.length === 0) shuffleDeck52();
+      const qIdx = mpState.deck.pop();
+      mpState.currentQ = MONOPOLY_QUESTIONS[qIdx];
+      mpState.answered = false;
+      showMonopolyQuestion();
+    }
+
+    function showMonopolyQuestion() {
+      const panel = document.getElementById('mp-question-panel');
+      panel.classList.remove('hidden');
+      const qObj = mpState.currentQ;
+      const [qText, optsStr] = qObj[currentLang];
+      const opts = optsStr.split('|');
+
+      document.getElementById('mp-q-type').textContent = qObj.t === 'tf' ? 'VERO / FALSO' : 'SCELTA MULTIPLA';
+      document.getElementById('mp-q-tile-name').textContent = `📍 ${mpState.pendingTile[currentLang]}`;
+      document.getElementById('mp-q-text').textContent = qText;
+      document.getElementById('mp-q-feedback').classList.add('hidden');
+      document.getElementById('btn-mp-continue').classList.add('hidden');
+
+      document.getElementById('mp-q-opts').innerHTML = opts.map((o, i) => `
+        <button onclick="answerMonopolyQ(${i})" id="mp-opt-${i}" class="w-full text-left p-3 rounded-xl border-2 border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/40 text-xs sm:text-sm font-semibold text-slate-800 transition">
+          <span class="font-extrabold text-indigo-700 mr-1.5">${qObj.t === 'tf' ? '' : String.fromCharCode(65 + i) + '.'}</span>${o}
+        </button>`).join('');
+      updateMonopolyHUD();
+    }
+
+    function answerMonopolyQ(choice) {
+      if (mpState.answered) return;
+      mpState.answered = true;
+
+      const qObj = mpState.currentQ;
+      const [, optsStr, ansIdx, exp] = qObj[currentLang];
+      const opts = optsStr.split('|');
+      const isRight = choice === ansIdx;
+      const player = mpState.players[mpState.turn];
+      const opponent = mpState.players[1 - mpState.turn];
+      const tile = mpState.pendingTile;
+      const pTag = mpState.turn === 0 ? '🔵 P1' : '🟠 P2';
+
+      opts.forEach((_, i) => {
+        const b = document.getElementById('mp-opt-' + i);
+        b.disabled = true;
+        if (i === ansIdx) b.className = "w-full text-left p-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-xs sm:text-sm font-bold text-emerald-950";
+        else if (i === choice && !isRight) b.className = "w-full text-left p-3 rounded-xl border-2 border-rose-500 bg-rose-50 text-xs sm:text-sm font-bold text-rose-950";
+        else b.className = "w-full text-left p-3 rounded-xl border-2 border-slate-100 bg-slate-50 text-xs sm:text-sm text-slate-400";
+      });
+
+      const fb = document.getElementById('mp-q-feedback');
+      fb.classList.remove('hidden');
+
+      if (isRight) {
+        // Position confirmed!
+        let actionMsg = '';
+        if (tile.type === 'prop') {
+          if (!player.props.includes(tile.id) && !opponent.props.includes(tile.id)) {
+            if (player.money >= tile.price) {
+              player.money -= tile.price;
+              player.props.push(tile.id);
+              player.money += 150; // technical bonus
+              actionMsg = currentLang === 'it' ? `Posizione confermata! Acquistata ${tile[currentLang]} (+150€ bonus tecnico).` : `Position confirmed! Claimed ${tile[currentLang]} (+150€ bonus).`;
+            } else {
+              player.money += 150;
+              actionMsg = currentLang === 'it' ? `Posizione confermata! +150€ bonus consulenza.` : `Position confirmed! +150€ bonus.`;
+            }
+          } else if (opponent.props.includes(tile.id)) {
+            const rent = Math.round(tile.price * 0.25);
+            player.money -= rent;
+            opponent.money += rent;
+            actionMsg = currentLang === 'it' ? `Posizione confermata! Pedaggio ridotto (${rent}€) all'avversario.` : `Position confirmed! Reduced rent (${rent}€) paid.`;
+          } else {
+            player.money += 150;
+            actionMsg = currentLang === 'it' ? `Tua proprietà! +150€ produzione.` : `Your property! +150€ earned.`;
+          }
+        } else {
+          player.money += 150;
+          actionMsg = currentLang === 'it' ? `Posizione confermata su ${tile[currentLang]}! +150€ bonus.` : `Position confirmed on ${tile[currentLang]}! +150€ bonus.`;
+        }
+
+        fb.className = "p-3 rounded-xl text-xs font-semibold bg-emerald-50 border border-emerald-300 text-emerald-950";
+        fb.innerHTML = `<div class="font-extrabold mb-1">✅ ${actionMsg}</div><div>${exp}</div>`;
+        addMpLog(`✅ ${pTag} → ${tile[currentLang]} (${actionMsg})`);
+      } else {
+        // Position NOT confirmed -> slide back to prevPos + penalty!
+        player.pos = player.prevPos;
+        player.money = Math.max(0, player.money - 100);
+        const failMsg = currentLang === 'it' ? `Posizione NON confermata! Arretri alla casella precedente (-100€ rifacimento).` : `Position NOT confirmed! Returned to previous tile (-100€ penalty).`;
+        fb.className = "p-3 rounded-xl text-xs font-semibold bg-rose-50 border border-rose-300 text-rose-950";
+        fb.innerHTML = `<div class="font-extrabold mb-1">❌ ${failMsg}</div><div>${exp}</div>`;
+        addMpLog(`❌ ${pTag} failed ${tile[currentLang]} (-100€)`);
+      }
+
+      // Check victory (>= 2200€)
+      if (player.money >= 2200) {
+        mpState.winner = player.id;
+        addMpLog(`🏆 ${pTag} WINS with ${player.money}€!`);
+      }
+
+      renderMonopolyBoard();
+      updateMonopolyHUD();
+      document.getElementById('btn-mp-continue').classList.remove('hidden');
+    }
+
+    function finishMonopolyTurn() {
+      mpState.pendingTile = null;
+      mpState.currentQ = null;
+      document.getElementById('mp-question-panel').classList.add('hidden');
+      if (mpState.winner === null) {
+        mpState.turn = 1 - mpState.turn; // strictly alternate 1 turn at a time
+        document.getElementById('btn-mp-roll').disabled = false;
+      }
+      renderMonopolyBoard();
+      updateMonopolyHUD();
+    }
+
+    // =========================================================================
+    // 12. GLOSSARY & FLASHCARDS
+    // =========================================================================
+    let currentGloCat = 'all';
+    function renderGlossaryFilters() {
+      const cats = UI[currentLang].gloCats;
+      document.getElementById('glo-filters').innerHTML = Object.keys(cats).map(k =>
+        `<button onclick="currentGloCat='${k}';renderGlossaryFilters();renderGlossary()" class="px-3 py-2 rounded-xl text-xs font-bold transition ${
+          k === currentGloCat ? 'bg-slate-900 text-sky-400' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+        }">${cats[k]}</button>`
+      ).join('');
+    }
+    function renderGlossary() {
+      const q = (document.getElementById('glo-search').value || '').toLowerCase();
+      const items = GLOSSARY.filter(it => {
+        const [term, def] = it[currentLang];
+        return (currentGloCat === 'all' || it.cat === currentGloCat) && (term.toLowerCase().includes(q) || def.toLowerCase().includes(q));
+      });
+      document.getElementById('glo-grid').innerHTML = items.map(it => {
+        const [term, def] = it[currentLang];
+        return `<div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 hover:border-sky-400 transition">
+          <div class="text-xs font-bold uppercase text-sky-700 mb-1">${UI[currentLang].gloCats[it.cat]}</div>
+          <h3 class="text-base font-extrabold text-slate-900 mb-1.5">${term}</h3>
+          <p class="text-sm text-slate-700 leading-relaxed">${def}</p>
+        </div>`;
+      }).join('');
+    }
+
+    let fcOrder = FLASHCARDS.map((_, i) => i), fcIdx = 0, fcKnown = new Set(), fcFlipped = false;
+    function flipFlashcard() { fcFlipped = !fcFlipped; document.getElementById('fc-inner').classList.toggle('flipped', fcFlipped); }
+    function renderFlashcard() {
+      const card = FLASHCARDS[fcOrder[fcIdx]][currentLang];
+      document.getElementById('fc-front-text').textContent = card[0];
+      document.getElementById('fc-back-text').textContent = card[1];
+      document.getElementById('fc-counter').textContent = `${fcIdx + 1} / ${fcOrder.length}`;
+      document.getElementById('fc-known-count').textContent = `${UI[currentLang].fcKnownCount}: ${fcKnown.size}/${fcOrder.length}`;
+      document.getElementById('fc-progress').style.width = `${((fcIdx + 1) / fcOrder.length) * 100}%`;
+      fcFlipped = false;
+      document.getElementById('fc-inner').classList.remove('flipped');
+    }
+    function nextFlashcard() { fcIdx = (fcIdx + 1) % fcOrder.length; renderFlashcard(); }
+    function prevFlashcard() { fcIdx = (fcIdx - 1 + fcOrder.length) % fcOrder.length; renderFlashcard(); }
+    function markFlashcard(k) { if (k) fcKnown.add(fcOrder[fcIdx]); else fcKnown.delete(fcOrder[fcIdx]); nextFlashcard(); }
+    function shuffleFlashcards() {
+      for (let i = fcOrder.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [fcOrder[i], fcOrder[j]] = [fcOrder[j], fcOrder[i]]; }
+      fcIdx = 0; renderFlashcard();
+    }
+
+    // =========================================================================
+    // 13. TEACHER GUIDE (PASSWORD: brina1234567)
+    // =========================================================================
+    function unlockTeacher() {
+      const val = document.getElementById('teacher-pwd').value;
+      const err = document.getElementById('teacher-pwd-err');
+      if (val === 'brina1234567') {
+        isTeacherUnlocked = true;
+        err.classList.add('hidden');
+        document.getElementById('teacher-pwd').value = '';
+        document.getElementById('teacher-login').classList.add('hidden');
+        document.getElementById('teacher-content').classList.remove('hidden');
+        renderNav();
+        renderTeacherContent();
+      } else {
+        err.classList.remove('hidden');
+      }
+    }
+
+    function logoutTeacher() {
+      isTeacherUnlocked = false;
+      document.getElementById('teacher-content').classList.add('hidden');
+      document.getElementById('teacher-login').classList.remove('hidden');
+      renderNav();
+    }
+
+    function renderTeacherContent() {
+      document.getElementById('teacher-cards').innerHTML = TEACHER_CARDS[currentLang].map(c => `
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+          <h3 class="text-base font-extrabold text-slate-900 mb-2">${c.title}</h3>
+          <p class="text-sm text-slate-700 whitespace-pre-line leading-relaxed">${c.body}</p>
+        </div>`).join('');
+      renderTeacherKeys();
+    }
+
+    function renderTeacherKeys() {
+      const q = (document.getElementById('tg-keys-search').value || '').toLowerCase();
+      document.getElementById('tg-keys-list').innerHTML = MONOPOLY_QUESTIONS.map((item, idx) => {
+        const [text, optsStr, ansIdx, exp] = item[currentLang];
+        const opts = optsStr.split('|');
+        if (q && !text.toLowerCase().includes(q) && !exp.toLowerCase().includes(q)) return '';
+        return `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm">
+          <div class="font-extrabold text-slate-900">#${idx + 1} [${item.t.toUpperCase()}] ${text}</div>
+          <div class="text-emerald-700 font-bold mt-1">✓ ${opts[ansIdx]}</div>
+          <div class="text-slate-600 mt-0.5">${exp}</div>
+        </div>`;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 14. ANIMATION LOOP & INIT
+    // =========================================================================
+    function animateAll() {
+      requestAnimationFrame(animateAll);
+      if (currentTab === '3d' && renderer3D && scene3D && camera3D && fillerGroup) {
+        if (!isDrag3D) tRotY += 0.003;
+        fillerGroup.rotation.x += (tRotX - fillerGroup.rotation.x) * 0.08;
+        fillerGroup.rotation.y += (tRotY - fillerGroup.rotation.y) * 0.08;
+        renderer3D.render(scene3D, camera3D);
+      }
+      if (currentTab === 'lab1') drawLab1();
+    }
+
+    window.addEventListener('resize', () => { resize3D(); resizeLab1(); resizeLab2B(); drawLab2B(); });
+
+    window.onload = function () {
+      init3D();
+      resetMonopoly();
+      setLang('it');
+      switchTab('3d');
+      animateAll();
+    };
+  </script>
+</body>
+</html>
