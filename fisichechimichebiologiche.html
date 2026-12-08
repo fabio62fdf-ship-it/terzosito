@@ -1,0 +1,2911 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PropLab 3D – Proprietà Fisiche, Chimiche e Biologiche</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Google Fonts: Inter & Atkinson Hyperlegible for DSA mode -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* DSA / High Legibility Mode */
+    body.dsa-mode {
+      font-family: 'Atkinson Hyperlegible', 'Verdana', sans-serif !important;
+      letter-spacing: 0.045em !important;
+      word-spacing: 0.14em !important;
+      line-height: 1.8 !important;
+      background-color: #faf8f2 !important;
+      color: #111827 !important;
+    }
+    body.dsa-mode p, body.dsa-mode li, body.dsa-mode span, body.dsa-mode button {
+      line-height: 1.75 !important;
+    }
+
+    /* 3D Flashcard Flip */
+    .perspective-1000 { perspective: 1000px; }
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card-inner.flipped { transform: rotateY(180deg); }
+    .flip-card-front, .flip-card-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-card-back { transform: rotateY(180deg); }
+
+    .canvas-box {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+    }
+    .unlock-glow { animation: pulseGlow 2s infinite; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-40 border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-md shrink-0">
+          <svg class="w-6 h-6 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path d="M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5"/>
+            <circle cx="12" cy="12" r="3" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-tight">
+            PropLab <span class="text-emerald-400">3D</span>
+          </h1>
+          <p id="hdr-subtitle" class="text-xs text-slate-300 leading-tight"></p>
+        </div>
+      </div>
+
+      <!-- Right Controls: Language + DSA + Copy + Download for GitHub -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center bg-slate-800 p-1 rounded-xl border border-slate-700" role="group" aria-label="Language selector">
+          <button onclick="setLang('it')" id="btn-lang-it" class="px-2.5 py-1.5 text-xs font-bold rounded-lg transition">🇮🇹 ITA</button>
+          <button onclick="setLang('es')" id="btn-lang-es" class="px-2.5 py-1.5 text-xs font-bold rounded-lg transition">🇪🇸 ESP</button>
+          <button onclick="setLang('en')" id="btn-lang-en" class="px-2.5 py-1.5 text-xs font-bold rounded-lg transition">🇬🇧 ENG</button>
+        </div>
+
+        <button onclick="toggleDSA()" id="btn-dsa" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-amber-400/50 bg-slate-800 text-amber-300 hover:bg-slate-700 transition flex items-center gap-1.5">
+          <span>Aa</span>
+          <span id="lbl-dsa"></span>
+        </button>
+
+        <button onclick="copyAppCode()" id="btn-copy-code" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-emerald-400/60 bg-emerald-600/20 text-emerald-300 hover:bg-emerald-600 hover:text-white transition flex items-center gap-1.5">
+          <span>📋</span>
+          <span id="lbl-copy"></span>
+        </button>
+
+        <button onclick="downloadGitHubHTML()" id="btn-dl-code" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-sky-400/60 bg-sky-600/20 text-sky-300 hover:bg-sky-600 hover:text-white transition flex items-center gap-1.5">
+          <span>⬇️</span>
+          <span id="lbl-dl"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-slate-800/90 border-t border-slate-700/80 overflow-x-auto">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 flex items-center gap-1 py-1.5 min-w-max" id="main-nav"></div>
+    </nav>
+  </header>
+
+  <!-- Toast notification (no alert()) -->
+  <div id="toast-msg" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm font-bold px-4 py-3 rounded-xl shadow-xl border border-emerald-400"></div>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6">
+
+    <!-- ==================== TAB 1: 3D MATERIAL INSPECTOR ==================== -->
+    <section id="tab-3d" class="tab-section space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
+          <div>
+            <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 mb-2" id="t3d-badge"></span>
+            <h2 class="text-2xl font-extrabold text-slate-900" id="t3d-title"></h2>
+            <p class="text-sm text-slate-600 mt-1" id="t3d-desc"></p>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="mat-3d-buttons"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- 3D Viewport -->
+          <div class="lg:col-span-7 flex flex-col">
+            <div class="canvas-box rounded-2xl bg-slate-950 border border-slate-800 h-[360px] sm:h-[430px] shadow-inner" id="three-container">
+              <div class="absolute top-3 left-3 bg-slate-900/80 backdrop-blur text-slate-200 text-xs px-3 py-1.5 rounded-lg border border-slate-700 pointer-events-none" id="t3d-hint"></div>
+              <div class="absolute bottom-3 right-3 flex gap-2">
+                <button onclick="zoom3D(-1.2)" class="w-9 h-9 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-white font-bold border border-slate-600">+</button>
+                <button onclick="zoom3D(1.2)" class="w-9 h-9 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-white font-bold border border-slate-600">−</button>
+                <button onclick="reset3DCamera()" class="px-3 h-9 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-white text-xs font-bold border border-slate-600" id="btn-3d-reset"></button>
+              </div>
+            </div>
+
+            <!-- Legend -->
+            <div class="mt-3 flex flex-wrap items-center gap-4 bg-slate-100 rounded-xl p-3 text-xs font-semibold text-slate-700 border border-slate-200">
+              <div class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-amber-400 inline-block shadow"></span><span id="leg-dens"></span></div>
+              <div class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-rose-500 inline-block"></span><span id="leg-therm"></span></div>
+              <div class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded border-2 border-emerald-400 inline-block"></span><span id="leg-pass"></span></div>
+            </div>
+          </div>
+
+          <!-- Properties Card + Dental Importance -->
+          <div class="lg:col-span-5 bg-slate-50 rounded-2xl p-5 border border-slate-200 flex flex-col justify-between space-y-4">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-800 mb-2" id="t3d-class-badge"></span>
+              <h3 class="text-lg font-extrabold text-slate-900 mb-1.5" id="t3d-info-title"></h3>
+              <p class="text-sm text-slate-700 leading-relaxed mb-4" id="t3d-info-text"></p>
+
+              <!-- Comparative Progress Bars -->
+              <div class="space-y-3" id="t3d-bars"></div>
+            </div>
+
+            <div class="bg-emerald-50 p-3.5 rounded-xl border-l-4 border-emerald-500 text-xs sm:text-sm text-emerald-950">
+              <div class="font-extrabold text-emerald-900 mb-1" id="t3d-dental-lbl"></div>
+              <p id="t3d-dental-text" class="leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Master Comparison Table -->
+        <div class="mt-6 overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-900 text-white" id="t3d-table-head"></tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200" id="t3d-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: LAB 1 - DENSITY, SPECIFIC WEIGHT & LOST-WAX COST ==================== -->
+    <section id="tab-lab1" class="tab-section hidden space-y-6">
+      <!-- Formula Strip -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="l1-formulas"></div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 mb-2" id="l1-badge"></span>
+        <h2 class="text-2xl font-extrabold text-slate-900" id="l1-title"></h2>
+        <p class="text-sm text-slate-600 mt-1 mb-5" id="l1-desc"></p>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left: Controls -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-4">
+              <div>
+                <div class="flex justify-between text-xs sm:text-sm font-bold text-slate-800 mb-1">
+                  <label for="slider-wax" id="l1-lbl-wax"></label>
+                  <span class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-amber-300 font-mono" id="l1-val-wax">1.5 g</span>
+                </div>
+                <input type="range" id="slider-wax" min="0.5" max="6.0" step="0.1" value="1.5" class="w-full accent-amber-500 cursor-pointer" oninput="updateLab1()" />
+                <p class="text-[11px] text-slate-500 mt-1" id="l1-wax-hint"></p>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="text-xs font-bold text-slate-700 block mb-1" id="l1-lbl-a"></label>
+                  <select id="sel-alloy-a" onchange="updateLab1()" class="w-full p-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white"></select>
+                </div>
+                <div>
+                  <label class="text-xs font-bold text-slate-700 block mb-1" id="l1-lbl-b"></label>
+                  <select id="sel-alloy-b" onchange="updateLab1()" class="w-full p-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white"></select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Calculation Results -->
+            <div class="grid grid-cols-2 gap-3" id="l1-cards"></div>
+
+            <!-- Dental Why Box -->
+            <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl text-xs sm:text-sm text-amber-950 leading-relaxed" id="l1-why-box"></div>
+          </div>
+
+          <!-- Right: Interactive Visual Balance & Cost Canvas -->
+          <div class="lg:col-span-7 bg-slate-950 rounded-2xl p-4 border border-slate-800 flex flex-col justify-between space-y-3">
+            <div class="flex items-center justify-between text-xs text-slate-300">
+              <span class="font-bold text-emerald-400" id="l1-canvas-title"></span>
+              <span class="font-mono text-amber-300" id="l1-formula-tag">Peso Lega = Peso Cera × ρ</span>
+            </div>
+            <canvas id="canvas-lab1" class="w-full h-[290px] rounded-xl bg-slate-900 block"></canvas>
+            <div class="text-xs text-slate-300 bg-slate-800/80 p-3 rounded-xl" id="l1-verdict"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: LAB 2 - HEAT, MELTING, CHEMISTRY & BIOLOGY ==================== -->
+    <section id="tab-lab2" class="tab-section hidden space-y-6">
+      <!-- Part A: Thermal Shock (lambda), Linear Expansion (alpha) & Melting Curves -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 mb-2" id="l2a-badge"></span>
+        <h2 class="text-2xl font-extrabold text-slate-900" id="l2a-title"></h2>
+        <p class="text-sm text-slate-600 mt-1 mb-5" id="l2a-desc"></p>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5 space-y-4">
+            <!-- Material selector -->
+            <div class="flex flex-wrap gap-2" id="l2a-mat-btns"></div>
+
+            <!-- Oral Temp Slider -->
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+              <div class="flex justify-between text-xs font-bold text-slate-800">
+                <label for="slider-oral-t" id="l2a-lbl-t"></label>
+                <span id="l2a-val-t" class="font-mono text-rose-600">65 °C</span>
+              </div>
+              <input type="range" id="slider-oral-t" min="2" max="70" value="65" class="w-full accent-rose-600 cursor-pointer" oninput="updateLab2A()" />
+              <div class="flex justify-between text-[11px] text-slate-500 font-semibold">
+                <span>🍦 2°C</span>
+                <span>🦷 37°C</span>
+                <span>☕ 70°C</span>
+              </div>
+            </div>
+
+            <!-- Melting Behavior Selector -->
+            <div class="bg-indigo-50 p-4 rounded-xl border border-indigo-200 space-y-2">
+              <div class="text-xs font-extrabold uppercase text-indigo-900" id="l2a-melt-lbl"></div>
+              <div class="flex flex-wrap gap-1.5" id="l2a-melt-btns"></div>
+              <p class="text-xs text-indigo-950 leading-relaxed pt-1" id="l2a-melt-desc"></p>
+            </div>
+
+            <div class="p-3.5 rounded-xl border-2 text-xs sm:text-sm leading-relaxed" id="l2a-dental-box"></div>
+          </div>
+
+          <div class="lg:col-span-7 space-y-4">
+            <div class="bg-slate-950 rounded-2xl p-3 border border-slate-800">
+              <div class="text-xs font-bold text-sky-400 mb-1.5 px-1" id="l2a-c1-title"></div>
+              <canvas id="canvas-lab2a-tooth" class="w-full h-[210px] rounded-xl bg-slate-900 block"></canvas>
+            </div>
+            <div class="bg-slate-950 rounded-2xl p-3 border border-slate-800">
+              <div class="text-xs font-bold text-amber-400 mb-1.5 px-1" id="l2a-c2-title"></div>
+              <canvas id="canvas-lab2a-melt" class="w-full h-[155px] rounded-xl bg-slate-900 block"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Part B: Chemical (Passivation vs Corrosion), Electrical & Biological (Biocompatibility) -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-teal-100 text-teal-900 mb-2" id="l2b-badge"></span>
+        <h2 class="text-2xl font-extrabold text-slate-900" id="l2b-title"></h2>
+        <p class="text-sm text-slate-600 mt-1 mb-5" id="l2b-desc"></p>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-5 space-y-4">
+            <div class="grid grid-cols-1 gap-2" id="l2b-mode-btns"></div>
+            <div class="p-4 rounded-xl border-2 text-xs sm:text-sm leading-relaxed" id="l2b-info-box"></div>
+          </div>
+
+          <div class="lg:col-span-7 bg-slate-950 rounded-2xl p-3 border border-slate-800">
+            <canvas id="canvas-lab2b" class="w-full h-[270px] rounded-xl bg-slate-900 block"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: ESCAPE ROOM (5 CHAMBERS, 30 RANDOMIZED RIDDLES, NO HINTS) ==================== -->
+    <section id="tab-escape" class="tab-section hidden space-y-5">
+      <div class="bg-slate-900 text-white rounded-2xl shadow-xl border border-slate-700 p-5 sm:p-6">
+        <!-- Escape Room Header & Lock Progress -->
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+          <div>
+            <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 mb-1.5" id="er-badge"></span>
+            <h2 class="text-2xl font-extrabold text-white" id="er-title"></h2>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1" id="er-desc"></p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="bg-slate-800 px-3.5 py-2 rounded-xl border border-slate-700 text-center">
+              <div class="text-[10px] uppercase text-slate-400 font-bold" id="er-timer-lbl"></div>
+              <div class="text-lg font-mono font-extrabold text-amber-400" id="er-timer">00:00</div>
+            </div>
+            <button onclick="resetEscapeRoom()" id="btn-er-reset" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-600 transition"></button>
+          </div>
+        </div>
+
+        <!-- 5 Padlocks / Master Code Bar -->
+        <div class="grid grid-cols-5 gap-2 sm:gap-3 mb-6" id="er-locks-bar"></div>
+
+        <!-- Active Chamber Container -->
+        <div id="er-stage" class="bg-slate-800/90 rounded-2xl p-5 sm:p-6 border border-slate-700 space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: GLOSSARY ==================== -->
+    <section id="tab-glossary" class="tab-section hidden space-y-5">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <h2 class="text-2xl font-extrabold text-slate-900 mb-1" id="glo-title"></h2>
+        <p class="text-sm text-slate-600 mb-4" id="glo-desc"></p>
+        <div class="flex flex-col sm:flex-row gap-3 mb-5">
+          <input type="text" id="glo-search" oninput="renderGlossary()" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm" />
+          <div class="flex flex-wrap gap-1.5" id="glo-filters"></div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="glo-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: FLASHCARDS ==================== -->
+    <section id="tab-flashcards" class="tab-section hidden space-y-5">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 max-w-3xl mx-auto">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900" id="fc-title"></h2>
+            <p class="text-sm text-slate-600" id="fc-desc"></p>
+          </div>
+          <button onclick="shuffleFlashcards()" id="btn-fc-shuffle" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-300 transition"></button>
+        </div>
+
+        <div class="mb-5">
+          <div class="flex justify-between text-xs font-bold text-slate-600 mb-1">
+            <span id="fc-counter">1 / 16</span>
+            <span class="text-emerald-600" id="fc-known-count"></span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+            <div id="fc-progress" class="h-full bg-emerald-600 transition-all duration-300" style="width: 6%"></div>
+          </div>
+        </div>
+
+        <div class="perspective-1000 w-full h-[260px] sm:h-[280px] cursor-pointer mb-5" onclick="flipFlashcard()">
+          <div id="fc-inner" class="flip-card-inner">
+            <div class="flip-card-front bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center text-center shadow-lg border border-slate-700">
+              <span class="text-xs uppercase tracking-widest text-emerald-400 font-bold mb-3" id="fc-front-lbl"></span>
+              <h3 class="text-xl sm:text-2xl font-extrabold leading-snug" id="fc-front-text"></h3>
+              <span class="text-xs text-slate-400 mt-5" id="fc-tap-hint"></span>
+            </div>
+            <div class="flip-card-back bg-gradient-to-br from-emerald-50 to-white text-slate-900 rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center text-center shadow-lg border-2 border-emerald-400">
+              <span class="text-xs uppercase tracking-widest text-emerald-700 font-bold mb-3" id="fc-back-lbl"></span>
+              <p class="text-base sm:text-lg font-semibold leading-relaxed" id="fc-back-text"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <button onclick="prevFlashcard()" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm transition" id="btn-fc-prev"></button>
+          <div class="flex gap-2">
+            <button onclick="markFlashcard(false)" class="px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-sm border border-amber-300 transition" id="btn-fc-review"></button>
+            <button onclick="markFlashcard(true)" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow transition" id="btn-fc-known"></button>
+          </div>
+          <button onclick="nextFlashcard()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition" id="btn-fc-next"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 7: TEACHER GUIDE (PASSWORD: brina1234567) ==================== -->
+    <section id="tab-teacher" class="tab-section hidden space-y-5">
+      <div id="teacher-login" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 max-w-md mx-auto text-center space-y-4">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-900 text-amber-400 flex items-center justify-center text-2xl shadow">🔒</div>
+        <h2 class="text-xl font-extrabold text-slate-900" id="tg-login-title"></h2>
+        <p class="text-sm text-slate-600" id="tg-login-desc"></p>
+        <div class="space-y-3">
+          <input type="password" id="teacher-pwd" onkeydown="if(event.key==='Enter') unlockTeacher()" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-center font-mono" />
+          <p id="teacher-pwd-err" class="text-xs font-bold text-rose-600 hidden"></p>
+          <button onclick="unlockTeacher()" id="btn-tg-unlock" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition shadow"></button>
+        </div>
+      </div>
+
+      <div id="teacher-content" class="hidden space-y-6">
+        <div class="bg-slate-900 text-white rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold" id="tg-panel-title"></h2>
+            <p class="text-xs text-slate-300 mt-0.5" id="tg-panel-sub"></p>
+          </div>
+          <button onclick="logoutTeacher()" id="btn-tg-logout" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition"></button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5" id="teacher-cards"></div>
+
+        <!-- Escape Room Solutions (Active Session + Full 30-Riddle Bank) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-lg font-extrabold text-slate-900" id="tg-er-title"></h3>
+            <span class="px-3 py-1 rounded-xl bg-slate-900 text-emerald-400 font-mono text-xs font-extrabold" id="tg-er-active-code"></span>
+          </div>
+          <div class="space-y-3" id="tg-er-keys"></div>
+          <details class="pt-2 border-t border-slate-200">
+            <summary class="cursor-pointer text-xs sm:text-sm font-extrabold text-indigo-700 hover:text-indigo-900 select-none" id="tg-er-bank-summary"></summary>
+            <div class="mt-3 space-y-3" id="tg-er-all-bank"></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
+    <span id="footer-text"></span>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // 1. GLOBAL STATE & TRI-LINGUAL UI DICTIONARY
+    // =========================================================================
+    let currentLang = 'it';
+    let currentTab = '3d';
+    let isTeacherUnlocked = false;
+    let currentMat3D = 'gold';
+    let currentLab2AMat = 'metal';
+    let currentMeltType = 'pure';
+    let currentLab2BMode = 'passivation';
+
+    const UI = {
+      it: {
+        subtitle: "Scienza dei Materiali Dentali • Modulo 3: Proprietà Fisiche, Chimiche e Biologiche",
+        dsa: "Modalità DSA",
+        copy: "Copia Codice",
+        copied: "✅ Codice HTML pulito copiato negli appunti!",
+        dl: "Scarica index.html",
+        dlDone: "⬇️ File index.html scaricato! Caricalo su GitHub Pages.",
+        tabs: [
+          { id: '3d', icon: '🧊', label: 'Visuale 3D Materiali' },
+          { id: 'lab1', icon: '⚖️', label: 'Lab 1: Densità & Fusione' },
+          { id: 'lab2', icon: '🔥', label: 'Lab 2: Calore, Chimica & Bio' },
+          { id: 'escape', icon: '🔐', label: 'Escape Room (5 Stanze)' },
+          { id: 'glossary', icon: '📖', label: 'Glossario' },
+          { id: 'flashcards', icon: '🗂️', label: 'Flashcards' },
+          { id: 'teacher', icon: '🔒', label: 'Guida Docente' }
+        ],
+        t3dBadge: "ISPETTORE 3D DELLE PROPRIETÀ",
+        t3dTitle: "Confronto 3D: Fisiche, Chimiche e Biologiche in Odontotecnica",
+        t3dDesc: "Ruota il blocco microstrutturale per osservare densità atomica, propagazione termica e pellicola di passivazione nei principali materiali dentali.",
+        t3dHint: "🖱️ Trascina per ruotare • Rotella o +/- per zoom",
+        t3dReset: "Reset",
+        legDens: "Densità & Impaccamento",
+        legTherm: "Conducibilità Termica (λ)",
+        legPass: "Pellicola Protettiva (Passivazione)",
+        dentalLbl: "🦷 Perché è importante in campo dentale?",
+        barLabels: ["Massa Volumica (ρ)", "Conducibilità Termica (λ)", "Dilatazione Termica (α)", "Conducibilità Elettrica"],
+        tableHead: ["Materiale", "Densità (g/cm³)", "Cond. Termica (λ)", "Dilatazione (α)", "Cond. Elettrica", "Impatto Dentale"],
+        l1Formulas: [
+          ["Massa Volumica (ρ)", "ρ = m / V  (kg/m³)", "Quantità di materia nel volume unitario (densità assoluta)."],
+          ["Densità Relativa", "d = ρ / ρ(H₂O a 4°C)", "Adimensionale; numericamente uguale a ρ rispetto all'acqua."],
+          ["Peso Specifico (γ)", "γ = ρ · g  (N/m³)", "Corregge la densità con la gravità. In laboratorio: Peso lega = Peso cera × ρ."]
+        ],
+        l1Badge: "LABORATORIO 1 • DENSITÀ, PESO SPECIFICO & COSTO REALE",
+        l1Title: "Fusione a Cera Persa e Paradosso Economico del Peso Specifico",
+        l1Desc: "Scopri perché la densità influenza sia il comfort della protesi sia la quantità di lega da fondere e il costo finale a parità di volume.",
+        l1LblWax: "Peso del Modellato in Cera (es. ponte/corona)",
+        l1WaxHint: "Densità cera ≈ 1 g/cm³ → il volume del manufatto resta identico per entrambe le leghe!",
+        l1LblA: "Lega A (Alta Densità)",
+        l1LblB: "Lega B (Bassa Densità)",
+        l1CanvasTitle: "Bilancia Comparativa: Peso Protesi & Costo Totale a Parità di Volume",
+        l2aBadge: "LABORATORIO 2A • CONDUCIBILITÀ (λ), DILATAZIONE (α) & FUSIONE",
+        l2aTitle: "Shock Termico Orale, Dilatazione Lineare e Curve di Fusione",
+        l2aDesc: "L'ambiente orale subisce sbalzi termici continui (2°C – 70°C) e il laboratorio fonde leghe a cera persa: testa come rispondono metalli, ceramiche e plastiche.",
+        l2aLblT: "Temperatura Cibo / Bevanda in Bocca",
+        l2aMeltLbl: "Comportamento alla Fusione (Fusione a Cera Persa)",
+        l2aC1: "Simulatore Shock Termico Pulpare (λ) & Gap da Dilatazione Lineare (α)",
+        l2aC2: "Curva Temperatura / Tempo durante il Passaggio di Stato",
+        l2bBadge: "LABORATORIO 2B • PROPRIETÀ ELETTRICHE, CHIMICHE & BIOLOGICHE",
+        l2bTitle: "Passivazione vs Corrosione, Correnti Galvaniche e Biocompatibilità",
+        l2bDesc: "Esplora come i materiali interagiscono chimicamente, elettricamente e biologicamente con il cavo orale.",
+        erBadge: "ESCAPE ROOM DIDATTICA • MODULO 3 • 30 ENIGMI CASUALI",
+        erTitle: "Fuga dal Laboratorio Odontotecnico – Sfida Senza Aiuti",
+        erDesc: "Sei rimasto chiuso nel laboratorio! Risolvi i 5 enigmi estratti casualmente dal database (senza indizi né formule regalate) per ricavare il codice a 5 cifre. Ad ogni nuova partita gli enigmi cambiano!",
+        erTimerLbl: "Tempo",
+        erReset: "🔄 Nuova Partita (Nuovi Enigmi)",
+        gloTitle: "Glossario Triidioma – Modulo 3",
+        gloDesc: "20 termini essenziali su proprietà fisiche, chimiche e biologiche (escluse le speciali).",
+        gloPlaceholder: "Cerca termine (es. Densità, Lambda, Eutettica, Biocompatibilità)...",
+        gloCats: { all: "Tutti", phys: "Fisiche", therm: "Termiche & Elettriche", chem: "Chimiche", bio: "Biologiche" },
+        fcTitle: "Flashcards Interattive (16 Carte)",
+        fcDesc: "Clicca sulla carta per ripassare definizioni e importanza odontotecnica.",
+        fcShuffle: "🔀 Mescola",
+        fcFrontLbl: "Domanda / Concetto",
+        fcBackLbl: "Risposta & Perché in Odontoiatria",
+        fcTapHint: "Clicca per girare la carta",
+        fcPrev: "← Prec.",
+        fcNext: "Succ. →",
+        fcReview: "Da ripassare",
+        fcKnown: "✓ Conosco",
+        fcKnownCount: "Conosciute",
+        tgLoginTitle: "Area Riservata Docente",
+        tgLoginDesc: "Inserisci la password docente per accedere alla guida didattica, strategie DSA e soluzioni commentate delle 5 stanze dell'Escape Room.",
+        tgPwdPlaceholder: "Password docente...",
+        tgUnlock: "Sblocca Guida Docente",
+        tgErr: "Password errata. Riprova.",
+        tgPanelTitle: "👩‍🏫 Guida Docente – Modulo 3 (Proprietà Fisiche, Chimiche e Biologiche)",
+        tgPanelSub: "Materiale riservato • Password verificata",
+        tgLogout: "🔒 Esci (Blocca)",
+        tgErTitle: "🔑 Soluzioni Commentate dei 5 Enigmi della Partita Attiva",
+        footer: "PropLab 3D • App Didattica per Scienza dei Materiali Dentali (Modulo 3)"
+      },
+      es: {
+        subtitle: "Ciencia de los Materiales Dentales • Módulo 3: Propiedades Físicas, Químicas y Biológicas",
+        dsa: "Modo Dislexia",
+        copy: "Copiar Código",
+        copied: "✅ ¡Código HTML limpio copiado al portapapeles!",
+        dl: "Descargar index.html",
+        dlDone: "⬇️ ¡Archivo index.html descargado! Súbelo a GitHub Pages.",
+        tabs: [
+          { id: '3d', icon: '🧊', label: 'Vista 3D Materiales' },
+          { id: 'lab1', icon: '⚖️', label: 'Lab 1: Densidad y Colado' },
+          { id: 'lab2', icon: '🔥', label: 'Lab 2: Calor, Química y Bio' },
+          { id: 'escape', icon: '🔐', label: 'Escape Room (5 Salas)' },
+          { id: 'glossary', icon: '📖', label: 'Glosario' },
+          { id: 'flashcards', icon: '🗂️', label: 'Tarjetas' },
+          { id: 'teacher', icon: '🔒', label: 'Guía Docente' }
+        ],
+        t3dBadge: "INSPECTOR 3D DE PROPIEDADES",
+        t3dTitle: "Comparación 3D: Físicas, Químicas y Biológicas en Prótesis Dental",
+        t3dDesc: "Rota el bloque microestructural para observar densidad atómica, transmisión térmica y película pasivadora.",
+        t3dHint: "🖱️ Arrastra para rotar • Rueda o +/- para zoom",
+        t3dReset: "Reset",
+        legDens: "Densidad y Empaquetamiento",
+        legTherm: "Conductividad Térmica (λ)",
+        legPass: "Película Protectora (Pasivación)",
+        dentalLbl: "🦷 ¿Por qué es importante en odontología?",
+        barLabels: ["Masa Volúmica (ρ)", "Conductividad Térmica (λ)", "Dilatación Térmica (α)", "Conductividad Eléctrica"],
+        tableHead: ["Material", "Densidad (g/cm³)", "Cond. Térmica (λ)", "Dilatación (α)", "Cond. Eléctrica", "Impacto Dental"],
+        l1Formulas: [
+          ["Masa Volúmica (ρ)", "ρ = m / V  (kg/m³)", "Cantidad de materia en volumen unitario (densidad absoluta)."],
+          ["Densidad Relativa", "d = ρ / ρ(H₂O a 4°C)", "Adimensional; igual en valor a ρ usando agua como referencia."],
+          ["Peso Específico (γ)", "γ = ρ · g  (N/m³)", "Corrige la densidad con la gravedad. En laboratorio: Peso aleación = Peso cera × ρ."]
+        ],
+        l1Badge: "LABORATORIO 1 • DENSIDAD, PESO ESPECÍFICO Y COSTE REAL",
+        l1Title: "Colado a la Cera Perdida y Paradoja Económica de la Densidad",
+        l1Desc: "Descubre por qué la densidad define el peso de la prótesis, la aleación a fundir y el coste real a igual volumen.",
+        l1LblWax: "Peso del Patrón de Cera (puente/corona)",
+        l1WaxHint: "Densidad cera ≈ 1 g/cm³ → ¡el volumen protésico es idéntico para ambas aleaciones!",
+        l1LblA: "Aleación A (Alta Densidad)",
+        l1LblB: "Aleación B (Baja Densidad)",
+        l1CanvasTitle: "Balanza Comparativa: Peso de Prótesis y Coste Total a Igual Volumen",
+        l2aBadge: "LABORATORIO 2A • CONDUCTIVIDAD (λ), DILATACIÓN (α) Y FUSIÓN",
+        l2aTitle: "Choque Térmico Oral, Dilatación Lineal y Curvas de Fusión",
+        l2aDesc: "La boca sufre cambios térmicos bruscos (2°C – 70°C) y el laboratorio funde metales: comprueba la respuesta de cada clase.",
+        l2aLblT: "Temperatura de Alimento / Bebida en Boca",
+        l2aMeltLbl: "Comportamiento de Fusión (Colado a la Cera Perdida)",
+        l2aC1: "Simulador de Choque Térmico Pulpar (λ) y Desajuste por Dilatación (α)",
+        l2aC2: "Curva Temperatura / Tiempo durante el Cambio de Estado",
+        l2bBadge: "LABORATORIO 2B • PROPIEDADES ELÉCTRICAS, QUÍMICAS Y BIOLÓGICAS",
+        l2bTitle: "Pasivación vs Corrosión, Galvanismo y Biocompatibilidad",
+        l2bDesc: "Explora cómo interactúan química, eléctrica y biológicamente los materiales en el medio oral.",
+        erBadge: "ESCAPE ROOM DIDÁCTICO • MÓDULO 3 • 30 ENIGMAS ALEATORIOS",
+        erTitle: "Fuga del Laboratorio Dental – Reto Sin Pistas",
+        erDesc: "¡Te has quedado encerrado en el laboratorio! Resuelve los 5 enigmas sorteados al azar (sin pistas ni fórmulas regaladas) para obtener el código de 5 dígitos. ¡Cada partida cambia los enigmas!",
+        erTimerLbl: "Tiempo",
+        erReset: "🔄 Nueva Partida (Nuevos Enigmas)",
+        gloTitle: "Glosario Trilingüe – Módulo 3",
+        gloDesc: "20 términos clave sobre propiedades físicas, químicas y biológicas.",
+        gloPlaceholder: "Buscar término (ej. Densidad, Lambda, Eutéctica, Biocompatibilidad)...",
+        gloCats: { all: "Todos", phys: "Físicas", therm: "Térmicas y Eléctricas", chem: "Químicas", bio: "Biológicas" },
+        fcTitle: "Tarjetas Interactivas (16 Cartas)",
+        fcDesc: "Haz clic para repasar definiciones e importancia en odontología.",
+        fcShuffle: "🔀 Mezclar",
+        fcFrontLbl: "Pregunta / Concepto",
+        fcBackLbl: "Respuesta e Importancia Dental",
+        fcTapHint: "Haz clic para girar",
+        fcPrev: "← Ant.",
+        fcNext: "Sig. →",
+        fcReview: "Repasar",
+        fcKnown: "✓ Lo sé",
+        fcKnownCount: "Dominadas",
+        tgLoginTitle: "Área Reservada Docente",
+        tgLoginDesc: "Introduce la contraseña docente para acceder a la guía, estrategias de dislexia y soluciones de las 5 salas del Escape Room.",
+        tgPwdPlaceholder: "Contraseña docente...",
+        tgUnlock: "Desbloquear Guía Docente",
+        tgErr: "Contraseña incorrecta. Inténtalo de nuevo.",
+        tgPanelTitle: "👩‍🏫 Guía Docente – Módulo 3 (Propiedades Físicas, Químicas y Biológicas)",
+        tgPanelSub: "Material reservado • Contraseña verificada",
+        tgLogout: "🔒 Salir (Bloquear)",
+        tgErTitle: "🔑 Soluciones Comentadas de los 5 Enigmas de la Partida Activa",
+        footer: "PropLab 3D • App Didáctica para Ciencia de los Materiales Dentales (Módulo 3)"
+      },
+      en: {
+        subtitle: "Dental Materials Science • Module 3: Physical, Chemical & Biological Properties",
+        dsa: "Dyslexia Mode",
+        copy: "Copy Code",
+        copied: "✅ Clean HTML source code copied to clipboard!",
+        dl: "Download index.html",
+        dlDone: "⬇️ index.html downloaded! Upload it to GitHub Pages.",
+        tabs: [
+          { id: '3d', icon: '🧊', label: '3D Materials View' },
+          { id: 'lab1', icon: '⚖️', label: 'Lab 1: Density & Casting' },
+          { id: 'lab2', icon: '🔥', label: 'Lab 2: Heat, Chem & Bio' },
+          { id: 'escape', icon: '🔐', label: 'Escape Room (5 Rooms)' },
+          { id: 'glossary', icon: '📖', label: 'Glossary' },
+          { id: 'flashcards', icon: '🗂️', label: 'Flashcards' },
+          { id: 'teacher', icon: '🔒', label: 'Teacher Guide' }
+        ],
+        t3dBadge: "3D PROPERTIES INSPECTOR",
+        t3dTitle: "3D Comparison: Physical, Chemical & Biological Dental Properties",
+        t3dDesc: "Rotate the microstructural block to inspect atomic density, thermal conduction, and passivation layers across dental materials.",
+        t3dHint: "🖱️ Drag to rotate • Scroll or +/- to zoom",
+        t3dReset: "Reset",
+        legDens: "Density & Atomic Packing",
+        legTherm: "Thermal Conductivity (λ)",
+        legPass: "Protective Passivation Film",
+        dentalLbl: "🦷 Why does it matter in dentistry?",
+        barLabels: ["Density (ρ)", "Thermal Conductivity (λ)", "Thermal Expansion (α)", "Electrical Conductivity"],
+        tableHead: ["Material", "Density (g/cm³)", "Thermal Cond. (λ)", "Expansion (α)", "Elec. Cond.", "Dental Impact"],
+        l1Formulas: [
+          ["Density (ρ)", "ρ = m / V  (kg/m³)", "Amount of matter per unit volume (absolute density)."],
+          ["Relative Density", "d = ρ / ρ(H₂O at 4°C)", "Dimensionless; numerically equal to ρ when referenced to water."],
+          ["Specific Weight (γ)", "γ = ρ · g  (N/m³)", "Gravity-adjusted density. In lab: Alloy Weight = Wax Weight × ρ."]
+        ],
+        l1Badge: "LAB 1 • DENSITY, SPECIFIC WEIGHT & TRUE COST",
+        l1Title: "Lost-Wax Casting & The Density-Cost Paradox",
+        l1Desc: "Discover why density governs prosthesis weight, exact casting alloy mass, and real economic cost at equal volume.",
+        l1LblWax: "Wax Pattern Weight (crown / bridge)",
+        l1WaxHint: "Wax density ≈ 1 g/cm³ → prosthetic volume stays identical for both alloys!",
+        l1LblA: "Alloy A (High Density)",
+        l1LblB: "Alloy B (Low Density)",
+        l1CanvasTitle: "Comparative Scale: Prosthesis Weight & Total Cost at Equal Volume",
+        l2aBadge: "LAB 2A • CONDUCTIVITY (λ), EXPANSION (α) & MELTING",
+        l2aTitle: "Oral Thermal Shock, Linear Expansion & Melting Curves",
+        l2aDesc: "The oral cavity experiences sharp thermal swings (2°C – 70°C) and casting requires precise melting control.",
+        l2aLblT: "Food / Drink Temperature in Mouth",
+        l2aMeltLbl: "Melting Behavior (Lost-Wax Casting)",
+        l2aC1: "Pulpal Thermal Shock (λ) & Linear Expansion Mismatch (α)",
+        l2aC2: "Temperature / Time Curve during Phase Transition",
+        l2bBadge: "LAB 2B • ELECTRICAL, CHEMICAL & BIOLOGICAL PROPERTIES",
+        l2bTitle: "Passivation vs Corrosion, Galvanism & Biocompatibility",
+        l2bDesc: "Explore how dental materials interact chemically, electrically, and biologically in the oral environment.",
+        erBadge: "EDUCATIONAL ESCAPE ROOM • MODULE 3 • 30 RANDOM RIDDLES",
+        erTitle: "Escape the Dental Lab – No-Hints Challenge",
+        erDesc: "You are locked inside the dental lab! Solve 5 randomly drawn puzzles (no hints or giveaway formulas) to unlock the 5-digit master code. Every new game changes the puzzles!",
+        erTimerLbl: "Time",
+        erReset: "🔄 New Game (New Puzzles)",
+        gloTitle: "Tri-lingual Glossary – Module 3",
+        gloDesc: "20 essential terms covering physical, chemical, and biological properties.",
+        gloPlaceholder: "Search term (e.g. Density, Lambda, Eutectic, Biocompatibility)...",
+        gloCats: { all: "All", phys: "Physical", therm: "Thermal & Electrical", chem: "Chemical", bio: "Biological" },
+        fcTitle: "Interactive Flashcards (16 Cards)",
+        fcDesc: "Click any card to review definitions and dental significance.",
+        fcShuffle: "🔀 Shuffle",
+        fcFrontLbl: "Question / Concept",
+        fcBackLbl: "Answer & Dental Importance",
+        fcTapHint: "Click to flip card",
+        fcPrev: "← Prev",
+        fcNext: "Next →",
+        fcReview: "Review again",
+        fcKnown: "✓ I know it",
+        fcKnownCount: "Mastered",
+        tgLoginTitle: "Teacher Restricted Area",
+        tgLoginDesc: "Enter the teacher password to access the didactic guide, dyslexia strategies, and all 5 Escape Room solutions.",
+        tgPwdPlaceholder: "Teacher password...",
+        tgUnlock: "Unlock Teacher Guide",
+        tgErr: "Incorrect password. Please try again.",
+        tgPanelTitle: "👩‍🏫 Teacher Guide – Module 3 (Physical, Chemical & Biological Properties)",
+        tgPanelSub: "Restricted material • Password verified",
+        tgLogout: "🔒 Logout (Lock)",
+        tgErTitle: "🔑 Annotated Solutions for the 5 Active Session Puzzles",
+        footer: "PropLab 3D • Educational App for Dental Materials Science (Module 3)"
+      }
+    };
+
+    // =========================================================================
+    // 2. 3D MATERIALS DATA (GOLD ALLOY, TITANIUM, CERAMIC, ACRYLIC PLASTIC)
+    // =========================================================================
+    const MAT3D_DATA = {
+      gold: {
+        it: { name: "Lega Aurea (Metallo)", cls: "Conduttore • Alta Densità", desc: "Reticolo metallico molto denso con elettroni liberi: altissima conducibilità termica (λ) ed elettrica, dilatazione intermedia.", dental: "Peso elevato in protesi estese e alto costo per massa; trasmette rapidamente gli sbalzi termici alla polpa (richiede fondi isolanti) e può generare correnti galvaniche se accoppiato ad altre leghe.", row: ["Lega Aurea", "15,5 – 19,3", "Molto alta", "Media", "Conduttore", "Pesante, shock termico, galvanismo"] },
+        es: { name: "Aleación de Oro (Metal)", cls: "Conductor • Alta Densidad", desc: "Red metálica muy densa con electrones libres: altísima conductividad térmica (λ) y eléctrica.", dental: "Mayor peso en prótesis extensas; transmite rápido cambios térmicos a la pulpa y puede causar galvanismo.", row: ["Aleación Oro", "15,5 – 19,3", "Muy alta", "Media", "Conductor", "Pesada, choque térmico, galvanismo"] },
+        en: { name: "Gold Alloy (Metal)", cls: "Conductor • High Density", desc: "Dense metallic lattice with free electrons: very high thermal (λ) and electrical conductivity.", dental: "Heavier in large prostheses; rapidly conducts oral thermal swings to the pulp and can trigger galvanic currents.", row: ["Gold Alloy", "15.5 – 19.3", "Very high", "Medium", "Conductor", "Heavy, thermal shock, galvanism"] },
+        scores: [95, 95, 50, 96]
+      },
+      ti: {
+        it: { name: "Titanio (Passivato)", cls: "Conduttore • Bassa Densità + Passivazione", desc: "Metallo leggero che forma istantaneamente una pellicola superficiale protettiva di ossido (TiO₂) a contatto con l'ambiente.", dental: "Protesi leggerissime e confortevoli (anche se costasse di più al grammo, ne serve meno massa!). La pellicola passivante blocca la corrosione e garantisce altissima biocompatibilità attiva.", row: ["Titanio / Cr-Co", "4,5 (Ti) / 8,3", "Medio-alta", "Bassa-media", "Conduttore", "Leggero, pellicola protettiva, biocompatibile"] },
+        es: { name: "Titanio (Pasivado)", cls: "Conductor • Baja Densidad + Pasivación", desc: "Metal ligero que forma una película superficial protectora de óxido (TiO₂).", dental: "Prótesis muy ligeras y menor masa necesaria; la pasivación frena la corrosión y eleva la biocompatibilidad.", row: ["Titanio / Cr-Co", "4,5 (Ti) / 8,3", "Media-alta", "Baja-media", "Conductor", "Ligero, película protectora, biocompatible"] },
+        en: { name: "Titanium (Passivated)", cls: "Conductor • Low Density + Passivation", desc: "Lightweight metal that forms a protective surface oxide film (TiO₂).", dental: "Lightweight prostheses requiring less mass; passivation blocks corrosion and ensures superior active biocompatibility.", row: ["Titanium / Co-Cr", "4.5 (Ti) / 8.3", "Med-high", "Low-med", "Conductor", "Light, passivation film, biocompatible"] },
+        scores: [38, 62, 34, 78]
+      },
+      ceramic: {
+        it: { name: "Ceramica Dentale", cls: "Isolante • Legami Forti (Bassa α e λ)", desc: "Legami ionico-covalenti fortissimi: bassissima dilatazione termica (α), bassa conducibilità termica (λ) ed elettricamente isolante.", dental: "Protegge la polpa dagli sbalzi termici (λ simile a smalto/dentina), non subisce corrosione elettrochimica né galvanismo e garantisce stabilità dimensionale.", row: ["Ceramica", "2,4 – 6,0", "Bassa (isolante)", "Minima", "Isolante", "Protegge polpa, zero galvanismo, stabile"] },
+        es: { name: "Cerámica Dental", cls: "Aislante • Enlaces Fuertes (Baja α y λ)", desc: "Enlaces fuertes: dilatación térmica mínima (α), baja conductividad térmica (λ) y aislante eléctrico.", dental: "Protege la pulpa de choques térmicos (similar a esmalte/dentina), sin corrosión ni galvanismo.", row: ["Cerámica", "2,4 – 6,0", "Baja (aislante)", "Mínima", "Aislante", "Protege pulpa, sin galvanismo, estable"] },
+        en: { name: "Dental Ceramic", cls: "Insulator • Strong Bonds (Low α & λ)", desc: "Very strong ionic-covalent bonds: lowest thermal expansion (α), low thermal conductivity (λ), and electrical insulator.", dental: "Shields the pulp from thermal shock (like enamel/dentin), immune to electrochemical corrosion and galvanism.", row: ["Ceramic", "2.4 – 6.0", "Low (insulator)", "Lowest", "Insulator", "Pulp protection, no galvanism, stable"] },
+        scores: [26, 18, 16, 5]
+      },
+      plastic: {
+        it: { name: "Resina / Plastica", cls: "Isolante • Legami Deboli (Alta α)", desc: "Legami secondari deboli tra macromolecole: bassissima densità, isolante termico ed elettrico, ma MASSIMA dilatazione termica (α).", dental: "Leggera e isolante, ma l'alta dilatazione termica (α) è critica per materiali termoplastici da impronta, cere e modellazioni prima della fusione a cera persa (rischio distorsioni!).", row: ["Plastica / Resina", "1,1 – 1,4", "Molto bassa", "Massima", "Isolante", "Leggera ma alta dilatazione (impronte/cere)"] },
+        es: { name: "Resina / Plástico", cls: "Aislante • Enlaces Débiles (Alta α)", desc: "Enlaces débiles entre cadenas: muy baja densidad, aislante, pero MÁXIMA dilatación térmica (α).", dental: "Ligera y aislante, pero su alta dilatación (α) es crítica en materiales termoplásticos de impresión y ceras.", row: ["Plástico / Resina", "1,1 – 1,4", "Muy baja", "Máxima", "Aislante", "Ligera pero alta dilatación (impresiones/ceras)"] },
+        en: { name: "Resin / Plastic", cls: "Insulator • Weak Bonds (High α)", desc: "Weak secondary inter-chain bonds: lowest density, thermal/electrical insulator, yet HIGHEST thermal expansion (α).", dental: "Lightweight and insulating, but high α is critical for thermoplastic impression materials and waxes in lost-wax casting.", row: ["Plastic / Resin", "1.1 – 1.4", "Very low", "Highest", "Insulator", "Light but high expansion (waxes/impressions)"] },
+        scores: [14, 10, 94, 4]
+      }
+    };
+
+    // =========================================================================
+    // 3. LAB 1 ALLOYS (DENSITY & COST PARADOX)
+    // =========================================================================
+    const ALLOYS = [
+      { id: 'gold', name: 'Lega Aurea (Au)', rho: 16.5, eurPerG: 58, color: '#f59e0b' },
+      { id: 'pd', name: 'Lega Palladio (Pd)', rho: 11.2, eurPerG: 65, color: '#94a3b8' },
+      { id: 'crco', name: 'Lega Cromo-Cobalto', rho: 8.3, eurPerG: 14, color: '#38bdf8' },
+      { id: 'ti', name: 'Titanio (Ti)', rho: 4.5, eurPerG: 75, color: '#10b981' }
+    ];
+
+    // =========================================================================
+    // 4. ESCAPE ROOM DATABASE: 30 UNIQUE RIDDLES (6 PER CHAMBER x 5 CHAMBERS)
+    //    - NO HINTS, NO GIVEAWAY FORMULAS, NO SELF-REVEALING OPTIONS
+    // =========================================================================
+    const ESCAPE_ROOM_BANK = [
+      // ===================== CHAMBER 1: DENSITY, SPECIFIC WEIGHT & LOST-WAX COST (6 RIDDLES) =====================
+      [
+        {
+          id: 'c1_1', digit: '4',
+          it: {
+            title: "Stanza 1: Dosaggio al Crogiolo",
+            story: "In fonderia devi colare un ponte in lega Cromo-Cobalto avente peso specifico pari a 8 g/cm³. Sul piattello della bilancia il modellato in cera pesa 0,5 g. Quanti grammi di lega metallica devi inserire nel crogiolo per riempire esattamente la forma?",
+            type: 'input', placeholder: "Inserisci il valore numerico in grammi", answer: ['4', '4.0', '4,0'],
+            why: "Nella fusione a cera persa la massa della lega da fondere si ricava moltiplicando il peso del modellato in cera per il peso specifico della lega (0,5 g × 8 = 4 g)."
+          },
+          es: {
+            title: "Sala 1: Dosificación en el Crisol",
+            story: "En fundición debes colar un puente de aleación Cromo-Cobalto con peso específico de 8 g/cm³. El patrón de cera pesa 0,5 g. ¿Cuántos gramos de aleación debes fundir para llenar exactamente el molde?",
+            type: 'input', placeholder: "Introduce el valor en gramos", answer: ['4', '4.0', '4,0'],
+            why: "En el colado a la cera perdida la masa de aleación se obtiene multiplicando el peso de la cera por el peso específico de la aleación (0,5 g × 8 = 4 g)."
+          },
+          en: {
+            title: "Room 1: Crucible Dosing",
+            story: "In the casting lab you must cast a Co-Cr bridge with a specific weight of 8 g/cm³. On the scale, the wax pattern weighs 0.5 g. How many grams of metal alloy must you place in the crucible to fill the mold?",
+            type: 'input', placeholder: "Enter numeric value in grams", answer: ['4', '4.0', '4,0'],
+            why: "In lost-wax casting, exact alloy mass equals wax pattern weight multiplied by alloy specific weight (0.5 g × 8 = 4 g)."
+          }
+        },
+        {
+          id: 'c1_2', digit: '9',
+          it: {
+            title: "Stanza 1: Sostituzione con Titanio",
+            story: "Un tecnico pesa una sottostruttura modellata in cera ottenendo 2,0 g. Decide di realizzarla in Titanio, la cui densità relativa è 4,5. Quanti grammi di Titanio occorrono esattamente per la fusione del manufatto?",
+            type: 'input', placeholder: "Inserisci i grammi di Titanio", answer: ['9', '9.0', '9,0'],
+            why: "Moltiplicando i 2,0 g del modellato in cera (densità ≈ 1 g/cm³) per la densità 4,5 del Titanio si ottengono esattamente 9 g."
+          },
+          es: {
+            title: "Sala 1: Sustitución con Titanio",
+            story: "Un técnico pesa una subestructura de cera y obtiene 2,0 g. Decide colarla en Titanio, cuya densidad relativa es 4,5. ¿Cuántos gramos de Titanio se necesitan exactamente para el colado?",
+            type: 'input', placeholder: "Introduce los gramos de Titanio", answer: ['9', '9.0', '9,0'],
+            why: "Multiplicando los 2,0 g de cera (densidad ≈ 1 g/cm³) por 4,5 se obtienen exactamente 9 g de Titanio."
+          },
+          en: {
+            title: "Room 1: Titanium Substitution",
+            story: "A technician weighs a wax framework at 2.0 g and chooses to cast it in Titanium, which has a relative density of 4.5. How many grams of Titanium are needed for the casting?",
+            type: 'input', placeholder: "Enter grams of Titanium", answer: ['9', '9.0', '9,0'],
+            why: "Multiplying 2.0 g of wax (density ≈ 1 g/cm³) by Titanium's density of 4.5 yields 9 g."
+          }
+        },
+        {
+          id: 'c1_3', digit: '6',
+          it: {
+            title: "Stanza 1: Fusione in Lega Aurea",
+            story: "Per una corona singola il modellato in cera pesa 0,4 g. Il lingotto selezionato è una lega aurea con peso specifico 15 g/cm³. Qual è la massa in grammi di lega aurea necessaria per replicare il volume della cera?",
+            type: 'input', placeholder: "Inserisci il risultato in grammi", answer: ['6', '6.0', '6,0'],
+            why: "La massa della lega aurea necessaria è 0,4 g × 15 = 6 g."
+          },
+          es: {
+            title: "Sala 1: Colado en Aleación Áurea",
+            story: "Para una corona individual el patrón de cera pesa 0,4 g. Se selecciona una aleación de oro con peso específico de 15 g/cm³. ¿Cuál es la masa en gramos de aleación necesaria?",
+            type: 'input', placeholder: "Introduce el resultado en gramos", answer: ['6', '6.0', '6,0'],
+            why: "La masa de aleación áurea necesaria es 0,4 g × 15 = 6 g."
+          },
+          en: {
+            title: "Room 1: Gold Alloy Casting",
+            story: "For a single crown, the wax pattern weighs 0.4 g. The chosen ingot is a gold alloy with a specific weight of 15 g/cm³. What mass in grams of gold alloy is required to replicate the wax volume?",
+            type: 'input', placeholder: "Enter result in grams", answer: ['6', '6.0', '6,0'],
+            why: "The required gold alloy mass is 0.4 g × 15 = 6 g."
+          }
+        },
+        {
+          id: 'c1_4', digit: '3',
+          it: {
+            title: "Stanza 1: Il Paradosso del Preventivo",
+            story: "Devi realizzare una protesi dal volume fisso di 2 cm³ scegliendo tra la Lega X (densità 16 g/cm³, prezzo 50 €/g) e la Lega Y (densità 4,5 g/cm³, prezzo 70 €/g). Quale conclusione economica e clinica è corretta?",
+            type: 'choice',
+            opts: [
+              "La Lega X costa meno perché il suo prezzo al grammo è inferiore",
+              "Entrambe hanno lo stesso costo totale perché il volume della protesi è identico",
+              "La Lega Y risulta più economica e quasi quattro volte più leggera",
+              "La Lega X è più leggera in bocca perché ha una struttura atomica più compatta"
+            ],
+            correctIdx: 2,
+            why: "A parità di volume (2 cm³): Lega X = 32 g × 50 € = 1.600 €; Lega Y = 9 g × 70 € = 630 €. Un materiale più caro al grammo ma a bassa densità può risultare più economico e molto più leggero."
+          },
+          es: {
+            title: "Sala 1: La Paradoja del Presupuesto",
+            story: "Debes fabricar una prótesis de 2 cm³ eligiendo entre la Aleación X (densidad 16 g/cm³, precio 50 €/g) y la Aleación Y (densidad 4,5 g/cm³, precio 70 €/g). ¿Qué conclusión es correcta?",
+            type: 'choice',
+            opts: [
+              "La Aleación X cuesta menos porque su precio por gramo es menor",
+              "Ambas tienen el mismo coste total al ocupar idéntico volumen",
+              "La Aleación Y resulta más económica y casi cuatro veces más ligera",
+              "La Aleación X es más ligera en boca por su mayor empaquetamiento"
+            ],
+            correctIdx: 2,
+            why: "A igual volumen (2 cm³): Aleación X = 32 g × 50 € = 1.600 €; Aleación Y = 9 g × 70 € = 630 €. La baja densidad reduce drásticamente masa y coste final."
+          },
+          en: {
+            title: "Room 1: The Estimate Paradox",
+            story: "You must fabricate a 2 cm³ prosthesis choosing between Alloy X (density 16 g/cm³, price 50 €/g) and Alloy Y (density 4.5 g/cm³, price 70 €/g). Which conclusion is accurate?",
+            type: 'choice',
+            opts: [
+              "Alloy X costs less because its price per gram is lower",
+              "Both have the exact same total cost since volume is identical",
+              "Alloy Y is both cheaper overall and nearly four times lighter",
+              "Alloy X feels lighter in the mouth due to tighter atomic packing"
+            ],
+            correctIdx: 2,
+            why: "At equal volume (2 cm³): Alloy X = 32 g × 50 € = 1,600 €; Alloy Y = 9 g × 70 € = 630 €. Low density cuts both mass and total cost."
+          }
+        },
+        {
+          id: 'c1_5', digit: '8',
+          it: {
+            title: "Stanza 1: Riconoscimento del Lingotto",
+            story: "Trovi sul banco un lingotto metallico privo di etichetta. Lo pesi (24,9 g) e misuri il suo volume per immersione (3,0 cm³). Qual è la sua massa volumica espressa in g/cm³?",
+            type: 'choice',
+            opts: [
+              "7,47 g/cm³",
+              "8,30 g/cm³",
+              "12,05 g/cm³",
+              "21,90 g/cm³"
+            ],
+            correctIdx: 1,
+            why: "La massa volumica ρ = m / V = 24,9 g / 3,0 cm³ = 8,30 g/cm³ (valore tipico delle leghe Cromo-Cobalto)."
+          },
+          es: {
+            title: "Sala 1: Identificación del Lingote",
+            story: "Encuentras en la mesa un lingote metálico sin etiqueta. Lo pesas (24,9 g) y mides su volumen por inmersión (3,0 cm³). ¿Cuál es su masa volúmica en g/cm³?",
+            type: 'choice',
+            opts: [
+              "7,47 g/cm³",
+              "8,30 g/cm³",
+              "12,05 g/cm³",
+              "21,90 g/cm³"
+            ],
+            correctIdx: 1,
+            why: "La masa volúmica ρ = m / V = 24,9 g / 3,0 cm³ = 8,30 g/cm³ (valor típico de aleaciones Cromo-Cobalto)."
+          },
+          en: {
+            title: "Room 1: Unlabeled Ingot",
+            story: "You find an unlabeled metal ingot on the bench. Its mass is 24.9 g and its displaced volume is 3.0 cm³. What is its density in g/cm³?",
+            type: 'choice',
+            opts: [
+              "7.47 g/cm³",
+              "8.30 g/cm³",
+              "12.05 g/cm³",
+              "21.90 g/cm³"
+            ],
+            correctIdx: 1,
+            why: "Density ρ = m / V = 24.9 g / 3.0 cm³ = 8.30 g/cm³ (typical for Cobalt-Chromium dental alloys)."
+          }
+        },
+        {
+          id: 'c1_6', digit: '2',
+          it: {
+            title: "Stanza 1: Grandezze Fisiche a Confronto",
+            story: "Nel capitolato tecnico di una lega dentale compaiono massa volumica, densità relativa e peso specifico. Quale affermazione distingue correttamente queste tre grandezze?",
+            type: 'choice',
+            opts: [
+              "La densità relativa ha unità N/m³, mentre il peso specifico è un numero puro adimensionale",
+              "La densità relativa è adimensionale riferita all'acqua a 4°C, mentre il peso specifico include la gravità",
+              "Massa volumica e peso specifico hanno esattamente la stessa unità di misura nel Sistema Internazionale",
+              "La densità relativa varia se il manufatto viene pesato sulla Luna invece che sulla Terra"
+            ],
+            correctIdx: 1,
+            why: "La densità relativa è il rapporto adimensionale rispetto all'acqua a 4°C, mentre il peso specifico γ = ρ · g (in N/m³) tiene conto dell'accelerazione di gravità."
+          },
+          es: {
+            title: "Sala 1: Magnitudes Físicas Comparadas",
+            story: "En la ficha técnica de una aleación aparecen masa volúmica, densidad relativa y peso específico. ¿Qué afirmación las distingue correctamente?",
+            type: 'choice',
+            opts: [
+              "La densidad relativa se mide en N/m³ y el peso específico es adimensional",
+              "La densidad relativa es adimensional referida al agua a 4°C, mientras el peso específico incluye la gravedad",
+              "Masa volúmica y peso específico tienen idéntica unidad en el Sistema Internacional",
+              "La densidad relativa cambia si se mide en la Luna en lugar de la Tierra"
+            ],
+            correctIdx: 1,
+            why: "La densidad relativa es un cociente adimensional respecto al agua a 4°C, mientras que el peso específico γ = ρ · g (N/m³) incorpora la gravedad."
+          },
+          en: {
+            title: "Room 1: Comparing Physical Quantities",
+            story: "A dental alloy datasheet lists density, relative density, and specific weight. Which statement accurately distinguishes them?",
+            type: 'choice',
+            opts: [
+              "Relative density has units of N/m³, whereas specific weight is dimensionless",
+              "Relative density is dimensionless (referenced to water at 4°C), while specific weight incorporates gravity",
+              "Density and specific weight share the exact same SI unit",
+              "Relative density changes if measured on the Moon instead of Earth"
+            ],
+            correctIdx: 1,
+            why: "Relative density is a dimensionless ratio referenced to water at 4°C, whereas specific weight γ = ρ · g (N/m³) accounts for gravitational acceleration."
+          }
+        }
+      ],
+
+      // ===================== CHAMBER 2: THERMAL CONDUCTIVITY (λ) & LINEAR EXPANSION (α) (6 RIDDLES) =====================
+      [
+        {
+          id: 'c2_1', digit: '7',
+          it: {
+            title: "Stanza 2: Graduatoria dei Legami Atomici",
+            story: "Tre provini identici di resina acrilica, lega metallica e ceramica feldspatica subiscono lo stesso incremento termico di 40°C. Qual è l'ordine corretto dal materiale che si dilata DI PIÙ a quello che si dilata DI MENO?",
+            type: 'choice',
+            opts: [
+              "Ceramica feldspatica > Lega metallica > Resina acrilica",
+              "Lega metallica > Resina acrilica > Ceramica feldspatica",
+              "Resina acrilica > Lega metallica > Ceramica feldspatica",
+              "Resina acrilica > Ceramica feldspatica > Lega metallica"
+            ],
+            correctIdx: 2,
+            why: "La dilatazione termica (α) è inversamente proporzionale alla forza dei legami chimici: le materie plastiche hanno legami deboli (α massima), i metalli intermedia, le ceramiche legami forti (α minima)."
+          },
+          es: {
+            title: "Sala 2: Escala de Enlaces Atómicos",
+            story: "Tres probetas idénticas de resina acrílica, aleación metálica y cerámica feldespática sufren el mismo aumento térmico de 40°C. ¿Cuál es el orden de MAYOR a MENOR dilatación?",
+            type: 'choice',
+            opts: [
+              "Cerámica feldespática > Aleación metálica > Resina acrílica",
+              "Aleación metálica > Resina acrílica > Cerámica feldespática",
+              "Resina acrílica > Aleación metálica > Cerámica feldespática",
+              "Resina acrílica > Cerámica feldespática > Aleación metálica"
+            ],
+            correctIdx: 2,
+            why: "La dilatación térmica (α) depende de la fuerza de los enlaces: los plásticos poseen enlaces débiles (máxima α), los metales intermedia y las cerámicas enlaces fuertes (mínima α)."
+          },
+          en: {
+            title: "Room 2: Atomic Bond Ranking",
+            story: "Three identical specimens of acrylic resin, metal alloy, and feldspathic ceramic undergo the same 40°C temperature rise. Rank them from HIGHEST to LOWEST thermal expansion:",
+            type: 'choice',
+            opts: [
+              "Feldspathic ceramic > Metal alloy > Acrylic resin",
+              "Metal alloy > Acrylic resin > Feldspathic ceramic",
+              "Acrylic resin > Metal alloy > Feldspathic ceramic",
+              "Acrylic resin > Feldspathic ceramic > Metal alloy"
+            ],
+            correctIdx: 2,
+            why: "Thermal expansion (α) depends on bond strength: plastics have weak intermolecular bonds (highest α), metals intermediate, and ceramics strong bonds (lowest α)."
+          }
+        },
+        {
+          id: 'c2_2', digit: '1',
+          it: {
+            title: "Stanza 2: Ipersensibilità Post-Restauro",
+            story: "Dopo l'applicazione di un esteso restauro metallico profondo senza sottofondo, il paziente accusa fitte dolorose immediate assumendo bevande ghiacciate o molto calde. Quale proprietà fisica spiega il fenomeno?",
+            type: 'choice',
+            opts: [
+              "L'elevata conducibilità termica (λ) del metallo rispetto a smalto e dentina",
+              "La bassissima dilatazione termica lineare (α) tipica delle leghe metalliche",
+              "La bassa massa volumica che accelera il raffreddamento superficiale",
+              "L'isolamento termico prodotto dagli elettroni liberi del reticolo"
+            ],
+            correctIdx: 0,
+            why: "I metalli hanno alta conducibilità termica (λ), mentre smalto, dentina, ceramiche e plastiche sono isolanti termici. Gli sbalzi orali vengono trasmessi subito alla polpa se non si usa un sottofondo isolante."
+          },
+          es: {
+            title: "Sala 2: Hipersensibilidad Post-Restauración",
+            story: "Tras colocar una restauración metálica profunda sin base cavitaria, el paciente sufre dolor agudo al tomar bebidas muy frías o calientes. ¿Qué propiedad física explica el problema?",
+            type: 'choice',
+            opts: [
+              "La elevada conductividad térmica (λ) del metal frente a esmalte y dentina",
+              "La mínima dilatación térmica lineal (α) propia de los metales",
+              "La baja masa volúmica que acelera el enfriamiento superficial",
+              "El aislamiento térmico generado por los electrones libres"
+            ],
+            correctIdx: 0,
+            why: "Los metales tienen alta conductividad térmica (λ), a diferencia de esmalte, dentina, cerámicas y plásticos, transmitiendo rápido los cambios térmicos a la pulpa."
+          },
+          en: {
+            title: "Room 2: Post-Restoration Sensitivity",
+            story: "After receiving a deep metallic restoration without an insulating base, a patient experiences sharp pain when drinking iced or hot liquids. Which physical property causes this?",
+            type: 'choice',
+            opts: [
+              "The high thermal conductivity (λ) of metal compared to enamel and dentin",
+              "The minimal linear thermal expansion (α) typical of metals",
+              "Low density accelerating surface cooling",
+              "Thermal insulation produced by free lattice electrons"
+            ],
+            correctIdx: 0,
+            why: "Metals exhibit high thermal conductivity (λ), unlike enamel, dentin, ceramics, and plastics, rapidly conducting oral temperature swings to the pulp."
+          }
+        },
+        {
+          id: 'c2_3', digit: '5',
+          it: {
+            title: "Stanza 2: Impronta Termoplastica Deformata",
+            story: "Un'impronta rilevata con materiale termoplastico viene lasciata vicino a una lampada calda prima di colare il gesso, risultando imprecisa. Perché questo parametro è così critico per cere e materiali termoplastici?",
+            type: 'choice',
+            opts: [
+              "Perché possiedono i coefficienti di dilatazione termica lineare (α) più elevati tra i materiali dentali",
+              "Perché possiedono la più alta conducibilità termica (λ) e fondono a contatto con l'aria",
+              "Perché i loro legami ionici primari si spezzano sotto i 37°C",
+              "Perché hanno una densità superiore a quella del gesso da impronta"
+            ],
+            correctIdx: 0,
+            why: "I materiali plastici e le cere hanno legami secondari deboli e quindi la massima dilatazione termica (α), subendo variazioni dimensionali marcate anche per modesti sbalzi di temperatura."
+          },
+          es: {
+            title: "Sala 2: Impresión Termoplástica Deformada",
+            story: "Una impresión tomada con material termoplástico se deja cerca de una lámpara caliente antes del vaciado en yeso y pierde precisión. ¿Por qué es tan crítico este parámetro en ceras y termoplásticos?",
+            type: 'choice',
+            opts: [
+              "Porque poseen los coeficientes de dilatación térmica lineal (α) más altos de los materiales dentales",
+              "Porque tienen la mayor conductividad térmica (λ) y se evaporan al aire",
+              "Porque sus enlaces iónicos primarios se rompen por debajo de 37°C",
+              "Porque su densidad supera a la del yeso"
+            ],
+            correctIdx: 0,
+            why: "Los materiales plásticos y las ceras tienen enlaces débiles y la mayor dilatación térmica (α), sufriendo cambios dimensionales notables ante variaciones térmicas."
+          },
+          en: {
+            title: "Room 2: Warped Thermoplastic Impression",
+            story: "A thermoplastic impression is left near a warm lamp before pouring stone and loses accuracy. Why is this parameter so critical for waxes and thermoplastic materials?",
+            type: 'choice',
+            opts: [
+              "They have the highest linear thermal expansion coefficients (α) among dental materials",
+              "They possess the highest thermal conductivity (λ) and vaporize in air",
+              "Their primary ionic bonds fracture below 37°C",
+              "Their density exceeds that of dental stone"
+            ],
+            correctIdx: 0,
+            why: "Plastics and waxes have weak secondary bonds and thus the highest thermal expansion (α), causing significant dimensional distortion with temperature changes."
+          }
+        },
+        {
+          id: 'c2_4', digit: '8',
+          it: {
+            title: "Stanza 2: Barriera Termica Naturale",
+            story: "Nel selezionare un materiale da restauro che imiti il comportamento termico dei tessuti dentali naturali (smalto e dentina) per proteggere la vitalità pulpare, quale coppia di materiali offre la migliore barriera isolante?",
+            type: 'choice',
+            opts: [
+              "Leghe auree e leghe Cromo-Cobalto",
+              "Ceramiche dentali e materie plastiche/composite",
+              "Titanio puro e amalgama metallica",
+              "Semimetalli ad alta densità atomica"
+            ],
+            correctIdx: 1,
+            why: "Smalto, dentina, ceramiche e materie plastiche condividono una bassa conducibilità termica (λ), proteggendo la polpa dagli sbalzi termici del cavo orale."
+          },
+          es: {
+            title: "Sala 2: Barrera Térmica Natural",
+            story: "Al elegir un material restaurador que imite el comportamiento térmico de esmalte y dentina para proteger la pulpa, ¿qué pareja ofrece mejor aislamiento térmico?",
+            type: 'choice',
+            opts: [
+              "Aleaciones áureas y aleaciones Cromo-Cobalto",
+              "Cerámicas dentales y materiales plásticos/resinas",
+              "Titanio puro y amalgama metálica",
+              "Semimetales de alta densidad atómica"
+            ],
+            correctIdx: 1,
+            why: "Esmalte, dentina, cerámicas y plásticos comparten una baja conductividad térmica (λ), protegiendo la pulpa frente a los cambios térmicos orales."
+          },
+          en: {
+            title: "Room 2: Natural Thermal Barrier",
+            story: "When selecting a restorative material that mimics natural enamel and dentin to shield the pulp, which pair provides the best thermal insulation?",
+            type: 'choice',
+            opts: [
+              "Gold alloys and Cobalt-Chromium alloys",
+              "Dental ceramics and plastic/resin materials",
+              "Pure titanium and metallic amalgam",
+              "High-density semimetals"
+            ],
+            correctIdx: 1,
+            why: "Enamel, dentin, ceramics, and plastics all share low thermal conductivity (λ), shielding the pulp from oral thermal shocks."
+          }
+        },
+        {
+          id: 'c2_5', digit: '3',
+          it: {
+            title: "Stanza 2: Calcolo di Dilatazione Lineare",
+            story: "Una barra campione lunga L₁ = 100 mm con coefficiente α = 15 × 10⁻⁶ °C⁻¹ viene riscaldata da 20°C a 220°C (ΔT = 200°C). Di quanti millimetri aumenta la sua lunghezza?",
+            type: 'input', placeholder: "Inserisci l'allungamento in mm", answer: ['0.3', '0,3', '0.30', '0,30'],
+            why: "ΔL = L₁ · α · ΔT = 100 mm × (15 × 10⁻⁶) × 200 = 0,3 mm."
+          },
+          es: {
+            title: "Sala 2: Cálculo de Dilatación Lineal",
+            story: "Una barra patrón de longitud L₁ = 100 mm con coeficiente α = 15 × 10⁻⁶ °C⁻¹ se calienta de 20°C a 220°C (ΔT = 200°C). ¿Cuántos milímetros aumenta su longitud?",
+            type: 'input', placeholder: "Introduce el alargamiento en mm", answer: ['0.3', '0,3', '0.30', '0,30'],
+            why: "ΔL = L₁ · α · ΔT = 100 mm × (15 × 10⁻⁶) × 200 = 0,3 mm."
+          },
+          en: {
+            title: "Room 2: Linear Expansion Calculation",
+            story: "A specimen rod of length L₁ = 100 mm with coefficient α = 15 × 10⁻⁶ °C⁻¹ is heated from 20°C to 220°C (ΔT = 200°C). By how many millimeters does its length increase?",
+            type: 'input', placeholder: "Enter elongation in mm", answer: ['0.3', '0,3', '0.30', '0,30'],
+            why: "ΔL = L₁ · α · ΔT = 100 mm × (15 × 10⁻⁶) × 200 = 0.3 mm."
+          }
+        },
+        {
+          id: 'c2_6', digit: '6',
+          it: {
+            title: "Stanza 2: Compatibilità Metallo-Ceramica",
+            story: "Nel rivestimento estetico di una cappetta metallica con ceramica, perché il tecnico deve verificare che i rispettivi coefficienti α siano compatibili?",
+            type: 'choice',
+            opts: [
+              "Perché i metalli hanno α maggiore delle ceramiche e differenze eccessive generano tensioni e fratture nel raffreddamento",
+              "Perché le ceramiche hanno α molto superiore ai metalli e tendono a colare fuori dal forno",
+              "Perché il coefficiente α determina la conducibilità elettrica dell'interfaccia",
+              "Perché α misura il peso specifico della ceramica prima della sinterizzazione"
+            ],
+            correctIdx: 0,
+            why: "Poiché i metalli hanno dilatazione α superiore alle ceramiche, un disaccordo eccessivo provoca tensioni residue e distacchi o crepe della ceramica durante il raffreddamento."
+          },
+          es: {
+            title: "Sala 2: Compatibilidad Metal-Cerámica",
+            story: "Al recubrir una cofia metálica con cerámica estética, ¿por qué el técnico debe comprobar que sus coeficientes α sean compatibles?",
+            type: 'choice',
+            opts: [
+              "Porque los metales tienen α mayor que las cerámicas y una gran diferencia genera tensiones y fracturas al enfriar",
+              "Porque las cerámicas tienen α mucho mayor que los metales y se derraman",
+              "Porque el coeficiente α determina la conductividad eléctrica de la unión",
+              "Porque α mide el peso específico de la cerámica"
+            ],
+            correctIdx: 0,
+            why: "Los metales tienen mayor dilatación α que las cerámicas; una discrepancia excesiva produce tensiones internas y fracturas durante el enfriamiento."
+          },
+          en: {
+            title: "Room 2: Metal-Ceramic Compatibility",
+            story: "When veneering a metal coping with dental ceramic, why must the technician ensure their α coefficients are closely matched?",
+            type: 'choice',
+            opts: [
+              "Metals have higher α than ceramics, so large mismatches create residual stresses and ceramic cracks upon cooling",
+              "Ceramics have much higher α than metals and overflow the coping",
+              "Coefficient α controls electrical conductivity at the interface",
+              "Coefficient α measures specific weight prior to firing"
+            ],
+            correctIdx: 0,
+            why: "Because metals expand more than ceramics (higher α), an excessive mismatch induces thermal stress and cracking during cooling."
+          }
+        }
+      ],
+
+      // ===================== CHAMBER 3: MELTING TEMPERATURES & PHASE CURVES (6 RIDDLES) =====================
+      [
+        {
+          id: 'c3_1', digit: '2',
+          it: {
+            title: "Stanza 3: Analisi della Curva Termica",
+            story: "Osservi sul monitor del forno la curva temperatura/tempo di un materiale durante il riscaldamento: la temperatura sale regolarmente, poi resta perfettamente piatta a 1.064°C fino alla completa liquefazione, quindi riprende a salire. Di che materiale si tratta?",
+            type: 'choice',
+            opts: [
+              "Una sostanza pura cristallina oppure una lega eutettica",
+              "Una soluzione solida composta da più metalli non eutettici",
+              "Un solido amorfo come un vetro o una resina termoplastica",
+              "Un elastomero reticolato sottoposto a vulcanizzazione"
+            ],
+            correctIdx: 0,
+            why: "Le sostanze pure e le leghe eutettiche fondono a temperatura costante, mostrando una sosta termica piatta nella curva di riscaldamento."
+          },
+          es: {
+            title: "Sala 3: Análisis de la Curva Térmica",
+            story: "Observas en el monitor del horno la curva temperatura/tiempo durante el calentamiento: sube de forma constante, se mantiene plana a 1.064°C hasta fundirse por completo y luego vuelve a subir. ¿Qué material es?",
+            type: 'choice',
+            opts: [
+              "Una sustancia pura cristalina o una aleación eutéctica",
+              "Una solución sólida formada por varios metales no eutécticos",
+              "Un sólido amorfo como vidrio o resina termoplástica",
+              "Un elastómero reticulado en vulcanización"
+            ],
+            correctIdx: 0,
+            why: "Las sustancias puras y las aleaciones eutécticas funden a temperatura constante, generando una meseta térmica horizontal."
+          },
+          en: {
+            title: "Room 3: Thermal Curve Analysis",
+            story: "On the furnace monitor, a material's temperature rises steadily, stays completely flat at 1,064°C until fully liquefied, and then rises again. What class of material is this?",
+            type: 'choice',
+            opts: [
+              "A pure crystalline substance or a eutectic alloy",
+              "A non-eutectic multi-metal solid solution",
+              "An amorphous solid such as glass or thermoplastic resin",
+              "A cross-linked elastomer undergoing vulcanization"
+            ],
+            correctIdx: 0,
+            why: "Pure substances and eutectic alloys melt at a single constant temperature, producing a flat thermal plateau."
+          }
+        },
+        {
+          id: 'c3_2', digit: '9',
+          it: {
+            title: "Stanza 3: La Lega Dentale Standard",
+            story: "La maggior parte delle leghe metalliche impiegate in odontotecnica sono soluzioni solide. Come si comportano durante il passaggio dallo stato solido allo stato liquido nel forno di fusione?",
+            type: 'choice',
+            opts: [
+              "Fondono all'interno di un intervallo di fusione delimitato da una temperatura di inizio e una di fine fusione",
+              "Fondono istantaneamente a una singola temperatura esatta al decimo di grado",
+              "Sublimano direttamente dallo stato solido allo stato gassoso",
+              "Non hanno né punto né intervallo di fusione ma solo un punto di ebollizione"
+            ],
+            correctIdx: 0,
+            why: "Le soluzioni solide non fondono a temperatura costante bensì entro un intervallo di fusione (tra solidus e liquidus)."
+          },
+          es: {
+            title: "Sala 3: La Aleación Dental Estándar",
+            story: "La mayoría de las aleaciones metálicas usadas en prótesis dental son soluciones sólidas. ¿Cómo se comportan al pasar de sólido a líquido en el horno de colado?",
+            type: 'choice',
+            opts: [
+              "Funden dentro de un intervalo de fusión delimitado por una temperatura de inicio y otra de fin",
+              "Funden instantáneamente a una única temperatura exacta",
+              "Subliman directamente de sólido a gas",
+              "Carecen de intervalo de fusión y solo presentan punto de ebullición"
+            ],
+            correctIdx: 0,
+            why: "Las soluciones sólidas no funden a temperatura constante, sino a lo largo de un intervalo de fusión."
+          },
+          en: {
+            title: "Room 3: Standard Dental Alloy",
+            story: "Most metallic alloys used in dental technology are solid solutions. How do they behave during the solid-to-liquid transition inside the casting furnace?",
+            type: 'choice',
+            opts: [
+              "They melt across a melting range bounded by start and completion temperatures",
+              "They melt instantaneously at one exact single temperature",
+              "They sublimate directly from solid to gas",
+              "They lack any melting range and only exhibit a boiling point"
+            ],
+            correctIdx: 0,
+            why: "Solid solutions melt over a temperature interval (melting range) rather than at a single constant temperature."
+          }
+        },
+        {
+          id: 'c3_3', digit: '4',
+          it: {
+            title: "Stanza 3: Il Comportamento dei Solidi Amorfi",
+            story: "Stai lavorando un materiale vetroso/amorfo privo di reticolo cristallino ordinato. Scaldandolo gradualmente, perché non rilevi un punto di fusione netto?",
+            type: 'choice',
+            opts: [
+              "Perché i solidi amorfi presentano un intervallo di rammollimento graduale invece di un punto di fusione definito",
+              "Perché i solidi amorfi sono conduttori elettrici che disperdono il calore",
+              "Perché i solidi amorfi hanno comportamento identico alle leghe eutettiche",
+              "Perché la temperatura dei solidi amorfi resta costante durante tutto il riscaldamento"
+            ],
+            correctIdx: 0,
+            why: "Privi di ordine cristallino a lungo raggio, i solidi amorfi non fondono a temperatura fissa ma attraversano un intervallo di rammollimento."
+          },
+          es: {
+            title: "Sala 3: Comportamiento de Sólidos Amorfos",
+            story: "Trabajas con un material vítreo/amorfo sin red cristalina ordenada. Al calentarlo gradualmente, ¿por qué no detectas un punto de fusión definido?",
+            type: 'choice',
+            opts: [
+              "Porque los sólidos amorfos presentan un intervalo de reblandecimiento gradual en vez de un punto de fusión neto",
+              "Porque los sólidos amorfos son conductores eléctricos que disipan el calor",
+              "Porque se comportan exactamente igual que las aleaciones eutécticas",
+              "Porque su temperatura permanece constante durante todo el calentamiento"
+            ],
+            correctIdx: 0,
+            why: "Al carecer de estructura cristalina ordenada, los sólidos amorfos atraviesan un intervalo de reblandecimiento gradual."
+          },
+          en: {
+            title: "Room 3: Amorphous Solid Behavior",
+            story: "You are heating a glassy/amorphous material lacking an ordered crystal lattice. Why do you not observe a sharp melting point?",
+            type: 'choice',
+            opts: [
+              "Amorphous solids exhibit a gradual softening range instead of a sharp melting point",
+              "Amorphous solids are electrical conductors that dissipate heat",
+              "Amorphous solids behave identically to eutectic alloys",
+              "Their temperature stays constant throughout heating"
+            ],
+            correctIdx: 0,
+            why: "Lacking long-range crystalline order, amorphous solids undergo a gradual softening range rather than melting at a sharp point."
+          }
+        },
+        {
+          id: 'c3_4', digit: '1',
+          it: {
+            title: "Stanza 3: Errore in Fonderia",
+            story: "Un cilindro fuso a cera persa presenta margini arrotondati e incompleti (fusione corta), mentre un secondo cilindro mostra forte ossidazione e porosità da gas. Quali due errori termici sono stati commessi?",
+            type: 'choice',
+            opts: [
+              "Sottoriscaldamento nel primo caso e surriscaldamento nel secondo caso",
+              "Surriscaldamento nel primo caso e sottoriscaldamento nel secondo caso",
+              "Entrambi sono stati fusi esattamente alla temperatura eutettica",
+              "Entrambi i difetti dipendono esclusivamente dalla densità della cera"
+            ],
+            correctIdx: 0,
+            why: "Conoscere la temperatura/intervallo di fusione serve proprio a evitare sottoriscaldamenti (colata incompleta) e surriscaldamenti (ossidazione, alterazione della lega e porosità)."
+          },
+          es: {
+            title: "Sala 3: Error en Fundición",
+            story: "Un cilindro colado presenta márgenes incompletos (colado corto), mientras un segundo cilindro muestra fuerte oxidación y porosidad. ¿Qué dos errores térmicos ocurrieron?",
+            type: 'choice',
+            opts: [
+              "Subcalentamiento en el primero y sobrecalentamiento en el segundo",
+              "Sobrecalentamiento en el primero y subcalentamiento en el segundo",
+              "Ambos se colaron exactamente a la temperatura eutéctica",
+              "Ambos defectos dependen solo de la densidad de la cera"
+            ],
+            correctIdx: 0,
+            why: "Conocer la temperatura o intervalo de fusión evita subcalentamientos (colado incompleto) y sobrecalentamientos (oxidación y defectos)."
+          },
+          en: {
+            title: "Room 3: Foundry Error",
+            story: "One lost-wax casting shows incomplete rounded margins (short casting), while a second shows heavy oxidation and gas porosity. Which two thermal errors occurred?",
+            type: 'choice',
+            opts: [
+              "Underheating in the first case and overheating in the second case",
+              "Overheating in the first case and underheating in the second case",
+              "Both were cast at the exact eutectic temperature",
+              "Both defects depend solely on wax density"
+            ],
+            correctIdx: 0,
+            why: "Knowing the exact melting point/range prevents underheating (incomplete casting) and overheating (oxidation and porosity)."
+          }
+        },
+        {
+          id: 'c3_5', digit: '7',
+          it: {
+            title: "Stanza 3: Eccezione tra le Leghe",
+            story: "Un collega afferma: «Tutte le leghe metalliche hanno sempre un intervallo di fusione e nessuna può fondere a temperatura costante». Qual è la corretta rettifica scientifica?",
+            type: 'choice',
+            opts: [
+              "Falso: le leghe eutettiche sono un particolare tipo di lega che fonde a temperatura costante come una sostanza pura",
+              "Vero: solo gli elementi chimici isolati possono fondere a temperatura costante",
+              "Falso: anche i solidi amorfi fondono a temperatura costante come l'oro puro",
+              "Vero: l'intervallo di fusione è identico per tutte le leghe dentali"
+            ],
+            correctIdx: 0,
+            why: "Le leghe eutettiche rappresentano l'eccezione tra le leghe: fondono a temperatura costante esattamente come le sostanze pure."
+          },
+          es: {
+            title: "Sala 3: Excepción entre las Aleaciones",
+            story: "Un compañero afirma: «Todas las aleaciones metálicas tienen intervalo de fusión y ninguna funde a temperatura constante». ¿Cuál es la corrección científica?",
+            type: 'choice',
+            opts: [
+              "Falso: las aleaciones eutécticas funden a temperatura constante igual que una sustancia pura",
+              "Verdadero: solo los elementos puros pueden fundir a temperatura constante",
+              "Falso: también los sólidos amorfos funden a temperatura constante",
+              "Verdadero: el intervalo de fusión es idéntico en todas las aleaciones"
+            ],
+            correctIdx: 0,
+            why: "Las aleaciones eutécticas son un tipo especial de aleación que funde a temperatura constante como una sustancia pura."
+          },
+          en: {
+            title: "Room 3: Exception Among Alloys",
+            story: "A colleague claims: 'Every metal alloy melts over a temperature range; none melts at a constant temperature.' What is the correct scientific response?",
+            type: 'choice',
+            opts: [
+              "False: eutectic alloys are a special class of alloys that melt at a constant temperature like pure substances",
+              "True: only pure chemical elements can melt at a fixed temperature",
+              "False: amorphous solids also melt at a constant temperature",
+              "True: all dental alloys share the exact same melting range"
+            ],
+            correctIdx: 0,
+            why: "Eutectic alloys melt at a single constant temperature just like pure crystalline substances."
+          }
+        },
+        {
+          id: 'c3_6', digit: '5',
+          it: {
+            title: "Stanza 3: Calcolo dell'Ampiezza di Fusione",
+            story: "Una lega nobile per metallo-ceramica inizia a fondere (solidus) a 1.150°C e diventa completamente liquida (liquidus) a 1.235°C. Di quanti gradi Celsius è l'ampiezza del suo intervallo di fusione?",
+            type: 'input', placeholder: "Inserisci i °C di differenza", answer: ['85', '85.0', '85,0'],
+            why: "L'ampiezza dell'intervallo di fusione è liquidus − solidus = 1.235°C − 1.150°C = 85°C."
+          },
+          es: {
+            title: "Sala 3: Amplitud del Intervalo de Fusión",
+            story: "Una aleación noble para metal-cerámica empieza a fundir (solidus) a 1.150°C y está totalmente líquida (liquidus) a 1.235°C. ¿De cuántos grados Celsius es su intervalo de fusión?",
+            type: 'input', placeholder: "Introduce los °C de diferencia", answer: ['85', '85.0', '85,0'],
+            why: "La amplitud del intervalo de fusión es liquidus − solidus = 1.235°C − 1.150°C = 85°C."
+          },
+          en: {
+            title: "Room 3: Melting Range Span",
+            story: "A noble metal-ceramic alloy begins melting (solidus) at 1,150°C and becomes fully liquid (liquidus) at 1,235°C. How many degrees Celsius wide is its melting range?",
+            type: 'input', placeholder: "Enter °C difference", answer: ['85', '85.0', '85,0'],
+            why: "The melting range width is liquidus − solidus = 1,235°C − 1,150°C = 85°C."
+          }
+        }
+      ],
+
+      // ===================== CHAMBER 4: ELECTRICAL & CHEMICAL PROPERTIES (6 RIDDLES) =====================
+      [
+        {
+          id: 'c4_1', digit: '9',
+          it: {
+            title: "Stanza 4: Classificazione Elettrica dei Materiali",
+            story: "Sul tavolo hai quattro campioni: lega Cromo-Cobalto, ceramica alluminosa, resina acrilica e Silicio purissimo. Quale descrizione rispetta il loro comportamento elettrico al variare della temperatura?",
+            type: 'choice',
+            opts: [
+              "Cr-Co è conduttore; ceramica e resina sono isolanti; il Silicio è semiconduttore (isolante a basse T°, conduttore ad alte T°)",
+              "Cr-Co e Silicio sono isolanti; ceramica e resina sono conduttori elettrici",
+              "Il Silicio è conduttore a basse temperature e diventa isolante ad alte temperature",
+              "Tutti i materiali non metallici sono semiconduttori in ambiente umido"
+            ],
+            correctIdx: 0,
+            why: "I metalli sono conduttori, ceramiche/plastiche/elastomeri sono isolanti, mentre i semiconduttori (Germanio, Silicio) sono isolanti a basse temperature e conduttori ad alte temperature."
+          },
+          es: {
+            title: "Sala 4: Clasificación Eléctrica de Materiales",
+            story: "Sobre la mesa tienes cuatro muestras: aleación Cr-Co, cerámica aluminosa, resina acrílica y Silicio puro. ¿Qué descripción refleja su comportamiento eléctrico?",
+            type: 'choice',
+            opts: [
+              "Cr-Co es conductor; cerámica y resina son aislantes; el Silicio es semiconductor (aislante a bajas T°, conductor a altas T°)",
+              "Cr-Co y Silicio son aislantes; cerámica y resina son conductores",
+              "El Silicio conduce a bajas temperaturas y aísla a altas temperaturas",
+              "Todos los materiales no metálicos son semiconductores en humedad"
+            ],
+            correctIdx: 0,
+            why: "Los metales son conductores, cerámicas/plásticos/elastómeros son aislantes y los semiconductores (Ge, Si) aíslan a bajas T° y conducen a altas T°."
+          },
+          en: {
+            title: "Room 4: Electrical Classification",
+            story: "On the bench are four samples: Co-Cr alloy, aluminous ceramic, acrylic resin, and pure Silicon. Which description accurately states their electrical behavior?",
+            type: 'choice',
+            opts: [
+              "Co-Cr is a conductor; ceramic and resin are insulators; Silicon is a semiconductor (insulator at low T, conductor at high T)",
+              "Co-Cr and Silicon are insulators; ceramic and resin are conductors",
+              "Silicon conducts at low temperatures and becomes an insulator at high temperatures",
+              "All non-metallic materials act as semiconductors in moist environments"
+            ],
+            correctIdx: 0,
+            why: "Metals are conductors, ceramics/plastics/elastomers are insulators, and semiconductors (Ge, Si) are insulators at low T and conductors at high T."
+          }
+        },
+        {
+          id: 'c4_2', digit: '3',
+          it: {
+            title: "Stanza 4: Reazione Superficiale Benefica",
+            story: "Alcune leghe e metalli (come Titanio o Cromo-Cobalto), appena esposti all'ambiente, sviluppano spontaneamente un sottile strato superficiale stabile. Qual è l'effetto di questo fenomeno chimico utile?",
+            type: 'choice',
+            opts: [
+              "Forma una pellicola protettiva superficiale che migliora la resistenza meccanica e protegge dalla corrosione",
+              "Rende la superficie porosa per favorire il rilascio controllato di ioni metallici",
+              "Abbassa il punto di fusione della lega facilitando le saldature in bocca",
+              "Trasforma il metallo in un isolante termico simile alla ceramica"
+            ],
+            correctIdx: 0,
+            why: "Un fenomeno chimico utile è la formazione di una pellicola protettiva superficiale (passivazione) che aumenta la resistenza meccanica e difende il materiale dalla corrosione."
+          },
+          es: {
+            title: "Sala 4: Reacción Superficial Beneficiosa",
+            story: "Ciertas aleaciones y metales (como Titanio o Cromo-Cobalto) desarrollan espontáneamente una fina capa superficial estable al contacto con el medio. ¿Cuál es el efecto de este fenómeno químico útil?",
+            type: 'choice',
+            opts: [
+              "Forma una película protectora superficial que mejora la resistencia mecánica y protege frente a la corrosión",
+              "Vuelve la superficie porosa para liberar iones metálicos",
+              "Reduce el punto de fusión de la aleación",
+              "Convierte el metal en un aislante térmico"
+            ],
+            correctIdx: 0,
+            why: "Un fenómeno químico útil es la formación de una película protectora superficial (pasivación) que mejora la resistencia mecánica y anticorrosiva."
+          },
+          en: {
+            title: "Room 4: Beneficial Surface Reaction",
+            story: "Certain metals and alloys (such as Titanium or Co-Cr) spontaneously develop a thin stable surface layer upon environmental exposure. What is the effect of this useful chemical phenomenon?",
+            type: 'choice',
+            opts: [
+              "It forms a protective surface film that enhances mechanical strength and resists corrosion",
+              "It makes the surface porous to release controlled metal ions",
+              "It lowers the alloy's melting point",
+              "It converts the metal into a ceramic-like thermal insulator"
+            ],
+            correctIdx: 0,
+            why: "A useful chemical phenomenon is forming a protective surface film (passivation) that improves mechanical strength and prevents corrosion."
+          }
+        },
+        {
+          id: 'c4_3', digit: '6',
+          it: {
+            title: "Stanza 4: Le Conseguenze Cliniche della Corrosione",
+            story: "Nel cavo orale umido e soggetto a variazioni di pH, una lega priva di adeguata protezione chimica va incontro a corrosione. Quali sono i due principali pericoli clinici di questo fenomeno?",
+            type: 'choice',
+            opts: [
+              "Aumento eccessivo della durezza superficiale e riduzione del peso specifico",
+              "Riduzione della funzionalità/durata della protesi e possibile liberazione di metalli tossici nell'organismo",
+              "Trasformazione della lega in un semiconduttore e aumento della dilatazione lineare",
+              "Ispessimento della pellicola passivante e blocco della masticazione"
+            ],
+            correctIdx: 1,
+            why: "La corrosione è un fenomeno chimico negativo che compromette la funzionalità del dispositivo protesico e può liberare ioni metallici tossici nei tessuti."
+          },
+          es: {
+            title: "Sala 4: Consecuencias Clínicas de la Corrosión",
+            story: "En el medio oral húmedo y con variaciones de pH, una aleación sin protección adecuada sufre corrosión. ¿Cuáles son los dos principales peligros clínicos?",
+            type: 'choice',
+            opts: [
+              "Aumento excesivo de dureza y reducción del peso específico",
+              "Pérdida de funcionalidad de la prótesis y posible liberación de metales tóxicos al organismo",
+              "Conversión de la aleación en semiconductor",
+              "Engrosamiento de la película pasivante"
+            ],
+            correctIdx: 1,
+            why: "La corrosión es un fenómeno químico negativo que reduce la funcionalidad protésica y puede liberar metales tóxicos."
+          },
+          en: {
+            title: "Room 4: Clinical Risks of Corrosion",
+            story: "In the moist oral cavity with fluctuating pH, an unprotected alloy undergoes corrosion. What are the two primary clinical hazards of this negative chemical process?",
+            type: 'choice',
+            opts: [
+              "Excessive surface hardening and decreased specific weight",
+              "Reduced prosthetic function/lifespan and potential release of toxic metals into the body",
+              "Conversion of the alloy into a semiconductor",
+              "Thickening of the passivation layer"
+            ],
+            correctIdx: 1,
+            why: "Corrosion is a negative chemical process that degrades prosthetic function and can release toxic metal ions into the body."
+          }
+        },
+        {
+          id: 'c4_4', digit: '2',
+          it: {
+            title: "Stanza 4: Scossa Metallica in Bocca",
+            story: "Un paziente con un'otturazione metallica inferiore riceve un'antagonista in lega metallica diversa e avverte subito una sensazione di scossa e gusto metallico. Perché accade questo?",
+            type: 'choice',
+            opts: [
+              "Perché entrambi i materiali sono conduttori elettrici immersi in un elettrolita (saliva), generando correnti galvaniche",
+              "Perché la saliva trasforma i metalli in isolanti elettrici ad alta resistenza",
+              "Perché la ceramica sottostante conduce corrente verso il nervo",
+              "Perché il materiale ha un intervallo di rammollimento inferiore a 37°C"
+            ],
+            correctIdx: 0,
+            why: "I metalli sono conduttori elettrici: metalli diversi a contatto con la saliva (soluzione elettrolitica) creano una cella galvanica e correnti elettriche."
+          },
+          es: {
+            title: "Sala 4: Descarga Metálica en Boca",
+            story: "Un paciente con una obturación metálica inferior recibe una corona antagonista de distinta aleación y nota sabor metálico y calambre. ¿Por qué ocurre?",
+            type: 'choice',
+            opts: [
+              "Porque ambos son conductores eléctricos sumergidos en saliva (electrolito), generando corrientes galvánicas",
+              "Porque la saliva transforma los metales en aislantes eléctricos",
+              "Porque la cerámica conduce electricidad hacia el nervio",
+              "Porque el metal se reblandece a 37°C"
+            ],
+            correctIdx: 0,
+            why: "Al ser conductores eléctricos en contacto con la saliva, dos metales distintos generan corrientes galvánicas."
+          },
+          en: {
+            title: "Room 4: Oral Metallic Shock",
+            story: "A patient with a lower metal filling receives an opposing crown made of a different metal alloy and feels an electric shock and metallic taste. Why does this occur?",
+            type: 'choice',
+            opts: [
+              "Both materials are electrical conductors immersed in saliva (an electrolyte), generating galvanic currents",
+              "Saliva converts metals into high-resistance electrical insulators",
+              "Underlying ceramic conducts electricity to the nerve",
+              "The metal softens below 37°C"
+            ],
+            correctIdx: 0,
+            why: "Metals are electrical conductors; dissimilar metals bathed in saliva create a galvanic cell and electric currents."
+          }
+        },
+        {
+          id: 'c4_5', digit: '8',
+          it: {
+            title: "Stanza 4: Il Paradosso del Semiconduttore",
+            story: "In laboratorio analisi un componente elettronico del forno basato su Germanio (Ge). Come varia la sua conducibilità elettrica quando la temperatura sale da 20°C a 300°C?",
+            type: 'choice',
+            opts: [
+              "Si comporta da isolante a basse temperature e diventa conduttore ad alte temperature",
+              "È un superconduttore a 20°C e diventa completamente isolante a 300°C",
+              "Mantiene una conducibilità elettrica perfettamente identica a qualsiasi temperatura",
+              "Si comporta come un elastomero isolante sia a freddo sia a caldo"
+            ],
+            correctIdx: 0,
+            why: "I semiconduttori (come Germanio e Silicio) sono isolanti a basse temperature e diventano conduttori ad alte temperature."
+          },
+          es: {
+            title: "Sala 4: La Paradoja del Semiconductor",
+            story: "Analizas un componente electrónico del horno basado en Germanio (Ge). ¿Cómo cambia su conductividad eléctrica al subir la temperatura de 20°C a 300°C?",
+            type: 'choice',
+            opts: [
+              "Se comporta como aislante a bajas temperaturas y se vuelve conductor a altas temperaturas",
+              "Conduce a 20°C y se convierte en aislante total a 300°C",
+              "Mantiene exactamente la misma conductividad a cualquier temperatura",
+              "Se comporta como un elastómero aislante tanto en frío como en calor"
+            ],
+            correctIdx: 0,
+            why: "Los semiconductores (Germanio, Silicio) son aislantes a bajas temperaturas y conductores a altas temperaturas."
+          },
+          en: {
+            title: "Room 4: The Semiconductor Paradox",
+            story: "You inspect a furnace sensor component made of Germanium (Ge). How does its electrical conductivity change as temperature rises from 20°C to 300°C?",
+            type: 'choice',
+            opts: [
+              "It acts as an insulator at low temperatures and becomes a conductor at high temperatures",
+              "It conducts at 20°C and becomes a complete insulator at 300°C",
+              "Its electrical conductivity remains strictly constant at all temperatures",
+              "It behaves like an insulating elastomer at both cold and hot temperatures"
+            ],
+            correctIdx: 0,
+            why: "Semiconductors (Germanium, Silicon) are insulators at low temperatures and become conductors at high temperatures."
+          }
+        },
+        {
+          id: 'c4_6', digit: '4',
+          it: {
+            title: "Stanza 4: Scelta Antigalvanica",
+            story: "Per ricostruire un elemento dentale contiguo a una vecchia otturazione in amalgama senza alcun rischio di correnti galvaniche o corrosione elettrochimica, quale classe di materiali offre isolamento elettrico totale?",
+            type: 'choice',
+            opts: [
+              "Ceramiche dentali o materie plastiche/composite",
+              "Leghe di metalli non nobili prive di strato d'ossido",
+              "Leghe eutettiche ad alta massa volumica",
+              "Semiconduttori drogati al Silicio"
+            ],
+            correctIdx: 0,
+            why: "Ceramiche, materie plastiche ed elastomeri sono isolanti elettrici: non conducono corrente e prevengono fenomeni galvanici."
+          },
+          es: {
+            title: "Sala 4: Elección Antigalvánica",
+            story: "Para restaurar un diente contiguo a una antigua amalgama sin ningún riesgo de corrientes galvánicas ni corrosión electroquímica, ¿qué clase de materiales ofrece aislamiento eléctrico total?",
+            type: 'choice',
+            opts: [
+              "Cerámicas dentales o materiales plásticos/composites",
+              "Aleaciones no nobles sin capa de óxido",
+              "Aleaciones eutécticas de alta masa volúmica",
+              "Semiconductores de Silicio"
+            ],
+            correctIdx: 0,
+            why: "Cerámicas, plásticos y elastómeros son aislantes eléctricos que evitan cualquier corriente galvánica."
+          },
+          en: {
+            title: "Room 4: Anti-Galvanic Selection",
+            story: "To restore a tooth adjacent to an existing metal amalgam filling with zero risk of galvanic currents or electrochemical corrosion, which material class provides complete electrical insulation?",
+            type: 'choice',
+            opts: [
+              "Dental ceramics or plastic/resin composites",
+              "Base-metal alloys lacking an oxide layer",
+              "High-density eutectic alloys",
+              "Silicon-doped semiconductors"
+            ],
+            correctIdx: 0,
+            why: "Ceramics, plastics, and elastomers are electrical insulators and completely prevent galvanic currents."
+          }
+        }
+      ],
+
+      // ===================== CHAMBER 5: BIOMATERIALS & BIOCOMPATIBILITY (6 RIDDLES) =====================
+      [
+        {
+          id: 'c5_1', digit: '5',
+          it: {
+            title: "Stanza 5: La Definizione Evoluta",
+            story: "In passato la biocompatibilità veniva definita semplicemente come la capacità di un materiale di essere tollerato senza rigetto. Come si è evoluto oggi questo concetto nella scienza dei biomateriali?",
+            type: 'choice',
+            opts: [
+              "Non basta essere accettati dall'organismo: il materiale deve essere accettato E contemporaneamente svolgere funzioni specifiche utili al suo interno",
+              "Un materiale è biocompatibile se non interagisce in alcun modo con i tessuti e resta completamente passivo",
+              "La biocompatibilità dipende esclusivamente dal peso specifico inferiore a 5 g/cm³",
+              "Un biomateriale è biocompatibile solo se viene riassorbito entro 30 giorni dall'inserimento"
+            ],
+            correctIdx: 0,
+            why: "La definizione moderna di biocompatibilità unisce due requisiti: essere accettato dall'organismo ospite E svolgere funzioni specifiche utili all'interno dell'organismo stesso."
+          },
+          es: {
+            title: "Sala 5: La Definición Evolucionada",
+            story: "Antiguamente la biocompatibilidad se definía solo como la tolerancia sin rechazo. ¿Cómo ha evolucionado hoy este concepto en la ciencia de los biomateriales?",
+            type: 'choice',
+            opts: [
+              "No basta con ser aceptado: el material debe ser aceptado por el huésped Y desempeñar funciones específicas útiles en su interior",
+              "Un material es biocompatible solo si permanece totalmente pasivo sin interactuar con los tejidos",
+              "La biocompatibilidad depende únicamente de tener un peso específico inferior a 5 g/cm³",
+              "Un biomaterial solo es biocompatible si se reabsorbe en 30 días"
+            ],
+            correctIdx: 0,
+            why: "La definición moderna exige que el material sea aceptado por el organismo huésped y al mismo tiempo desempeñe funciones específicas útiles."
+          },
+          en: {
+            title: "Room 5: The Evolved Definition",
+            story: "Historically, biocompatibility meant merely being tolerated without rejection. How has this concept evolved in modern biomaterials science?",
+            type: 'choice',
+            opts: [
+              "Passive acceptance is not enough: the material must be accepted by the host AND simultaneously perform specific useful functions inside the body",
+              "A material is biocompatible only if it remains totally inert without interacting with tissues",
+              "Biocompatibility depends solely on having a specific weight below 5 g/cm³",
+              "A biomaterial is biocompatible only if it resorbs within 30 days"
+            ],
+            correctIdx: 0,
+            why: "Modern biocompatibility requires both host acceptance AND the active performance of specific useful functions within the organism."
+          }
+        },
+        {
+          id: 'c5_2', digit: '1',
+          it: {
+            title: "Stanza 5: Perimetro dei Biomateriali",
+            story: "Durante un audit di laboratorio viene chiesto quali prodotti odontotecnici rientrino nella definizione ufficiale di «biomateriale». Qual è la risposta esatta?",
+            type: 'choice',
+            opts: [
+              "Solo gli impianti endossei in Titanio, mentre corone, ponti e protesi mobili sono semplici manufatti tecnici",
+              "Tutti i materiali dentali impiegati per realizzare dispositivi da inserire nel corpo umano, poiché devono svolgere funzioni utili, durature e non dannose",
+              "Esclusivamente i materiali di origine biologica naturale estratti da tessuti animali",
+              "Solo i materiali isolanti elettrici privi di componenti metallici"
+            ],
+            correctIdx: 1,
+            why: "Un biomateriale è qualunque materiale impiegato per costruire dispositivi artificiali da inserire nel corpo umano (quindi tutti i materiali dentali) con funzione utile, duratura e non dannosa."
+          },
+          es: {
+            title: "Sala 5: Alcance de los Biomateriales",
+            story: "Durante una auditoría de laboratorio se pregunta qué productos protésicos entran en la definición de «biomaterial». ¿Cuál es la respuesta correcta?",
+            type: 'choice',
+            opts: [
+              "Solo los implantes endoóseos de Titanio, excluyendo coronas y prótesis",
+              "Todos los materiales dentales empleados para dispositivos insertados en el cuerpo humano, que deben ser útiles, duraderos y no dañinos",
+              "Únicamente materiales naturales extraídos de tejidos animales",
+              "Solo materiales aislantes sin metales"
+            ],
+            correctIdx: 1,
+            why: "Todos los materiales dentales son biomateriales destinados a dispositivos artificiales en el cuerpo humano con función útil, duradera y no dañina."
+          },
+          en: {
+            title: "Room 5: Scope of Biomaterials",
+            story: "During a lab audit, you are asked which dental products fall under the official definition of a 'biomaterial'. What is the accurate answer?",
+            type: 'choice',
+            opts: [
+              "Only endosseous Titanium implants, excluding crowns and removable prostheses",
+              "All dental materials used to build artificial devices placed in the human body, which must be useful, durable, and non-harmful",
+              "Exclusively natural biological materials harvested from animal tissues",
+              "Only electrically insulating metal-free materials"
+            ],
+            correctIdx: 1,
+            why: "All dental materials are biomaterials used to create artificial devices for the human body that must perform useful, lasting, non-harmful functions."
+          }
+        },
+        {
+          id: 'c5_3', digit: '7',
+          it: {
+            title: "Stanza 5: I Tre Pilastri del Dispositivo Protesico",
+            story: "Affinché un dispositivo artificiale realizzato con un biomateriale possa essere inserito con successo nel cavo orale, quali tre requisiti fondamentali deve garantire nel tempo?",
+            type: 'choice',
+            opts: [
+              "Svolgere una funzione utile, durare nel tempo e risultare non dannoso per l'organismo",
+              "Avere alta densità, elevata conducibilità termica e basso punto di fusione",
+              "Essere metallico, lucido e privo di strati superficiali di ossido",
+              "Dissolversi lentamente nella saliva senza liberare calore"
+            ],
+            correctIdx: 0,
+            why: "Un dispositivo artificiale impiantato o inserito nel corpo umano deve svolgere una funzione utile, essere duraturo e non arrecare danno all'organismo."
+          },
+          es: {
+            title: "Sala 5: Los Tres Pilares del Dispositivo Protésico",
+            story: "Para que un dispositivo artificial fabricado con un biomaterial se inserte con éxito en el cuerpo humano, ¿qué tres requisitos fundamentales debe garantizar?",
+            type: 'choice',
+            opts: [
+              "Desempeñar una función útil, durar en el tiempo y no ser dañino para el organismo",
+              "Tener alta densidad, alta conductividad térmica y bajo punto de fusión",
+              "Ser metálico, brillante y sin capas superficiales de óxido",
+              "Disolverse lentamente en saliva sin liberar calor"
+            ],
+            correctIdx: 0,
+            why: "Todo dispositivo artificial biomédico debe cumplir una función útil, ser duradero en el tiempo y no resultar dañino."
+          },
+          en: {
+            title: "Room 5: Three Pillars of a Prosthetic Device",
+            story: "For an artificial device made from a biomaterial to succeed inside the human body, which three fundamental requirements must it fulfill over time?",
+            type: 'choice',
+            opts: [
+              "Perform a useful function, remain durable over time, and cause no harm to the organism",
+              "Exhibit high density, high thermal conductivity, and a low melting point",
+              "Be metallic, shiny, and free of surface oxide layers",
+              "Dissolve slowly in saliva without releasing heat"
+            ],
+            correctIdx: 0,
+            why: "An artificial biomedical device must perform a useful function, endure over time, and be non-harmful to the host."
+          }
+        },
+        {
+          id: 'c5_4', digit: '4',
+          it: {
+            title: "Stanza 5: Legame tra Chimica e Biologia",
+            story: "Perché una lega soggetta a forte corrosione nel cavo orale perde automaticamente la sua idoneità biologica?",
+            type: 'choice',
+            opts: [
+              "Perché il degrado chimico compromette la funzione del dispositivo e libera metalli tossici dannosi per l'organismo",
+              "Perché la corrosione aumenta la massa volumica della protesi oltre i 20 g/cm³",
+              "Perché la corrosione trasforma la lega in un solido amorfo a bassa temperatura",
+              "Perché i prodotti di corrosione abbassano la dilatazione lineare della dentina"
+            ],
+            correctIdx: 0,
+            why: "Le proprietà chimiche e biologiche sono strettamente connesse: la corrosione riduce la funzionalità della protesi e può rilasciare ioni metallici tossici."
+          },
+          es: {
+            title: "Sala 5: Vínculo entre Química y Biología",
+            story: "¿Por qué una aleación sometida a fuerte corrosión en boca pierde automáticamente su idoneidad biológica?",
+            type: 'choice',
+            opts: [
+              "Porque la degradación química reduce la funcionalidad del dispositivo y libera metales tóxicos dañinos",
+              "Porque la corrosión eleva la masa volúmica por encima de 20 g/cm³",
+              "Porque convierte la aleación en un sólido amorfo",
+              "Porque altera la dilatación lineal de la dentina"
+            ],
+            correctIdx: 0,
+            why: "La corrosión deteriora la función protésica y libera metales tóxicos en el organismo, vulnerando la biocompatibilidad."
+          },
+          en: {
+            title: "Room 5: Chemistry-Biology Link",
+            story: "Why does an alloy undergoing severe corrosion in the oral cavity automatically lose its biological suitability?",
+            type: 'choice',
+            opts: [
+              "Chemical degradation impairs device function and releases toxic metals harmful to the host",
+              "Corrosion raises prosthetic density above 20 g/cm³",
+              "Corrosion turns the alloy into a low-temperature amorphous solid",
+              "Corrosion alters the linear expansion of natural dentin"
+            ],
+            correctIdx: 0,
+            why: "Chemical and biological properties are linked: corrosion degrades prosthetic function and releases toxic metal ions."
+          }
+        },
+        {
+          id: 'c5_5', digit: '9',
+          it: {
+            title: "Stanza 5: Valutazione di un Nuovo Materiale Implantare",
+            story: "Un'azienda presenta un nuovo materiale per pilastri implantari dimostrando solo che «non provoca infiammazione gengivale». Secondo i criteri attuali di biocompatibilità, questo dato è sufficiente?",
+            type: 'choice',
+            opts: [
+              "No: oltre all'assenza di danno/accettazione, occorre dimostrare che svolga attivamente funzioni specifiche utili e durature nell'organismo",
+              "Sì: l'assenza di infiammazione iniziale è l'unico parametro richiesto per qualsiasi biomateriale",
+              "Sì, purché il materiale sia un conduttore elettrico",
+              "No, perché nessun materiale artificiale può essere inserito nel corpo umano"
+            ],
+            correctIdx: 0,
+            why: "La biocompatibilità moderna richiede sia l'accettazione da parte dell'organismo ospite sia lo svolgimento di funzioni specifiche utili e durature."
+          },
+          es: {
+            title: "Sala 5: Evaluación de un Nuevo Material Implantológico",
+            story: "Una empresa presenta un nuevo material para pilares demostrando solo que «no provoca inflamación». Según el concepto actual de biocompatibilidad, ¿es suficiente?",
+            type: 'choice',
+            opts: [
+              "No: además de ser aceptado sin dañar, debe demostrar que desempeña funciones específicas útiles y duraderas en el organismo",
+              "Sí: la ausencia de inflamación es el único requisito de un biomaterial",
+              "Sí, siempre que sea conductor eléctrico",
+              "No, porque ningún material artificial puede insertarse en el cuerpo"
+            ],
+            correctIdx: 0,
+            why: "La biocompatibilidad actual exige aceptación por el huésped y el desempeño de funciones específicas útiles y duraderas."
+          },
+          en: {
+            title: "Room 5: Evaluating a New Implant Material",
+            story: "A manufacturer introduces a new abutment material proving only that 'it causes no gingival inflammation.' Under modern biocompatibility criteria, is this sufficient?",
+            type: 'choice',
+            opts: [
+              "No: beyond host acceptance without harm, it must perform specific useful and durable functions within the body",
+              "Yes: lack of initial inflammation is the sole criterion for any biomaterial",
+              "Yes, provided the material is an electrical conductor",
+              "No, because no artificial material can be placed in the human body"
+            ],
+            correctIdx: 0,
+            why: "Modern biocompatibility requires both host acceptance and the active performance of specific useful, durable functions."
+          }
+        },
+        {
+          id: 'c5_6', digit: '2',
+          it: {
+            title: "Stanza 5: Sviluppo Storico dei Biomateriali",
+            story: "A partire dagli anni '60–'70 l'introduzione di nuovi materiali artificiali ha rivoluzionato le protesi dentarie. Quale obiettivo guida la progettazione di questi dispositivi?",
+            type: 'choice',
+            opts: [
+              "Sostituire o ripristinare tessuti e funzioni perdute mediante dispositivi durevoli, sicuri e integrati nell'organismo",
+              "Sostituire tutte le ceramiche dentali con polimeri amorfi a bassissimo punto di fusione",
+              "Eliminare qualsiasi interazione tra superficie protesica e ambiente biologico",
+              "Massimizzare la conducibilità termica ed elettrica delle ricostruzioni"
+            ],
+            correctIdx: 0,
+            why: "Lo sviluppo dei biomateriali mira a creare dispositivi artificiali durevoli, sicuri e capaci di svolgere funzioni specifiche utili nel corpo umano."
+          },
+          es: {
+            title: "Sala 5: Desarrollo Histórico de los Biomateriales",
+            story: "Desde los años 60-70 la introducción de nuevos materiales artificiales revolucionó las prótesis dentales. ¿Qué objetivo guía su diseño?",
+            type: 'choice',
+            opts: [
+              "Restaurar tejidos y funciones perdidas mediante dispositivos duraderos, seguros e integrados en el organismo",
+              "Sustituir todas las cerámicas por polímeros amorfos",
+              "Eliminar cualquier contacto con el medio biológico",
+              "Maximizar la conductividad térmica y eléctrica"
+            ],
+            correctIdx: 0,
+            why: "Los biomateriales buscan restaurar funciones perdidas mediante dispositivos artificiales útiles, duraderos y no dañinos."
+          },
+          en: {
+            title: "Room 5: Historical Development of Biomaterials",
+            story: "Since the 1960s–70s, novel artificial materials have transformed dental prosthetics. What core goal guides their design?",
+            type: 'choice',
+            opts: [
+              "Restoring lost tissues and functions through durable, safe devices integrated within the human body",
+              "Replacing all dental ceramics with low-melting amorphous polymers",
+              "Eliminating all contact with the biological environment",
+              "Maximizing thermal and electrical conductivity"
+            ],
+            correctIdx: 0,
+            why: "Biomaterials aim to restore lost functions using durable, non-harmful artificial devices that perform specific useful roles."
+          }
+        }
+      ]
+    ];
+
+    // =========================================================================
+    // 5. GLOSSARY (20 TERMS - PAGES 1-12 ONLY) & FLASHCARDS (16 CARDS)
+    // =========================================================================
+    const GLOSSARY = [
+      { cat: 'phys', it: ["Massa volumica (ρ)", "Quantità di materia contenuta in un volume unitario (ρ = m/V, kg/m³). Equivale alla densità assoluta."], es: ["Masa volúmica (ρ)", "Cantidad de materia en un volumen unitario (ρ = m/V, kg/m³). Equivale a la densidad absoluta."], en: ["Density (ρ)", "Amount of matter in a unit volume (ρ = m/V, kg/m³). Equivalent to absolute density."] },
+      { cat: 'phys', it: ["Densità relativa", "Rapporto adimensionale tra densità assoluta del materiale e densità dell'acqua a 4°C."], es: ["Densidad relativa", "Relación adimensional entre densidad absoluta y densidad del agua a 4°C."], en: ["Relative density", "Dimensionless ratio between absolute density and water density at 4°C."] },
+      { cat: 'phys', it: ["Peso specifico (γ)", "Densità corretta con l'accelerazione di gravità (γ = ρ · g, N/m³). Usato per calcolare la lega da fondere moltiplicandolo per il peso della cera."], es: ["Peso específico (γ)", "Densidad multiplicada por la gravedad (γ = ρ · g, N/m³). Calcula la aleación a fundir multiplicando por el peso de cera."], en: ["Specific weight (γ)", "Density multiplied by gravity (γ = ρ · g, N/m³). Used with wax weight to calculate exact casting alloy mass."] },
+      { cat: 'phys', it: ["Paradosso costo / densità", "A parità di volume protesico, un materiale più caro al grammo ma a bassa densità può risultare più economico e leggero."], es: ["Paradoja coste / densidad", "A igual volumen protésico, un material más caro por gramo pero menos denso puede costar menos y pesar menos."], en: ["Cost / density paradox", "At equal prosthetic volume, a costlier-per-gram low-density alloy can cost less overall and feel lighter."] },
+      { cat: 'therm', it: ["Conducibilità termica (λ)", "Capacità di un solido di propagare calore. Alta nei metalli; bassa in ceramiche, plastiche, smalto e dentina."], es: ["Conductividad térmica (λ)", "Capacidad de propagar calor. Alta en metales; baja en cerámicas, plásticos, esmalte y dentina."], en: ["Thermal conductivity (λ)", "Ability of a solid to conduct heat. High in metals; low in ceramics, plastics, enamel, and dentin."] },
+      { cat: 'therm', it: ["Shock termico orale", "Rapida trasmissione di sbalzi termici (cibi freddi/caldi) alla polpa attraverso restauri metallici ad alta λ."], es: ["Choque térmico oral", "Transmisión rápida de cambios térmicos a la pulpa mediante restauraciones metálicas de alta λ."], en: ["Oral thermal shock", "Rapid conduction of hot/cold swings to the pulp through high-λ metallic restorations."] },
+      { cat: 'therm', it: ["Dilatazione termica lineare (α)", "Variazione di lunghezza per unità di lunghezza e per 1°C: α = (L₂−L₁)/[L₁·(T₂−T₁)] (valori ~10⁻⁶)."], es: ["Dilatación térmica lineal (α)", "Variación de longitud unitaria por 1°C: α = (L₂−L₁)/[L₁·(T₂−T₁)] (valores ~10⁻⁶)."], en: ["Linear thermal expansion (α)", "Length change per unit length per 1°C: α = (L₂−L₁)/[L₁·(T₂−T₁)] (order of 10⁻⁶)."] },
+      { cat: 'therm', it: ["Scala di dilatazione (α)", "Ordine decrescente: Materiali plastici > Metalli > Ceramiche. Più forti i legami chimici, minore la dilatazione."], es: ["Escala de dilatación (α)", "Orden decreciente: Plásticos > Metales > Cerámicas. A enlaces más fuertes, menor dilatación."], en: ["Expansion ranking (α)", "Highest to lowest: Plastics > Metals > Ceramics. Stronger atomic bonds yield lower expansion."] },
+      { cat: 'therm', it: ["Temperatura di fusione", "Temperatura di passaggio da solido cristallino a liquido. Costante per sostanze pure e leghe eutettiche."], es: ["Temperatura de fusión", "Temperatura de paso de sólido cristalino a líquido. Constante en sustancias puras y aleaciones eutécticas."], en: ["Melting temperature", "Temperature of crystalline solid-to-liquid transition. Constant for pure substances and eutectic alloys."] },
+      { cat: 'therm', it: ["Lega eutettica", "Particolare tipo di lega metallica che fonde a temperatura costante esattamente come una sostanza pura."], es: ["Aleación eutéctica", "Tipo especial de aleación que funde a temperatura constante como una sustancia pura."], en: ["Eutectic alloy", "Special alloy composition that melts at a single constant temperature like a pure substance."] },
+      { cat: 'therm', it: ["Intervallo di fusione", "Intervallo di temperatura tipico delle soluzioni solide (maggior parte delle leghe dentali) tra inizio e fine fusione."], es: ["Intervalo de fusión", "Rango térmico típico de las soluciones sólidas entre el inicio y final de la fusión."], en: ["Melting range", "Temperature interval typical of solid solutions between start and completion of melting."] },
+      { cat: 'therm', it: ["Intervallo di rammollimento", "Passaggio graduale allo stato fluido tipico dei solidi amorfi (es. vetri, cere, polimeri amorfi) privi di punto di fusione netto."], es: ["Intervalo de reblandecimiento", "Transición gradual típica de sólidos amorfos sin punto de fusión definido."], en: ["Softening range", "Gradual softening typical of amorphous solids lacking a sharp melting point."] },
+      { cat: 'therm', it: ["Conduttori elettrici", "Materiali (metalli) che favoriscono facilmente il passaggio di corrente elettrica."], es: ["Conductores eléctricos", "Materiales (metales) que permiten fácilmente el paso de corriente eléctrica."], en: ["Electrical conductors", "Materials (metals) that readily conduct electric current."] },
+      { cat: 'therm', it: ["Isolanti elettrici", "Materiali (ceramici, plastici ed elastomeri) che non conducono corrente elettrica."], es: ["Aislantes eléctricos", "Materiales (cerámicos, plásticos y elastómeros) que no conducen corriente."], en: ["Electrical insulators", "Materials (ceramics, plastics, elastomers) that do not conduct electricity."] },
+      { cat: 'therm', it: ["Semiconduttori", "Materiali intermedi (es. Germanio Ge, Silicio Si): isolanti a basse temperature e conduttori ad alte temperature."], es: ["Semiconductores", "Materiales intermedios (Ge, Si): aislantes a bajas temperaturas y conductores a altas temperaturas."], en: ["Semiconductors", "Intermediate materials (Ge, Si): insulators at low temperatures and conductors at high temperatures."] },
+      { cat: 'chem', it: ["Proprietà chimiche", "Complesso di fenomeni chimici che avvengono tra un materiale e l'ambiente (es. cavo orale) in cui è posto."], es: ["Propiedades químicas", "Conjunto de fenómenos químicos entre un material y el entorno en que se coloca."], en: ["Chemical properties", "Set of chemical interactions occurring between a material and its surrounding environment."] },
+      { cat: 'chem', it: ["Pellicola protettiva (Passivazione)", "Fenomeno chimico UTILE che ricopre la superficie del materiale migliorandone la resistenza meccanica e alla corrosione."], es: ["Película protectora (Pasivación)", "Fenómeno químico ÚTIL que recubre la superficie mejorando la resistencia mecánica y anticorrosiva."], en: ["Protective film (Passivation)", "USEFUL chemical reaction forming a surface layer that enhances mechanical and corrosion resistance."] },
+      { cat: 'chem', it: ["Corrosione", "Fenomeno chimico NEGATIVO che riduce la funzionalità della protesi e può liberare metalli tossici nell'organismo."], es: ["Corrosión", "Fenómeno químico NEGATIVO que reduce la funcionalidad de la prótesis y libera metales tóxicos."], en: ["Corrosion", "NEGATIVE chemical degradation reducing prosthetic function and potentially releasing toxic metal ions."] },
+      { cat: 'bio', it: ["Biomateriale", "Materiale impiegato per costruire dispositivi artificiali da inserire nel corpo umano (tutti i materiali dentali); deve essere utile, duraturo e non dannoso."], es: ["Biomaterial", "Material usado para dispositivos artificiales en el cuerpo humano (todos los materiales dentales); útil, duradero y seguro."], en: ["Biomaterial", "Material used to build artificial devices for the human body (all dental materials); useful, durable, and non-harmful."] },
+      { cat: 'bio', it: ["Biocompatibilità (evoluta)", "Capacità di un materiale di essere accettato dall'organismo ospite E contemporaneamente svolgere funzioni specifiche utili al suo interno."], es: ["Biocompatibilidad (evolucionada)", "Capacidad de ser aceptado por el organismo huésped Y realizar funciones específicas útiles en él."], en: ["Biocompatibility (modern)", "Ability of a material to be accepted by the host organism AND simultaneously perform specific useful functions inside it."] }
+    ];
+
+    const FLASHCARDS = [
+      { it: ["Formula della massa volumica (ρ) e del peso specifico (γ)?", "ρ = m / V (kg/m³). Peso specifico: γ = ρ · g (N/m³)."], es: ["¿Fórmulas de masa volúmica (ρ) y peso específico (γ)?", "ρ = m / V (kg/m³). Peso específico: γ = ρ · g (N/m³)."], en: ["Formulas for density (ρ) and specific weight (γ)?", "ρ = m / V (kg/m³). Specific weight: γ = ρ · g (N/m³)."] },
+      { it: ["Perché la densità è importante in campo dentale?", "1) Alta densità = protesi più pesante a parità di volume. 2) Costo reale: può convenire un materiale più caro al grammo se ha bassa densità (serve meno massa!)."], es: ["¿Por qué importa la densidad en odontología?", "1) Alta densidad = prótesis más pesada. 2) Coste real: un material más caro por gramo puede resultar más barato si tiene baja densidad."], en: ["Why does density matter in dentistry?", "1) High density = heavier prosthesis. 2) Real cost: a pricier-per-gram low-density alloy can cost less at equal volume."] },
+      { it: ["Come si usa il peso specifico nella fusione a cera persa?", "Moltiplicando il peso specifico della lega per il peso del modellato in cera si ottiene la quantità esatta di lega da fondere."], es: ["¿Cómo se usa el peso específico en colado a la cera perdida?", "Multiplicando el peso específico de la aleación por el peso de la cera se obtiene la masa exacta a fundir."], en: ["How is specific weight used in lost-wax casting?", "Multiplying alloy specific weight by wax pattern weight gives the exact mass of alloy to melt."] },
+      { it: ["Cos'è la densità relativa?", "È il rapporto adimensionale tra la densità assoluta di un materiale e quella dell'acqua a 4°C (numericamente uguale a ρ)."], es: ["¿Qué es la densidad relativa?", "Relación adimensional entre densidad absoluta y la del agua a 4°C."], en: ["What is relative density?", "Dimensionless ratio of a material's absolute density to water at 4°C."] },
+      { it: ["Quali materiali dentali hanno alta λ e quali bassa λ?", "Alta λ: Metalli. Bassa λ: Ceramiche, materie plastiche, smalto e dentina."], es: ["¿Qué materiales tienen alta λ y cuáles baja λ?", "Alta λ: Metales. Baja λ: Cerámicas, plásticos, esmalte y dentina."], en: ["Which dental materials have high λ vs low λ?", "High λ: Metals. Low λ: Ceramics, plastics, enamel, and dentin."] },
+      { it: ["Perché la conducibilità termica (λ) è critica in bocca?", "Perché l'ambiente orale è soggetto a elevati sbalzi termici (cibi freddi/caldi) che possono danneggiare la polpa dentale."], es: ["¿Por qué es crítica la conductividad térmica (λ) en boca?", "Por los fuertes cambios térmicos orales que pueden afectar la pulpa."], en: ["Why is thermal conductivity (λ) critical orally?", "Because the oral cavity experiences sharp thermal swings that can irritate the pulp."] },
+      { it: ["Da cosa dipende la dilatazione termica (α) e qual è l'ordine dei materiali?", "Dipende dalla forza dei legami (più forti = minore α). Ordine decrescente: Plastiche > Metalli > Ceramiche."], es: ["¿De qué depende α y cuál es el orden?", "De la fuerza de los enlaces (más fuertes = menor α). Plásticos > Metales > Cerámicas."], en: ["What governs thermal expansion (α) and the material ranking?", "Bond strength (stronger bonds = lower α). Ranking: Plastics > Metals > Ceramics."] },
+      { it: ["Perché la dilatazione termica (α) è importante in odontotecnica?", "È decisiva per i materiali termoplastici da impronta, per le cere e per la precisione nella fusione a cera persa."], es: ["¿Por qué importa α en prótesis dental?", "Es clave para materiales termoplásticos de impresión, ceras y colado a la cera perdida."], en: ["Why is thermal expansion (α) vital in dental tech?", "Crucial for thermoplastic impression materials, waxes, and dimensional accuracy in lost-wax casting."] },
+      { it: ["Formula del coefficiente di dilatazione termica lineare (α)?", "α = (L₂ − L₁) / [L₁ · (T₂ − T₁)], espresso in valori molto piccoli dell'ordine di 10⁻⁶."], es: ["¿Fórmula del coeficiente de dilatación lineal (α)?", "α = (L₂ − L₁) / [L₁ · (T₂ − T₁)], valores pequeños del orden de 10⁻⁶."], en: ["Formula for linear thermal expansion coefficient (α)?", "α = (L₂ − L₁) / [L₁ · (T₂ − T₁)], small values around 10⁻⁶."] },
+      { it: ["Differenza alla fusione tra sostanze pure, soluzioni solide e solidi amorfi?", "Pure ed eutettiche: T costante. Soluzioni solide: intervallo di fusione. Solidi amorfi: intervallo di rammollimento."], es: ["¿Diferencia al fundir entre puras, soluciones sólidas y amorfos?", "Puras y eutécticas: T constante. Soluciones sólidas: intervalo de fusión. Amorfos: reblandecimiento."], en: ["Melting difference between pure, solid solutions, and amorphous solids?", "Pure & eutectics: constant T. Solid solutions: melting range. Amorphous: softening range."] },
+      { it: ["Perché è importante conoscere la temperatura di fusione in laboratorio?", "Per scegliere correttamente le condizioni di fusione dei metalli a cera persa, evitando sottoriscaldamenti o surriscaldamenti."], es: ["¿Por qué importa conocer el punto de fusión en laboratorio?", "Para ajustar el colado a la cera perdida evitando subcalentamientos o sobrecalentamientos."], en: ["Why must technicians know melting points/ranges?", "To set proper lost-wax casting conditions, avoiding underheating or overheating."] },
+      { it: ["Come si classificano i materiali rispetto alla conducibilità elettrica?", "1) Conduttori (metalli), 2) Isolanti (ceramiche, plastiche, elastomeri), 3) Semiconduttori (Ge, Si: isolanti a basse T°, conduttori ad alte T°)."], es: ["¿Clasificación según conductividad eléctrica?", "1) Conductores (metales), 2) Aislantes (cerámicas, plásticos, elastómeros), 3) Semiconductores (Ge, Si)."], en: ["How are materials classified by electrical conductivity?", "1) Conductors (metals), 2) Insulators (ceramics, plastics, elastomers), 3) Semiconductors (Ge, Si: insulators at low T, conductors at high T)."] },
+      { it: ["Qual è un fenomeno chimico UTILE sulla superficie di un materiale?", "La formazione di una pellicola protettiva superficiale (passivazione) che migliora la resistenza meccanica e alla corrosione."], es: ["¿Cuál es un fenómeno químico ÚTIL en superficie?", "La formación de una película protectora superficial que mejora la resistencia mecánica y anticorrosiva."], en: ["What is a USEFUL chemical surface phenomenon?", "Formation of a protective surface film (passivation) improving mechanical and corrosion resistance."] },
+      { it: ["Quali sono i due gravi rischi della corrosione in odontoiatria?", "1) Riduzione della funzionalità/durata della protesi; 2) Liberazione di metalli tossici nell'organismo."], es: ["¿Cuáles son los dos riesgos graves de la corrosión?", "1) Pérdida de funcionalidad de la prótesis; 2) Liberación de metales tóxicos."], en: ["What are the two major risks of corrosion in dentistry?", "1) Loss of prosthetic function; 2) Release of toxic metal ions into the body."] },
+      { it: ["Cos'è un biomateriale?", "Un materiale usato per dispositivi artificiali da inserire nel corpo umano (tutti i materiali dentali): deve svolgere una funzione utile, duratura e non dannosa."], es: ["¿Qué es un biomaterial?", "Material para dispositivos artificiales en el cuerpo humano (todos los materiales dentales): útil, duradero y no dañino."], en: ["What is a biomaterial?", "A material used for artificial devices placed in the human body (all dental materials): useful, durable, and non-harmful."] },
+      { it: ["Come si è evoluto il concetto di biocompatibilità?", "Prima significava solo 'accettato dall'organismo'; oggi significa accettato dall'organismo ospite E capace di svolgere funzioni specifiche utili al suo interno."], es: ["¿Cómo evolucionó el concepto de biocompatibilidad?", "Antes solo 'aceptado'; hoy aceptado por el organismo Y capaz de realizar funciones específicas útiles."], en: ["How has the concept of biocompatibility evolved?", "From merely being accepted by the host to being accepted AND performing specific useful functions inside the body."] }
+    ];
+
+    // =========================================================================
+    // 6. COPY CODE & DOWNLOAD INDEX.HTML FOR GITHUB PAGES
+    // =========================================================================
+    function getCleanHTMLSource() {
+      const clone = document.documentElement.cloneNode(true);
+      clone.querySelectorAll('style').forEach((st, idx) => { if (idx > 0) st.remove(); });
+      const toast = clone.querySelector('#toast-msg');
+      if (toast) toast.classList.add('hidden');
+      return '<!DOCTYPE html>\n' + clone.outerHTML;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast-msg');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function copyAppCode() {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = getCleanHTMLSource();
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(UI[currentLang].copied);
+      } catch (e) {
+        showToast('Usa il pulsante Scarica index.html');
+      }
+    }
+
+    function downloadGitHubHTML() {
+      try {
+        const blob = new Blob([getCleanHTMLSource()], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(UI[currentLang].dlDone);
+      } catch (e) {
+        showToast('Errore download');
+      }
+    }
+
+    // =========================================================================
+    // 7. LANGUAGE, DSA & NAVIGATION
+    // =========================================================================
+    function setLang(lang) {
+      currentLang = lang;
+      ['it', 'es', 'en'].forEach(l => {
+        const b = document.getElementById('btn-lang-' + l);
+        b.className = l === lang
+          ? 'px-2.5 py-1.5 text-xs font-bold rounded-lg transition bg-emerald-500 text-slate-950 shadow'
+          : 'px-2.5 py-1.5 text-xs font-bold rounded-lg transition text-slate-300 hover:text-white';
+      });
+      renderAllUI();
+    }
+
+    function toggleDSA() {
+      document.body.classList.toggle('dsa-mode');
+      const btn = document.getElementById('btn-dsa');
+      if (document.body.classList.contains('dsa-mode')) {
+        btn.classList.add('bg-amber-400', 'text-slate-950');
+        btn.classList.remove('bg-slate-800', 'text-amber-300');
+      } else {
+        btn.classList.remove('bg-amber-400', 'text-slate-950');
+        btn.classList.add('bg-slate-800', 'text-amber-300');
+      }
+    }
+
+    function switchTab(tabId) {
+      currentTab = tabId;
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+      const el = document.getElementById('tab-' + tabId);
+      if (el) el.classList.remove('hidden');
+      renderNav();
+      if (tabId === '3d') resize3D();
+      if (tabId === 'lab1') { resizeLab1Canvas(); drawLab1Canvas(); }
+      if (tabId === 'lab2') resizeLab2Canvases();
+    }
+
+    function renderNav() {
+      const nav = document.getElementById('main-nav');
+      nav.innerHTML = UI[currentLang].tabs.map(t => {
+        const active = t.id === currentTab;
+        const icon = (t.id === 'teacher' && isTeacherUnlocked) ? '🔓' : t.icon;
+        return `<button onclick="switchTab('${t.id}')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 whitespace-nowrap ${
+          active ? 'bg-emerald-500 text-slate-950 shadow' : 'text-slate-300 hover:bg-slate-700/70 hover:text-white'
+        }"><span>${icon}</span><span>${t.label}</span></button>`;
+      }).join('');
+    }
+
+    function renderAllUI() {
+      const t = UI[currentLang];
+      document.getElementById('hdr-subtitle').textContent = t.subtitle;
+      document.getElementById('lbl-dsa').textContent = t.dsa;
+      document.getElementById('lbl-copy').textContent = t.copy;
+      document.getElementById('lbl-dl').textContent = t.dl;
+      document.getElementById('footer-text').textContent = t.footer;
+      renderNav();
+
+      // Tab 1: 3D
+      document.getElementById('t3d-badge').textContent = t.t3dBadge;
+      document.getElementById('t3d-title').textContent = t.t3dTitle;
+      document.getElementById('t3d-desc').textContent = t.t3dDesc;
+      document.getElementById('t3d-hint').textContent = t.t3dHint;
+      document.getElementById('btn-3d-reset').textContent = t.t3dReset;
+      document.getElementById('leg-dens').textContent = t.legDens;
+      document.getElementById('leg-therm').textContent = t.legTherm;
+      document.getElementById('leg-pass').textContent = t.legPass;
+      document.getElementById('t3d-dental-lbl').textContent = t.dentalLbl;
+      renderMat3DUI();
+
+      // Tab 2: Lab 1
+      document.getElementById('l1-formulas').innerHTML = t.l1Formulas.map(f => `
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="text-xs font-extrabold uppercase text-amber-700">${f[0]}</div>
+          <div class="text-base font-mono font-extrabold text-slate-900 my-1">${f[1]}</div>
+          <p class="text-xs text-slate-600">${f[2]}</p>
+        </div>
+      `).join('');
+      document.getElementById('l1-badge').textContent = t.l1Badge;
+      document.getElementById('l1-title').textContent = t.l1Title;
+      document.getElementById('l1-desc').textContent = t.l1Desc;
+      document.getElementById('l1-lbl-wax').textContent = t.l1LblWax;
+      document.getElementById('l1-wax-hint').textContent = t.l1WaxHint;
+      document.getElementById('l1-lbl-a').textContent = t.l1LblA;
+      document.getElementById('l1-lbl-b').textContent = t.l1LblB;
+      document.getElementById('l1-canvas-title').textContent = t.l1CanvasTitle;
+      updateLab1();
+
+      // Tab 3: Lab 2
+      document.getElementById('l2a-badge').textContent = t.l2aBadge;
+      document.getElementById('l2a-title').textContent = t.l2aTitle;
+      document.getElementById('l2a-desc').textContent = t.l2aDesc;
+      document.getElementById('l2a-lbl-t').textContent = t.l2aLblT;
+      document.getElementById('l2a-melt-lbl').textContent = t.l2aMeltLbl;
+      document.getElementById('l2a-c1-title').textContent = t.l2aC1;
+      document.getElementById('l2a-c2-title').textContent = t.l2aC2;
+      renderLab2AUI();
+
+      document.getElementById('l2b-badge').textContent = t.l2bBadge;
+      document.getElementById('l2b-title').textContent = t.l2bTitle;
+      document.getElementById('l2b-desc').textContent = t.l2bDesc;
+      renderLab2BUI();
+
+      // Tab 4: Escape Room
+      document.getElementById('er-badge').textContent = t.erBadge;
+      document.getElementById('er-title').textContent = t.erTitle;
+      document.getElementById('er-desc').textContent = t.erDesc;
+      document.getElementById('er-timer-lbl').textContent = t.erTimerLbl;
+      document.getElementById('btn-er-reset').textContent = t.erReset;
+      renderEscapeRoom();
+
+      // Tab 5: Glossary
+      document.getElementById('glo-title').textContent = t.gloTitle;
+      document.getElementById('glo-desc').textContent = t.gloDesc;
+      document.getElementById('glo-search').placeholder = t.gloPlaceholder;
+      renderGlossaryFilters();
+      renderGlossary();
+
+      // Tab 6: Flashcards
+      document.getElementById('fc-title').textContent = t.fcTitle;
+      document.getElementById('fc-desc').textContent = t.fcDesc;
+      document.getElementById('btn-fc-shuffle').textContent = t.fcShuffle;
+      document.getElementById('fc-front-lbl').textContent = t.fcFrontLbl;
+      document.getElementById('fc-back-lbl').textContent = t.fcBackLbl;
+      document.getElementById('fc-tap-hint').textContent = t.fcTapHint;
+      document.getElementById('btn-fc-prev').textContent = t.fcPrev;
+      document.getElementById('btn-fc-next').textContent = t.fcNext;
+      document.getElementById('btn-fc-review').textContent = t.fcReview;
+      document.getElementById('btn-fc-known').textContent = t.fcKnown;
+      renderFlashcard();
+
+      // Tab 7: Teacher
+      document.getElementById('tg-login-title').textContent = t.tgLoginTitle;
+      document.getElementById('tg-login-desc').textContent = t.tgLoginDesc;
+      document.getElementById('teacher-pwd').placeholder = t.tgPwdPlaceholder;
+      document.getElementById('btn-tg-unlock').textContent = t.tgUnlock;
+      document.getElementById('teacher-pwd-err').textContent = t.tgErr;
+      document.getElementById('tg-panel-title').textContent = t.tgPanelTitle;
+      document.getElementById('tg-panel-sub').textContent = t.tgPanelSub;
+      document.getElementById('btn-tg-logout').textContent = t.tgLogout;
+      document.getElementById('tg-er-title').textContent = t.tgErTitle;
+      if (isTeacherUnlocked) renderTeacherContent();
+    }
+
+    // =========================================================================
+    // 8. 3D MATERIAL INSPECTOR (THREE.JS)
+    // =========================================================================
+    let scene3D, camera3D, renderer3D, matGroup, thermalParticles = [];
+    let isDragging3D = false, prevX3D = 0, prevY3D = 0;
+    let targetRotX = 0.3, targetRotY = 0.5;
+
+    function init3D() {
+      const container = document.getElementById('three-container');
+      if (!container || typeof THREE === 'undefined') return;
+      const w = container.clientWidth || 640, h = container.clientHeight || 400;
+
+      scene3D = new THREE.Scene();
+      camera3D = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
+      camera3D.position.set(0, 0.4, 9.5);
+
+      renderer3D = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer3D.setSize(w, h);
+      renderer3D.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      container.insertBefore(renderer3D.domElement, container.firstChild);
+
+      scene3D.add(new THREE.AmbientLight(0xffffff, 0.65));
+      const d1 = new THREE.DirectionalLight(0x34d399, 0.85); d1.position.set(6, 8, 10); scene3D.add(d1);
+      const d2 = new THREE.DirectionalLight(0xf59e0b, 0.55); d2.position.set(-7, -5, -6); scene3D.add(d2);
+
+      matGroup = new THREE.Group();
+      scene3D.add(matGroup);
+
+      const dom = renderer3D.domElement;
+      dom.addEventListener('mousedown', e => { isDragging3D = true; prevX3D = e.clientX; prevY3D = e.clientY; });
+      window.addEventListener('mouseup', () => { isDragging3D = false; });
+      window.addEventListener('mousemove', e => {
+        if (!isDragging3D) return;
+        targetRotY += (e.clientX - prevX3D) * 0.008;
+        targetRotX += (e.clientY - prevY3D) * 0.008;
+        prevX3D = e.clientX; prevY3D = e.clientY;
+      });
+      dom.addEventListener('touchstart', e => {
+        if (e.touches.length === 1) { isDragging3D = true; prevX3D = e.touches[0].clientX; prevY3D = e.touches[0].clientY; }
+      }, { passive: true });
+      dom.addEventListener('touchend', () => { isDragging3D = false; });
+      dom.addEventListener('touchmove', e => {
+        if (!isDragging3D || e.touches.length !== 1) return;
+        targetRotY += (e.touches[0].clientX - prevX3D) * 0.009;
+        targetRotX += (e.touches[0].clientY - prevY3D) * 0.009;
+        prevX3D = e.touches[0].clientX; prevY3D = e.touches[0].clientY;
+      }, { passive: true });
+      dom.addEventListener('wheel', e => { e.preventDefault(); zoom3D(e.deltaY > 0 ? 0.7 : -0.7); }, { passive: false });
+
+      buildMat3D('gold');
+    }
+
+    function buildMat3D(type) {
+      if (!matGroup) return;
+      while (matGroup.children.length > 0) matGroup.remove(matGroup.children[0]);
+      thermalParticles = [];
+
+      const boxGeo = new THREE.BoxGeometry(4.2, 4.2, 4.2);
+      const shellColor = type === 'ti' ? 0x10b981 : (type === 'gold' ? 0xf59e0b : (type === 'ceramic' ? 0xe2e8f0 : 0x38bdf8));
+      const boxMat = new THREE.MeshPhongMaterial({ color: shellColor, transparent: true, opacity: type === 'ti' ? 0.22 : 0.12, depthWrite: false });
+      matGroup.add(new THREE.Mesh(boxGeo, boxMat));
+      matGroup.add(new THREE.LineSegments(new THREE.EdgesGeometry(boxGeo), new THREE.LineBasicMaterial({ color: shellColor, transparent: true, opacity: type === 'ti' ? 0.9 : 0.45 })));
+
+      const gridN = type === 'gold' ? 4 : (type === 'ti' ? 3 : (type === 'ceramic' ? 3 : 2));
+      const atomRadius = type === 'gold' ? 0.34 : (type === 'ti' ? 0.28 : (type === 'ceramic' ? 0.24 : 0.22));
+      const atomColor = type === 'gold' ? 0xfbbf24 : (type === 'ti' ? 0x94a3b8 : (type === 'ceramic' ? 0xf8fafc : 0x38bdf8));
+      const atomGeo = new THREE.SphereGeometry(atomRadius, 14, 14);
+      const atomMat = new THREE.MeshStandardMaterial({ color: atomColor, roughness: 0.3, metalness: type === 'gold' || type === 'ti' ? 0.75 : 0.1 });
+
+      const step = 3.0 / Math.max(1, gridN - 1);
+      for (let x = 0; x < gridN; x++) {
+        for (let y = 0; y < gridN; y++) {
+          for (let z = 0; z < gridN; z++) {
+            const m = new THREE.Mesh(atomGeo, atomMat);
+            const jitter = type === 'plastic' ? (Math.random() - 0.5) * 0.6 : 0;
+            m.position.set(-1.5 + x * step + jitter, -1.5 + y * step + jitter, -1.5 + z * step + jitter);
+            matGroup.add(m);
+          }
+        }
+      }
+
+      const count = type === 'gold' ? 28 : (type === 'ti' ? 16 : 4);
+      const pGeo = new THREE.SphereGeometry(0.11, 8, 8);
+      const pMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e });
+      for (let i = 0; i < count; i++) {
+        const p = new THREE.Mesh(pGeo, pMat);
+        p.position.set(-2.0 + Math.random() * 4.0, (Math.random() - 0.5) * 3.2, (Math.random() - 0.5) * 3.2);
+        p.userData.speed = type === 'gold' ? 0.07 : (type === 'ti' ? 0.04 : 0.01);
+        matGroup.add(p);
+        thermalParticles.push(p);
+      }
+    }
+
+    function setMat3D(type) { currentMat3D = type; buildMat3D(type); renderMat3DUI(); }
+
+    function renderMat3DUI() {
+      const keys = ['gold', 'ti', 'ceramic', 'plastic'];
+      document.getElementById('mat-3d-buttons').innerHTML = keys.map(k => {
+        const active = k === currentMat3D;
+        return `<button onclick="setMat3D('${k}')" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${
+          active ? 'bg-slate-900 text-emerald-400 border-2 border-emerald-500 shadow' : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border-2 border-transparent'
+        }">${MAT3D_DATA[k][currentLang].name}</button>`;
+      }).join('');
+
+      const d = MAT3D_DATA[currentMat3D][currentLang];
+      const sc = MAT3D_DATA[currentMat3D].scores;
+      document.getElementById('t3d-class-badge').textContent = d.cls;
+      document.getElementById('t3d-info-title').textContent = d.name;
+      document.getElementById('t3d-info-text').textContent = d.desc;
+      document.getElementById('t3d-dental-text').textContent = d.dental;
+
+      const colors = ['bg-amber-500', 'bg-rose-500', 'bg-sky-500', 'bg-indigo-500'];
+      document.getElementById('t3d-bars').innerHTML = UI[currentLang].barLabels.map((lbl, i) => `
+        <div>
+          <div class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>${lbl}</span><span>${sc[i]}%</span></div>
+          <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full ${colors[i]} transition-all duration-500" style="width:${sc[i]}%"></div></div>
+        </div>
+      `).join('');
+
+      document.getElementById('t3d-table-head').innerHTML = UI[currentLang].tableHead.map(h => `<th class="p-3 font-bold">${h}</th>`).join('');
+      document.getElementById('t3d-table-body').innerHTML = keys.map(k => {
+        const active = k === currentMat3D;
+        return `<tr onclick="setMat3D('${k}')" class="cursor-pointer transition ${active ? 'bg-emerald-50 font-bold' : 'hover:bg-slate-50'}">
+          ${MAT3D_DATA[k][currentLang].row.map((c, idx) => `<td class="p-3 ${idx === 0 ? 'text-slate-900 font-bold' : 'text-slate-700'}">${c}</td>`).join('')}
+        </tr>`;
+      }).join('');
+    }
+
+    function zoom3D(delta) { if (camera3D) camera3D.position.z = Math.max(5.5, Math.min(15, camera3D.position.z + delta)); }
+    function reset3DCamera() { targetRotX = 0.3; targetRotY = 0.5; if (camera3D) camera3D.position.set(0, 0.4, 9.5); }
+    function resize3D() {
+      const c = document.getElementById('three-container');
+      if (!renderer3D || !camera3D || !c || c.clientWidth === 0) return;
+      camera3D.aspect = c.clientWidth / c.clientHeight;
+      camera3D.updateProjectionMatrix();
+      renderer3D.setSize(c.clientWidth, c.clientHeight);
+    }
+
+    // =========================================================================
+    // 9. LAB 1: DENSITY, LOST-WAX CASTING & COST PARADOX
+    // =========================================================================
+    function initLab1Selects() {
+      const opts = ALLOYS.map(a => `<option value="${a.id}">${a.name} (ρ=${a.rho} • ${a.eurPerG}€/g)</option>`).join('');
+      document.getElementById('sel-alloy-a').innerHTML = opts;
+      document.getElementById('sel-alloy-b').innerHTML = opts;
+      document.getElementById('sel-alloy-a').value = 'gold';
+      document.getElementById('sel-alloy-b').value = 'ti';
+    }
+
+    function updateLab1() {
+      const waxG = parseFloat(document.getElementById('slider-wax').value);
+      document.getElementById('l1-val-wax').textContent = waxG.toFixed(1) + ' g';
+
+      const a = ALLOYS.find(x => x.id === document.getElementById('sel-alloy-a').value) || ALLOYS[0];
+      const b = ALLOYS.find(x => x.id === document.getElementById('sel-alloy-b').value) || ALLOYS[3];
+
+      const massA = waxG * a.rho, costA = massA * a.eurPerG;
+      const massB = waxG * b.rho, costB = massB * b.eurPerG;
+
+      document.getElementById('l1-cards').innerHTML = `
+        <div class="p-3.5 rounded-xl bg-amber-50 border-2 border-amber-300">
+          <div class="text-xs font-extrabold text-amber-900">${a.name}</div>
+          <div class="text-lg font-mono font-extrabold text-slate-900 mt-1">${massA.toFixed(1)} g</div>
+          <div class="text-xs font-bold text-amber-800">Costo: € ${costA.toFixed(0)} (${a.eurPerG}€/g)</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-emerald-50 border-2 border-emerald-300">
+          <div class="text-xs font-extrabold text-emerald-900">${b.name}</div>
+          <div class="text-lg font-mono font-extrabold text-slate-900 mt-1">${massB.toFixed(1)} g</div>
+          <div class="text-xs font-bold text-emerald-800">Costo: € ${costB.toFixed(0)} (${b.eurPerG}€/g)</div>
+        </div>
+      `;
+
+      const cheaper = costB < costA ? b : a;
+      const lighter = massB < massA ? b : a;
+      document.getElementById('l1-why-box').innerHTML = `<strong>🦷 Perché è importante in campo dentale:</strong><br>A parità di volume del manufatto (${waxG.toFixed(1)} cm³ di cera), <strong>${lighter.name}</strong> pesa molto meno in bocca. Nota il paradosso economico: anche se una lega costa di più al grammo (es. Titanio 75 €/g vs Oro 58 €/g), la sua bassa densità richiede molta meno massa, rendendo <strong>${cheaper.name}</strong> più conveniente!`;
+
+      document.getElementById('l1-verdict').textContent = `Risparmio di peso: ${Math.abs(massA - massB).toFixed(1)} g  •  Differenza costo totale: € ${Math.abs(costA - costB).toFixed(0)}`;
+      drawLab1Canvas(a, b, massA, massB, costA, costB);
+    }
+
+    function resizeLab1Canvas() {
+      const c = document.getElementById('canvas-lab1');
+      if (c && c.clientWidth > 0) { c.width = c.clientWidth; c.height = c.clientHeight; }
+    }
+
+    function drawLab1Canvas(a, b, massA, massB, costA, costB) {
+      const c = document.getElementById('canvas-lab1');
+      if (!c || c.width === 0) return;
+      if (!a) { updateLab1(); return; }
+      const ctx = c.getContext('2d');
+      const w = c.width, h = c.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const maxMass = Math.max(massA, massB, 10);
+      const maxCost = Math.max(costA, costB, 100);
+
+      const drawBar = (x, label, val, maxVal, color, unit) => {
+        const barH = Math.max(14, (val / maxVal) * (h - 90));
+        ctx.fillStyle = color;
+        ctx.beginPath(); ctx.roundRect(x, h - 42 - barH, 54, barH, 8); ctx.fill();
+        ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 12px Inter, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(val.toFixed(1) + unit, x + 27, h - 48 - barH);
+        ctx.fillStyle = '#94a3b8'; ctx.font = '11px Inter, sans-serif';
+        ctx.fillText(label, x + 27, h - 18);
+      };
+
+      const q = w / 4;
+      drawBar(q * 0.5 - 27, 'Peso A', massA, maxMass, a.color, 'g');
+      drawBar(q * 1.3 - 27, 'Peso B', massB, maxMass, b.color, 'g');
+      drawBar(q * 2.5 - 27, 'Costo A', costA, maxCost, '#f43f5e', '€');
+      drawBar(q * 3.3 - 27, 'Costo B', costB, maxCost, '#10b981', '€');
+
+      ctx.strokeStyle = '#334155'; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(w / 2, 20); ctx.lineTo(w / 2, h - 15); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // =========================================================================
+    // 10. LAB 2: HEAT, MELTING, CHEMISTRY & BIOLOGY
+    // =========================================================================
+    let lab2Time = 0;
+
+    function setLab2AMat(m) { currentLab2AMat = m; renderLab2AUI(); }
+    function setMeltType(m) { currentMeltType = m; renderLab2AUI(); }
+    function updateLab2A() { renderLab2AUI(); }
+
+    function renderLab2AUI() {
+      const tVal = parseInt(document.getElementById('slider-oral-t').value, 10);
+      document.getElementById('l2a-val-t').textContent = tVal + ' °C';
+
+      const mats = [
+        { id: 'metal', lbl: 'Metallo (Alta λ, Media α)' },
+        { id: 'ceramic', lbl: 'Ceramica (Bassa λ, Minima α)' },
+        { id: 'plastic', lbl: 'Plastica/Cera (Bassa λ, Massima α)' }
+      ];
+      document.getElementById('l2a-mat-btns').innerHTML = mats.map(m => `
+        <button onclick="setLab2AMat('${m.id}')" class="px-3 py-2 rounded-xl text-xs font-bold border-2 transition ${
+          m.id === currentLab2AMat ? 'bg-rose-50 border-rose-500 text-rose-900' : 'bg-white border-slate-200 text-slate-700'
+        }">${m.lbl}</button>
+      `).join('');
+
+      const melts = [
+        { id: 'pure', lbl: 'Pura / Eutettica', desc: 'Fonde a TEMPERATURA COSTANTE: la curva presenta una sosta termica piatta. Facile controllare la fusione a cera persa.' },
+        { id: 'solid', lbl: 'Soluzione Solida', desc: 'Presenta un INTERVALLO DI FUSIONE (tra solidus e liquidus): tipico della maggior parte delle leghe dentali. Attenzione a non sottoriscaldare o surriscaldare!' },
+        { id: 'amorphous', lbl: 'Solido Amorfo', desc: 'Non ha punto di fusione netto ma un INTERVALLO DI RAMMOLLIMENTO graduale (es. cere, resine termoplastiche).' }
+      ];
+      document.getElementById('l2a-melt-btns').innerHTML = melts.map(m => `
+        <button onclick="setMeltType('${m.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition ${
+          m.id === currentMeltType ? 'bg-indigo-600 text-white shadow' : 'bg-white text-indigo-900 border border-indigo-200'
+        }">${m.lbl}</button>
+      `).join('');
+      document.getElementById('l2a-melt-desc').textContent = melts.find(x => x.id === currentMeltType).desc;
+
+      const box = document.getElementById('l2a-dental-box');
+      const deltaT = Math.abs(tVal - 37);
+      if (currentLab2AMat === 'metal') {
+        box.className = "p-3.5 rounded-xl border-2 bg-rose-50 border-rose-300 text-rose-950 text-xs sm:text-sm";
+        box.innerHTML = `<strong>🔥 Alta conducibilità λ (ΔT = ${deltaT}°C):</strong> Il metallo trasmette rapidamente caldo/freddo verso la polpa causando shock termico! Necessario sottofondo isolante.`;
+      } else if (currentLab2AMat === 'ceramic') {
+        box.className = "p-3.5 rounded-xl border-2 bg-emerald-50 border-emerald-300 text-emerald-950 text-xs sm:text-sm";
+        box.innerHTML = `<strong>✅ Bassa λ & Minima α:</strong> La ceramica isola la polpa come smalto e dentina e mantiene altissima stabilità dimensionale grazie ai suoi legami forti.`;
+      } else {
+        box.className = "p-3.5 rounded-xl border-2 bg-amber-50 border-amber-300 text-amber-950 text-xs sm:text-sm";
+        box.innerHTML = `<strong>📏 Massima dilatazione α:</strong> Bassa λ (isola dal calore), ma legami deboli causano forte espansione/contrazione: critico per cere e impronte termoplastiche!`;
+      }
+    }
+
+    function setLab2BMode(m) { currentLab2BMode = m; renderLab2BUI(); }
+
+    function renderLab2BUI() {
+      const modes = [
+        { id: 'passivation', title: '🛡️ Chimica UTILE: Pellicola di Passivazione', cls: 'bg-emerald-50 border-emerald-400 text-emerald-950', info: 'Alcuni materiali (es. Titanio, Cr-Co) reagiscono con l\'ambiente formando una sottile pellicola protettiva superficiale che migliora la resistenza meccanica e blocca la corrosione.' },
+        { id: 'corrosion', title: '☣️ Chimica NEGATIVA: Corrosione & Galvanismo', cls: 'bg-rose-50 border-rose-400 text-rose-950', info: 'Metalli (conduttori elettrici) esposti a saliva acida o accoppiati a leghe diverse subiscono corrosione: la protesi perde funzionalità e può liberare IONI METALLICI TOSSICI!' },
+        { id: 'biocomp', title: '🧬 Biologia: Biomateriale & Biocompatibilità Attiva', cls: 'bg-sky-50 border-sky-400 text-sky-950', info: 'Tutti i materiali dentali sono biomateriali. Nella definizione evoluta, un materiale è biocompatibile se è accettato dall\'organismo ospite E svolge funzioni specifiche utili e durature al suo interno.' }
+      ];
+      document.getElementById('l2b-mode-btns').innerHTML = modes.map(m => `
+        <button onclick="setLab2BMode('${m.id}')" class="p-3 rounded-xl text-left text-xs sm:text-sm font-extrabold border-2 transition ${
+          m.id === currentLab2BMode ? 'bg-slate-900 text-emerald-400 border-emerald-500 shadow' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+        }">${m.title}</button>
+      `).join('');
+
+      const cur = modes.find(x => x.id === currentLab2BMode);
+      const box = document.getElementById('l2b-info-box');
+      box.className = `p-4 rounded-xl border-2 text-xs sm:text-sm leading-relaxed ${cur.cls}`;
+      box.textContent = cur.info;
+    }
+
+    function resizeLab2Canvases() {
+      ['canvas-lab2a-tooth', 'canvas-lab2a-melt', 'canvas-lab2b'].forEach(id => {
+        const c = document.getElementById(id);
+        if (c && c.clientWidth > 0) { c.width = c.clientWidth; c.height = c.clientHeight; }
+      });
+    }
+
+    function drawLab2Canvases() {
+      lab2Time += 0.04;
+      const c1 = document.getElementById('canvas-lab2a-tooth');
+      if (c1 && c1.width > 0) {
+        const ctx = c1.getContext('2d');
+        const w = c1.width, h = c1.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const tVal = parseInt(document.getElementById('slider-oral-t').value, 10);
+        const isHot = tVal > 37;
+        const deltaT = Math.abs(tVal - 37);
+
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath(); ctx.roundRect(w * 0.25, h * 0.24, w * 0.5, h * 0.68, 18); ctx.fill();
+        ctx.fillStyle = (currentLab2AMat === 'metal' && deltaT > 12) ? (Math.sin(lab2Time * 4) > 0 ? '#f43f5e' : '#fb7185') : '#fda4af';
+        ctx.beginPath(); ctx.roundRect(w * 0.42, h * 0.55, w * 0.16, h * 0.3, 10); ctx.fill();
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 10px Inter, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('POLPA', w * 0.5, h * 0.72);
+
+        const alphaMult = currentLab2AMat === 'plastic' ? 0.35 : (currentLab2AMat === 'metal' ? 0.14 : 0.04);
+        const expPx = (tVal - 37) * alphaMult;
+        ctx.fillStyle = currentLab2AMat === 'metal' ? '#f59e0b' : (currentLab2AMat === 'ceramic' ? '#f8fafc' : '#38bdf8');
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+        ctx.fillRect(w * 0.34 - expPx * 0.5, h * 0.22 - expPx * 0.3, w * 0.32 + expPx, h * 0.24 + expPx * 0.4);
+        ctx.strokeRect(w * 0.34 - expPx * 0.5, h * 0.22 - expPx * 0.3, w * 0.32 + expPx, h * 0.24 + expPx * 0.4);
+
+        if (currentLab2AMat === 'metal' && deltaT > 8) {
+          ctx.strokeStyle = isHot ? '#ef4444' : '#38bdf8'; ctx.lineWidth = 2.5;
+          for (let i = 0; i < 3; i++) {
+            const wy = h * 0.32 + ((lab2Time * 22 + i * 24) % (h * 0.32));
+            ctx.beginPath(); ctx.moveTo(w * 0.42, wy); ctx.lineTo(w * 0.58, wy); ctx.stroke();
+          }
+        }
+        ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 12px Inter, sans-serif';
+        ctx.fillText(`${isHot ? '☕' : '🍦'} ${tVal}°C  |  ${currentLab2AMat === 'metal' ? '⚡ Shock Termico!' : (currentLab2AMat === 'plastic' ? '↔️ Alta Dilatazione α' : '🛡️ Isolamento & Stabilità')}`, w / 2, 24);
+      }
+
+      const c2 = document.getElementById('canvas-lab2a-melt');
+      if (c2 && c2.width > 0) {
+        const ctx = c2.getContext('2d');
+        const w = c2.width, h = c2.height;
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(35, 16); ctx.lineTo(35, h - 24); ctx.lineTo(w - 20, h - 24); ctx.stroke();
+
+        ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3;
+        ctx.beginPath();
+        if (currentMeltType === 'pure') {
+          ctx.moveTo(40, h - 30); ctx.lineTo(w * 0.36, h * 0.5); ctx.lineTo(w * 0.68, h * 0.5); ctx.lineTo(w - 25, 22);
+        } else if (currentMeltType === 'solid') {
+          ctx.moveTo(40, h - 30); ctx.lineTo(w * 0.36, h * 0.58); ctx.lineTo(w * 0.68, h * 0.38); ctx.lineTo(w - 25, 22);
+        } else {
+          ctx.moveTo(40, h - 30); ctx.bezierCurveTo(w * 0.35, h * 0.62, w * 0.65, h * 0.38, w - 25, 22);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 11px Inter, sans-serif'; ctx.textAlign = 'left';
+        ctx.fillText('T°', 12, 24);
+        ctx.fillText('Tempo →', w - 75, h - 8);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillText(currentMeltType === 'pure' ? 'T fusione COSTANTE' : (currentMeltType === 'solid' ? 'Intervallo di fusione' : 'Intervallo di rammollimento'), w * 0.34, h * 0.82);
+      }
+
+      const c3 = document.getElementById('canvas-lab2b');
+      if (c3 && c3.width > 0) {
+        const ctx = c3.getContext('2d');
+        const w = c3.width, h = c3.height;
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(w * 0.12, h * 0.52, w * 0.76, h * 0.36);
+
+        if (currentLab2BMode === 'passivation') {
+          ctx.fillStyle = '#10b981';
+          ctx.fillRect(w * 0.12, h * 0.46, w * 0.76, 14);
+          for (let i = 0; i < 8; i++) {
+            const x = w * 0.18 + i * (w * 0.09);
+            const y = h * 0.22 + Math.abs(Math.sin(lab2Time + i)) * (h * 0.18);
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.fillStyle = '#34d399'; ctx.font = 'bold 13px Inter, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('🛡️ PELLICOLA PROTETTIVA SUPERFICIALE (PASSIVAZIONE)', w / 2, 28);
+        } else if (currentLab2BMode === 'corrosion') {
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath(); ctx.arc(w * 0.38, h * 0.52, 16, 0, Math.PI); ctx.fill();
+          ctx.beginPath(); ctx.arc(w * 0.62, h * 0.52, 20, 0, Math.PI); ctx.fill();
+          for (let i = 0; i < 9; i++) {
+            const x = w * 0.25 + ((i * 59) % (w * 0.5));
+            const y = h * 0.48 - ((lab2Time * 24 + i * 25) % (h * 0.36));
+            ctx.fillStyle = '#f43f5e';
+            ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.fillStyle = '#fb7185'; ctx.font = 'bold 13px Inter, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('☣️ CORROSIONE: PERDITA FUNZIONE + RILASCIO METALLI TOSSICI', w / 2, 28);
+        } else {
+          ctx.fillStyle = '#0284c7';
+          ctx.fillRect(w * 0.12, h * 0.52, w * 0.76, h * 0.36);
+          for (let i = 0; i < 7; i++) {
+            const x = w * 0.18 + i * (w * 0.105);
+            const y = h * 0.42 + Math.sin(lab2Time + i) * 6;
+            ctx.fillStyle = '#34d399';
+            ctx.beginPath(); ctx.arc(x, y, 10, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 13px Inter, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('🧬 BIOCOMPATIBILITÀ ATTIVA: ACCETTATO + FUNZIONE SPECIFICA', w / 2, 28);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 11. ESCAPE ROOM LOGIC (5 CHAMBERS, RANDOMIZED FROM 30 RIDDLES, NO HINTS)
+    // =========================================================================
+    let activeEscapeSet = [];
+    let lastEscapeIds = [];
+
+    let erState = {
+      unlocked: [false, false, false, false, false],
+      activeRoom: 0,
+      seconds: 0,
+      escaped: false,
+      feedback: null
+    };
+
+    function pickRandomEscapeSet() {
+      const nextSet = [];
+      const nextIds = [];
+      for (let roomIdx = 0; roomIdx < ESCAPE_ROOM_BANK.length; roomIdx++) {
+        const pool = ESCAPE_ROOM_BANK[roomIdx];
+        const prevId = lastEscapeIds[roomIdx];
+        const candidates = pool.length > 1 ? pool.filter(item => item.id !== prevId) : pool;
+        const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+        nextSet.push(chosen);
+        nextIds.push(chosen.id);
+      }
+      activeEscapeSet = nextSet;
+      lastEscapeIds = nextIds;
+    }
+
+    function resetEscapeRoom() {
+      pickRandomEscapeSet();
+      erState = {
+        unlocked: [false, false, false, false, false],
+        activeRoom: 0,
+        seconds: 0,
+        escaped: false,
+        feedback: null
+      };
+      renderEscapeRoom();
+      if (isTeacherUnlocked) renderTeacherContent();
+    }
+
+    function selectEscapeRoom(idx) {
+      erState.activeRoom = idx;
+      erState.feedback = null;
+      renderEscapeRoom();
+    }
+
+    function submitERInput() {
+      const room = activeEscapeSet[erState.activeRoom];
+      const d = room[currentLang];
+      const raw = (document.getElementById('er-input-val').value || '').trim().toLowerCase().replace(/\s+/g, '');
+      const normalizedAnswers = d.answer.map(a => a.toLowerCase().replace(/\s+/g, ''));
+      if (normalizedAnswers.includes(raw)) {
+        erState.unlocked[erState.activeRoom] = true;
+        const msgs = {
+          it: `🔓 Lucchetto #${erState.activeRoom + 1} SBLOCCATO! Cifra ottenuta: ${room.digit}. ${d.why}`,
+          es: `🔓 ¡Candado #${erState.activeRoom + 1} DESBLOQUEADO! Dígito obtenido: ${room.digit}. ${d.why}`,
+          en: `🔓 Padlock #${erState.activeRoom + 1} UNLOCKED! Digit obtained: ${room.digit}. ${d.why}`
+        };
+        erState.feedback = { ok: true, msg: msgs[currentLang] };
+        checkAllEscaped();
+      } else {
+        const errMsgs = {
+          it: '❌ Valore errato! Verifica i dati del problema e riprova.',
+          es: '❌ ¡Valor incorrecto! Revisa los datos del problema e inténtalo de nuevo.',
+          en: '❌ Incorrect value! Recheck the problem data and try again.'
+        };
+        erState.feedback = { ok: false, msg: errMsgs[currentLang] };
+      }
+      renderEscapeRoom();
+    }
+
+    function submitERChoice(choiceIdx) {
+      const room = activeEscapeSet[erState.activeRoom];
+      const d = room[currentLang];
+      if (choiceIdx === d.correctIdx) {
+        erState.unlocked[erState.activeRoom] = true;
+        const msgs = {
+          it: `🔓 Lucchetto #${erState.activeRoom + 1} SBLOCCATO! Cifra ottenuta: ${room.digit}. ${d.why}`,
+          es: `🔓 ¡Candado #${erState.activeRoom + 1} DESBLOQUEADO! Dígito obtenido: ${room.digit}. ${d.why}`,
+          en: `🔓 Padlock #${erState.activeRoom + 1} UNLOCKED! Digit obtained: ${room.digit}. ${d.why}`
+        };
+        erState.feedback = { ok: true, msg: msgs[currentLang] };
+        checkAllEscaped();
+      } else {
+        const errMsgs = {
+          it: '❌ Risposta errata! La serratura resta bloccata. Ragiona sulle proprietà dei materiali e riprova.',
+          es: '❌ ¡Respuesta incorrecta! La cerradura sigue bloqueada. Analiza las propiedades e inténtalo de nuevo.',
+          en: '❌ Incorrect answer! The lock remains sealed. Re-evaluate the material properties and try again.'
+        };
+        erState.feedback = { ok: false, msg: errMsgs[currentLang] };
+      }
+      renderEscapeRoom();
+    }
+
+    function checkAllEscaped() {
+      if (erState.unlocked.every(Boolean)) erState.escaped = true;
+    }
+
+    function renderEscapeRoom() {
+      if (!activeEscapeSet || activeEscapeSet.length === 0) pickRandomEscapeSet();
+
+      const roomLbls = { it: 'Stanza', es: 'Sala', en: 'Room' };
+      document.getElementById('er-locks-bar').innerHTML = activeEscapeSet.map((r, i) => {
+        const open = erState.unlocked[i];
+        const active = i === erState.activeRoom;
+        return `<button onclick="selectEscapeRoom(${i})" class="p-2.5 sm:p-3 rounded-xl border-2 text-center transition ${
+          open ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300 unlock-glow' :
+          (active ? 'bg-amber-500/20 border-amber-400 text-amber-300' : 'bg-slate-800 border-slate-700 text-slate-400 hover:border-slate-500')
+        }">
+          <div class="text-lg sm:text-xl">${open ? '🔓' : '🔒'}</div>
+          <div class="text-[10px] sm:text-xs font-extrabold mt-0.5">${roomLbls[currentLang]} ${i + 1}</div>
+          <div class="text-sm font-mono font-extrabold text-white mt-0.5">${open ? r.digit : '?'}</div>
+        </button>`;
+      }).join('');
+
+      const stage = document.getElementById('er-stage');
+      if (erState.escaped) {
+        const code = activeEscapeSet.map(r => r.digit).join(' - ');
+        const winText = {
+          it: {
+            h: `FUGA RIUSCITA! CODICE MASTER: ${code}`,
+            p: "Hai risolto tutti e 5 gli enigmi senza alcun aiuto dimostrando padronanza delle proprietà fisiche, chimiche e biologiche del Modulo 3.",
+            b: "🔄 Gioca Ancora con Nuovi Enigmi"
+          },
+          es: {
+            h: `¡FUGA SUPERADA! CÓDIGO MAESTRO: ${code}`,
+            p: "Has resuelto los 5 enigmas sin ninguna pista demostrando dominio de las propiedades físicas, químicas y biológicas del Módulo 3.",
+            b: "🔄 Jugar de Nuevo con Nuevos Enigmas"
+          },
+          en: {
+            h: `ESCAPE SUCCESSFUL! MASTER CODE: ${code}`,
+            p: "You solved all 5 puzzles without any hints, proving mastery of Module 3 physical, chemical, and biological properties.",
+            b: "🔄 Play Again with New Puzzles"
+          }
+        }[currentLang];
+
+        stage.innerHTML = `<div class="text-center py-6 space-y-4">
+          <div class="text-5xl">🎉🔓🏆</div>
+          <h3 class="text-2xl sm:text-3xl font-extrabold text-emerald-400">${winText.h}</h3>
+          <p class="text-sm text-slate-300 max-w-xl mx-auto">${winText.p}</p>
+          <button onclick="resetEscapeRoom()" class="px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg transition">${winText.b}</button>
+        </div>`;
+        return;
+      }
+
+      const room = activeEscapeSet[erState.activeRoom];
+      const d = room[currentLang];
+      const isOpen = erState.unlocked[erState.activeRoom];
+
+      const btnVerifyLbl = { it: 'Verifica Codice', es: 'Verificar Código', en: 'Verify Code' }[currentLang];
+      const nextRoomLbl = {
+        it: `Vai alla Stanza ${erState.activeRoom + 2} →`,
+        es: `Ir a la Sala ${erState.activeRoom + 2} →`,
+        en: `Go to Room ${erState.activeRoom + 2} →`
+      }[currentLang];
+      const enigmaLbl = { it: 'Enigma', es: 'Enigma', en: 'Puzzle' }[currentLang];
+
+      let puzzleHTML = '';
+      if (d.type === 'input') {
+        puzzleHTML = `<div class="flex flex-col sm:flex-row gap-3 pt-2">
+          <input type="text" id="er-input-val" onkeydown="if(event.key==='Enter') submitERInput()" placeholder="${d.placeholder}" class="flex-1 px-4 py-3 rounded-xl bg-slate-950 border border-slate-600 text-white font-mono text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+          <button onclick="submitERInput()" class="px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow transition">${btnVerifyLbl}</button>
+        </div>`;
+      } else {
+        puzzleHTML = `<div class="space-y-2.5 pt-2">
+          ${d.opts.map((opt, idx) => `
+            <button onclick="submitERChoice(${idx})" class="w-full text-left p-3.5 rounded-xl bg-slate-900 hover:bg-slate-700 border border-slate-600 hover:border-emerald-400 text-xs sm:text-sm text-slate-100 font-semibold transition">
+              <span class="font-extrabold text-emerald-400 mr-1.5">${String.fromCharCode(65 + idx)}.</span> ${opt}
+            </button>
+          `).join('')}
+        </div>`;
+      }
+
+      stage.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-amber-400">${enigmaLbl} ${erState.activeRoom + 1} / 5</span>
+          <span class="text-[11px] font-mono text-slate-400">ID: ${room.id.toUpperCase()}</span>
+        </div>
+        <h3 class="text-lg sm:text-xl font-extrabold text-white">${d.title}</h3>
+        <p class="text-sm text-slate-200 leading-relaxed">${d.story}</p>
+        ${puzzleHTML}
+        ${erState.feedback ? `<div class="p-3.5 rounded-xl text-xs sm:text-sm border ${erState.feedback.ok ? 'bg-emerald-500/20 border-emerald-400 text-emerald-100' : 'bg-rose-500/20 border-rose-400 text-rose-100'}">${erState.feedback.msg}</div>` : ''}
+        ${isOpen && erState.activeRoom < 4 ? `<div class="flex justify-end"><button onclick="selectEscapeRoom(${erState.activeRoom + 1})" class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm shadow transition">${nextRoomLbl}</button></div>` : ''}
+      `;
+    }
+
+    setInterval(() => {
+      if (currentTab === 'escape' && !erState.escaped) {
+        erState.seconds++;
+        const m = String(Math.floor(erState.seconds / 60)).padStart(2, '0');
+        const s = String(erState.seconds % 60).padStart(2, '0');
+        const el = document.getElementById('er-timer');
+        if (el) el.textContent = `${m}:${s}`;
+      }
+    }, 1000);
+
+    // =========================================================================
+    // 12. GLOSSARY & FLASHCARDS
+    // =========================================================================
+    let currentGloCat = 'all';
+    function renderGlossaryFilters() {
+      const cats = UI[currentLang].gloCats;
+      document.getElementById('glo-filters').innerHTML = Object.keys(cats).map(k => `
+        <button onclick="currentGloCat='${k}'; renderGlossaryFilters(); renderGlossary();" class="px-3 py-2 rounded-xl text-xs font-bold transition ${
+          k === currentGloCat ? 'bg-slate-900 text-emerald-400' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+        }">${cats[k]}</button>
+      `).join('');
+    }
+    function renderGlossary() {
+      const q = (document.getElementById('glo-search').value || '').toLowerCase();
+      const items = GLOSSARY.filter(it => (currentGloCat === 'all' || it.cat === currentGloCat) &&
+        (it[currentLang][0].toLowerCase().includes(q) || it[currentLang][1].toLowerCase().includes(q)));
+      document.getElementById('glo-grid').innerHTML = items.map(it => `
+        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 hover:border-emerald-400 transition">
+          <div class="text-xs font-bold uppercase text-emerald-700 mb-1">${UI[currentLang].gloCats[it.cat]}</div>
+          <h3 class="text-base font-extrabold text-slate-900 mb-1.5">${it[currentLang][0]}</h3>
+          <p class="text-sm text-slate-700 leading-relaxed">${it[currentLang][1]}</p>
+        </div>
+      `).join('');
+    }
+
+    let fcOrder = FLASHCARDS.map((_, i) => i), fcIdx = 0, fcKnown = new Set(), fcFlipped = false;
+    function flipFlashcard() { fcFlipped = !fcFlipped; document.getElementById('fc-inner').classList.toggle('flipped', fcFlipped); }
+    function renderFlashcard() {
+      const c = FLASHCARDS[fcOrder[fcIdx]][currentLang];
+      document.getElementById('fc-front-text').textContent = c[0];
+      document.getElementById('fc-back-text').textContent = c[1];
+      document.getElementById('fc-counter').textContent = `${fcIdx + 1} / ${fcOrder.length}`;
+      document.getElementById('fc-known-count').textContent = `${UI[currentLang].fcKnownCount}: ${fcKnown.size}/${fcOrder.length}`;
+      document.getElementById('fc-progress').style.width = `${((fcIdx + 1) / fcOrder.length) * 100}%`;
+      fcFlipped = false; document.getElementById('fc-inner').classList.remove('flipped');
+    }
+    function nextFlashcard() { fcIdx = (fcIdx + 1) % fcOrder.length; renderFlashcard(); }
+    function prevFlashcard() { fcIdx = (fcIdx - 1 + fcOrder.length) % fcOrder.length; renderFlashcard(); }
+    function markFlashcard(k) { if (k) fcKnown.add(fcOrder[fcIdx]); else fcKnown.delete(fcOrder[fcIdx]); nextFlashcard(); }
+    function shuffleFlashcards() {
+      for (let i = fcOrder.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [fcOrder[i], fcOrder[j]] = [fcOrder[j], fcOrder[i]]; }
+      fcIdx = 0; renderFlashcard();
+    }
+
+    // =========================================================================
+    // 13. TEACHER GUIDE (PASSWORD: brina1234567)
+    // =========================================================================
+    function unlockTeacher() {
+      const val = document.getElementById('teacher-pwd').value;
+      const err = document.getElementById('teacher-pwd-err');
+      if (val === 'brina1234567') {
+        isTeacherUnlocked = true;
+        err.classList.add('hidden');
+        document.getElementById('teacher-pwd').value = '';
+        document.getElementById('teacher-login').classList.add('hidden');
+        document.getElementById('teacher-content').classList.remove('hidden');
+        renderNav();
+        renderTeacherContent();
+      } else {
+        err.classList.remove('hidden');
+      }
+    }
+    function logoutTeacher() {
+      isTeacherUnlocked = false;
+      document.getElementById('teacher-content').classList.add('hidden');
+      document.getElementById('teacher-login').classList.remove('hidden');
+      renderNav();
+    }
+    function renderTeacherContent() {
+      if (!activeEscapeSet || activeEscapeSet.length === 0) pickRandomEscapeSet();
+
+      const cards = [
+        { title: "🗺️ Mappa Didattica Modulo 3 (Focus 'Perché in Odontoiatria')", body: "• Densità / Peso specifico: comfort protesi, calcolo lega in fusione a cera persa (Peso cera × ρ) e paradosso costo al grammo vs volume.\n• Calore (λ, α, Fusione): protezione pulpare da sbalzi termici, precisione cere/impronte termoplastiche, controllo fusione (eutettiche vs soluzioni solide vs amorfi).\n• Elettriche, Chimiche & Biologiche: conduttori/isolanti/semiconduttori, passivazione vs corrosione (ioni tossici), biomateriali e biocompatibilità attiva." },
+        { title: "♿ Strategie DSA & Uso Escape Room in Classe", body: "• Modalità DSA attiva font Atkinson Hyperlegible e interlinea 1.8.\n• L'Escape Room dispone di un archivio di 30 enigmi (6 varianti per stanza) senza aiuti né formule regalate: ogni nuova partita genera una combinazione diversa." }
+      ];
+      document.getElementById('teacher-cards').innerHTML = cards.map(c => `
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+          <h3 class="text-base font-extrabold text-slate-900 mb-2">${c.title}</h3>
+          <p class="text-sm text-slate-700 whitespace-pre-line leading-relaxed">${c.body}</p>
+        </div>
+      `).join('');
+
+      const activeCode = activeEscapeSet.map(r => r.digit).join(' - ');
+      document.getElementById('tg-er-active-code').textContent = `Codice Partita Attiva: ${activeCode}`;
+
+      document.getElementById('tg-er-keys').innerHTML = activeEscapeSet.map((r, i) => {
+        const d = r[currentLang];
+        const sol = d.type === 'input' ? `${d.answer[0]}` : d.opts[d.correctIdx];
+        return `<div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm">
+          <div class="font-extrabold text-slate-900">Stanza ${i + 1} [${r.id.toUpperCase()}] (Cifra: ${r.digit}) – ${d.title}</div>
+          <div class="text-emerald-700 font-bold mt-1">✓ Soluzione: ${sol}</div>
+          <div class="text-xs text-slate-600 mt-1">${d.why}</div>
+        </div>`;
+      }).join('');
+
+      document.getElementById('tg-er-bank-summary').textContent = `📚 Archivio Completo delle 30 Varianti (6 per ciascuna delle 5 stanze)`;
+      document.getElementById('tg-er-all-bank').innerHTML = ESCAPE_ROOM_BANK.map((pool, rIdx) => `
+        <div class="p-3.5 rounded-xl bg-slate-100 border border-slate-200 space-y-2">
+          <div class="text-xs font-extrabold uppercase text-slate-800">Stanza ${rIdx + 1} (6 Varianti)</div>
+          ${pool.map(item => {
+            const d = item[currentLang];
+            const sol = d.type === 'input' ? item[currentLang].answer[0] : d.opts[d.correctIdx];
+            return `<div class="text-xs bg-white p-2.5 rounded-lg border border-slate-200">
+              <span class="font-mono font-extrabold text-indigo-700">[${item.id.toUpperCase()} • Cifra ${item.digit}]</span> <strong>${d.title}:</strong> ${sol}
+            </div>`;
+          }).join('')}
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 14. ANIMATION LOOP & INIT
+    // =========================================================================
+    function animateAll() {
+      requestAnimationFrame(animateAll);
+      if (currentTab === '3d' && renderer3D && scene3D && camera3D && matGroup) {
+        if (!isDragging3D) targetRotY += 0.0035;
+        matGroup.rotation.x += (targetRotX - matGroup.rotation.x) * 0.08;
+        matGroup.rotation.y += (targetRotY - matGroup.rotation.y) * 0.08;
+        thermalParticles.forEach(p => {
+          p.position.x += p.userData.speed;
+          if (p.position.x > 2.0) p.position.x = -2.0;
+        });
+        renderer3D.render(scene3D, camera3D);
+      }
+      if (currentTab === 'lab2') drawLab2Canvases();
+    }
+
+    window.addEventListener('resize', () => {
+      resize3D();
+      resizeLab1Canvas();
+      drawLab1Canvas();
+      resizeLab2Canvases();
+    });
+
+    window.onload = function () {
+      pickRandomEscapeSet();
+      init3D();
+      initLab1Selects();
+      setLang('it');
+      switchTab('3d');
+      animateAll();
+    };
+  </script>
+</body>
+</html>
