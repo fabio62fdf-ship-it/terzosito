@@ -1,0 +1,2391 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fisiologia Vegetale Applicata – Laboratorio Interattivo (Modulo 01)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700;800&family=Merriweather:wght@700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: { 50: '#f0f7f4', 100: '#d8f3dc', 200: '#b7e4c7', 500: '#40916c', 700: '#2d6a4f', 800: '#1b4332', 900: '#081c15' },
+            wood: { 100: '#f5ebe0', 300: '#ddb892', 500: '#b08968', 700: '#7f5539', 900: '#4a2c18' },
+            cream: '#faf8f5'
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Merriweather', 'serif'],
+            dsa: ['Atkinson Hyperlegible', 'Verdana', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #faf8f5;
+      color: #1c2826;
+      font-family: 'Inter', sans-serif;
+      transition: all 0.2s ease;
+    }
+    /* Modalità Alta Leggibilità (DSA) */
+    body.dsa-mode {
+      font-family: 'Atkinson Hyperlegible', Verdana, sans-serif !important;
+      letter-spacing: 0.06em !important;
+      word-spacing: 0.16em !important;
+      line-height: 1.85 !important;
+      background-color: #fdfbf2 !important;
+    }
+    body.dsa-mode * {
+      font-family: 'Atkinson Hyperlegible', Verdana, sans-serif !important;
+    }
+
+    /* Flashcard 3D Flip */
+    .perspective-1000 { perspective: 1000px; }
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+    .flip-card-front, .flip-card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      border-radius: 1rem;
+    }
+    .flip-card-back { transform: rotateY(180deg); }
+
+    /* SVG Hotspots */
+    .svg-hotspot { cursor: pointer; transition: opacity 0.2s, filter 0.2s; }
+    .svg-hotspot:hover { filter: brightness(1.08) drop-shadow(0 0 6px rgba(45,106,79,0.45)); }
+    .svg-hotspot.active-part { filter: brightness(1.1) drop-shadow(0 0 8px rgba(217,119,6,0.75)); }
+    .svg-hotspot.active-part:not(g),
+    .svg-hotspot.active-part > rect,
+    .svg-hotspot.active-part > circle,
+    .svg-hotspot.active-part > path,
+    .svg-hotspot.active-part > ellipse {
+      stroke: #d97706 !important;
+      stroke-width: 3px !important;
+    }
+
+    /* Etichette SVG ad altissimo contrasto e leggibilità */
+    .svg-label {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-weight: 800;
+      paint-order: stroke;
+      stroke-linejoin: round;
+      pointer-events: none;
+      letter-spacing: 0.02em;
+    }
+
+    /* Crossword cells */
+    .cw-cell {
+      width: 34px; height: 34px;
+      position: relative;
+      border: 1px solid #9ca3af;
+      background: #ffffff;
+    }
+    @media (max-width: 640px) {
+      .cw-cell { width: 26px; height: 26px; }
+    }
+    .cw-cell input {
+      width: 100%; height: 100%;
+      text-align: center;
+      text-transform: uppercase;
+      font-weight: 700;
+      font-size: 0.95rem;
+      background: transparent;
+      outline: none;
+      caret-color: #2d6a4f;
+    }
+    .cw-cell.highlighted { background: #d8f3dc; }
+    .cw-cell.correct { background: #bbf7d0 !important; color: #14532d; }
+    .cw-cell.wrong { background: #fecaca !important; color: #7f1d1d; }
+    .cw-num {
+      position: absolute; top: 1px; left: 2px;
+      font-size: 9px; font-weight: 700; color: #374151;
+      pointer-events: none; line-height: 1;
+    }
+
+    /* Monopoly Board */
+    .mono-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-template-rows: repeat(6, minmax(72px, 1fr));
+      gap: 4px;
+    }
+    .mono-tile {
+      border-radius: 0.5rem;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      font-size: 0.7rem;
+      transition: transform 0.15s;
+    }
+    .mono-tile.current-tile {
+      border-color: #d97706;
+      box-shadow: 0 0 0 2px rgba(217,119,6,0.35);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #95d5b2; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #52b788; }
+
+    /* Print styling for teacher report */
+    @media print {
+      header, nav, .no-print { display: none !important; }
+      body { background: white !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP HEADER -->
+  <header class="bg-forest-800 text-white shadow-lg sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-forest-500/30 border border-forest-200/40 flex items-center justify-center text-2xl">🌿</div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">Fisiologia Vegetale Applicata</h1>
+          <p class="text-xs text-forest-200">Laboratorio Interattivo per Manutentori del Verde · Modulo 01</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <!-- Toggle Alta Leggibilità (DSA) -->
+        <button id="dsaToggle" onclick="toggleDSA()" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-forest-700 hover:bg-forest-500 border border-forest-200/40 text-xs sm:text-sm font-semibold transition cursor-pointer" aria-pressed="false">
+          <span>👁️</span>
+          <span>Alta Leggibilità (DSA)</span>
+          <span id="dsaStatusBadge" class="px-1.5 py-0.5 rounded bg-forest-900 text-[10px] uppercase">OFF</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- NAVIGATION TABS -->
+    <nav class="bg-forest-900/90 border-t border-forest-700 overflow-x-auto">
+      <div class="max-w-7xl mx-auto px-2 flex items-center gap-1 py-1.5 min-w-max" id="mainNav">
+        <button onclick="switchTab('glossario')" data-tab="glossario" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-forest-500 text-white">📖 Glossario</button>
+        <button onclick="switchTab('flashcards')" data-tab="flashcards" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-forest-100 hover:bg-forest-700">🗂️ Flashcards</button>
+        <button onclick="switchTab('laboratori')" data-tab="laboratori" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-forest-100 hover:bg-forest-700">🔬 Laboratori Virtuali</button>
+        <button onclick="switchTab('monopoli')" data-tab="monopoli" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-forest-100 hover:bg-forest-700">🎲 Monopoli V/F</button>
+        <button onclick="switchTab('cruciverba')" data-tab="cruciverba" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-forest-100 hover:bg-forest-700">✏️ 5 Cruciverba</button>
+        <button onclick="switchTab('impiccato')" data-tab="impiccato" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-forest-100 hover:bg-forest-700">🌳 Impiccato (10 Frasi)</button>
+        <button onclick="switchTab('docente')" data-tab="docente" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-amber-200 hover:bg-forest-700 ml-auto">🔒 Area Docente</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-forest-800 text-white px-4 py-3 rounded-xl shadow-xl border border-forest-500 text-sm font-medium max-w-sm"></div>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+
+    <!-- ==================== 1. GLOSSARIO INTERATTIVO ==================== -->
+    <section id="sec-glossario" class="tab-section">
+      <div class="bg-white rounded-2xl shadow-sm border border-forest-100 p-5 sm:p-6 mb-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+          <div>
+            <h2 class="text-2xl font-bold text-forest-800 font-serif">Glossario Tecnico Interattivo</h2>
+            <p class="text-sm text-gray-600 mt-1">35 termini fondamentali estratti dal Modulo 01 – Corso Manutentori del Verde.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 items-center">
+            <input id="glossSearch" type="text" oninput="renderGlossary()" placeholder="Cerca termine o definizione..." class="px-4 py-2 rounded-xl border border-gray-300 focus:border-forest-500 focus:ring-2 focus:ring-forest-200 outline-none text-sm w-full sm:w-64" />
+            <span id="glossCount" class="text-xs font-bold px-3 py-2 rounded-xl bg-forest-100 text-forest-800">35 termini</span>
+          </div>
+        </div>
+        <!-- Filtri Categoria -->
+        <div class="flex flex-wrap gap-2 mb-5" id="glossFilters">
+          <button onclick="setGlossCat('Tutti')" data-cat="Tutti" class="gloss-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-forest-700 text-white">Tutti</button>
+          <button onclick="setGlossCat('Sistema Pianta & Acqua')" data-cat="Sistema Pianta & Acqua" class="gloss-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-forest-50 text-forest-800 hover:bg-forest-100">Sistema Pianta & Acqua</button>
+          <button onclick="setGlossCat('Apparato Radicale')" data-cat="Apparato Radicale" class="gloss-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-forest-50 text-forest-800 hover:bg-forest-100">Apparato Radicale</button>
+          <button onclick="setGlossCat('Canali Linfatici')" data-cat="Canali Linfatici" class="gloss-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-forest-50 text-forest-800 hover:bg-forest-100">Canali Linfatici</button>
+          <button onclick="setGlossCat('Fusto Legnoso')" data-cat="Fusto Legnoso" class="gloss-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-forest-50 text-forest-800 hover:bg-forest-100">Fusto Legnoso</button>
+          <button onclick="setGlossCat('Operatività in Cantiere')" data-cat="Operatività in Cantiere" class="gloss-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-forest-50 text-forest-800 hover:bg-forest-100">Operatività in Cantiere</button>
+        </div>
+        <!-- Griglia Termini -->
+        <div id="glossGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. FLASHCARDS DI STUDIO ==================== -->
+    <section id="sec-flashcards" class="tab-section hidden">
+      <div class="bg-white rounded-2xl shadow-sm border border-forest-100 p-5 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+          <div>
+            <h2 class="text-2xl font-bold text-forest-800 font-serif">Flashcards di Studio</h2>
+            <p class="text-sm text-gray-600 mt-1">Clicca sulla carta per girarla. I progressi vengono salvati automaticamente.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 items-center">
+            <select id="fcFilter" onchange="filterFlashcards()" class="px-3 py-2 rounded-xl border border-gray-300 text-sm font-medium bg-white">
+              <option value="Tutti">Tutti i Moduli (24)</option>
+              <option value="1. Sistema Pianta">1. Sistema Pianta</option>
+              <option value="2. Radici">2. Radici</option>
+              <option value="3. Xilema/Floema">3. Xilema/Floema</option>
+              <option value="4. Fusto & Cantiere">4. Fusto & Cantiere</option>
+            </select>
+            <button onclick="shuffleFlashcards()" class="px-3 py-2 rounded-xl bg-wood-100 hover:bg-wood-300 text-wood-900 text-sm font-semibold transition">🔀 Mescola</button>
+          </div>
+        </div>
+
+        <!-- Barra Padronanza -->
+        <div class="grid grid-cols-3 gap-3 mb-6">
+          <div class="bg-forest-50 border border-forest-200 rounded-xl p-3 text-center">
+            <div class="text-xs text-forest-700 font-semibold">Carta Corrente</div>
+            <div id="fcCounter" class="text-xl font-extrabold text-forest-900">1 / 24</div>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-center">
+            <div class="text-xs text-emerald-700 font-semibold">✅ Imparate</div>
+            <div id="fcLearnedCount" class="text-xl font-extrabold text-emerald-800">0</div>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-center">
+            <div class="text-xs text-amber-700 font-semibold">🔄 Da ripassare</div>
+            <div id="fcReviewCount" class="text-xl font-extrabold text-amber-800">24</div>
+          </div>
+        </div>
+
+        <!-- Carta 3D -->
+        <div class="max-w-xl mx-auto">
+          <div id="fcCard" onclick="flipFlashcard()" class="flip-card perspective-1000 h-72 sm:h-80 cursor-pointer select-none">
+            <div class="flip-card-inner shadow-lg rounded-2xl">
+              <!-- Fronte -->
+              <div class="flip-card-front bg-gradient-to-br from-forest-800 to-forest-700 text-white p-6 flex flex-col justify-between border-2 border-forest-500">
+                <div class="flex justify-between items-center">
+                  <span id="fcModBadge" class="text-xs px-2.5 py-1 rounded-full bg-white/15 font-semibold">Modulo</span>
+                  <span id="fcStatusBadge" class="text-xs px-2.5 py-1 rounded-full bg-amber-400/20 text-amber-200 font-semibold">Da ripassare</span>
+                </div>
+                <div class="text-center my-auto">
+                  <div class="text-xs uppercase tracking-widest text-forest-200 mb-2">Domanda / Concetto</div>
+                  <h3 id="fcFrontText" class="text-xl sm:text-2xl font-bold leading-snug">...</h3>
+                </div>
+                <div class="text-center text-xs text-forest-200">👆 Clicca per vedere la risposta</div>
+              </div>
+              <!-- Retro -->
+              <div class="flip-card-back bg-gradient-to-br from-cream to-wood-100 text-forest-900 p-6 flex flex-col justify-between border-2 border-wood-500">
+                <div class="flex justify-between items-center">
+                  <span class="text-xs px-2.5 py-1 rounded-full bg-wood-500/20 text-wood-900 font-semibold">Risposta Tecnica</span>
+                  <span class="text-xs text-gray-500">Modulo 01</span>
+                </div>
+                <div class="text-center my-auto">
+                  <p id="fcBackText" class="text-base sm:text-lg font-medium leading-relaxed text-gray-800">...</p>
+                </div>
+                <div class="text-center text-xs text-wood-700 font-semibold">👆 Clicca per tornare alla domanda</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Controlli Flashcards -->
+          <div class="flex flex-wrap items-center justify-between gap-3 mt-6">
+            <button onclick="prevFlashcard()" class="px-4 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold text-sm">⬅️ Precedente</button>
+            <div class="flex gap-2">
+              <button onclick="markFlashcard(false)" class="px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold text-sm border border-amber-300">🔄 Da ripassare</button>
+              <button onclick="markFlashcard(true)" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow">✅ Imparata</button>
+            </div>
+            <button onclick="nextFlashcard()" class="px-4 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold text-sm">Successiva ➡️</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. LABORATORI VIRTUALI ==================== -->
+    <section id="sec-laboratori" class="tab-section hidden">
+      <div class="bg-white rounded-2xl shadow-sm border border-forest-100 p-5 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+          <div>
+            <h2 class="text-2xl font-bold text-forest-800 font-serif">Laboratori Virtuali Interattivi</h2>
+            <p class="text-sm text-gray-600 mt-1">Esplora le sezioni anatomiche cliccando sui tessuti e simula le condizioni di cantiere.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="switchLab('foglia')" data-lab="foglia" class="lab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-forest-700 text-white">🍃 Lab A: Foglia</button>
+            <button onclick="switchLab('fusto')" data-lab="fusto" class="lab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-forest-50 text-forest-800 hover:bg-forest-100">🪵 Lab B: Fusto & Anellatura</button>
+            <button onclick="switchLab('radice')" data-lab="radice" class="lab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-forest-50 text-forest-800 hover:bg-forest-100">🌱 Lab C: Radici & Cantiere</button>
+          </div>
+        </div>
+
+        <!-- LAB A: FOGLIA -->
+        <div id="lab-foglia" class="lab-panel">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- SVG Sezione Foglia -->
+            <div class="lg:col-span-7 bg-cream rounded-2xl border border-forest-200 p-4">
+              <div class="flex justify-between items-center mb-2">
+                <h3 class="font-bold text-forest-800">Sezione Trasversale della Foglia ("Il Laboratorio Solare")</h3>
+                <span class="text-xs text-gray-500">Clicca sugli strati</span>
+              </div>
+              <svg viewBox="0 0 600 345" class="w-full h-auto rounded-xl bg-sky-50/50 border border-forest-100">
+                <!-- Cuticola Superiore -->
+                <rect x="20" y="16" width="560" height="20" rx="4" fill="#a7f3d0" stroke="#059669" stroke-width="1.5" class="svg-hotspot" onclick="selectLeafPart('cuticola', this)" />
+                <text x="32" y="30" font-size="12" fill="#064e3b" stroke="#ffffff" stroke-width="3.5" class="svg-label">Cuticola cerosa (impermeabile)</text>
+
+                <!-- Epidermide Superiore -->
+                <g class="svg-hotspot" onclick="selectLeafPart('epi_sup', this)">
+                  <rect x="20" y="38" width="560" height="32" fill="#d1fae5" stroke="#10b981" stroke-width="1.5" />
+                  <line x1="100" y1="38" x2="100" y2="70" stroke="#10b981" />
+                  <line x1="180" y1="38" x2="180" y2="70" stroke="#10b981" />
+                  <line x1="260" y1="38" x2="260" y2="70" stroke="#10b981" />
+                  <line x1="340" y1="38" x2="340" y2="70" stroke="#10b981" />
+                  <line x1="420" y1="38" x2="420" y2="70" stroke="#10b981" />
+                  <line x1="500" y1="38" x2="500" y2="70" stroke="#10b981" />
+                  <text x="32" y="59" font-size="12.5" fill="#064e3b" stroke="#ffffff" stroke-width="3.5" class="svg-label">Epidermide Superiore</text>
+                </g>
+
+                <!-- Parenchima a Palizzata -->
+                <g class="svg-hotspot" onclick="selectLeafPart('palizzata', this)">
+                  <rect x="20" y="72" width="560" height="82" fill="#4ade80" stroke="#15803d" stroke-width="1.5" />
+                  <!-- Cellule colonnari -->
+                  <g fill="#22c55e" stroke="#166534" stroke-width="1">
+                    <rect x="28" y="76" width="38" height="74" rx="6" />
+                    <rect x="72" y="76" width="38" height="74" rx="6" />
+                    <rect x="116" y="76" width="38" height="74" rx="6" />
+                    <rect x="160" y="76" width="38" height="74" rx="6" />
+                    <rect x="204" y="76" width="38" height="74" rx="6" />
+                    <rect x="248" y="76" width="38" height="74" rx="6" />
+                    <rect x="292" y="76" width="38" height="74" rx="6" />
+                    <rect x="336" y="76" width="38" height="74" rx="6" />
+                    <rect x="380" y="76" width="38" height="74" rx="6" />
+                    <rect x="424" y="76" width="38" height="74" rx="6" />
+                    <rect x="468" y="76" width="38" height="74" rx="6" />
+                    <rect x="512" y="76" width="38" height="74" rx="6" />
+                  </g>
+                  <!-- Cloroplasti -->
+                  <g fill="#14532d">
+                    <circle cx="42" cy="95" r="4" /><circle cx="52" cy="118" r="4" />
+                    <circle cx="88" cy="100" r="4" /><circle cx="132" cy="115" r="4" />
+                    <circle cx="176" cy="92" r="4" /><circle cx="220" cy="122" r="4" />
+                    <circle cx="308" cy="100" r="4" /><circle cx="352" cy="120" r="4" />
+                    <circle cx="440" cy="98" r="4" /><circle cx="528" cy="116" r="4" />
+                  </g>
+                  <text x="32" y="144" font-size="12.5" fill="#ffffff" stroke="#14532d" stroke-width="4" class="svg-label">Parenchima a Palizzata (ricco di cloroplasti)</text>
+                </g>
+
+                <!-- Parenchima Lacunoso -->
+                <g class="svg-hotspot" onclick="selectLeafPart('lacunoso', this)">
+                  <rect x="20" y="156" width="560" height="104" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5" />
+                  <circle cx="70" cy="186" r="21" fill="#86efac" stroke="#15803d" />
+                  <circle cx="140" cy="214" r="22" fill="#86efac" stroke="#15803d" />
+                  <circle cx="215" cy="184" r="19" fill="#86efac" stroke="#15803d" />
+                  <circle cx="400" cy="190" r="22" fill="#86efac" stroke="#15803d" />
+                  <circle cx="475" cy="216" r="21" fill="#86efac" stroke="#15803d" />
+                  <circle cx="535" cy="186" r="19" fill="#86efac" stroke="#15803d" />
+                  <text x="32" y="250" font-size="12.5" fill="#14532d" stroke="#ffffff" stroke-width="4" class="svg-label">Parenchima Lacunoso (spazi intercellulari per CO2 e H2O)</text>
+                </g>
+
+                <!-- Fascio Vascolare (Xilema + Floema) -->
+                <g class="svg-hotspot" onclick="selectLeafPart('fascio', this)">
+                  <circle cx="305" cy="204" r="42" fill="#fef3c7" stroke="#b45309" stroke-width="2.5" />
+                  <!-- Xilema (sopra) -->
+                  <path d="M270,200 A36,36 0 0,1 340,200 Z" fill="#2563eb" stroke="#1e3a8a" />
+                  <text x="305" y="192" text-anchor="middle" font-size="11.5" fill="#ffffff" stroke="#1e3a8a" stroke-width="3" class="svg-label">XILEMA</text>
+                  <!-- Floema (sotto) -->
+                  <path d="M270,208 A36,36 0 0,0 340,208 Z" fill="#ea580c" stroke="#7c2d12" />
+                  <text x="305" y="226" text-anchor="middle" font-size="11.5" fill="#ffffff" stroke="#7c2d12" stroke-width="3" class="svg-label">FLOEMA</text>
+                </g>
+
+                <!-- Epidermide Inferiore -->
+                <g class="svg-hotspot" onclick="selectLeafPart('epi_inf', this)">
+                  <rect x="20" y="262" width="200" height="28" fill="#d1fae5" stroke="#10b981" stroke-width="1.5" />
+                  <rect x="380" y="262" width="200" height="28" fill="#d1fae5" stroke="#10b981" stroke-width="1.5" />
+                  <text x="32" y="281" font-size="12.5" fill="#064e3b" stroke="#ffffff" stroke-width="3.5" class="svg-label">Epidermide Inferiore</text>
+                </g>
+
+                <!-- Stoma & Cellule di Guardia (animato) -->
+                <g class="svg-hotspot" onclick="selectLeafPart('stoma', this)">
+                  <ellipse id="guardLeft" cx="275" cy="276" rx="22" ry="14" fill="#15803d" stroke="#052e16" stroke-width="2" />
+                  <ellipse id="guardRight" cx="325" cy="276" rx="22" ry="14" fill="#15803d" stroke="#052e16" stroke-width="2" />
+                  <rect id="stomaGap" x="292" y="264" width="16" height="24" fill="#e0f2fe" />
+                  <text x="300" y="314" text-anchor="middle" font-size="12.5" fill="#064e3b" stroke="#ffffff" stroke-width="3.5" class="svg-label">Stoma (Cellule di guardia)</text>
+                  <text id="stomaFlowLabel" x="300" y="334" text-anchor="middle" font-size="11.5" fill="#0369a1" stroke="#ffffff" stroke-width="3.5" class="svg-label">↑ CO2 entra | ↓ H2O evapora (>95%)</text>
+                </g>
+              </svg>
+
+              <!-- Info Box Parte Cliccata -->
+              <div id="leafInfoBox" class="mt-4 p-4 rounded-xl bg-white border border-forest-200">
+                <h4 class="font-bold text-forest-800 text-sm">👆 Clicca su una struttura della foglia</h4>
+                <p class="text-xs text-gray-600 mt-1">Scopri il ruolo di cuticola, epidermide, parenchima a palizzata, lacunoso, fascio vascolare e stomi.</p>
+              </div>
+            </div>
+
+            <!-- Simulatore Foglia -->
+            <div class="lg:col-span-5 bg-forest-50 rounded-2xl border border-forest-200 p-5 flex flex-col justify-between">
+              <div>
+                <h3 class="font-bold text-forest-800 mb-3 flex items-center gap-2">☀️ Simulatore "The Solar Machine"</h3>
+                <div class="space-y-4">
+                  <div>
+                    <div class="flex justify-between text-xs font-bold text-gray-700 mb-1">
+                      <span>☀️ Luce Solare</span><span id="valLuce">80%</span>
+                    </div>
+                    <input id="slLuce" type="range" min="0" max="100" value="80" oninput="updateLeafSim()" class="w-full accent-amber-500" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-xs font-bold text-gray-700 mb-1">
+                      <span>💧 Disponibilità Idrica Suolo</span><span id="valAcqua">75%</span>
+                    </div>
+                    <input id="slAcqua" type="range" min="0" max="100" value="75" oninput="updateLeafSim()" class="w-full accent-blue-600" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-xs font-bold text-gray-700 mb-1">
+                      <span>🌫️ Umidità Atmosferica</span><span id="valUmidita">50%</span>
+                    </div>
+                    <input id="slUmidita" type="range" min="10" max="100" value="50" oninput="updateLeafSim()" class="w-full accent-cyan-600" />
+                  </div>
+                </div>
+
+                <!-- Indicatori Real-time -->
+                <div class="mt-5 space-y-3">
+                  <div class="bg-white p-3 rounded-xl border border-forest-200">
+                    <div class="text-xs font-semibold text-gray-500">Stato Stomi</div>
+                    <div id="simStomi" class="text-sm font-bold text-emerald-700">APERTI – Scambio gassoso attivo</div>
+                  </div>
+                  <div class="bg-white p-3 rounded-xl border border-forest-200">
+                    <div class="text-xs font-semibold text-gray-500">Turgore Cellulare (90% Acqua)</div>
+                    <div id="simTurgore" class="text-sm font-bold text-emerald-700">OTTIMALE – Vacuolo pieno, sostegno meccanico</div>
+                  </div>
+                  <div class="bg-white p-3 rounded-xl border border-forest-200">
+                    <div class="text-xs font-semibold text-gray-500">Tasso Fotosintesi (H2O + CO2 + Sali → Zuccheri + O2)</div>
+                    <div class="w-full bg-gray-200 rounded-full h-3 mt-1.5 overflow-hidden">
+                      <div id="barFoto" class="bg-emerald-600 h-3 rounded-full transition-all" style="width: 75%"></div>
+                    </div>
+                    <div id="simFotoTxt" class="text-xs font-bold text-emerald-800 mt-1">75% – Produzione materia organica e O2</div>
+                  </div>
+                  <div class="bg-white p-3 rounded-xl border border-forest-200">
+                    <div class="text-xs font-semibold text-gray-500">Richiamo Traspiratorio (>95% acqua evaporata)</div>
+                    <div id="simTrasp" class="text-sm font-bold text-blue-700">Forte trazione verso l'alto</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LAB B: FUSTO LEGNOSO & ANELLATURA -->
+        <div id="lab-fusto" class="lab-panel hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-7 bg-cream rounded-2xl border border-wood-300 p-4">
+              <div class="flex justify-between items-center mb-2">
+                <h3 class="font-bold text-wood-900">Sezione Trasversale del Fusto Legnoso</h3>
+                <span class="text-xs text-gray-500">Clicca sugli strati concentrici</span>
+              </div>
+              <svg viewBox="0 0 420 380" class="w-full max-w-md mx-auto h-auto">
+                <!-- Corteccia Esterna -->
+                <circle cx="210" cy="190" r="176" fill="#4a2c18" stroke="#2d1a0d" stroke-width="3" class="svg-hotspot" onclick="selectTrunkPart('corteccia', this)" />
+                <!-- Libro / Floema (fascia verde scuro ad alto contrasto) -->
+                <circle cx="210" cy="190" r="152" fill="#2d6a4f" stroke="#1b4332" stroke-width="2" class="svg-hotspot" onclick="selectTrunkPart('libro', this)" />
+                <!-- Cambio Cribro-Vascolare (fascia gialla ben visibile) -->
+                <circle cx="210" cy="190" r="128" fill="#facc15" stroke="#a16207" stroke-width="2.5" class="svg-hotspot" onclick="selectTrunkPart('cambio', this)" />
+                <!-- Alburno -->
+                <circle cx="210" cy="190" r="106" fill="#f5ebe0" stroke="#b08968" stroke-width="2" class="svg-hotspot" onclick="selectTrunkPart('alburno', this)" />
+                <!-- Anelli di accrescimento nell'alburno -->
+                <circle cx="210" cy="190" r="92" fill="none" stroke="#d4a373" stroke-width="1.5" stroke-dasharray="4 2" pointer-events="none" />
+                <circle cx="210" cy="190" r="78" fill="none" stroke="#bc8a5f" stroke-width="1.5" pointer-events="none" />
+                <!-- Durame -->
+                <circle cx="210" cy="190" r="66" fill="#7f5539" stroke="#582f0e" stroke-width="2" class="svg-hotspot" onclick="selectTrunkPart('durame', this)" />
+                <circle cx="210" cy="190" r="48" fill="none" stroke="#582f0e" stroke-width="1.2" pointer-events="none" />
+                <!-- Midollo -->
+                <circle cx="210" cy="190" r="28" fill="#fef3c7" stroke="#7f5539" stroke-width="2" class="svg-hotspot" onclick="selectTrunkPart('midollo', this)" />
+
+                <!-- Anello di taglio simulato (Anellatura) -->
+                <circle id="girdleRing" cx="210" cy="190" r="176" fill="none" stroke="#ef4444" stroke-width="0" stroke-dasharray="8 4" opacity="0.9" pointer-events="none" />
+
+                <!-- Etichette ad altissimo contrasto ben spaziate -->
+                <text x="210" y="31" text-anchor="middle" font-size="13" fill="#ffffff" stroke="#2d1a0d" stroke-width="4" class="svg-label">CORTECCIA</text>
+                <text x="210" y="55" text-anchor="middle" font-size="12.5" fill="#ffffff" stroke="#081c15" stroke-width="4" class="svg-label">LIBRO (FLOEMA)</text>
+                <text x="210" y="78" text-anchor="middle" font-size="13" fill="#1a1a1a" stroke="#fef08a" stroke-width="4" class="svg-label">CAMBIO</text>
+                <text x="210" y="106" text-anchor="middle" font-size="13" fill="#3d1e07" stroke="#f5ebe0" stroke-width="4" class="svg-label">ALBURNO</text>
+                <text x="210" y="144" text-anchor="middle" font-size="13" fill="#ffffff" stroke="#4a2c18" stroke-width="4" class="svg-label">DURAME</text>
+                <text x="210" y="195" text-anchor="middle" font-size="11" fill="#1a1a1a" stroke="#fef3c7" stroke-width="3.5" class="svg-label">MIDOLLO</text>
+              </svg>
+
+              <div id="trunkInfoBox" class="mt-3 p-4 rounded-xl bg-white border border-wood-300">
+                <h4 class="font-bold text-wood-900 text-sm">👆 Clicca su uno strato del tronco</h4>
+                <p class="text-xs text-gray-600 mt-1">Osserva la sequenza dall'esterno al centro: Corteccia → Libro (Floema) → Cambio → Alburno → Durame → Midollo. Gli anelli mostrano legno primaverile (chiaro, vasi ampi) e legno tardivo (scuro, fibre dense).</p>
+              </div>
+            </div>
+
+            <!-- Simulatore Rischio Anellatura -->
+            <div class="lg:col-span-5 bg-wood-100/60 rounded-2xl border border-wood-300 p-5 flex flex-col justify-between">
+              <div>
+                <h3 class="font-bold text-wood-900 mb-2">⚠️ Simulatore Cantiere: Rischio Anellatura</h3>
+                <p class="text-xs text-gray-700 mb-4">Simula la profondità di un taglio circolare provocato da decespugliatore o fili legati attorno al fusto.</p>
+
+                <div class="mb-4">
+                  <div class="flex justify-between text-sm font-bold text-wood-900 mb-1">
+                    <span>Profondità Taglio:</span>
+                    <span id="valCutDepth" class="text-red-700">0 mm</span>
+                  </div>
+                  <input id="slCutDepth" type="range" min="0" max="15" value="0" oninput="updateTrunkSim()" class="w-full accent-red-600" />
+                  <div class="flex justify-between text-[10px] text-gray-500 mt-1">
+                    <span>0 mm (Intatto)</span>
+                    <span class="text-red-600 font-bold">5 mm (Floema reciso!)</span>
+                    <span>15 mm (Alburno)</span>
+                  </div>
+                </div>
+
+                <div class="space-y-3">
+                  <div class="bg-white p-3.5 rounded-xl border border-wood-300">
+                    <div class="text-xs font-semibold text-gray-500">Flusso Ascendente (Acqua nell'Alburno)</div>
+                    <div id="simXylemFlow" class="text-sm font-bold text-blue-700">✅ ATTIVO – L'acqua sale verso la chioma</div>
+                  </div>
+                  <div class="bg-white p-3.5 rounded-xl border border-wood-300">
+                    <div class="text-xs font-semibold text-gray-500">Flusso Discendente (Zuccheri nel Floema)</div>
+                    <div id="simPhloemFlow" class="text-sm font-bold text-emerald-700">✅ ATTIVO – Le radici ricevono nutrimento</div>
+                  </div>
+                  <div id="simTrunkVerdict" class="p-4 rounded-xl bg-emerald-50 border border-emerald-300 text-xs text-emerald-900 font-medium">
+                    <strong>Stato Albero: SANO.</strong> La corteccia protegge intatta il libro e il cambio sottostanti.
+                  </div>
+                </div>
+              </div>
+              <div class="mt-4 p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-900">
+                <strong>Regola di Cantiere:</strong> Recidere appena <strong>5 millimetri</strong> significa tranciare per sempre il Floema. L'acqua sale ancora, ma le radici muoiono di fame.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LAB C: RADICI & NEMICI IN CANTIERE -->
+        <div id="lab-radice" class="lab-panel hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-7 bg-cream rounded-2xl border border-forest-200 p-4">
+              <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                <h3 class="font-bold text-forest-800">Anatomia della Radice</h3>
+                <div class="flex gap-1.5">
+                  <button onclick="switchRootView('long')" id="btnRootLong" class="px-3 py-1 rounded-lg text-xs font-bold bg-forest-700 text-white">Sezione Longitudinale</button>
+                  <button onclick="switchRootView('trasv')" id="btnRootTrasv" class="px-3 py-1 rounded-lg text-xs font-bold bg-forest-100 text-forest-800">Sezione Trasversale</button>
+                </div>
+              </div>
+
+              <!-- SVG Longitudinale -->
+              <svg id="svgRootLong" viewBox="0 0 420 340" class="w-full max-w-md mx-auto h-auto">
+                <!-- Zona Pilifera -->
+                <g class="svg-hotspot" onclick="selectRootPart('pilifera', this)">
+                  <rect x="135" y="15" width="150" height="90" fill="#a7f3d0" stroke="#059669" stroke-width="2" />
+                  <!-- Peli radicali -->
+                  <path d="M135,30 L90,25 M135,55 L85,55 M135,80 L95,85 M285,30 L330,25 M285,55 L335,55 M285,80 L325,85" stroke="#059669" stroke-width="3" stroke-linecap="round" />
+                  <text x="210" y="56" text-anchor="middle" font-size="13" fill="#064e3b" stroke="#ffffff" stroke-width="4" class="svg-label">ZONA PILIFERA</text>
+                  <text x="210" y="75" text-anchor="middle" font-size="11.5" fill="#065f46" stroke="#ffffff" stroke-width="3.5" class="svg-label">(La Spugna)</text>
+                </g>
+                <!-- Zona di Distensione -->
+                <g class="svg-hotspot" onclick="selectRootPart('distensione', this)">
+                  <rect x="140" y="107" width="140" height="80" fill="#fde68a" stroke="#d97706" stroke-width="2" />
+                  <text x="210" y="142" text-anchor="middle" font-size="12.5" fill="#78350f" stroke="#ffffff" stroke-width="4" class="svg-label">ZONA DI DISTENSIONE</text>
+                  <text x="210" y="160" text-anchor="middle" font-size="11.5" fill="#92400e" stroke="#ffffff" stroke-width="3.5" class="svg-label">(Il Motore)</text>
+                </g>
+                <!-- Meristema Apicale -->
+                <g class="svg-hotspot" onclick="selectRootPart('meristema', this)">
+                  <path d="M145,189 L275,189 L255,255 L165,255 Z" fill="#fca5a5" stroke="#dc2626" stroke-width="2" />
+                  <text x="210" y="218" text-anchor="middle" font-size="13" fill="#7f1d1d" stroke="#ffffff" stroke-width="4" class="svg-label">MERISTEMA</text>
+                  <text x="210" y="236" text-anchor="middle" font-size="11.5" fill="#991b1b" stroke="#ffffff" stroke-width="3.5" class="svg-label">(La Fabbrica)</text>
+                </g>
+                <!-- Cuffia -->
+                <g class="svg-hotspot" onclick="selectRootPart('cuffia', this)">
+                  <path d="M160,257 Q210,332 260,257 Z" fill="#7f5539" stroke="#4a2c18" stroke-width="2" />
+                  <text x="210" y="282" text-anchor="middle" font-size="13" fill="#ffffff" stroke="#4a2c18" stroke-width="4" class="svg-label">CUFFIA</text>
+                  <text x="210" y="299" text-anchor="middle" font-size="11" fill="#fef3c7" stroke="#4a2c18" stroke-width="3.5" class="svg-label">(La Trivella)</text>
+                </g>
+              </svg>
+
+              <!-- SVG Trasversale -->
+              <svg id="svgRootTrasv" viewBox="0 0 420 340" class="w-full max-w-md mx-auto h-auto hidden">
+                <!-- Peli radicali -->
+                <path d="M210,20 L210,5 M355,170 L380,170 M65,170 L40,170 M210,320 L210,335 M315,65 L335,45 M105,65 L85,45 M315,275 L335,295 M105,275 L85,295" stroke="#059669" stroke-width="3" stroke-linecap="round" />
+                <!-- Rizoderma -->
+                <circle cx="210" cy="170" r="148" fill="#6ee7b7" stroke="#059669" stroke-width="3" class="svg-hotspot" onclick="selectRootPart('rizoderma', this)" />
+                <!-- Corteccia (Parenchima) -->
+                <circle cx="210" cy="170" r="126" fill="#d1fae5" stroke="#10b981" stroke-width="2" class="svg-hotspot" onclick="selectRootPart('corteccia_rad', this)" />
+                <!-- Banda del Caspary (Endodermide) -->
+                <circle cx="210" cy="170" r="74" fill="#fef08a" stroke="#b91c1c" stroke-width="5" stroke-dasharray="10 3" class="svg-hotspot" onclick="selectRootPart('caspary', this)" />
+                <!-- Cilindro Centrale -->
+                <circle cx="210" cy="170" r="54" fill="#dbeafe" stroke="#2563eb" stroke-width="2" class="svg-hotspot" onclick="selectRootPart('cilindro', this)" />
+                <!-- Croce Xilematica -->
+                <path d="M210,130 L210,210 M170,170 L250,170" stroke="#1d4ed8" stroke-width="11" stroke-linecap="round" pointer-events="none" />
+                <text x="210" y="39" text-anchor="middle" font-size="12.5" fill="#064e3b" stroke="#ffffff" stroke-width="4" class="svg-label">RIZODERMA</text>
+                <text x="210" y="75" text-anchor="middle" font-size="12.5" fill="#065f46" stroke="#ffffff" stroke-width="4" class="svg-label">CORTECCIA (PARENCHIMA)</text>
+                <text x="210" y="112" text-anchor="middle" font-size="11.5" fill="#7f1d1d" stroke="#fef08a" stroke-width="4" class="svg-label">BANDA DEL CASPARY</text>
+                <text x="210" y="175" text-anchor="middle" font-size="12" fill="#ffffff" stroke="#1e3a8a" stroke-width="4" class="svg-label">XILEMA</text>
+              </svg>
+
+              <!-- SVG Trasversale -->
+              <svg id="svgRootTrasv" viewBox="0 0 420 340" class="w-full max-w-md mx-auto h-auto hidden">
+                <!-- Peli radicali -->
+                <path d="M210,20 L210,5 M350,170 L375,170 M70,170 L45,170 M210,320 L210,335 M310,70 L330,50 M110,70 L90,50 M310,270 L330,290 M110,270 L90,290" stroke="#059669" stroke-width="3" stroke-linecap="round" />
+                <!-- Rizoderma -->
+                <circle cx="210" cy="170" r="145" fill="#6ee7b7" stroke="#059669" stroke-width="3" class="svg-hotspot" onclick="selectRootPart('rizoderma', this)" />
+                <!-- Corteccia (Parenchima) -->
+                <circle cx="210" cy="170" r="128" fill="#d1fae5" stroke="#10b981" stroke-width="2" class="svg-hotspot" onclick="selectRootPart('corteccia_rad', this)" />
+                <!-- Banda del Caspary (Endodermide) -->
+                <circle cx="210" cy="170" r="68" fill="#fef08a" stroke="#b91c1c" stroke-width="5" stroke-dasharray="10 3" class="svg-hotspot" onclick="selectRootPart('caspary', this)" />
+                <!-- Cilindro Centrale -->
+                <circle cx="210" cy="170" r="54" fill="#dbeafe" stroke="#2563eb" stroke-width="2" class="svg-hotspot" onclick="selectRootPart('cilindro', this)" />
+                <!-- Croce Xilematica -->
+                <path d="M210,130 L210,210 M170,170 L250,170" stroke="#1d4ed8" stroke-width="10" stroke-linecap="round" pointer-events="none" />
+                <text x="210" y="38" text-anchor="middle" font-size="10" font-weight="bold" fill="#065f46" pointer-events="none">RIZODERMA</text>
+                <text x="210" y="75" text-anchor="middle" font-size="10" font-weight="bold" fill="#047857" pointer-events="none">CORTECCIA (PARENCHIMA)</text>
+                <text x="210" y="114" text-anchor="middle" font-size="9" font-weight="bold" fill="#991b1b" pointer-events="none">BANDA DEL CASPARY</text>
+                <text x="210" y="174" text-anchor="middle" font-size="9" font-weight="bold" fill="#ffffff" pointer-events="none">XILEMA</text>
+              </svg>
+
+              <div id="rootInfoBox" class="mt-3 p-4 rounded-xl bg-white border border-forest-200">
+                <h4 class="font-bold text-forest-800 text-sm">👆 Clicca su una zona della radice</h4>
+                <p class="text-xs text-gray-600 mt-1">Esplora le 4 zone longitudinali o il filtro endodermico nella sezione trasversale.</p>
+              </div>
+            </div>
+
+            <!-- Simulatore Rizosfera e 3 Nemici -->
+            <div class="lg:col-span-5 bg-forest-50 rounded-2xl border border-forest-200 p-5 flex flex-col justify-between">
+              <div>
+                <h3 class="font-bold text-forest-800 mb-3">🚜 Simulatore Rizosfera & 3 Nemici in Cantiere</h3>
+                <div class="space-y-2.5 mb-5">
+                  <label class="flex items-center justify-between p-3 bg-white rounded-xl border border-emerald-200 cursor-pointer">
+                    <span class="text-xs font-bold text-emerald-900">🍄 Micorrize Attive (Simbiosi)</span>
+                    <input type="checkbox" id="chkMicorrize" checked onchange="updateRootSim()" class="w-5 h-5 accent-emerald-600" />
+                  </label>
+                  <label class="flex items-center justify-between p-3 bg-white rounded-xl border border-red-200 cursor-pointer">
+                    <span class="text-xs font-bold text-red-900">🚜 Nemico 1: Compattamento Suolo</span>
+                    <input type="checkbox" id="chkCompattamento" onchange="updateRootSim()" class="w-5 h-5 accent-red-600" />
+                  </label>
+                  <label class="flex items-center justify-between p-3 bg-white rounded-xl border border-blue-200 cursor-pointer">
+                    <span class="text-xs font-bold text-blue-900">🌊 Nemico 2: Ristagno Idrico</span>
+                    <input type="checkbox" id="chkRistagno" onchange="updateRootSim()" class="w-5 h-5 accent-blue-600" />
+                  </label>
+                  <label class="flex items-center justify-between p-3 bg-white rounded-xl border border-amber-200 cursor-pointer">
+                    <span class="text-xs font-bold text-amber-900">⛏️ Nemico 3: Scavi in Trincea</span>
+                    <input type="checkbox" id="chkScavi" onchange="updateRootSim()" class="w-5 h-5 accent-amber-600" />
+                  </label>
+                </div>
+
+                <!-- Indicatori -->
+                <div class="space-y-2.5">
+                  <div class="bg-white p-3 rounded-xl border border-forest-200">
+                    <div class="flex justify-between text-xs font-bold"><span>Ossigeno nel Suolo (O2)</span><span id="txtRootO2">100%</span></div>
+                    <div class="w-full bg-gray-200 h-2.5 rounded-full mt-1"><div id="barRootO2" class="bg-sky-500 h-2.5 rounded-full transition-all" style="width:100%"></div></div>
+                  </div>
+                  <div class="bg-white p-3 rounded-xl border border-forest-200">
+                    <div class="flex justify-between text-xs font-bold"><span>Assorbimento Idrico & Fosforo</span><span id="txtRootAbs">100%</span></div>
+                    <div class="w-full bg-gray-200 h-2.5 rounded-full mt-1"><div id="barRootAbs" class="bg-emerald-500 h-2.5 rounded-full transition-all" style="width:100%"></div></div>
+                  </div>
+                  <div class="bg-white p-3 rounded-xl border border-forest-200">
+                    <div class="flex justify-between text-xs font-bold"><span>Stabilità Meccanica</span><span id="txtRootStab">100%</span></div>
+                    <div class="w-full bg-gray-200 h-2.5 rounded-full mt-1"><div id="barRootStab" class="bg-amber-600 h-2.5 rounded-full transition-all" style="width:100%"></div></div>
+                  </div>
+                  <div id="rootSimDiag" class="p-3.5 rounded-xl bg-emerald-100 text-emerald-900 text-xs font-medium">
+                    <strong>Diagnosi:</strong> Suolo vivo e ben aerato. Le micorrize scambiano fosforo e acqua con gli zuccheri della pianta.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. MONOPOLI DELLA FISIOLOGIA VEGETALE ==================== -->
+    <section id="sec-monopoli" class="tab-section hidden">
+      <div class="bg-white rounded-2xl shadow-sm border border-forest-100 p-4 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-2xl font-bold text-forest-800 font-serif">Monopoli della Fisiologia Vegetale</h2>
+            <p class="text-sm text-gray-600">Modalità <strong>Bancarotta</strong>: conquista aree verdi con domande <strong>Vero / Falso</strong>, incassa pedaggi ed elimina gli avversari.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnShowMonoRules" onclick="toggleMonoRules(true)" class="hidden px-3 py-2 rounded-xl bg-forest-100 hover:bg-forest-200 text-forest-800 text-xs sm:text-sm font-bold transition">📖 Mostra Regolamento</button>
+            <select id="monoMode" onchange="renderMonoNameInputs()" class="px-3 py-2 rounded-xl border border-gray-300 text-xs sm:text-sm font-semibold">
+              <option value="bot">1 Giocatore vs Bot</option>
+              <option value="2p">2 Giocatori (Locale)</option>
+              <option value="3p">3 Giocatori (Locale)</option>
+              <option value="4p">4 Giocatori (Locale)</option>
+            </select>
+            <button onclick="initMonopoly()" class="px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs sm:text-sm font-bold">🔄 Nuova Partita</button>
+          </div>
+        </div>
+
+        <!-- Nomi Giocatori Modificabili -->
+        <div id="monoNamesBar" class="mb-4 flex flex-wrap gap-2 items-center bg-cream p-3 rounded-xl border border-forest-100"></div>
+
+        <!-- Regolamento Monopoli (disattivabile) -->
+        <div id="monoRulesBox" class="mb-5 bg-forest-50 border-2 border-forest-200 rounded-2xl p-4 sm:p-5 relative transition-all">
+          <button onclick="toggleMonoRules(false)" title="Chiudi regolamento" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white hover:bg-forest-100 text-forest-800 font-bold text-sm flex items-center justify-center border border-forest-200 transition">✕</button>
+          <h3 class="font-bold text-forest-900 text-base mb-2 pr-8 flex items-center gap-2">📖 Regolamento – Monopoli Classico (Vittoria per Bancarotta)</h3>
+          <ul class="text-xs sm:text-sm text-gray-700 space-y-1.5 list-disc pl-5 mb-4">
+            <li><strong>Budget iniziale:</strong> ogni giocatore parte dal <strong>VIA</strong> con <strong>1.000 €</strong>; ogni passaggio dal VIA assegna <strong>+200 €</strong>.</li>
+            <li><strong>Conquista Aree Verdi e Domande V/F:</strong> capitando su un'area verde libera rispondi a una domanda <strong>Vero/Falso</strong>. Se rispondi <strong>correttamente</strong>, guadagni <strong>+100 €</strong> e conquisti l'area verde (marcata con il tuo colore). Se <strong>sbagli</strong>, paghi una penale di cantiere di <strong>-200 €</strong>.</li>
+            <li><strong>Pedaggi (stile Monopoli):</strong> se finisci su un'area verde già controllata da un avversario, paghi subito il <strong>pedaggio (150 €)</strong> al proprietario e poi affronti la domanda V/F (corretta <strong>+50 €</strong>, errata <strong>-150 €</strong>).</li>
+            <li><strong>Caselle Imprevisto / Cantiere:</strong> eventi operativi (<em>Anellatura -250 €</em>, <em>Compattamento -200 €</em>, <em>Ristagno -200 €</em>, <em>Scavo in Trincea -250 €</em>) comportano multe immediate; la <em>Sosta Tecnica</em> assegna <strong>+100 €</strong>.</li>
+            <li><strong>Bancarotta e Vittoria:</strong> se il saldo scende a <strong>0 € o sotto (≤ 0 €)</strong>, il giocatore va in <strong>BANCAROTTA</strong>, viene eliminato e le sue aree verdi tornano libere. <strong>Vince l'ultimo giocatore (o il Bot) che rimane con saldo positivo!</strong></li>
+          </ul>
+          <div class="flex justify-end">
+            <button onclick="toggleMonoRules(false)" class="px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs sm:text-sm font-bold shadow-sm transition">✓ Ho letto, nascondi regolamento</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Tabellone 6x6 perimetrale (20 caselle) -->
+          <div class="lg:col-span-8">
+            <div id="monoBoard" class="mono-grid bg-forest-50 p-2 rounded-2xl border-2 border-forest-200"></div>
+          </div>
+
+          <!-- Pannello Giocatori e Controlli -->
+          <div class="lg:col-span-4 flex flex-col gap-4">
+            <div class="bg-cream rounded-2xl border border-forest-200 p-4">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-bold text-forest-800">Turno Attuale</h3>
+                <span id="monoTurnBadge" class="px-3 py-1 rounded-full bg-forest-700 text-white text-xs font-bold">Giocatore 1</span>
+              </div>
+              <div class="flex items-center justify-center gap-4 my-3">
+                <div id="monoDiceDisplay" class="w-16 h-16 rounded-2xl bg-white border-2 border-forest-500 shadow flex items-center justify-center text-3xl font-extrabold text-forest-800">🎲</div>
+                <button id="btnRollDice" onclick="rollMonopolyDice()" class="flex-1 py-3.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold shadow-md transition">Lancia il Dado</button>
+              </div>
+              <div id="monoLog" class="text-xs bg-white p-3 rounded-xl border border-gray-200 h-32 overflow-y-auto space-y-1 text-gray-700"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-forest-200 p-4">
+              <h3 class="font-bold text-forest-800 text-sm mb-2">Stato Giocatori (€)</h3>
+              <div id="monoPlayersList" class="space-y-2"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modale Domanda Vero / Falso -->
+      <div id="monoModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border-2 border-forest-500">
+          <div class="flex justify-between items-center mb-3">
+            <span id="monoModalTag" class="text-xs font-bold px-3 py-1 rounded-full bg-forest-100 text-forest-800">Verifica Tecnica</span>
+            <span class="text-xs text-gray-500 font-semibold">Vero o Falso?</span>
+          </div>
+          <p id="monoQuestionText" class="text-base sm:text-lg font-bold text-gray-900 leading-snug mb-5">...</p>
+          <div id="monoAnswerBtns" class="grid grid-cols-2 gap-3 mb-4">
+            <button onclick="answerMonopolyTF(true)" class="py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-base shadow">✅ VERO</button>
+            <button onclick="answerMonopolyTF(false)" class="py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-base shadow">❌ FALSO</button>
+          </div>
+          <div id="monoFeedbackBox" class="hidden p-4 rounded-xl text-sm mb-4"></div>
+          <button id="monoCloseBtn" onclick="closeMonopolyModal()" class="hidden w-full py-2.5 rounded-xl bg-forest-800 hover:bg-forest-900 text-white font-bold text-sm">Continua Partita</button>
+        </div>
+      </div>
+
+      <!-- Modale Vittoria & Podio (Bancarotta) -->
+      <div id="monoWinModal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border-2 border-amber-400 text-center">
+          <div class="text-5xl mb-2">🏆</div>
+          <h3 class="text-2xl font-extrabold text-forest-900 font-serif">Partita Conclusa!</h3>
+          <p id="monoWinnerSubtitle" class="text-sm font-bold text-amber-700 mt-1 mb-4">...</p>
+          <div id="monoPodiumList" class="text-left space-y-2 mb-5"></div>
+          <div class="grid grid-cols-2 gap-3">
+            <button onclick="closeMonoWinModal(); initMonopoly();" class="py-2.5 px-4 rounded-xl bg-forest-700 hover:bg-forest-800 text-white font-bold text-sm">🔄 Nuova Partita</button>
+            <button onclick="closeMonoWinModal()" class="py-2.5 px-4 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-sm">✖️ Chiudi</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. 5 CRUCIVERBA INTERATTIVI ==================== -->
+    <section id="sec-cruciverba" class="tab-section hidden">
+      <div class="bg-white rounded-2xl shadow-sm border border-forest-100 p-5 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+          <div>
+            <h2 class="text-2xl font-bold text-forest-800 font-serif">5 Cruciverba Tematici</h2>
+            <p class="text-sm text-gray-600 mt-1">Seleziona un tema, clicca su una definizione o su una casella e digita le lettere.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="checkCrossword()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold">✅ Verifica</button>
+            <button onclick="resetCrossword()" class="px-3.5 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs sm:text-sm font-bold">🔄 Azzera</button>
+            <button onclick="solveCrossword()" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs sm:text-sm font-bold">💡 Soluzione</button>
+          </div>
+        </div>
+
+        <!-- Selettore 5 Cruciverba -->
+        <div class="flex flex-wrap gap-2 mb-6" id="cwSelector"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Griglia -->
+          <div class="lg:col-span-7 overflow-x-auto bg-cream p-4 rounded-2xl border border-forest-200 flex justify-center">
+            <div id="cwGrid" class="inline-grid gap-0.5"></div>
+          </div>
+
+          <!-- Definizioni -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="bg-forest-50 rounded-xl p-4 border border-forest-200">
+              <h3 class="font-bold text-forest-800 text-sm mb-2">➡️ Orizzontali</h3>
+              <ul id="cwCluesH" class="space-y-1.5 text-xs sm:text-sm"></ul>
+            </div>
+            <div class="bg-wood-100/60 rounded-xl p-4 border border-wood-300">
+              <h3 class="font-bold text-wood-900 text-sm mb-2">⬇️ Verticali</h3>
+              <ul id="cwCluesV" class="space-y-1.5 text-xs sm:text-sm"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. GIOCO DELL'IMPICCATO (10 FRASI) ==================== -->
+    <section id="sec-impiccato" class="tab-section hidden">
+      <div class="bg-white rounded-2xl shadow-sm border border-forest-100 p-5 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+          <div>
+            <h2 class="text-2xl font-bold text-forest-800 font-serif">L'Albero della Conoscenza – Impiccato (10 Frasi)</h2>
+            <p class="text-sm text-gray-600 mt-1">Indovina le 10 frasi chiave del Modulo 01 prima che l'albero perda tutte le sue 6 chiome!</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="hmProgress" class="px-3 py-1.5 rounded-xl bg-forest-100 text-forest-800 text-xs sm:text-sm font-bold">Frase 1 / 10</span>
+            <span id="hmSolvedBadge" class="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 text-xs sm:text-sm font-bold">Risolte: 0/10</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- SVG Albero Botanico (6 errori) -->
+          <div class="lg:col-span-4 bg-cream rounded-2xl border border-forest-200 p-4 flex flex-col items-center">
+            <svg viewBox="0 0 240 240" class="w-52 h-52">
+              <!-- Terreno -->
+              <ellipse cx="120" cy="220" rx="90" ry="14" fill="#d4a373" />
+              <!-- Tronco -->
+              <path d="M105,220 Q112,170 110,120 L130,120 Q128,170 135,220 Z" fill="#7f5539" />
+              <!-- Rami -->
+              <path d="M115,140 L80,105 M125,135 L160,100 M120,120 L120,80" stroke="#7f5539" stroke-width="6" stroke-linecap="round" />
+              <!-- 6 Chiome (cadono a ogni errore) -->
+              <circle id="leafCluster1" cx="75" cy="95" r="28" fill="#2d6a4f" class="transition-opacity duration-300" />
+              <circle id="leafCluster2" cx="165" cy="95" r="28" fill="#40916c" class="transition-opacity duration-300" />
+              <circle id="leafCluster3" cx="120" cy="65" r="32" fill="#52b788" class="transition-opacity duration-300" />
+              <circle id="leafCluster4" cx="95" cy="70" r="24" fill="#1b4332" class="transition-opacity duration-300" />
+              <circle id="leafCluster5" cx="145" cy="70" r="24" fill="#2d6a4f" class="transition-opacity duration-300" />
+              <circle id="leafCluster6" cx="120" cy="100" r="26" fill="#40916c" class="transition-opacity duration-300" />
+            </svg>
+            <div class="mt-2 text-sm font-bold text-gray-700">Errori: <span id="hmErrors" class="text-rose-600">0 / 6</span></div>
+            <div id="hmHint" class="mt-2 text-xs text-center bg-amber-50 border border-amber-200 text-amber-900 px-3 py-2 rounded-xl w-full">Indizio...</div>
+          </div>
+
+          <!-- Frase e Tastiera -->
+          <div class="lg:col-span-8 flex flex-col gap-5">
+            <div id="hmPhraseDisplay" class="bg-forest-50 border-2 border-forest-200 rounded-2xl p-5 flex flex-wrap justify-center gap-x-4 gap-y-3 min-h-[110px] items-center"></div>
+
+            <div id="hmMessage" class="hidden p-3.5 rounded-xl text-sm font-bold text-center"></div>
+
+            <!-- Tastiera -->
+            <div id="hmKeyboard" class="flex flex-wrap justify-center gap-1.5 sm:gap-2"></div>
+
+            <!-- Navigazione Frasi -->
+            <div class="flex flex-wrap justify-between items-center gap-2 pt-2 border-t border-gray-200">
+              <button onclick="prevHangman()" class="px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs sm:text-sm font-bold">⬅️ Frase Prec.</button>
+              <button onclick="resetCurrentHangman()" class="px-4 py-2 rounded-xl bg-wood-100 hover:bg-wood-300 text-wood-900 text-xs sm:text-sm font-bold">🔄 Riprova Frase</button>
+              <button onclick="nextHangman()" class="px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs sm:text-sm font-bold">Frase Succ. ➡️</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. SEZIONE DOCENTE ==================== -->
+    <section id="sec-docente" class="tab-section hidden">
+      <!-- Login -->
+      <div id="teacherLoginBox" class="max-w-md mx-auto bg-white rounded-2xl shadow-md border border-forest-200 p-6 sm:p-8 text-center">
+        <div class="w-14 h-14 rounded-2xl bg-forest-100 text-forest-800 flex items-center justify-center text-3xl mx-auto mb-4">🔒</div>
+        <h2 class="text-xl font-bold text-forest-800 font-serif mb-2">Area Riservata Docente</h2>
+        <p class="text-xs text-gray-600 mb-5">Inserisci la password per accedere al cruscotto progressi, alle chiavi di correzione e alla rubrica di valutazione.</p>
+        <input id="teacherPwd" type="password" placeholder="Password docente..." onkeydown="if(event.key==='Enter') unlockTeacher()" class="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:border-forest-600 outline-none text-sm mb-3" />
+        <div id="teacherErr" class="hidden text-xs text-rose-600 font-bold mb-3">Password non corretta. Riprova.</div>
+        <button onclick="unlockTeacher()" class="w-full py-2.5 rounded-xl bg-forest-800 hover:bg-forest-900 text-white font-bold text-sm">Sblocca Area Docente</button>
+      </div>
+
+      <!-- Dashboard Sbloccata -->
+      <div id="teacherDashboard" class="hidden space-y-6">
+        <div class="bg-forest-800 text-white rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-bold font-serif">Cruscotto Docente – Modulo 01</h2>
+            <p class="text-xs text-forest-200">Monitoraggio in tempo reale, chiavi di correzione complete e guida didattica.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 no-print">
+            <button onclick="exportTeacherReport()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold">📥 Esporta Report (.txt)</button>
+            <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold">🖨️ Stampa</button>
+            <button onclick="resetAllProgress()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">🗑️ Azzera Dati Sessione</button>
+            <button onclick="lockTeacher()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">🔒 Esci / Blocca</button>
+          </div>
+        </div>
+
+        <!-- Statistiche Real-Time -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="teacherStatsGrid"></div>
+
+        <!-- Chiavi di Correzione & Guida -->
+        <div class="bg-white rounded-2xl border border-forest-200 p-5">
+          <div class="flex flex-wrap gap-2 mb-4 no-print">
+            <button onclick="switchTeacherSub('monopoli_keys')" class="t-sub-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-forest-700 text-white">🎲 Chiavi Monopoli (32 V/F)</button>
+            <button onclick="switchTeacherSub('cw_keys')" class="t-sub-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-forest-50 text-forest-800">✏️ Soluzioni 5 Cruciverba</button>
+            <button onclick="switchTeacherSub('hm_keys')" class="t-sub-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-forest-50 text-forest-800">🌳 10 Frasi Impiccato</button>
+            <button onclick="switchTeacherSub('guida')" class="t-sub-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-forest-50 text-forest-800">📋 Guida & Rubrica</button>
+          </div>
+
+          <div id="t-monopoli_keys" class="t-sub-panel overflow-x-auto"></div>
+          <div id="t-cw_keys" class="t-sub-panel hidden space-y-4"></div>
+          <div id="t-hm_keys" class="t-sub-panel hidden"></div>
+          <div id="t-guida" class="t-sub-panel hidden space-y-5">
+            <div>
+              <h3 class="font-bold text-forest-800 text-lg mb-2">Guida Didattica per l'Uso in Aula (Modulo 01)</h3>
+              <p class="text-sm text-gray-700 leading-relaxed">Questa app supporta il modulo introduttivo di <strong>Fisiologia Vegetale Applicata</strong> per futuri Manutentori del Verde. Tempo consigliato: <strong>4 ore didattiche</strong> così ripartite: 45 min Glossario + Flashcards; 60 min Laboratori Virtuali guidati (con focus su Anellatura e 3 Nemici in Cantiere); 45 min Monopoli a squadre; 45 min Cruciverba e Impiccato; 45 min debriefing e verifica.</p>
+            </div>
+            <div>
+              <h3 class="font-bold text-forest-800 text-lg mb-2">Rubrica di Valutazione (4 Livelli)</h3>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs sm:text-sm border-collapse border border-gray-300">
+                  <thead class="bg-forest-100 text-forest-900">
+                    <tr>
+                      <th class="border border-gray-300 p-2 text-left">Criterio</th>
+                      <th class="border border-gray-300 p-2 text-left">Base (6)</th>
+                      <th class="border border-gray-300 p-2 text-left">Intermedio (7-8)</th>
+                      <th class="border border-gray-300 p-2 text-left">Avanzato (9)</th>
+                      <th class="border border-gray-300 p-2 text-left">Eccellente (10)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="border border-gray-300 p-2 font-bold">Terminologia Tecnica</td>
+                      <td class="border border-gray-300 p-2">Riconosce i termini principali con guida.</td>
+                      <td class="border border-gray-300 p-2">Usa correttamente i termini di base (xilema, floema, stomi).</td>
+                      <td class="border border-gray-300 p-2">Padroneggia la terminologia anatomica e fisiologica.</td>
+                      <td class="border border-gray-300 p-2">Usa il lessico tecnico con precisione in ogni contesto operativo.</td>
+                    </tr>
+                    <tr class="bg-gray-50">
+                      <td class="border border-gray-300 p-2 font-bold">Comprensione Sistemica</td>
+                      <td class="border border-gray-300 p-2">Distingue foglie, fusto e radici.</td>
+                      <td class="border border-gray-300 p-2">Collega gli interventi sulla chioma agli effetti radicali.</td>
+                      <td class="border border-gray-300 p-2">Spiega flussi idrici, turgore e meccanismo Source-Sink.</td>
+                      <td class="border border-gray-300 p-2">Prevede con sicurezza le reazioni fisiologiche prima di operare.</td>
+                    </tr>
+                    <tr>
+                      <td class="border border-gray-300 p-2 font-bold">Operatività in Cantiere</td>
+                      <td class="border border-gray-300 p-2">Conosce i rischi principali (scavi, ristagni).</td>
+                      <td class="border border-gray-300 p-2">Evita errori gravi come il compattamento e l'anellatura.</td>
+                      <td class="border border-gray-300 p-2">Calibra irrigazione e potatura in base alla fisiologia.</td>
+                      <td class="border border-gray-300 p-2">Gestisce la pianta come una macchina idraulica vivente con approccio chirurgico.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-forest-900 text-forest-200 text-center py-4 text-xs mt-8 no-print">
+    Fisiologia Vegetale Applicata – Corso per Manutentori del Verde (Modulo 01) · App Didattica Interattiva
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 0. STATO GLOBALE & LOCALSTORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'fisiologia_vegetale_mod01_v1';
+    let appState = {
+      fcLearned: [],
+      monoCorrect: 0,
+      monoWrong: 0,
+      monoGamesCompleted: 0,
+      cwSolved: [],
+      hmSolved: [],
+      monoRulesHidden: false
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) appState = { ...appState, ...JSON.parse(raw) };
+      } catch (e) {}
+    }
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {}
+      if (!document.getElementById('teacherDashboard').classList.contains('hidden')) {
+        renderTeacherStats();
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+
+    function toggleDSA() {
+      const active = document.body.classList.toggle('dsa-mode');
+      const badge = document.getElementById('dsaStatusBadge');
+      const btn = document.getElementById('dsaToggle');
+      badge.textContent = active ? 'ON' : 'OFF';
+      badge.className = active ? 'px-1.5 py-0.5 rounded bg-amber-400 text-forest-900 text-[10px] font-bold uppercase' : 'px-1.5 py-0.5 rounded bg-forest-900 text-[10px] uppercase';
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      showToast(active ? 'Modalità Alta Leggibilità (DSA) attivata' : 'Modalità Alta Leggibilità disattivata');
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById('sec-' + tabId).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        if (b.dataset.tab === tabId) {
+          b.classList.add('bg-forest-500', 'text-white');
+          b.classList.remove('text-forest-100', 'text-amber-200');
+        } else {
+          b.classList.remove('bg-forest-500', 'text-white');
+          b.classList.add(b.dataset.tab === 'docente' ? 'text-amber-200' : 'text-forest-100');
+        }
+      });
+      if (tabId === 'docente' && !document.getElementById('teacherDashboard').classList.contains('hidden')) {
+        renderTeacherStats();
+      }
+    }
+
+    // =========================================================================
+    // 1. GLOSSARIO INTERATTIVO (35 TERMINI)
+    // =========================================================================
+    const GLOSSARY_DATA = [
+      { term: 'Metabolismo Autotrofo', cat: 'Sistema Pianta & Acqua', def: 'Capacità della pianta di produrre autonomamente materia organica e ossigeno a partire da acqua, CO2 e sali minerali usando l\'energia solare.' },
+      { term: 'Triade Sistemica', cat: 'Sistema Pianta & Acqua', def: 'Interconnessione funzionale tra Foglie (laboratorio), Fusto (infrastruttura) e Radici (fondamenta): ogni intervento su una parte si ripercuote sulle altre due.' },
+      { term: 'Turgore Cellulare', cat: 'Sistema Pianta & Acqua', def: 'Stato idrico ottimale in cui il vacuolo è pieno d\'acqua (circa 90% della pianta), garantendo distensione cellulare e sostegno meccanico.' },
+      { term: 'Plasmolisi', cat: 'Sistema Pianta & Acqua', def: 'Stato critico irreversibile causato da grave carenza idrica: il vacuolo si svuota, la membrana si stacca dalla parete e la cellula muore.' },
+      { term: 'Osmosi', cat: 'Sistema Pianta & Acqua', def: 'Prima forza di risalita dell\'acqua a breve distanza radicale, basata sul passaggio dell\'acqua verso zone a maggiore concentrazione di soluti.' },
+      { term: 'Capillarità', cat: 'Sistema Pianta & Acqua', def: 'Seconda forza di risalita dell\'acqua a media distanza all\'interno dei sottili vasi conduttori dello xilema.' },
+      { term: 'Richiamo Traspiratorio', cat: 'Sistema Pianta & Acqua', def: 'Potente forza di trazione a lunga distanza generata dall\'evaporazione di oltre il 95% dell\'acqua assorbita attraverso gli stomi fogliari.' },
+      { term: 'Stomi', cat: 'Sistema Pianta & Acqua', def: 'Aperture microscopiche sull\'epidermide fogliare regolate da cellule di guardia, responsabili degli scambi gassosi (CO2/O2) e della traspirazione.' },
+      { term: 'Cuffia Radicale', cat: 'Apparato Radicale', def: 'Detta "La Trivella": strato protettivo estremo all\'apice della radice che fa da scudo meccanico durante l\'avanzamento nel suolo.' },
+      { term: 'Meristema Apicale', cat: 'Apparato Radicale', def: 'Detto "La Fabbrica": zona di attiva divisione cellulare primaria che genera costantemente nuovi tessuti radicali.' },
+      { term: 'Zona di Distensione', cat: 'Apparato Radicale', def: 'Detta "Il Motore": regione in cui le cellule neogenerate si allungano, spingendo meccanicamente l\'apice radicale in profondità.' },
+      { term: 'Zona Pilifera', cat: 'Apparato Radicale', def: 'Detta "La Spugna": zona di formazione dei peli radicali per massimizzare la superficie assorbente dove la radice assorbe acqua e minerali.' },
+      { term: 'Rizoderma', cat: 'Apparato Radicale', def: 'Epidermide specializzata della radice dotata di peli radicali ad alta superficie di contatto con la soluzione circolante del suolo.' },
+      { term: 'Parenchima Corticale', cat: 'Apparato Radicale', def: 'Ampia zona della corteccia radicale dedicata al passaggio idrico verso l\'interno e all\'immagazzinamento di riserve.' },
+      { term: 'Banda del Caspary', cat: 'Apparato Radicale', def: 'Detta "La Dogana": barriera suberica impenetrabile situata nell\'endodermide che seleziona chimicamente quali sostanze possono entrare nei vasi.' },
+      { term: 'Cilindro Centrale', cat: 'Apparato Radicale', def: 'Il "cuore" della radice contenente il periciclo e i vasi xilematici da cui inizia la risalita della linfa grezza.' },
+      { term: 'Micorrize', cat: 'Apparato Radicale', def: 'Simbiosi mutualistica tra radici e funghi del suolo: la pianta cede zuccheri ai funghi in cambio di fosforo e acqua.' },
+      { term: 'Asfissia Radicale', cat: 'Operatività in Cantiere', def: 'Blocco nutrizionale causato dal compattamento del suolo che schiaccia i macropori e azzera l\'ossigeno necessario alla respirazione radicale.' },
+      { term: 'Ipossia', cat: 'Operatività in Cantiere', def: 'Carenza di ossigeno nel terreno dovuta a saturazione idrica (ristagno), che favorisce lo sviluppo di marciumi radicali.' },
+      { term: 'Xilema', cat: 'Canali Linfatici', def: 'Rete vascolare che trasporta la linfa grezza (acqua e ioni inorganici) con flusso strettamente ascendente attraverso condotti morti e lignificati.' },
+      { term: 'Floema', cat: 'Canali Linfatici', def: 'Rete vascolare che trasporta la linfa elaborata (fotosintati e zuccheri) con flusso bidirezionale attraverso strutture vive regolate dal metabolismo.' },
+      { term: 'Tracheidi', cat: 'Canali Linfatici', def: 'Elementi conduttori dello xilema tipici delle Conifere: cellule affusolate con punteggiature laterali, filtro sicuro ma flusso lento.' },
+      { term: 'Trachee', cat: 'Canali Linfatici', def: 'Vasi dello xilema tipici delle Latifoglie: file di cellule allineate con placche perforate/riassorbite per un flusso rapido ma più esposto a embolia.' },
+      { term: 'Cavitazione', cat: 'Canali Linfatici', def: 'Rottura della colonna d\'acqua continua nei vasi xilematici causata da forte stress idrico (siccità o gelo estremo).' },
+      { term: 'Embolia', cat: 'Canali Linfatici', def: 'Formazione di una bolla d\'aria conseguente alla cavitazione che blocca permanentemente la conduzione idrica nel vaso xilematico.' },
+      { term: 'Tubi Cribrosi', cat: 'Canali Linfatici', def: 'Canali vivi ma privi di nucleo che costituiscono gli elementi conduttori del floema.' },
+      { term: 'Cellule Compagne', cat: 'Canali Linfatici', def: 'Cellule vive adiacenti ai tubi cribrosi che li sostengono metabolicamente nel trasporto degli zuccheri.' },
+      { term: 'Meccanismo Source-Sink', cat: 'Canali Linfatici', def: 'Trasporto floematico per flusso di massa: le foglie (Sorgente) caricano zuccheri creando alta pressione idrostatica che spinge la linfa verso radici, frutti e germogli (Pozzo).' },
+      { term: 'Corteccia Esterna', cat: 'Fusto Legnoso', def: 'Tessuto suberoso morto con funzione di scudo e isolante passivo (termico e meccanico) contro clima, fuoco e parassiti.' },
+      { term: 'Libro', cat: 'Fusto Legnoso', def: 'Sinonimo anatomico del Floema nel fusto legnoso: tessuto vivo situato appena sotto la corteccia che distribuisce energia alle radici.' },
+      { term: 'Cambio Cribro-Vascolare', cat: 'Fusto Legnoso', def: 'Detto "L\'anello magico": sottilissimo tessuto meristematico che genera legno (xilema) verso l\'interno e libro (floema) verso l\'esterno.' },
+      { term: 'Alburno', cat: 'Fusto Legnoso', def: 'Legno giovane di colore chiaro, vitale e idraulicamente attivo, deputato al trasporto ascendente della linfa grezza.' },
+      { term: 'Durame', cat: 'Fusto Legnoso', def: 'Legno maturo centrale di colore scuro, ricco di sostanze estrattive antimarcescenza, con sola funzione di sostegno strutturale passivo.' },
+      { term: 'Midollo', cat: 'Fusto Legnoso', def: 'Nucleo centrale più interno del fusto legnoso, circondato dal durame.' },
+      { term: 'Anellatura', cat: 'Operatività in Cantiere', def: 'Taglio circolare della corteccia (anche di soli 5 mm con decespugliatore o fili) che recide il floema: l\'acqua continua a salire, ma le radici muoiono di fame.' }
+    ];
+
+    let currentGlossCat = 'Tutti';
+    function setGlossCat(cat) {
+      currentGlossCat = cat;
+      document.querySelectorAll('.gloss-cat-btn').forEach(b => {
+        if (b.dataset.cat === cat) {
+          b.classList.add('bg-forest-700', 'text-white');
+          b.classList.remove('bg-forest-50', 'text-forest-800');
+        } else {
+          b.classList.remove('bg-forest-700', 'text-white');
+          b.classList.add('bg-forest-50', 'text-forest-800');
+        }
+      });
+      renderGlossary();
+    }
+
+    function renderGlossary() {
+      const q = document.getElementById('glossSearch').value.toLowerCase().trim();
+      const filtered = GLOSSARY_DATA.filter(item => {
+        const matchCat = currentGlossCat === 'Tutti' || item.cat === currentGlossCat;
+        const matchQ = item.term.toLowerCase().includes(q) || item.def.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      document.getElementById('glossCount').textContent = `${filtered.length} termini`;
+      const grid = document.getElementById('glossGrid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 text-gray-500 text-sm">Nessun termine trovato per "${q}".</div>`;
+        return;
+      }
+      grid.innerHTML = filtered.map(item => `
+        <div class="bg-cream rounded-xl p-4 border border-forest-200 hover:shadow-md transition flex flex-col justify-between">
+          <div>
+            <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-forest-100 text-forest-800 mb-2">${item.cat}</span>
+            <h3 class="font-bold text-forest-900 text-base mb-1.5">${item.term}</h3>
+            <p class="text-xs sm:text-sm text-gray-700 leading-relaxed">${item.def}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 2. FLASHCARDS DI STUDIO (24 CARTE)
+    // =========================================================================
+    const FLASHCARDS_DATA = [
+      { id: 1, mod: '1. Sistema Pianta', q: 'Quale percentuale della biomassa totale sulla Terra è costituita dalle piante?', a: 'Circa l\'85% della biomassa totale terrestre, con 450 milioni di anni di evoluzione sulla terraferma.' },
+      { id: 2, mod: '1. Sistema Pianta', q: 'Quali sono i 3 elementi della Triade Sistemica e la loro funzione principale?', a: 'Foglie (laboratorio fotosintetico), Fusto (infrastruttura di sostegno e trasporto) e Radici (fondamenta di ancoraggio e assorbimento).' },
+      { id: 3, mod: '1. Sistema Pianta', q: 'Qual è la "Regola d\'Oro in Cantiere" legata alla Triade Sistemica?', a: 'Ogni intervento eseguito su una delle tre parti (chioma, fusto o radici) si ripercuote subito e inevitabilmente sulle altre due.' },
+      { id: 4, mod: '1. Sistema Pianta', q: 'Quali sono le 3 forze che permettono la risalita dell\'acqua nella pianta?', a: '1. Osmosi (breve distanza radicale), 2. Capillarità (media distanza nei vasi), 3. Richiamo Traspiratorio (lunga distanza tramite gli stomi).' },
+      { id: 5, mod: '1. Sistema Pianta', q: 'Quanta acqua assorbita dalle radici evapora attraverso gli stomi?', a: 'Oltre il 95% dell\'acqua assorbita evapora, generando la potente trazione del richiamo traspiratorio.' },
+      { id: 6, mod: '1. Sistema Pianta', q: 'Qual è la differenza tra appassimento reversibile e plasmolisi?', a: 'Nell\'appassimento il calo di turgore è recuperabile reidratando la pianta; nella plasmolisi la perdita d\'acqua è irreversibile e porta a morte cellulare.' },
+      { id: 7, mod: '2. Radici', q: 'Quali sono le 4 funzioni fondamentali dell\'apparato radicale?', a: '1. Assorbimento idrico, 2. Nutrizione minerale, 3. Ancoraggio meccanico, 4. Riserva energetica di carboidrati per la ripresa primaverile.' },
+      { id: 8, mod: '2. Radici', q: 'Qual è la sequenza delle 4 zone longitudinali della radice dall\'apice verso l\'alto?', a: 'Cuffia ("La Trivella") → Meristema ("La Fabbrica") → Zona di Distensione ("Il Motore") → Zona Pilifera ("La Spugna").' },
+      { id: 9, mod: '2. Radici', q: 'Cos\'è e dove si trova la Banda del Caspary?', a: 'È una barriera suberica impenetrabile situata nell\'endodermide ("La Dogana") che seleziona chimicamente cosa può entrare nel cilindro centrale.' },
+      { id: 10, mod: '2. Radici', q: 'Come funziona la simbiosi tra radici e Micorrize?', a: 'La pianta cede zuccheri prodotti dalla fotosintesi ai funghi simbionti, ricevendo in cambio fosforo e acqua.' },
+      { id: 11, mod: '2. Radici', q: 'Perché le radici hanno bisogno di ossigeno nel terreno?', a: 'Perché hanno un metabolismo aerobio: devono respirare ossigeno (O2) per produrre l\'energia necessaria ad assorbire i sali minerali.' },
+      { id: 12, mod: '2. Radici', q: 'Quali sono i 3 grandi nemici delle radici in cantiere?', a: '1. Compattamento (azzera O2 → asfissia), 2. Ristagno idrico (ipossia → marciumi), 3. Scavi in trincea (tranciano zone pilifere e stabilità).' },
+      { id: 13, mod: '3. Xilema/Floema', q: 'Quali sono direzione, contenuto e natura cellulare dello Xilema?', a: 'Flusso strettamente ASCENDENTE di linfa grezza (acqua e ioni inorganici) attraverso strutture MORTE a maturità e lignificate.' },
+      { id: 14, mod: '3. Xilema/Floema', q: 'Quali sono direzione, contenuto e natura cellulare del Floema?', a: 'Flusso BIDIREZIONALE di linfa elaborata (fotosintati e zuccheri) attraverso strutture VIVE regolate dal metabolismo cellulare.' },
+      { id: 15, mod: '3. Xilema/Floema', q: 'Che differenza c\'è tra Tracheidi e Trachee?', a: 'Le Tracheidi (Conifere) sono cellule affusolate con punteggiature laterali, sicure ma lente. Le Trachee (Latifoglie) hanno placche perforate, flusso rapido ma più esposte a embolia.' },
+      { id: 16, mod: '3. Xilema/Floema', q: 'Cosa sono Cavitazione ed Embolia?', a: 'Con siccità o gelo estremo il legame idrico si rompe (cavitazione), formando una bolla d\'aria che blocca permanentemente il vaso (embolia).' },
+      { id: 17, mod: '3. Xilema/Floema', q: 'Come sopravvivono i Tubi Cribrosi del floema se sono privi di nucleo?', a: 'Sono canali vivi sostenuti metabolicamente dalle adiacenti Cellule Compagne.' },
+      { id: 18, mod: '3. Xilema/Floema', q: 'Come funziona il meccanismo Source-Sink (Sorgente-Pozzo)?', a: 'Le foglie (Source) caricano zuccheri richiamando acqua dallo xilema; l\'alta pressione idrostatica spinge la linfa in blocco verso radici, frutti e germogli (Sink).' },
+      { id: 19, mod: '4. Fusto & Cantiere', q: 'Qual è la sequenza anatomica del fusto legnoso dall\'esterno verso il centro?', a: 'Corteccia Esterna → Libro (Floema) → Cambio Cribro-Vascolare → Alburno → Durame → Midollo.' },
+      { id: 20, mod: '4. Fusto & Cantiere', q: 'Cosa produce il Cambio Cribro-Vascolare ("L\'anello magico")?', a: 'È il motore dell\'ingrossamento: genera legno (xilema) verso l\'interno e libro (floema) verso l\'esterno.' },
+      { id: 21, mod: '4. Fusto & Cantiere', q: 'Che differenza c\'è tra Alburno e Durame?', a: 'L\'Alburno è legno giovane, chiaro e attivo nel trasporto della linfa grezza; il Durame è legno maturo, scuro, antimarcescenza, con sola funzione portante passiva.' },
+      { id: 22, mod: '4. Fusto & Cantiere', q: 'Come si distingue il legno primaverile dal legno tardivo in un anello annuale?', a: 'Il legno primaverile è chiaro con vasi ampi ad alta conduzione; il legno tardivo è scuro con fibre dense per il sostegno invernale.' },
+      { id: 23, mod: '4. Fusto & Cantiere', q: 'Cosa succede se un decespugliatore incide circolarmente il tronco per soli 5 mm?', a: 'Si provoca l\'anellatura: si trancia il Floema. L\'acqua continua a salire nell\'alburno, ma gli zuccheri non scendono più e le radici muoiono di fame.' },
+      { id: 24, mod: '4. Fusto & Cantiere', q: 'Perché i danni da scavi in trincea sono particolarmente insidiosi?', a: 'Perché tranciano le zone pilifere e compromettono la stabilità meccanica, ma i sintomi sulla chioma diventano visibili spesso solo dopo anni.' }
+    ];
+
+    let fcList = [...FLASHCARDS_DATA];
+    let fcIndex = 0;
+
+    function filterFlashcards() {
+      const mod = document.getElementById('fcFilter').value;
+      fcList = mod === 'Tutti' ? [...FLASHCARDS_DATA] : FLASHCARDS_DATA.filter(c => c.mod === mod);
+      fcIndex = 0;
+      renderFlashcard();
+    }
+    function shuffleFlashcards() {
+      for (let i = fcList.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [fcList[i], fcList[j]] = [fcList[j], fcList[i]];
+      }
+      fcIndex = 0;
+      renderFlashcard();
+      showToast('Carte mescolate!');
+    }
+    function flipFlashcard() {
+      document.getElementById('fcCard').classList.toggle('flipped');
+    }
+    function renderFlashcard() {
+      const card = fcList[fcIndex];
+      document.getElementById('fcCard').classList.remove('flipped');
+      document.getElementById('fcModBadge').textContent = card.mod;
+      document.getElementById('fcFrontText').textContent = card.q;
+      document.getElementById('fcBackText').textContent = card.a;
+      document.getElementById('fcCounter').textContent = `${fcIndex + 1} / ${fcList.length}`;
+      const isLearned = appState.fcLearned.includes(card.id);
+      const badge = document.getElementById('fcStatusBadge');
+      badge.textContent = isLearned ? '✅ Imparata' : '🔄 Da ripassare';
+      badge.className = isLearned
+        ? 'text-xs px-2.5 py-1 rounded-full bg-emerald-400/25 text-emerald-100 font-semibold'
+        : 'text-xs px-2.5 py-1 rounded-full bg-amber-400/20 text-amber-200 font-semibold';
+      document.getElementById('fcLearnedCount').textContent = appState.fcLearned.length;
+      document.getElementById('fcReviewCount').textContent = FLASHCARDS_DATA.length - appState.fcLearned.length;
+    }
+    function markFlashcard(learned) {
+      const id = fcList[fcIndex].id;
+      if (learned && !appState.fcLearned.includes(id)) appState.fcLearned.push(id);
+      if (!learned) appState.fcLearned = appState.fcLearned.filter(x => x !== id);
+      saveState();
+      renderFlashcard();
+      setTimeout(nextFlashcard, 250);
+    }
+    function nextFlashcard() {
+      fcIndex = (fcIndex + 1) % fcList.length;
+      renderFlashcard();
+    }
+    function prevFlashcard() {
+      fcIndex = (fcIndex - 1 + fcList.length) % fcList.length;
+      renderFlashcard();
+    }
+
+    // =========================================================================
+    // 3. LABORATORI VIRTUALI
+    // =========================================================================
+    function switchLab(labId) {
+      document.querySelectorAll('.lab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('lab-' + labId).classList.remove('hidden');
+      document.querySelectorAll('.lab-btn').forEach(b => {
+        if (b.dataset.lab === labId) {
+          b.classList.add('bg-forest-700', 'text-white');
+          b.classList.remove('bg-forest-50', 'text-forest-800');
+        } else {
+          b.classList.remove('bg-forest-700', 'text-white');
+          b.classList.add('bg-forest-50', 'text-forest-800');
+        }
+      });
+    }
+
+    // Lab A: Foglia
+    const LEAF_INFO = {
+      cuticola: { title: 'Cuticola Cerosa', text: 'Strato impermeabile esterno che riduce la perdita incontrollata di acqua per evaporazione diretta.' },
+      epi_sup: { title: 'Epidermide Superiore', text: 'Tessuto trasparente di protezione che lascia passare la luce solare verso il parenchima fotosintetico sottostante.' },
+      palizzata: { title: 'Parenchima a Palizzata', text: 'Cellule allungate e fitte, ricchissime di cloroplasti: è il vero motore solare dove avviene la maggior parte della fotosintesi clorofilliana.' },
+      lacunoso: { title: 'Parenchima Lacunoso', text: 'Cellule distanziate con ampi spazi intercellulari che facilitano la diffusione di CO2, O2 e vapore acqueo verso gli stomi.' },
+      fascio: { title: 'Fascio Vascolare (Xilema & Floema)', text: 'Lo Xilema (in alto) porta acqua e sali minerali dalle radici; il Floema (in basso) raccoglie gli zuccheri prodotti e li esporta nel resto della pianta.' },
+      epi_inf: { title: 'Epidermide Inferiore', text: 'Riveste la pagina inferiore della foglia ed è la sede principale degli stomi.' },
+      stoma: { title: 'Stoma e Cellule di Guardia', text: 'Valvola biologica regolata dal turgore: permette l\'ingresso di CO2 e l\'uscita di vapore acqueo (>95% dell\'acqua assorbita), generando il richiamo traspiratorio.' }
+    };
+    function selectLeafPart(key, el) {
+      document.querySelectorAll('#lab-foglia .svg-hotspot').forEach(x => x.classList.remove('active-part'));
+      el.classList.add('active-part');
+      const info = LEAF_INFO[key];
+      document.getElementById('leafInfoBox').innerHTML = `<h4 class="font-bold text-forest-800 text-sm">${info.title}</h4><p class="text-xs text-gray-700 mt-1">${info.text}</p>`;
+    }
+    function updateLeafSim() {
+      const luce = +document.getElementById('slLuce').value;
+      const acqua = +document.getElementById('slAcqua').value;
+      const umid = +document.getElementById('slUmidita').value;
+      document.getElementById('valLuce').textContent = luce + '%';
+      document.getElementById('valAcqua').textContent = acqua + '%';
+      document.getElementById('valUmidita').textContent = umid + '%';
+
+      const stomiAperti = luce > 20 && acqua > 25;
+      const gap = stomiAperti ? Math.max(4, Math.round((acqua / 100) * 18)) : 2;
+      document.getElementById('stomaGap').setAttribute('width', gap);
+      document.getElementById('stomaGap').setAttribute('x', 300 - gap / 2);
+      document.getElementById('guardLeft').setAttribute('cx', 292 - gap / 2 - 10);
+      document.getElementById('guardRight').setAttribute('cx', 308 + gap / 2 + 10);
+
+      const simStomi = document.getElementById('simStomi');
+      const simTurgore = document.getElementById('simTurgore');
+      const simTrasp = document.getElementById('simTrasp');
+
+      if (!stomiAperti) {
+        simStomi.textContent = acqua <= 25 ? 'CHIUSI – Difesa contro la disidratazione' : 'CHIUSI – Assenza di luce';
+        simStomi.className = 'text-sm font-bold text-amber-700';
+      } else {
+        simStomi.textContent = 'APERTI – Scambio gassoso e traspirazione attivi';
+        simStomi.className = 'text-sm font-bold text-emerald-700';
+      }
+
+      if (acqua >= 50) {
+        simTurgore.textContent = 'OTTIMALE (Turgore) – Vacuolo pieno, sostegno meccanico';
+        simTurgore.className = 'text-sm font-bold text-emerald-700';
+      } else if (acqua >= 20) {
+        simTurgore.textContent = 'CRITICO – Appassimento reversibile (necessaria irrigazione)';
+        simTurgore.className = 'text-sm font-bold text-amber-600';
+      } else {
+        simTurgore.textContent = 'EMERGENZA – Plasmolisi irreversibile (morte cellulare)';
+        simTurgore.className = 'text-sm font-bold text-rose-700';
+      }
+
+      const foto = stomiAperti ? Math.round(Math.min(luce, acqua) * 0.95) : Math.round(luce * 0.1);
+      document.getElementById('barFoto').style.width = foto + '%';
+      document.getElementById('simFotoTxt').textContent = `${foto}% – Produzione materia organica e O2`;
+
+      const trasp = stomiAperti ? Math.round(((100 - umid) * 0.6 + luce * 0.4) * (acqua / 100)) : 5;
+      simTrasp.textContent = trasp > 50 ? 'Elevato – Forte trazione xilematica' : (trasp > 20 ? 'Moderato – Risalita regolare' : 'Minimo – Flusso quasi fermo');
+    }
+
+    // Lab B: Fusto
+    const TRUNK_INFO = {
+      corteccia: { title: '01. Corteccia Esterna', text: 'Tessuto suberoso morto: funziona da scudo e isolante passivo (termico e meccanico) contro clima, fuoco e parassiti.' },
+      libro: { title: '02. Libro (Floema)', text: 'Tessuto vivo appena sotto la corteccia: è la rete di distribuzione discendente degli zuccheri verso le radici. Estremamente vulnerabile al decespugliatore.' },
+      cambio: { title: '03. Cambio Cribro-Vascolare ("L\'anello magico")', text: 'Sottilissimo tessuto meristematico, motore dell\'ingrossamento in 2 direzioni: genera legno (alburno) all\'interno e libro (floema) all\'esterno.' },
+      alburno: { title: '04. Alburno (Legno Giovane)', text: 'Legno chiaro, vitale e idraulicamente attivo: trasporta la linfa grezza verso la chioma. Mostra gli anelli di accrescimento (legno primaverile chiaro vs tardivo scuro).' },
+      durame: { title: '05. Durame (Legno Maturo)', text: 'Legno scuro centrale, ricco di sostanze estrattive antimarcescenza. Non trasporta più linfa: ha sola funzione di sostegno strutturale passivo della chioma.' },
+      midollo: { title: '06. Midollo', text: 'Parte centrale più antica del fusto legnoso.' }
+    };
+    function selectTrunkPart(key, el) {
+      document.querySelectorAll('#lab-fusto .svg-hotspot').forEach(x => x.classList.remove('active-part'));
+      el.classList.add('active-part');
+      const info = TRUNK_INFO[key];
+      document.getElementById('trunkInfoBox').innerHTML = `<h4 class="font-bold text-wood-900 text-sm">${info.title}</h4><p class="text-xs text-gray-700 mt-1">${info.text}</p>`;
+    }
+    function updateTrunkSim() {
+      const mm = +document.getElementById('slCutDepth').value;
+      document.getElementById('valCutDepth').textContent = mm + ' mm';
+      const ring = document.getElementById('girdleRing');
+      ring.setAttribute('stroke-width', mm > 0 ? Math.min(mm * 1.8, 22) : 0);
+      ring.setAttribute('r', Math.max(106, 176 - mm * 4.2));
+
+      const xFlow = document.getElementById('simXylemFlow');
+      const pFlow = document.getElementById('simPhloemFlow');
+      const verd = document.getElementById('simTrunkVerdict');
+
+      if (mm < 5) {
+        xFlow.textContent = '✅ ATTIVO – L\'acqua sale verso la chioma';
+        xFlow.className = 'text-sm font-bold text-blue-700';
+        pFlow.textContent = mm === 0 ? '✅ ATTIVO – Le radici ricevono nutrimento' : '⚠️ A RISCHIO – Corteccia danneggiata, floema vicino';
+        pFlow.className = mm === 0 ? 'text-sm font-bold text-emerald-700' : 'text-sm font-bold text-amber-600';
+        verd.className = 'p-4 rounded-xl bg-emerald-50 border border-emerald-300 text-xs text-emerald-900 font-medium';
+        verd.innerHTML = mm === 0 ? '<strong>Stato Albero: SANO.</strong> Corteccia intatta.' : '<strong>Ferita Superficiale:</strong> La corteccia è scalfita ma il Floema è ancora integro.';
+      } else if (mm < 11) {
+        xFlow.textContent = '✅ ANCORA ATTIVO – L\'alburno interno trasporta acqua';
+        xFlow.className = 'text-sm font-bold text-blue-700';
+        pFlow.textContent = '❌ INTERROTTO – Floema e Cambio recisi (Anellatura!)';
+        pFlow.className = 'text-sm font-bold text-rose-700';
+        verd.className = 'p-4 rounded-xl bg-rose-50 border border-rose-300 text-xs text-rose-900 font-medium';
+        verd.innerHTML = '<strong>ANELLATURA LETALE:</strong> L\'acqua continua a salire e la chioma sembra verde per mesi, ma gli zuccheri non raggiungono più le radici che <strong>muoiono di fame</strong>.';
+      } else {
+        xFlow.textContent = '❌ COMPROMESSO – Alburno gravemente inciso';
+        xFlow.className = 'text-sm font-bold text-rose-700';
+        pFlow.textContent = '❌ INTERROTTO – Floema completamente distrutto';
+        pFlow.className = 'text-sm font-bold text-rose-700';
+        verd.className = 'p-4 rounded-xl bg-rose-100 border border-rose-500 text-xs text-rose-950 font-medium';
+        verd.innerHTML = '<strong>COLLASSO IDRAULICO E STRUTTURALE:</strong> Recisi sia il floema sia i vasi dell\'alburno. Disseccamento rapido della chioma.';
+      }
+    }
+
+    // Lab C: Radici
+    const ROOT_INFO = {
+      pilifera: { title: 'Zona Pilifera ("La Spugna")', text: 'Qui si formano i peli radicali che massimizzano la superficie assorbente: è il punto esatto in cui la radice "beve" acqua e minerali.' },
+      distensione: { title: 'Zona di Distensione ("Il Motore")', text: 'Le cellule si allungano rapidamente, spingendo meccanicamente l\'apice radicale in profondità nel terreno.' },
+      meristema: { title: 'Meristema Apicale ("La Fabbrica")', text: 'Zona di attiva divisione cellulare primaria che genera costantemente nuovi tessuti.' },
+      cuffia: { title: 'Cuffia Radicale ("La Trivella")', text: 'Strato protettivo estremo che fa da scudo meccanico contro l\'abrasione del suolo.' },
+      rizoderma: { title: '1. Rizoderma', text: 'Epidermide specializzata dotata di peli radicali ad altissima superficie assorbente.' },
+      corteccia_rad: { title: '2. Corteccia (Parenchima)', text: 'Ampia zona di passaggio idrico e di accumulo di sostanze di riserva.' },
+      caspary: { title: '3. La Dogana (Banda del Caspary)', text: 'Barriera suberica impenetrabile nell\'endodermide che costringe l\'acqua a passare nelle cellule, selezionando chimicamente cosa può entrare.' },
+      cilindro: { title: '4. Cilindro Centrale', text: 'Il "cuore" della radice contenente il periciclo e i vasi xilematici da cui inizia la risalita della linfa grezza.' }
+    };
+    function switchRootView(mode) {
+      const isLong = mode === 'long';
+      document.getElementById('svgRootLong').classList.toggle('hidden', !isLong);
+      document.getElementById('svgRootTrasv').classList.toggle('hidden', isLong);
+      document.getElementById('btnRootLong').className = isLong ? 'px-3 py-1 rounded-lg text-xs font-bold bg-forest-700 text-white' : 'px-3 py-1 rounded-lg text-xs font-bold bg-forest-100 text-forest-800';
+      document.getElementById('btnRootTrasv').className = !isLong ? 'px-3 py-1 rounded-lg text-xs font-bold bg-forest-700 text-white' : 'px-3 py-1 rounded-lg text-xs font-bold bg-forest-100 text-forest-800';
+    }
+    function selectRootPart(key, el) {
+      document.querySelectorAll('#lab-radice .svg-hotspot').forEach(x => x.classList.remove('active-part'));
+      el.classList.add('active-part');
+      const info = ROOT_INFO[key];
+      document.getElementById('rootInfoBox').innerHTML = `<h4 class="font-bold text-forest-800 text-sm">${info.title}</h4><p class="text-xs text-gray-700 mt-1">${info.text}</p>`;
+    }
+    function updateRootSim() {
+      const mico = document.getElementById('chkMicorrize').checked;
+      const comp = document.getElementById('chkCompattamento').checked;
+      const rist = document.getElementById('chkRistagno').checked;
+      const scav = document.getElementById('chkScavi').checked;
+
+      let o2 = 100, abs = mico ? 100 : 65, stab = 100;
+      let notes = [];
+      if (comp) { o2 -= 60; abs -= 40; notes.push('Compattamento: macropori schiacciati → asfissia radicale e blocco nutrizionale.'); }
+      if (rist) { o2 -= 55; abs -= 35; notes.push('Ristagno: saturazione idrica → ipossia e sviluppo di marciumi.'); }
+      if (scav) { abs -= 45; stab -= 65; notes.push('Scavi in trincea: zone pilifere tranciate e perdita di stabilità meccanica (danno visibile sulla chioma dopo anni).'); }
+      if (!mico) notes.push('Assenza di micorrize: minore assorbimento di fosforo e acqua.');
+
+      o2 = Math.max(0, o2); abs = Math.max(5, abs); stab = Math.max(15, stab);
+      document.getElementById('txtRootO2').textContent = o2 + '%';
+      document.getElementById('barRootO2').style.width = o2 + '%';
+      document.getElementById('txtRootAbs').textContent = abs + '%';
+      document.getElementById('barRootAbs').style.width = abs + '%';
+      document.getElementById('txtRootStab').textContent = stab + '%';
+      document.getElementById('barRootStab').style.width = stab + '%';
+
+      const diag = document.getElementById('rootSimDiag');
+      if (notes.length === 0) {
+        diag.className = 'p-3.5 rounded-xl bg-emerald-100 text-emerald-900 text-xs font-medium';
+        diag.innerHTML = '<strong>Diagnosi Ottimale:</strong> Suolo vivo e ben aerato. Le micorrize scambiano fosforo e acqua con gli zuccheri della pianta.';
+      } else {
+        diag.className = 'p-3.5 rounded-xl bg-rose-100 text-rose-900 text-xs font-medium';
+        diag.innerHTML = '<strong>Allerta Cantiere:</strong><ul class="list-disc pl-4 mt-1 space-y-0.5">' + notes.map(n => `<li>${n}</li>`).join('') + '</ul>';
+      }
+    }
+
+    // =========================================================================
+    // 4. MONOPOLI DELLA FISIOLOGIA VEGETALE (32 DOMANDE V/F SENZA SUGGERIMENTI)
+    // =========================================================================
+    const MONO_QUESTIONS = [
+      { q: 'Le piante rappresentano circa l\'85% della biomassa totale sulla Terra.', ans: true, exp: 'Le piante costituiscono circa l\'85% della biomassa terrestre.' },
+      { q: 'Gli ingressi della fotosintesi clorofilliana sono ossigeno, zuccheri e sali minerali.', ans: false, exp: 'Gli ingressi sono acqua, CO2 e sali minerali; ossigeno e materia organica sono i prodotti.' },
+      { q: 'Un intervento eseguito sulla chioma si ripercuote anche sul fusto e sulle radici.', ans: true, exp: 'Secondo la Triade Sistemica, ogni intervento su una parte si ripercuote sulle altre due.' },
+      { q: 'L\'acqua costituisce circa il 90% della pianta e mantiene il turgore cellulare.', ans: true, exp: 'L\'acqua è il costituente base (90%) e riempie il vacuolo garantendo distensione e sostegno.' },
+      { q: 'La plasmolisi è una condizione reversibile che si risolve con una normale irrigazione.', ans: false, exp: 'L\'appassimento può essere reversibile, mentre la plasmolisi è irreversibile.' },
+      { q: 'Oltre il 95% dell\'acqua assorbita dalle radici evapora attraverso gli stomi.', ans: true, exp: 'L\'evaporazione di oltre il 95% dell\'acqua genera il potente richiamo traspiratorio.' },
+      { q: 'L\'osmosi è la forza di risalita dell\'acqua che agisce a lunga distanza fino alla chioma.', ans: false, exp: 'L\'osmosi agisce a breve distanza radicale; la forza a lunga distanza è il richiamo traspiratorio.' },
+      { q: 'La capillarità contribuisce alla risalita dell\'acqua a media distanza nei vasi.', ans: true, exp: 'La capillarità opera a media distanza all\'interno dei vasi conduttori.' },
+      { q: 'L\'apparato radicale svolge anche la funzione di riserva energetica di carboidrati.', ans: true, exp: 'Le radici immagazzinano carboidrati per garantire la ripresa vegetativa primaverile.' },
+      { q: 'La cuffia radicale è la zona in cui si formano i peli radicali assorbenti.', ans: false, exp: 'La cuffia è lo strato protettivo estremo; i peli radicali si formano nella zona pilifera.' },
+      { q: 'La zona di distensione spinge meccanicamente l\'apice radicale in profondità.', ans: true, exp: 'Nella zona di distensione ("Il Motore") le cellule si allungano spingendo l\'apice.' },
+      { q: 'Il meristema apicale della radice è la zona di divisione cellulare primaria.', ans: true, exp: 'Il meristema ("La Fabbrica") genera nuovi tessuti per divisione cellulare.' },
+      { q: 'La banda del Caspary è una barriera suberica localizzata nell\'endodermide.', ans: true, exp: 'Nell\'endodermide, la banda del Caspary seleziona chimicamente ciò che entra nel cilindro centrale.' },
+      { q: 'Il rizoderma è il tessuto legnoso situato al centro della radice.', ans: false, exp: 'Il rizoderma è l\'epidermide esterna specializzata con peli radicali.' },
+      { q: 'Nella simbiosi micorrizica la pianta cede zuccheri ai funghi in cambio di fosforo e acqua.', ans: true, exp: 'Le micorrize instaurano uno scambio mutualistico tra zuccheri vegetali e fosforo/acqua.' },
+      { q: 'Le radici hanno un metabolismo anaerobio e non necessitano di ossigeno per assorbire minerali.', ans: false, exp: 'Le radici hanno metabolismo aerobio e devono respirare ossigeno per assorbire i minerali.' },
+      { q: 'Il compattamento del suolo schiaccia i macropori e può causare asfissia radicale.', ans: true, exp: 'Lo schiacciamento dei macropori azzera l\'ossigeno provocando asfissia e blocco nutrizionale.' },
+      { q: 'Il ristagno idrico prolungato causa ipossia e favorisce lo sviluppo di marciumi radicali.', ans: true, exp: 'La saturazione idrica riduce l\'ossigeno (ipossia) e favorisce i marciumi.' },
+      { q: 'I danni provocati dagli scavi in trincea sulle radici diventano visibili sulla chioma dopo anni.', ans: true, exp: 'Tranciare le zone pilifere compromette la pianta con sintomi sulla chioma spesso tardivi.' },
+      { q: 'Lo xilema trasporta linfa grezza con flusso strettamente ascendente.', ans: true, exp: 'Lo xilema conduce acqua e ioni inorganici dalle radici verso l\'alto.' },
+      { q: 'Lo xilema è formato da cellule vive a maturità regolate dal metabolismo cellulare.', ans: false, exp: 'I condotti dello xilema sono strutture morte a maturità e lignificate.' },
+      { q: 'Il floema trasporta la linfa elaborata in modo bidirezionale.', ans: true, exp: 'Il floema distribuisce fotosintati e zuccheri con flusso bidirezionale.' },
+      { q: 'Le tracheidi sono i principali elementi conduttori dello xilema nelle latifoglie.', ans: false, exp: 'Le tracheidi sono tipiche delle Conifere; nelle Latifoglie sono presenti le trachee (vasi).' },
+      { q: 'Le trachee delle latifoglie garantiscono un flusso più rapido rispetto alle tracheidi.', ans: true, exp: 'Le trachee hanno placche perforate/riassorbite che consentono un flusso rapido.' },
+      { q: 'L\'embolia è una bolla d\'aria che blocca permanentemente un vaso xilematico dopo la cavitazione.', ans: true, exp: 'Siccità o gelo rompono la colonna d\'acqua (cavitazione) generando una bolla d\'aria (embolia).' },
+      { q: 'I tubi cribrosi del floema sono sostenuti metabolicamente dalle cellule compagne.', ans: true, exp: 'I tubi cribrosi sono vivi ma privi di nucleo e dipendono dalle cellule compagne.' },
+      { q: 'Nel meccanismo Source-Sink le foglie attive fungono da pozzo di scaricamento degli zuccheri.', ans: false, exp: 'Le foglie attive sono la Sorgente (Source); radici, frutti e germogli sono il Pozzo (Sink).' },
+      { q: 'Il cambio cribro-vascolare genera legno verso l\'interno e floema verso l\'esterno.', ans: true, exp: 'Il cambio è il motore dell\'ingrossamento in due direzioni: xilema dentro, floema fuori.' },
+      { q: 'La corteccia esterna è un tessuto vivo che trasporta gli zuccheri verso le radici.', ans: false, exp: 'La corteccia esterna è tessuto suberoso morto isolante; gli zuccheri scorrono nel libro (floema).' },
+      { q: 'L\'alburno è il legno giovane di colore chiaro che trasporta la linfa grezza.', ans: true, exp: 'L\'alburno è la fascia legnosa vitale e idraulicamente attiva.' },
+      { q: 'Il durame trasporta la maggior parte dell\'acqua verso la chioma degli alberi maturi.', ans: false, exp: 'Il durame ha funzione di sostegno strutturale passivo e non trasporta linfa.' },
+      { q: 'Recidere 5 millimetri di corteccia e libro con il decespugliatore interrompe immediatamente la risalita dell\'acqua nell\'alburno.', ans: false, exp: 'Un taglio di 5 mm recide il floema: l\'acqua continua a salire nell\'alburno, ma le radici muoiono di fame.' }
+    ];
+
+    const MONO_TILES = [
+      { id: 0, name: 'VIA', type: 'start', color: 'bg-forest-700 text-white', sub: '+200 €' },
+      { id: 1, name: 'Fotosintesi', type: 'prop', color: 'bg-emerald-600 text-white', sub: 'Area Verde' },
+      { id: 2, name: 'Turgore Cellulare', type: 'prop', color: 'bg-emerald-600 text-white', sub: 'Area Verde' },
+      { id: 3, name: 'Compattamento Suolo', type: 'event', color: 'bg-rose-600 text-white', fine: 200, sub: '-200 €' },
+      { id: 4, name: 'Zona Pilifera', type: 'prop', color: 'bg-emerald-600 text-white', sub: 'Area Verde' },
+      { id: 5, name: 'Banda del Caspary', type: 'prop', color: 'bg-amber-600 text-white', sub: 'Area Verde' },
+      { id: 6, name: 'Micorrize', type: 'prop', color: 'bg-amber-600 text-white', sub: 'Area Verde' },
+      { id: 7, name: 'Ristagno Idrico', type: 'event', color: 'bg-rose-600 text-white', fine: 200, sub: '-200 €' },
+      { id: 8, name: 'Xilema Conifere', type: 'prop', color: 'bg-indigo-600 text-white', sub: 'Area Verde' },
+      { id: 9, name: 'Trachee Latifoglie', type: 'prop', color: 'bg-indigo-600 text-white', sub: 'Area Verde' },
+      { id: 10, name: 'Sosta Tecnica', type: 'bonus', color: 'bg-sky-600 text-white', bonus: 100, sub: '+100 €' },
+      { id: 11, name: 'Floema Source-Sink', type: 'prop', color: 'bg-indigo-600 text-white', sub: 'Area Verde' },
+      { id: 12, name: 'Corteccia', type: 'prop', color: 'bg-wood-700 text-white', sub: 'Area Verde' },
+      { id: 13, name: 'Scavo in Trincea', type: 'event', color: 'bg-rose-700 text-white', fine: 250, sub: '-250 €' },
+      { id: 14, name: 'Cambio Cribo-Vasc.', type: 'prop', color: 'bg-wood-700 text-white', sub: 'Area Verde' },
+      { id: 15, name: 'Alburno', type: 'prop', color: 'bg-wood-700 text-white', sub: 'Area Verde' },
+      { id: 16, name: 'Durame', type: 'prop', color: 'bg-wood-700 text-white', sub: 'Area Verde' },
+      { id: 17, name: 'Anellatura', type: 'event', color: 'bg-rose-700 text-white', fine: 250, sub: '-250 €' },
+      { id: 18, name: 'Anelli Annuali', type: 'prop', color: 'bg-teal-600 text-white', sub: 'Area Verde' },
+      { id: 19, name: 'Irrigazione Mirata', type: 'prop', color: 'bg-teal-600 text-white', sub: 'Area Verde' }
+    ];
+
+    // Mappa coordinate 6x6 perimetrali per le 20 caselle
+    const MONO_COORDS = [
+      [1,1],[1,2],[1,3],[1,4],[1,5],[1,6],
+      [2,6],[3,6],[4,6],[5,6],
+      [6,6],[6,5],[6,4],[6,3],[6,2],[6,1],
+      [5,1],[4,1],[3,1],[2,1]
+    ];
+
+    let monoPlayers = [];
+    let monoOwners = {};
+    let monoTurn = 0;
+    let monoPendingAction = null;
+    let monoCurrentQ = null;
+    let monoGameOver = false;
+    let monoElimCount = 0;
+    let monoBotTimer = null;
+
+    function renderMonoNameInputs() {
+      const mode = document.getElementById('monoMode').value;
+      const bar = document.getElementById('monoNamesBar');
+      const icons = ['🔴', '🔵', '🟠', '🟣'];
+      const count = mode === 'bot' ? 1 : parseInt(mode);
+      let html = '<span class="text-xs font-bold text-forest-800">Nomi:</span>';
+      for (let i = 0; i < count; i++) {
+        html += `<div class="flex items-center gap-1 bg-white px-2 py-1 rounded-lg border border-gray-300">
+          <span class="text-xs">${icons[i]}</span>
+          <input id="monoName_${i}" type="text" value="Giocatore ${i + 1}" class="text-xs font-semibold w-24 outline-none" />
+        </div>`;
+      }
+      if (mode === 'bot') {
+        html += `<div class="flex items-center gap-1 bg-gray-100 px-2 py-1 rounded-lg border border-gray-200 text-xs font-semibold text-gray-600">🔵 Agronomo Bot</div>`;
+      }
+      bar.innerHTML = html;
+    }
+
+    function initMonopoly() {
+      clearTimeout(monoBotTimer);
+      const mode = document.getElementById('monoMode').value;
+      const icons = ['🔴', '🔵', '🟠', '🟣'];
+      const colors = ['#dc2626', '#2563eb', '#ea580c', '#9333ea'];
+      monoPlayers = [];
+      if (mode === 'bot') {
+        const n0 = (document.getElementById('monoName_0')?.value || '').trim() || 'Giocatore 1';
+        monoPlayers.push({ name: n0, balance: 1000, pos: 0, isBot: false, icon: icons[0], color: colors[0], bankrupt: false, eliminatedOrder: null, correct: 0, total: 0 });
+        monoPlayers.push({ name: 'Agronomo Bot', balance: 1000, pos: 0, isBot: true, icon: icons[1], color: colors[1], bankrupt: false, eliminatedOrder: null, correct: 0, total: 0 });
+      } else {
+        const count = parseInt(mode);
+        for (let i = 0; i < count; i++) {
+          const ni = (document.getElementById(`monoName_${i}`)?.value || '').trim() || `Giocatore ${i + 1}`;
+          monoPlayers.push({ name: ni, balance: 1000, pos: 0, isBot: false, icon: icons[i], color: colors[i], bankrupt: false, eliminatedOrder: null, correct: 0, total: 0 });
+        }
+      }
+      monoOwners = {};
+      monoTurn = 0;
+      monoGameOver = false;
+      monoElimCount = 0;
+      document.getElementById('btnRollDice').disabled = false;
+      document.getElementById('monoLog').innerHTML = '<div>🌿 Partita iniziata! Ogni giocatore parte con <strong>1.000 €</strong>. Vince chi resta con saldo positivo!</div>';
+      renderMonopolyBoard();
+      renderMonopolyPlayers();
+    }
+
+    function toggleMonoRules(show) {
+      appState.monoRulesHidden = !show;
+      saveState();
+      applyMonoRulesVisibility();
+    }
+
+    function applyMonoRulesVisibility() {
+      const box = document.getElementById('monoRulesBox');
+      const btn = document.getElementById('btnShowMonoRules');
+      if (!box || !btn) return;
+      if (appState.monoRulesHidden) {
+        box.classList.add('hidden');
+        btn.classList.remove('hidden');
+      } else {
+        box.classList.remove('hidden');
+        btn.classList.add('hidden');
+      }
+    }
+
+    function addMonoLog(msg) {
+      const log = document.getElementById('monoLog');
+      log.innerHTML = `<div>${msg}</div>` + log.innerHTML;
+    }
+
+    function renderMonopolyBoard() {
+      const board = document.getElementById('monoBoard');
+      board.innerHTML = '';
+      MONO_TILES.forEach((tile, idx) => {
+        const [r, c] = MONO_COORDS[idx];
+        const div = document.createElement('div');
+        div.className = 'mono-tile';
+        div.style.gridRow = r;
+        div.style.gridColumn = c;
+        const ownerIdx = monoOwners[idx];
+        const ownerBand = ownerIdx !== undefined
+          ? `<div class="h-1.5 w-full rounded-full mt-0.5" style="background:${monoPlayers[ownerIdx].color}" title="Proprietà di ${monoPlayers[ownerIdx].name}"></div>`
+          : '';
+        const tokens = monoPlayers.filter(p => !p.bankrupt && p.pos === idx).map(p => `<span title="${p.name}" class="text-sm leading-none">${p.icon}</span>`).join('');
+        div.innerHTML = `
+          <div>
+            <div class="px-1 py-0.5 rounded text-[9px] font-bold truncate ${tile.color}">${tile.name}</div>
+            ${ownerBand}
+          </div>
+          <div class="flex flex-wrap gap-0.5 justify-center my-0.5 min-h-[16px]">${tokens}</div>
+          <div class="flex justify-between items-center text-[9px] text-gray-600 font-semibold">
+            <span>${tile.sub || ''}</span>
+            <span>${ownerIdx !== undefined ? monoPlayers[ownerIdx].icon : ''}</span>
+          </div>
+        `;
+        if (monoPlayers[monoTurn] && !monoPlayers[monoTurn].bankrupt && monoPlayers[monoTurn].pos === idx) {
+          div.classList.add('current-tile');
+        }
+        board.appendChild(div);
+      });
+
+      // Centro tabellone
+      const center = document.createElement('div');
+      center.style.gridRow = '2 / 6';
+      center.style.gridColumn = '2 / 6';
+      center.className = 'bg-white/90 rounded-xl border border-forest-200 flex flex-col items-center justify-center p-4 text-center';
+      center.innerHTML = `
+        <div class="text-3xl mb-1">🌳</div>
+        <div class="font-serif font-bold text-forest-800 text-sm sm:text-base">MONOPOLI</div>
+        <div class="text-xs text-forest-700 font-semibold">Modalità Bancarotta</div>
+        <div class="text-[10px] text-gray-500 mt-2">Passa dal VIA: <strong>+200 €</strong><br/>Pedaggio area altrui: <strong>150 €</strong><br/>Saldo ≤ 0 € = <strong>Eliminato</strong></div>
+      `;
+      board.appendChild(center);
+    }
+
+    function countOwnedAreas(playerIdx) {
+      return Object.values(monoOwners).filter(o => o === playerIdx).length;
+    }
+
+    function renderMonopolyPlayers() {
+      const p = monoPlayers[monoTurn];
+      document.getElementById('monoTurnBadge').textContent = monoGameOver ? '🏆 Partita Finita' : `${p.icon} ${p.name}`;
+      document.getElementById('monoPlayersList').innerHTML = monoPlayers.map((pl, i) => {
+        const areas = countOwnedAreas(i);
+        const acc = pl.total > 0 ? Math.round((pl.correct / pl.total) * 100) + '%' : '-';
+        if (pl.bankrupt) {
+          return `
+            <div class="flex items-center justify-between p-2.5 rounded-xl border bg-gray-100 border-gray-300 opacity-65">
+              <div>
+                <div class="text-xs font-bold line-through text-gray-500">${pl.icon} ${pl.name}</div>
+                <div class="text-[10px] text-gray-500">V/F: ${pl.correct}/${pl.total} (${acc})</div>
+              </div>
+              <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-extrabold">IN BANCAROTTA</span>
+            </div>
+          `;
+        }
+        return `
+          <div class="flex items-center justify-between p-2.5 rounded-xl border ${i === monoTurn && !monoGameOver ? 'bg-forest-50 border-forest-500 shadow-sm' : 'bg-gray-50 border-gray-200'}">
+            <div>
+              <div class="text-xs font-bold text-gray-900">${pl.icon} ${pl.name}</div>
+              <div class="text-[10px] text-gray-600">🌿 Aree: <strong>${areas}</strong> · V/F: ${pl.correct}/${pl.total} (${acc})</div>
+            </div>
+            <span class="text-sm font-extrabold ${pl.balance <= 250 ? 'text-rose-600' : 'text-forest-800'}">${pl.balance} €</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function checkBankruptcy(playerIdx) {
+      const p = monoPlayers[playerIdx];
+      if (!p.bankrupt && p.balance <= 0) {
+        p.bankrupt = true;
+        p.eliminatedOrder = ++monoElimCount;
+        // Libera tutte le aree verdi del giocatore eliminato
+        Object.keys(monoOwners).forEach(tid => {
+          if (monoOwners[tid] === playerIdx) delete monoOwners[tid];
+        });
+        addMonoLog(`💸 <strong>${p.name}</strong> è andato in <strong>BANCAROTTA</strong> ed è eliminato! Le sue aree verdi tornano libere.`);
+        showToast(`💸 ${p.name} è andato in BANCAROTTA ed è eliminato!`);
+      }
+
+      const alive = monoPlayers.filter(pl => !pl.bankrupt);
+      if (alive.length <= 1 && !monoGameOver) {
+        monoGameOver = true;
+        clearTimeout(monoBotTimer);
+        document.getElementById('btnRollDice').disabled = true;
+        appState.monoGamesCompleted = (appState.monoGamesCompleted || 0) + 1;
+        saveState();
+        renderMonopolyBoard();
+        renderMonopolyPlayers();
+        showMonoWinModal(alive[0]);
+        return true;
+      }
+      return false;
+    }
+
+    function showMonoWinModal(winner) {
+      document.getElementById('monoWinnerSubtitle').textContent = winner
+        ? `${winner.icon} ${winner.name} vince la partita per Bancarotta degli avversari!`
+        : 'Tutti i giocatori sono andati in bancarotta!';
+
+      // Ordina classifica: vincitore primo, poi eliminati in ordine inverso
+      const ranked = [...monoPlayers].sort((a, b) => {
+        if (!a.bankrupt && b.bankrupt) return -1;
+        if (a.bankrupt && !b.bankrupt) return 1;
+        return (b.eliminatedOrder || 0) - (a.eliminatedOrder || 0);
+      });
+
+      const medals = ['🥇', '🥈', '🥉', '4°'];
+      document.getElementById('monoPodiumList').innerHTML = ranked.map((pl, idx) => {
+        const origIdx = monoPlayers.indexOf(pl);
+        const areas = countOwnedAreas(origIdx);
+        const acc = pl.total > 0 ? Math.round((pl.correct / pl.total) * 100) + '%' : 'N/D';
+        return `
+          <div class="flex items-center justify-between p-3 rounded-xl border ${idx === 0 ? 'bg-amber-50 border-amber-300' : 'bg-gray-50 border-gray-200'}">
+            <div class="flex items-center gap-2">
+              <span class="text-lg font-bold">${medals[idx] || (idx + 1) + '°'}</span>
+              <div>
+                <div class="text-xs font-extrabold text-gray-900">${pl.icon} ${pl.name} ${pl.bankrupt ? '<span class="text-rose-600">(Bancarotta)</span>' : ''}</div>
+                <div class="text-[11px] text-gray-600">Aree verdi: <strong>${areas}</strong> · Precisione V/F: <strong>${acc}</strong> (${pl.correct}/${pl.total})</div>
+              </div>
+            </div>
+            <div class="text-sm font-extrabold ${pl.balance > 0 ? 'text-forest-800' : 'text-rose-600'}">${pl.balance} €</div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('monoWinModal').classList.remove('hidden');
+    }
+
+    function closeMonoWinModal() {
+      document.getElementById('monoWinModal').classList.add('hidden');
+    }
+
+    function rollMonopolyDice() {
+      if (monoGameOver) return;
+      const btn = document.getElementById('btnRollDice');
+      btn.disabled = true;
+      const diceEl = document.getElementById('monoDiceDisplay');
+      let ticks = 0;
+      const anim = setInterval(() => {
+        diceEl.textContent = Math.floor(Math.random() * 6) + 1;
+        ticks++;
+        if (ticks >= 8) {
+          clearInterval(anim);
+          const roll = Math.floor(Math.random() * 6) + 1;
+          diceEl.textContent = roll;
+          moveMonopolyPlayer(roll);
+        }
+      }, 60);
+    }
+
+    function moveMonopolyPlayer(roll) {
+      const p = monoPlayers[monoTurn];
+      const oldPos = p.pos;
+      p.pos = (p.pos + roll) % MONO_TILES.length;
+      if (p.pos < oldPos) {
+        p.balance += 200;
+        addMonoLog(`💰 ${p.name} passa dal VIA (<strong>+200 €</strong>).`);
+      }
+      const tile = MONO_TILES[p.pos];
+      addMonoLog(`🎲 ${p.name} fa ${roll} e arriva su <strong>${tile.name}</strong>.`);
+      renderMonopolyBoard();
+      renderMonopolyPlayers();
+
+      if (p.isBot) {
+        monoBotTimer = setTimeout(() => handleBotLanding(p, tile), 900);
+        return;
+      }
+
+      if (tile.type === 'prop') {
+        const owner = monoOwners[tile.id];
+        if (owner === undefined) {
+          openMonopolyTF('Conquista Area Verde: ' + tile.name, { type: 'free_prop', tile });
+        } else if (owner !== monoTurn) {
+          p.balance -= 150;
+          monoPlayers[owner].balance += 150;
+          addMonoLog(`💸 ${p.name} paga <strong>150 €</strong> di pedaggio a ${monoPlayers[owner].name}.`);
+          renderMonopolyPlayers();
+          if (checkBankruptcy(monoTurn) || p.bankrupt) {
+            if (!monoGameOver) endMonopolyTurn();
+            return;
+          }
+          openMonopolyTF('Pedaggio Pagato (-150 €) · Verifica V/F: ' + tile.name, { type: 'opp_prop', tile });
+        } else {
+          addMonoLog(`✅ ${p.name} è nella propria area verde (${tile.name}).`);
+          endMonopolyTurn();
+        }
+      } else if (tile.type === 'event') {
+        p.balance -= tile.fine;
+        addMonoLog(`⚠️ Imprevisto <strong>${tile.name}</strong>: ${p.name} paga <strong>-${tile.fine} €</strong>.`);
+        renderMonopolyPlayers();
+        if (!checkBankruptcy(monoTurn)) endMonopolyTurn();
+      } else if (tile.type === 'bonus') {
+        p.balance += tile.bonus;
+        addMonoLog(`🔧 ${tile.name}: ${p.name} recupera <strong>+${tile.bonus} €</strong>.`);
+        renderMonopolyPlayers();
+        endMonopolyTurn();
+      } else {
+        endMonopolyTurn();
+      }
+    }
+
+    function handleBotLanding(p, tile) {
+      if (monoGameOver) return;
+      if (tile.type === 'prop') {
+        const owner = monoOwners[tile.id];
+        if (owner === undefined) {
+          p.total++;
+          if (Math.random() < 0.65) {
+            p.correct++;
+            p.balance += 100;
+            monoOwners[tile.id] = monoTurn;
+            addMonoLog(`🤖 ${p.name} risponde correttamente (+100 €) e conquista <strong>${tile.name}</strong>.`);
+          } else {
+            p.balance -= 200;
+            addMonoLog(`🤖 ${p.name} sbaglia la domanda su ${tile.name} (-200 €).`);
+          }
+        } else if (owner !== monoTurn) {
+          p.balance -= 150;
+          monoPlayers[owner].balance += 150;
+          addMonoLog(`🤖 ${p.name} paga <strong>150 €</strong> di pedaggio a ${monoPlayers[owner].name}.`);
+          if (!checkBankruptcy(monoTurn) && !p.bankrupt) {
+            p.total++;
+            if (Math.random() < 0.65) {
+              p.correct++;
+              p.balance += 50;
+              addMonoLog(`🤖 ${p.name} supera la domanda V/F (+50 €).`);
+            } else {
+              p.balance -= 150;
+              addMonoLog(`🤖 ${p.name} sbaglia la domanda V/F (-150 €).`);
+            }
+          }
+        } else {
+          addMonoLog(`🤖 ${p.name} sosta nella sua area verde (${tile.name}).`);
+        }
+      } else if (tile.type === 'event') {
+        p.balance -= tile.fine;
+        addMonoLog(`🤖 Imprevisto <strong>${tile.name}</strong>: ${p.name} paga -${tile.fine} €.`);
+      } else if (tile.type === 'bonus') {
+        p.balance += tile.bonus;
+        addMonoLog(`🤖 ${tile.name}: ${p.name} guadagna +${tile.bonus} €.`);
+      }
+      renderMonopolyBoard();
+      renderMonopolyPlayers();
+      if (!checkBankruptcy(monoTurn)) endMonopolyTurn();
+    }
+
+    function openMonopolyTF(tag, action) {
+      monoPendingAction = action;
+      monoCurrentQ = MONO_QUESTIONS[Math.floor(Math.random() * MONO_QUESTIONS.length)];
+      document.getElementById('monoModalTag').textContent = tag;
+      document.getElementById('monoQuestionText').textContent = monoCurrentQ.q;
+      document.getElementById('monoAnswerBtns').classList.remove('hidden');
+      document.getElementById('monoFeedbackBox').classList.add('hidden');
+      document.getElementById('monoCloseBtn').classList.add('hidden');
+      document.getElementById('monoModal').classList.remove('hidden');
+    }
+
+    function answerMonopolyTF(userAns) {
+      const correct = userAns === monoCurrentQ.ans;
+      const p = monoPlayers[monoTurn];
+      p.total++;
+      if (correct) {
+        p.correct++;
+        appState.monoCorrect++;
+      } else {
+        appState.monoWrong++;
+      }
+      saveState();
+
+      const fb = document.getElementById('monoFeedbackBox');
+      document.getElementById('monoAnswerBtns').classList.add('hidden');
+      fb.classList.remove('hidden');
+      document.getElementById('monoCloseBtn').classList.remove('hidden');
+
+      if (correct) {
+        fb.className = 'p-4 rounded-xl text-sm mb-4 bg-emerald-50 border border-emerald-300 text-emerald-900';
+        let outcome = '';
+        if (monoPendingAction.type === 'free_prop') {
+          p.balance += 100;
+          monoOwners[monoPendingAction.tile.id] = monoTurn;
+          outcome = `Guadagni <strong>+100 €</strong> e conquisti l'area verde <strong>${monoPendingAction.tile.name}</strong>!`;
+        } else {
+          p.balance += 50;
+          outcome = `Risposta corretta! Recuperi <strong>+50 €</strong>.`;
+        }
+        fb.innerHTML = `<strong>✅ Risposta Corretta!</strong> ${monoCurrentQ.exp}<br/><div class="mt-2">${outcome}</div>`;
+        addMonoLog(`✅ ${p.name} risponde bene su ${monoPendingAction.tile.name}!`);
+      } else {
+        fb.className = 'p-4 rounded-xl text-sm mb-4 bg-rose-50 border border-rose-300 text-rose-900';
+        let outcome = '';
+        if (monoPendingAction.type === 'free_prop') {
+          p.balance -= 200;
+          outcome = `Penale di cantiere: <strong>-200 €</strong>. L'area resta libera.`;
+        } else {
+          p.balance -= 150;
+          outcome = `Penale aggiuntiva: <strong>-150 €</strong>.`;
+        }
+        fb.innerHTML = `<strong>❌ Risposta Errata.</strong> ${monoCurrentQ.exp}<br/><div class="mt-2">${outcome}</div>`;
+        addMonoLog(`❌ ${p.name} sbaglia la domanda su ${monoPendingAction.tile.name}.`);
+      }
+      renderMonopolyBoard();
+      renderMonopolyPlayers();
+    }
+
+    function closeMonopolyModal() {
+      document.getElementById('monoModal').classList.add('hidden');
+      if (!checkBankruptcy(monoTurn)) {
+        endMonopolyTurn();
+      }
+    }
+
+    function endMonopolyTurn() {
+      if (monoGameOver) return;
+      let attempts = 0;
+      do {
+        monoTurn = (monoTurn + 1) % monoPlayers.length;
+        attempts++;
+      } while (monoPlayers[monoTurn].bankrupt && attempts <= monoPlayers.length);
+
+      renderMonopolyBoard();
+      renderMonopolyPlayers();
+      const btn = document.getElementById('btnRollDice');
+      if (monoPlayers[monoTurn].isBot) {
+        btn.disabled = true;
+        monoBotTimer = setTimeout(() => rollMonopolyDice(), 900);
+      } else {
+        btn.disabled = false;
+      }
+    }
+
+    // =========================================================================
+    // 5. 5 CRUCIVERBA INTERATTIVI (GRIGLIE VERIFICATE)
+    // =========================================================================
+    const CROSSWORDS = [
+      {
+        id: 'cw1', title: '1. Sistema Pianta e Acqua', rows: 13, cols: 12,
+        words: [
+          { num: 1, dir: 'H', r: 1, c: 0, word: 'FOTOSINTESI', clue: 'Processo con cui le foglie producono materia organica e O2 usando energia solare' },
+          { num: 2, dir: 'V', r: 1, c: 1, word: 'OSMOSI', clue: 'Prima forza di risalita dell\'acqua a breve distanza radicale' },
+          { num: 3, dir: 'V', r: 1, c: 4, word: 'STOMI', clue: 'Aperture fogliari da cui evapora oltre il 95% dell\'acqua assorbita' },
+          { num: 4, dir: 'V', r: 1, c: 7, word: 'TURGORE', clue: 'Stato idrico ottimale con vacuolo pieno e sostegno meccanico' },
+          { num: 5, dir: 'H', r: 7, c: 2, word: 'FOGLIE', clue: 'Il laboratorio della pianta nella Triade Sistemica' },
+          { num: 6, dir: 'V', r: 7, c: 2, word: 'FUSTO', clue: 'L\'infrastruttura di sostegno e trasporto vascolare' },
+          { num: 7, dir: 'H', r: 9, c: 2, word: 'SALI', clue: 'Elementi minerali assorbiti insieme all\'acqua' },
+          { num: 8, dir: 'H', r: 11, c: 2, word: 'OSSIGENO', clue: 'Gas rilasciato in atmosfera come prodotto della fotosintesi' }
+        ]
+      },
+      {
+        id: 'cw2', title: '2. Apparato Radicale e Rizosfera', rows: 14, cols: 14,
+        words: [
+          { num: 1, dir: 'H', r: 1, c: 1, word: 'RIZODERMA', clue: 'Epidermide specializzata della radice dotata di peli radicali' },
+          { num: 2, dir: 'V', r: 1, c: 1, word: 'RADICE', clue: 'Organo che garantisce ancoraggio, assorbimento e riserva' },
+          { num: 3, dir: 'V', r: 1, c: 8, word: 'MICORRIZE', clue: 'Funghi simbionti che scambiano fosforo e acqua con gli zuccheri' },
+          { num: 4, dir: 'H', r: 5, c: 1, word: 'CUFFIA', clue: 'Strato protettivo estremo all\'apice radicale ("La Trivella")' },
+          { num: 5, dir: 'H', r: 7, c: 5, word: 'PILIFERA', clue: 'Zona radicale detta "La Spugna" dove la radice assorbe davvero' },
+          { num: 6, dir: 'H', r: 9, c: 2, word: 'MERISTEMA', clue: 'Zona di divisione cellulare primaria ("La Fabbrica")' },
+          { num: 7, dir: 'V', r: 9, c: 6, word: 'SUOLO', clue: 'Ambiente vivo in cui si sviluppa la rizosfera' },
+          { num: 8, dir: 'H', r: 11, c: 6, word: 'OSSIGENO', clue: 'Elemento indispensabile alla respirazione radicale aerobia' }
+        ]
+      },
+      {
+        id: 'cw3', title: '3. Canali Linfatici: Xilema e Floema', rows: 15, cols: 13,
+        words: [
+          { num: 1, dir: 'H', r: 1, c: 1, word: 'TRACHEIDI', clue: 'Cellule affusolate dello xilema tipiche delle Conifere' },
+          { num: 2, dir: 'V', r: 1, c: 1, word: 'TRACHEE', clue: 'Vasi dello xilema tipici delle Latifoglie a flusso rapido' },
+          { num: 3, dir: 'V', r: 1, c: 4, word: 'CAVITAZIONE', clue: 'Rottura del legame idrico nei vasi per siccità o gelo estremo' },
+          { num: 4, dir: 'V', r: 0, c: 7, word: 'XILEMA', clue: 'Rete vascolare a flusso strettamente ascendente' },
+          { num: 5, dir: 'H', r: 7, c: 4, word: 'ZUCCHERI', clue: 'Soluti organici trasportati dalla linfa elaborata' },
+          { num: 6, dir: 'V', r: 7, c: 9, word: 'EMBOLIA', clue: 'Bolla d\'aria che blocca permanentemente il vaso xilematico' },
+          { num: 7, dir: 'H', r: 11, c: 1, word: 'FLOEMA', clue: 'Rete vascolare viva a flusso bidirezionale' },
+          { num: 8, dir: 'H', r: 13, c: 5, word: 'LINFA', clue: 'Può essere grezza (nello xilema) o elaborata (nel floema)' }
+        ]
+      },
+      {
+        id: 'cw4', title: '4. Anatomia del Fusto Legnoso', rows: 12, cols: 15,
+        words: [
+          { num: 1, dir: 'H', r: 1, c: 1, word: 'CORTECCIA', clue: 'Scudo suberoso morto contro clima, fuoco e parassiti' },
+          { num: 2, dir: 'V', r: 1, c: 1, word: 'CAMBIO', clue: 'Anello meristematico che genera legno dentro e floema fuori' },
+          { num: 3, dir: 'V', r: 1, c: 9, word: 'ALBURNO', clue: 'Legno giovane chiaro che trasporta la linfa grezza' },
+          { num: 4, dir: 'H', r: 3, c: 1, word: 'MIDOLLO', clue: 'Parte più interna al centro del tronco' },
+          { num: 5, dir: 'V', r: 3, c: 3, word: 'DURAME', clue: 'Legno maturo scuro con sola funzione di sostegno passivo' },
+          { num: 6, dir: 'H', r: 6, c: 8, word: 'ANELLI', clue: 'Archivio annuale formato da legno primaverile e tardivo' },
+          { num: 7, dir: 'V', r: 6, c: 11, word: 'LIBRO', clue: 'Altro nome del floema situato appena sotto la corteccia' },
+          { num: 8, dir: 'H', r: 8, c: 2, word: 'LEGNO', clue: 'Tessuto prodotto verso l\'interno dal cambio cribro-vascolare' }
+        ]
+      },
+      {
+        id: 'cw5', title: '5. Gestione Operativa in Cantiere', rows: 15, cols: 14,
+        words: [
+          { num: 1, dir: 'H', r: 1, c: 1, word: 'POTATURA', clue: 'Intervento sulla chioma da eseguire prevedendo le reazioni fisiologiche' },
+          { num: 2, dir: 'V', r: 1, c: 4, word: 'ANELLATURA', clue: 'Taglio circolare di 5 mm che recide il floema affamando le radici' },
+          { num: 3, dir: 'V', r: 1, c: 7, word: 'RISTAGNO', clue: 'Nemico radicale che provoca saturazione idrica e ipossia' },
+          { num: 4, dir: 'H', r: 4, c: 1, word: 'SUOLO', clue: 'Substrato da proteggere dal compattamento dei mezzi' },
+          { num: 5, dir: 'V', r: 4, c: 1, word: 'SCAVI', clue: 'Lavori di cantiere che possono tranciare la rete radicale' },
+          { num: 6, dir: 'H', r: 7, c: 4, word: 'TRINCEA', clue: 'Tipo di scavo lineare molto pericoloso per la stabilità dell\'albero' },
+          { num: 7, dir: 'V', r: 7, c: 9, word: 'EMBOLIA', clue: 'Blocco idraulico nei vasi causato da stress idrico estremo' },
+          { num: 8, dir: 'H', r: 10, c: 0, word: 'ACQUA', clue: 'Risorsa da calibrare con irrigazione mirata' },
+          { num: 9, dir: 'H', r: 12, c: 7, word: 'CHIOMA', clue: 'Parte aerea dove i danni radicali si manifestano spesso dopo anni' }
+        ]
+      }
+    ];
+
+    let currentCwIdx = 0;
+    let activeCwWord = null;
+
+    function initCrosswordsUI() {
+      const sel = document.getElementById('cwSelector');
+      sel.innerHTML = CROSSWORDS.map((cw, i) => `
+        <button onclick="selectCrossword(${i})" id="cwTab${i}" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${i === 0 ? 'bg-forest-700 text-white' : 'bg-forest-50 text-forest-800 hover:bg-forest-100'}">${cw.title}</button>
+      `).join('');
+      selectCrossword(0);
+    }
+
+    function selectCrossword(idx) {
+      currentCwIdx = idx;
+      CROSSWORDS.forEach((_, i) => {
+        const b = document.getElementById('cwTab' + i);
+        b.className = i === idx
+          ? 'px-3 py-1.5 rounded-xl text-xs font-bold transition bg-forest-700 text-white'
+          : 'px-3 py-1.5 rounded-xl text-xs font-bold transition bg-forest-50 text-forest-800 hover:bg-forest-100';
+      });
+      renderCrossword();
+    }
+
+    function renderCrossword() {
+      const cw = CROSSWORDS[currentCwIdx];
+      const map = {};
+      cw.words.forEach(w => {
+        for (let i = 0; i < w.word.length; i++) {
+          const r = w.dir === 'H' ? w.r : w.r + i;
+          const c = w.dir === 'H' ? w.c + i : w.c;
+          const key = `${r}_${c}`;
+          if (!map[key]) map[key] = { letter: w.word[i], num: null, words: [] };
+          if (i === 0) map[key].num = w.num;
+          map[key].words.push(w);
+        }
+      });
+
+      const grid = document.getElementById('cwGrid');
+      grid.style.gridTemplateColumns = `repeat(${cw.cols}, auto)`;
+      grid.innerHTML = '';
+
+      for (let r = 0; r < cw.rows; r++) {
+        for (let c = 0; c < cw.cols; c++) {
+          const key = `${r}_${c}`;
+          const cellData = map[key];
+          if (!cellData) {
+            const empty = document.createElement('div');
+            empty.className = 'w-[34px] h-[34px] max-sm:w-[26px] max-sm:h-[26px]';
+            grid.appendChild(empty);
+          } else {
+            const cell = document.createElement('div');
+            cell.className = 'cw-cell rounded-sm';
+            cell.dataset.r = r;
+            cell.dataset.c = c;
+            cell.dataset.ans = cellData.letter;
+            if (cellData.num) {
+              const sp = document.createElement('span');
+              sp.className = 'cw-num';
+              sp.textContent = cellData.num;
+              cell.appendChild(sp);
+            }
+            const inp = document.createElement('input');
+            inp.maxLength = 1;
+            inp.dataset.r = r;
+            inp.dataset.c = c;
+            inp.addEventListener('focus', () => highlightWordAt(r, c, cellData.words[0]));
+            inp.addEventListener('input', (e) => {
+              e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, '');
+              cell.classList.remove('correct', 'wrong');
+              if (e.target.value && activeCwWord) moveNextCwCell(r, c);
+            });
+            inp.addEventListener('keydown', (e) => {
+              if (e.key === 'Backspace' && !e.target.value && activeCwWord) movePrevCwCell(r, c);
+            });
+            cell.appendChild(inp);
+            grid.appendChild(cell);
+          }
+        }
+      }
+
+      const cluesH = document.getElementById('cwCluesH');
+      const cluesV = document.getElementById('cwCluesV');
+      cluesH.innerHTML = cw.words.filter(w => w.dir === 'H').map(w => `
+        <li onclick="focusCwWord(${w.num}, 'H')" class="cursor-pointer hover:bg-white p-1.5 rounded-lg transition"><strong>${w.num}.</strong> ${w.clue} <span class="text-xs text-gray-500">(${w.word.length})</span></li>
+      `).join('');
+      cluesV.innerHTML = cw.words.filter(w => w.dir === 'V').map(w => `
+        <li onclick="focusCwWord(${w.num}, 'V')" class="cursor-pointer hover:bg-white p-1.5 rounded-lg transition"><strong>${w.num}.</strong> ${w.clue} <span class="text-xs text-gray-500">(${w.word.length})</span></li>
+      `).join('');
+    }
+
+    function focusCwWord(num, dir) {
+      const cw = CROSSWORDS[currentCwIdx];
+      const w = cw.words.find(x => x.num === num && x.dir === dir);
+      if (!w) return;
+      activeCwWord = w;
+      highlightWordAt(w.r, w.c, w);
+      const inp = document.querySelector(`#cwGrid input[data-r="${w.r}"][data-c="${w.c}"]`);
+      if (inp) inp.focus();
+    }
+
+    function highlightWordAt(r, c, fallbackWord) {
+      if (!activeCwWord || !isCellInWord(r, c, activeCwWord)) activeCwWord = fallbackWord;
+      document.querySelectorAll('#cwGrid .cw-cell').forEach(el => el.classList.remove('highlighted'));
+      if (!activeCwWord) return;
+      for (let i = 0; i < activeCwWord.word.length; i++) {
+        const wr = activeCwWord.dir === 'H' ? activeCwWord.r : activeCwWord.r + i;
+        const wc = activeCwWord.dir === 'H' ? activeCwWord.c + i : activeCwWord.c;
+        const cell = document.querySelector(`#cwGrid .cw-cell[data-r="${wr}"][data-c="${wc}"]`);
+        if (cell) cell.classList.add('highlighted');
+      }
+    }
+
+    function isCellInWord(r, c, w) {
+      if (w.dir === 'H') return r === w.r && c >= w.c && c < w.c + w.word.length;
+      return c === w.c && r >= w.r && r < w.r + w.word.length;
+    }
+
+    function moveNextCwCell(r, c) {
+      const nr = activeCwWord.dir === 'V' ? r + 1 : r;
+      const nc = activeCwWord.dir === 'H' ? c + 1 : c;
+      const next = document.querySelector(`#cwGrid input[data-r="${nr}"][data-c="${nc}"]`);
+      if (next) next.focus();
+    }
+    function movePrevCwCell(r, c) {
+      const pr = activeCwWord.dir === 'V' ? r - 1 : r;
+      const pc = activeCwWord.dir === 'H' ? c - 1 : c;
+      const prev = document.querySelector(`#cwGrid input[data-r="${pr}"][data-c="${pc}"]`);
+      if (prev) prev.focus();
+    }
+
+    function checkCrossword() {
+      const cells = document.querySelectorAll('#cwGrid .cw-cell');
+      let allOk = true;
+      cells.forEach(cell => {
+        const val = cell.querySelector('input').value.toUpperCase();
+        cell.classList.remove('correct', 'wrong');
+        if (val === cell.dataset.ans) {
+          cell.classList.add('correct');
+        } else {
+          cell.classList.add('wrong');
+          allOk = false;
+        }
+      });
+      if (allOk) {
+        const id = CROSSWORDS[currentCwIdx].id;
+        if (!appState.cwSolved.includes(id)) {
+          appState.cwSolved.push(id);
+          saveState();
+        }
+        showToast('🎉 Ottimo lavoro! Cruciverba completato correttamente!');
+      } else {
+        showToast('Alcune caselle sono errate o vuote (evidenziate in rosso).');
+      }
+    }
+
+    function resetCrossword() {
+      document.querySelectorAll('#cwGrid .cw-cell').forEach(cell => {
+        cell.classList.remove('correct', 'wrong', 'highlighted');
+        cell.querySelector('input').value = '';
+      });
+    }
+
+    function solveCrossword() {
+      document.querySelectorAll('#cwGrid .cw-cell').forEach(cell => {
+        cell.querySelector('input').value = cell.dataset.ans;
+        cell.classList.remove('wrong');
+        cell.classList.add('correct');
+      });
+    }
+
+    // =========================================================================
+    // 6. GIOCO DELL'IMPICCATO – 10 FRASI CHIAVE
+    // =========================================================================
+    const HANGMAN_PHRASES = [
+      { phrase: 'OGNI INTERVENTO SU UNA PARTE SI RIPERCUOTE SULLE ALTRE DUE', hint: 'Modulo 1.2 – Regola d\'Oro in Cantiere (Triade Sistemica)' },
+      { phrase: 'OLTRE IL NOVANTACINQUE PER CENTO DELL ACQUA ASSORBITA EVAPORA', hint: 'Modulo 1.3 – Richiamo Traspiratorio tramite gli stomi' },
+      { phrase: 'LA BANDA DEL CASPARY SELEZIONA CHIMICAMENTE COSA PUO ENTRARE', hint: 'Modulo 2.3 – Il filtro endodermico ("La Dogana")' },
+      { phrase: 'LA RADICE DEVE RESPIRARE OSSIGENO PER ASSORBIRE I MINERALI', hint: 'Modulo 2.4 – Metabolismo aerobio nella rizosfera' },
+      { phrase: 'LO XILEMA TRASPORTA LINFA GREZZA CON FLUSSO ASCENDENTE', hint: 'Modulo 3.1 – Reti vascolari complementari' },
+      { phrase: 'IL FLOEMA TRASPORTA ZUCCHERI CON FLUSSO BIDIREZIONALE', hint: 'Modulo 3.1 – Trasporto della linfa elaborata' },
+      { phrase: 'I TUBI CRIBROSI SONO SOSTENUTI DALLE CELLULE COMPAGNE', hint: 'Modulo 3.3 – Anatomia viva del floema' },
+      { phrase: 'IL CAMBIO GENERA LEGNO ALL INTERNO E FLOEMA ALL ESTERNO', hint: 'Modulo 4.1 – L\'anello magico dell\'ingrossamento' },
+      { phrase: 'IL DURAME SOSTIENE PASSIVAMENTE IL PESO DELLA CHIOMA', hint: 'Modulo 4.2 – Legno maturo centrale' },
+      { phrase: 'RECIDERE CINQUE MILLIMETRI SIGNIFICA TRANCIARE IL FLOEMA', hint: 'Modulo 4.3 – Rischio Anellatura in cantiere' }
+    ];
+
+    let hmIndex = 0;
+    let hmGuessed = new Set();
+    let hmErrors = 0;
+    let hmOver = false;
+
+    function initHangman() {
+      const kb = document.getElementById('hmKeyboard');
+      const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+      kb.innerHTML = letters.map(l => `
+        <button id="hmKey_${l}" onclick="guessHangmanLetter('${l}')" class="w-9 h-10 sm:w-10 sm:h-11 rounded-xl bg-forest-100 hover:bg-forest-200 text-forest-900 font-extrabold text-sm border border-forest-300 transition">${l}</button>
+      `).join('');
+      loadHangmanPhrase();
+    }
+
+    function loadHangmanPhrase() {
+      hmGuessed = new Set();
+      hmErrors = 0;
+      hmOver = false;
+      document.getElementById('hmMessage').classList.add('hidden');
+      document.querySelectorAll('#hmKeyboard button').forEach(b => {
+        b.disabled = false;
+        b.className = 'w-9 h-10 sm:w-10 sm:h-11 rounded-xl bg-forest-100 hover:bg-forest-200 text-forest-900 font-extrabold text-sm border border-forest-300 transition';
+      });
+      renderHangman();
+    }
+
+    function renderHangman() {
+      const item = HANGMAN_PHRASES[hmIndex];
+      document.getElementById('hmProgress').textContent = `Frase ${hmIndex + 1} / ${HANGMAN_PHRASES.length}`;
+      document.getElementById('hmSolvedBadge').textContent = `Risolte: ${appState.hmSolved.length}/10`;
+      document.getElementById('hmErrors').textContent = `${hmErrors} / 6`;
+      document.getElementById('hmHint').textContent = '💡 Indizio: ' + item.hint;
+
+      // Aggiorna chiome SVG
+      for (let i = 1; i <= 6; i++) {
+        const el = document.getElementById('leafCluster' + i);
+        el.style.opacity = i <= (6 - hmErrors) ? '1' : '0.08';
+      }
+
+      // Render frase divisa per parole
+      const container = document.getElementById('hmPhraseDisplay');
+      const words = item.phrase.split(' ');
+      let allRevealed = true;
+      container.innerHTML = words.map(word => {
+        const chars = word.split('').map(ch => {
+          const revealed = hmGuessed.has(ch) || hmOver;
+          if (!hmGuessed.has(ch)) allRevealed = false;
+          return `<span class="inline-flex items-center justify-center w-6 h-8 sm:w-7 sm:h-9 border-b-2 ${revealed ? 'border-forest-700 text-forest-900' : 'border-gray-400 text-transparent'} font-extrabold text-sm sm:text-base">${revealed ? ch : '_'}</span>`;
+        }).join('');
+        return `<div class="inline-flex gap-1">${chars}</div>`;
+      }).join('');
+
+      if (allRevealed && !hmOver) {
+        hmOver = true;
+        if (!appState.hmSolved.includes(hmIndex)) {
+          appState.hmSolved.push(hmIndex);
+          saveState();
+        }
+        document.getElementById('hmSolvedBadge').textContent = `Risolte: ${appState.hmSolved.length}/10`;
+        const msg = document.getElementById('hmMessage');
+        msg.className = 'p-3.5 rounded-xl text-sm font-bold text-center bg-emerald-100 text-emerald-900 border border-emerald-300';
+        msg.textContent = '🎉 Complimenti! Hai indovinato la frase chiave!';
+        msg.classList.remove('hidden');
+      }
+    }
+
+    function guessHangmanLetter(letter) {
+      if (hmOver || hmGuessed.has(letter)) return;
+      hmGuessed.add(letter);
+      const item = HANGMAN_PHRASES[hmIndex];
+      const btn = document.getElementById('hmKey_' + letter);
+      btn.disabled = true;
+
+      if (item.phrase.includes(letter)) {
+        btn.className = 'w-9 h-10 sm:w-10 sm:h-11 rounded-xl bg-emerald-600 text-white font-extrabold text-sm opacity-80';
+      } else {
+        hmErrors++;
+        btn.className = 'w-9 h-10 sm:w-10 sm:h-11 rounded-xl bg-rose-500 text-white font-extrabold text-sm opacity-60';
+        if (hmErrors >= 6) {
+          hmOver = true;
+          const msg = document.getElementById('hmMessage');
+          msg.className = 'p-3.5 rounded-xl text-sm font-bold text-center bg-rose-100 text-rose-900 border border-rose-300';
+          msg.textContent = '🍂 L\'albero ha perso tutte le chiome! Ecco la frase completa.';
+          msg.classList.remove('hidden');
+        }
+      }
+      renderHangman();
+    }
+
+    function resetCurrentHangman() { loadHangmanPhrase(); }
+    function nextHangman() { hmIndex = (hmIndex + 1) % HANGMAN_PHRASES.length; loadHangmanPhrase(); }
+    function prevHangman() { hmIndex = (hmIndex - 1 + HANGMAN_PHRASES.length) % HANGMAN_PHRASES.length; loadHangmanPhrase(); }
+
+    // Supporto tastiera fisica per Impiccato
+    document.addEventListener('keydown', (e) => {
+      if (!document.getElementById('sec-impiccato').classList.contains('hidden')) {
+        const k = e.key.toUpperCase();
+        if (/^[A-Z]$/.test(k)) guessHangmanLetter(k);
+      }
+    });
+
+    // =========================================================================
+    // 7. SEZIONE DOCENTE (PASSWORD: brina1234567)
+    // =========================================================================
+    function unlockTeacher() {
+      const pwd = document.getElementById('teacherPwd').value;
+      if (pwd === 'brina1234567') {
+        document.getElementById('teacherErr').classList.add('hidden');
+        document.getElementById('teacherLoginBox').classList.add('hidden');
+        document.getElementById('teacherDashboard').classList.remove('hidden');
+        renderTeacherStats();
+        renderTeacherKeys();
+      } else {
+        document.getElementById('teacherErr').classList.remove('hidden');
+      }
+    }
+
+    function lockTeacher() {
+      document.getElementById('teacherPwd').value = '';
+      document.getElementById('teacherDashboard').classList.add('hidden');
+      document.getElementById('teacherLoginBox').classList.remove('hidden');
+    }
+
+    function renderTeacherStats() {
+      const totMono = appState.monoCorrect + appState.monoWrong;
+      const accMono = totMono > 0 ? Math.round((appState.monoCorrect / totMono) * 100) + '%' : 'N/D';
+      document.getElementById('teacherStatsGrid').innerHTML = `
+        <div class="bg-white p-4 rounded-2xl border border-forest-200 shadow-sm">
+          <div class="text-xs text-gray-500 font-semibold">Flashcards Imparate</div>
+          <div class="text-2xl font-extrabold text-forest-800 mt-1">${appState.fcLearned.length} / ${FLASHCARDS_DATA.length}</div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-forest-200 shadow-sm">
+          <div class="text-xs text-gray-500 font-semibold">Accuratezza Monopoli V/F</div>
+          <div class="text-2xl font-extrabold text-emerald-700 mt-1">${accMono} <span class="text-xs font-normal text-gray-500">(${appState.monoCorrect}✓ / ${appState.monoWrong}✗ · Partite: ${appState.monoGamesCompleted || 0})</span></div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-forest-200 shadow-sm">
+          <div class="text-xs text-gray-500 font-semibold">Cruciverba Risolti</div>
+          <div class="text-2xl font-extrabold text-wood-700 mt-1">${appState.cwSolved.length} / 5</div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-forest-200 shadow-sm">
+          <div class="text-xs text-gray-500 font-semibold">Frasi Impiccato Risolte</div>
+          <div class="text-2xl font-extrabold text-amber-700 mt-1">${appState.hmSolved.length} / 10</div>
+        </div>
+      `;
+    }
+
+    function renderTeacherKeys() {
+      // Chiavi Monopoli
+      document.getElementById('t-monopoli_keys').innerHTML = `
+        <table class="w-full text-xs border-collapse border border-gray-300">
+          <thead class="bg-forest-100 text-forest-900">
+            <tr>
+              <th class="border border-gray-300 p-2">#</th>
+              <th class="border border-gray-300 p-2 text-left">Affermazione</th>
+              <th class="border border-gray-300 p-2">Risposta</th>
+              <th class="border border-gray-300 p-2 text-left">Spiegazione Tecnica</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${MONO_QUESTIONS.map((q, i) => `
+              <tr class="${i % 2 ? 'bg-gray-50' : ''}">
+                <td class="border border-gray-300 p-2 text-center font-bold">${i + 1}</td>
+                <td class="border border-gray-300 p-2">${q.q}</td>
+                <td class="border border-gray-300 p-2 text-center font-bold ${q.ans ? 'text-emerald-700' : 'text-rose-700'}">${q.ans ? 'VERO' : 'FALSO'}</td>
+                <td class="border border-gray-300 p-2 text-gray-700">${q.exp}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+
+      // Chiavi Cruciverba
+      document.getElementById('t-cw_keys').innerHTML = CROSSWORDS.map(cw => `
+        <div class="p-4 rounded-xl bg-cream border border-forest-200">
+          <h4 class="font-bold text-forest-800 mb-2">${cw.title}</h4>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
+            ${cw.words.map(w => `<div><strong>${w.num}${w.dir === 'H' ? 'O' : 'V'} – ${w.word}:</strong> ${w.clue}</div>`).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      // Chiavi Impiccato
+      document.getElementById('t-hm_keys').innerHTML = `
+        <ol class="list-decimal pl-5 space-y-2 text-sm text-gray-800">
+          ${HANGMAN_PHRASES.map(h => `<li><strong>${h.phrase}</strong> <span class="text-xs text-gray-500">(${h.hint})</span></li>`).join('')}
+        </ol>
+      `;
+    }
+
+    function switchTeacherSub(subId) {
+      document.querySelectorAll('.t-sub-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('t-' + subId).classList.remove('hidden');
+      document.querySelectorAll('.t-sub-btn').forEach(b => {
+        b.className = b.getAttribute('onclick').includes(subId)
+          ? 't-sub-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-forest-700 text-white'
+          : 't-sub-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-forest-50 text-forest-800';
+      });
+    }
+
+    function resetAllProgress() {
+      appState = { fcLearned: [], monoCorrect: 0, monoWrong: 0, monoGamesCompleted: 0, cwSolved: [], hmSolved: [], monoRulesHidden: appState.monoRulesHidden };
+      saveState();
+      renderFlashcard();
+      renderHangman();
+      renderTeacherStats();
+      showToast('Dati della sessione azzerati!');
+    }
+
+    function exportTeacherReport() {
+      const totMono = appState.monoCorrect + appState.monoWrong;
+      const accMono = totMono > 0 ? Math.round((appState.monoCorrect / totMono) * 100) + '%' : 'N/D';
+      const txt = [
+        'REPORT DIDATTICO - FISIOLOGIA VEGETALE APPLICATA (MODULO 01)',
+        'Data: ' + new Date().toLocaleString('it-IT'),
+        '------------------------------------------------------------',
+        `Flashcards Imparate: ${appState.fcLearned.length} / ${FLASHCARDS_DATA.length}`,
+        `Monopoli Vero/Falso: ${appState.monoCorrect} corrette, ${appState.monoWrong} errate (Accuratezza: ${accMono}) | Partite completate: ${appState.monoGamesCompleted || 0}`,
+        `Cruciverba Completati: ${appState.cwSolved.length} / 5`,
+        `Frasi Impiccato Risolte: ${appState.hmSolved.length} / 10`
+      ].join('\n');
+      const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'report_fisiologia_vegetale_mod01.txt';
+      a.click();
+      showToast('Report esportato in formato .txt!');
+    }
+
+    // =========================================================================
+    // INIT
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderGlossary();
+      renderFlashcard();
+      updateLeafSim();
+      updateTrunkSim();
+      updateRootSim();
+      renderMonoNameInputs();
+      initMonopoly();
+      applyMonoRulesVisibility();
+      initCrosswordsUI();
+      initHangman();
+    });
+  </script>
+</body>
+</html>
