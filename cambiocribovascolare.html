@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Il Cambio Cribro-Vascolare: Come Cresce il Tronco senza Spaccarsi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --corteccia: #5c3a21;
+      --floema-v: #16a34a;
+      --floema-a: #ea580c;
+      --cambio: #facc15;
+      --cambio-txt: #111827;
+      --alburno: #eab676;
+      --durame: #8d5524;
+      --midollo: #4a2c11;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f6f7f4;
+      color: #111827;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    /* Modalità Alta Leggibilità (DSA) */
+    body.dsa-mode {
+      font-family: 'Atkinson Hyperlegible', Verdana, sans-serif !important;
+      letter-spacing: 0.06em !important;
+      word-spacing: 0.16em !important;
+      line-height: 1.85 !important;
+      background-color: #fffef5 !important;
+    }
+    body.dsa-mode * {
+      font-family: 'Atkinson Hyperlegible', Verdana, sans-serif !important;
+    }
+
+    /* Etichette SVG ad altissimo contrasto */
+    .svg-lbl {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-weight: 800;
+      paint-order: stroke;
+      stroke-linejoin: round;
+      pointer-events: none;
+    }
+
+    /* Animazioni flussi linfatici (Modulo 4) */
+    @keyframes flowUp {
+      0% { stroke-dashoffset: 36; }
+      100% { stroke-dashoffset: 0; }
+    }
+    @keyframes flowDown {
+      0% { stroke-dashoffset: 0; }
+      100% { stroke-dashoffset: 36; }
+    }
+    .flow-up {
+      stroke-dasharray: 10 8;
+      animation: flowUp 1.1s linear infinite;
+    }
+    .flow-down {
+      stroke-dasharray: 10 8;
+      animation: flowDown 1.1s linear infinite;
+    }
+
+    /* Pulsazione leggera per elemento attivo */
+    @keyframes pulseRing {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.65; }
+    }
+    .pulse-cambio {
+      animation: pulseRing 2s ease-in-out infinite;
+    }
+
+    /* Stampa Scheda Sintesi */
+    @media print {
+      body * { visibility: hidden; }
+      #printModalContent, #printModalContent * { visibility: visible; }
+      #printModalContent {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- HEADER -->
+  <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-40 border-b-4 border-amber-400">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center text-2xl font-black shadow">🪵</div>
+        <div>
+          <h1 class="text-base sm:text-xl font-black tracking-tight leading-snug">
+            Il Cambio Cribro-Vascolare: Come Cresce il Tronco senza Spaccarsi
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-300 font-medium">
+            Fisiologia Vegetale Applicata per Manutentori del Verde · Laboratorio Animato d'Aula
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="openSummaryModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-extrabold shadow transition flex items-center gap-1.5">
+          <span>📋</span>
+          <span>Scheda Sintesi Lavagna / Stampa</span>
+        </button>
+        <button id="dsaBtn" onclick="toggleDSA()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border-2 border-slate-500 text-white text-xs sm:text-sm font-extrabold transition flex items-center gap-2" aria-pressed="false">
+          <span>👁️</span>
+          <span>Alta Leggibilità (DSA)</span>
+          <span id="dsaBadge" class="px-1.5 py-0.5 rounded bg-slate-950 text-amber-300 text-xs">OFF</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- LEGENDA CODICE COLORE FISSO -->
+    <div class="bg-slate-800/95 border-t border-slate-700 px-4 py-2 overflow-x-auto">
+      <div class="max-w-7xl mx-auto flex items-center gap-3 sm:gap-5 text-xs font-bold min-w-max">
+        <span class="text-slate-300 uppercase tracking-wider">Legenda Tessuti:</span>
+        <span class="flex items-center gap-1.5"><span class="w-4 h-4 rounded border border-white/40 inline-block" style="background:#5c3a21"></span> Corteccia Esterna</span>
+        <span class="flex items-center gap-1.5"><span class="w-4 h-4 rounded border border-white/40 inline-block" style="background:#16a34a"></span> Libro / Floema</span>
+        <span class="flex items-center gap-1.5 px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-black"><span class="w-3 h-3 rounded-full bg-slate-950 inline-block"></span> CAMBIO CRIBRO-VASCOLARE</span>
+        <span class="flex items-center gap-1.5"><span class="w-4 h-4 rounded border border-white/40 inline-block" style="background:#eab676"></span> Alburno (Legno Giovane)</span>
+        <span class="flex items-center gap-1.5"><span class="w-4 h-4 rounded border border-white/40 inline-block" style="background:#8d5524"></span> Durame (Legno Maturo)</span>
+        <span class="flex items-center gap-1.5"><span class="w-4 h-4 rounded border border-white/40 inline-block" style="background:#4a2c11"></span> Midollo</span>
+      </div>
+    </div>
+
+    <!-- NAVIGAZIONE 4 MODULI -->
+    <nav class="bg-slate-950 px-3 py-2 overflow-x-auto">
+      <div class="max-w-7xl mx-auto flex items-center gap-2 min-w-max">
+        <button onclick="switchModule(1)" data-mod="1" class="mod-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-amber-400 text-slate-950 shadow transition">
+          1. L'Anello Unico (Anni 1 → 10)
+        </button>
+        <button onclick="switchModule(2)" data-mod="2" class="mod-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-800 text-slate-200 hover:bg-slate-700 transition">
+          2. Zoom Cellulare (Divisioni)
+        </button>
+        <button onclick="switchModule(3)" data-mod="3" class="mod-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-800 text-slate-200 hover:bg-slate-700 transition">
+          3. La Metafora del Pallone
+        </button>
+        <button onclick="switchModule(4)" data-mod="4" class="mod-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-800 text-slate-200 hover:bg-slate-700 transition">
+          4. Albero Secolare & Cantiere (5 mm)
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- CONTENUTO PRINCIPALE -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
+
+    <!-- =====================================================================
+         MODULO 1: L'ANELLO UNICO NEL TEMPO (ANNI 1 -> 10)
+         ===================================================================== -->
+    <section id="mod-1" class="mod-section space-y-6">
+      <div class="bg-white rounded-3xl shadow-md border-2 border-slate-200 p-5 sm:p-7">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b-2 border-slate-100">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold uppercase tracking-wider mb-1">Modulo 1 · Crescita Radiale nel Tempo</span>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-900">L'Anello Unico del Cambio: Crescita da Anno 1 a Anno 10</h2>
+            <p class="text-sm sm:text-base text-slate-700 mt-1">Osserva come l'unico anello giallo del Cambio migra ogni anno verso l'esterno lasciando dietro di sé gli anelli di legno archiviati.</p>
+          </div>
+          <!-- Controlli Animazione -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnPlayYears" onclick="togglePlayYears()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold shadow transition">
+              ▶️ Play Animazione
+            </button>
+            <button onclick="stepYear(1)" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-extrabold transition">
+              +1 Anno
+            </button>
+            <button onclick="resetYears()" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-900 text-sm font-extrabold transition">
+              🔄 Reset (Anno 1)
+            </button>
+          </div>
+        </div>
+
+        <!-- Slider Anno -->
+        <div class="my-5 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+          <div class="flex justify-between items-center mb-2">
+            <label for="sliderYear" class="text-sm sm:text-base font-extrabold text-slate-900">Età dell'Albero (Trascina per esplorare gli anni):</label>
+            <span id="lblYearTop" class="px-3.5 py-1 rounded-xl bg-amber-400 text-slate-950 font-black text-base sm:text-lg">Anno 1</span>
+          </div>
+          <input id="sliderYear" type="range" min="1" max="10" step="1" value="1" oninput="setTreeYear(+this.value)" class="w-full h-3 accent-amber-500 cursor-pointer" />
+          <div class="flex justify-between text-xs font-bold text-slate-600 mt-1.5 px-1">
+            <span>Anno 1</span><span>Anno 2</span><span>Anno 3</span><span>Anno 4</span><span>Anno 5 (Nasce Durame)</span><span>Anno 6</span><span>Anno 7</span><span>Anno 8</span><span>Anno 9</span><span>Anno 10</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- SVG Sezione Tronco Animata -->
+          <div class="lg:col-span-7 bg-slate-50 rounded-2xl border-2 border-slate-200 p-4 flex flex-col items-center">
+            <svg id="svgTreeYears" viewBox="0 0 500 500" class="w-full max-w-[470px] h-auto"></svg>
+            <p class="text-xs sm:text-sm text-slate-600 font-semibold mt-2 text-center">
+              I pallini scuri lungo la fascia gialla rappresentano le <strong>cellule meristematiche del Cambio</strong> che aumentano di numero man mano che il cerchio si allarga.
+            </p>
+          </div>
+
+          <!-- Pannello Metriche Live -->
+          <div class="lg:col-span-5 space-y-3.5">
+            <div class="p-4 rounded-2xl bg-slate-900 text-white flex items-center justify-between">
+              <div>
+                <div class="text-xs uppercase tracking-wider text-slate-400 font-bold">Età dell'Albero</div>
+                <div id="m1Age" class="text-2xl sm:text-3xl font-black text-white">Anno 1</div>
+              </div>
+              <div class="text-right">
+                <div class="text-xs uppercase tracking-wider text-slate-400 font-bold">Diametro Tronco</div>
+                <div id="m1Diam" class="text-2xl sm:text-3xl font-black text-emerald-400">3 cm</div>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-amber-400 text-slate-950 border-2 border-slate-900 shadow-sm">
+              <div class="text-xs uppercase tracking-wider font-black">Numero di Anelli del Cambio</div>
+              <div class="text-xl sm:text-2xl font-black mt-0.5">1 UNICO ANELLO</div>
+              <div class="text-xs sm:text-sm font-bold mt-1">Sempre posizionato tra Alburno (interno) e Libro (esterno).</div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div class="p-4 rounded-2xl bg-amber-50 border-2 border-amber-200">
+                <div class="text-xs font-bold text-amber-900">Anelli di Legno Archiviati</div>
+                <div id="m1Rings" class="text-xl sm:text-2xl font-black text-amber-950 mt-1">1 anello</div>
+                <div id="m1WoodDetail" class="text-xs font-semibold text-amber-800 mt-0.5">1 Alburno · 0 Durame</div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-yellow-50 border-2 border-yellow-300">
+                <div class="text-xs font-bold text-slate-800">Cellule lungo il Cambio</div>
+                <div id="m1Cells" class="text-xl sm:text-2xl font-black text-slate-950 mt-1">In aumento</div>
+                <div id="m1CellsSub" class="text-xs font-semibold text-slate-700 mt-0.5">Anello meristematico iniziale</div>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-stone-100 border-2 border-stone-300">
+              <div class="text-xs font-bold text-stone-700 uppercase">Stato della Corteccia Esterna</div>
+              <div id="m1BarkState" class="text-base sm:text-lg font-black text-stone-900 mt-1">Liscia, sottile e intatta</div>
+              <p id="m1BarkDesc" class="text-xs sm:text-sm text-stone-700 mt-1">Nei primi anni la corteccia giovane riesce ancora a seguire il piccolo diametro del fusto.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Card Spiegazione Didattica -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="bg-white rounded-2xl p-5 border-2 border-slate-200 shadow-sm">
+          <div class="flex items-center gap-2.5 mb-2">
+            <span class="w-8 h-8 rounded-xl bg-amber-400 text-slate-950 font-black flex items-center justify-center">1</span>
+            <h3 class="text-lg font-black text-slate-900">Non c’è un cambio dentro ogni anello</h3>
+          </div>
+          <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+            Il cambio cribro-vascolare è un <strong>unico anello sottilissimo</strong> di cellule staminali (meristematiche) sempre posizionato al confine tra il legno giovane (<em>alburno</em>) all’interno e il <em>libro</em> (floema) all’esterno. Gli anelli di accrescimento che vediamo tagliando un tronco sono soltanto gli strati di legno prodotti anno dopo anno dal cambio e ormai <strong>"archiviati" verso il centro</strong>.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border-2 border-slate-200 shadow-sm">
+          <div class="flex items-center gap-2.5 mb-2">
+            <span class="w-8 h-8 rounded-xl bg-amber-400 text-slate-950 font-black flex items-center justify-center">2</span>
+            <h3 class="text-lg font-black text-slate-900">La spinta verso l’esterno</h3>
+          </div>
+          <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+            Ogni stagione vegetativa il cambio produce molte nuove cellule di legno verso l’interno e un sottile strato di floema verso l’esterno. Poiché il cilindro di legno centrale è <strong>rigido e incomprimibile</strong>, l’accumulo di nuovo legno <strong>spinge fisicamente l’intero anello del cambio verso l’esterno</strong>, allontanandolo progressivamente dal midollo.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border-2 border-slate-200 shadow-sm">
+          <div class="flex items-center gap-2.5 mb-2">
+            <span class="w-8 h-8 rounded-xl bg-amber-400 text-slate-950 font-black flex items-center justify-center">3</span>
+            <h3 class="text-lg font-black text-slate-900">Perché il cambio NON si spacca (divisione laterale)</h3>
+          </div>
+          <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+            Se le cellule del cambio si dividessero solo verso l’interno e verso l’esterno, l’aumento di volume del legno finirebbe davvero per strapparlo come una cintura troppo stretta. In realtà, le cellule del cambio si dividono anche <strong>lateralmente lungo la circonferenza</strong> (divisione anticlinale), inserendo nuove cellule staminali nell’anello: così il cambio <strong>allarga il proprio perimetro in modo continuo</strong> senza mai rompersi.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border-2 border-slate-200 shadow-sm">
+          <div class="flex items-center gap-2.5 mb-2">
+            <span class="w-8 h-8 rounded-xl bg-stone-800 text-white font-black flex items-center justify-center">4</span>
+            <h3 class="text-lg font-black text-slate-900">Chi si spacca davvero è la corteccia esterna</h3>
+          </div>
+          <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+            Lo "spacco" avviene subito fuori dal cambio. I tessuti esterni (vecchio floema e corteccia suberosa) sono <strong>tessuti morti o incapaci di dilatarsi</strong>; spinti da dentro dall’espansione del cambio, <strong>si fessurano e si crepano</strong>, formando le tipiche screpolature longitudinali della corteccia degli alberi adulti.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODULO 2: ZOOM CELLULARE AL MICROSCOPIO
+         ===================================================================== -->
+    <section id="mod-2" class="mod-section hidden space-y-6">
+      <div class="bg-white rounded-3xl shadow-md border-2 border-slate-200 p-5 sm:p-7">
+        <div class="pb-4 border-b-2 border-slate-100">
+          <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold uppercase tracking-wider mb-1">Modulo 2 · Meccanismo Mitotico al Microscopio</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-900">Zoom Cellulare: Divisione Periclinale vs Anticlinale</h2>
+          <p class="text-sm sm:text-base text-slate-700 mt-1">Avvia le animazioni passo-passo per vedere come si dividono le cellule staminali del cambio (es. da 100 cellule al 1° anno a 200+).</p>
+        </div>
+
+        <!-- 3 Pulsanti Animazione -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 my-5">
+          <button onclick="runCellAnim('periclinale')" class="p-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm sm:text-base border-2 border-slate-900 shadow transition text-left">
+            <div class="text-xs uppercase tracking-wider opacity-80">Animazione A</div>
+            <div>↕️ Divisione Periclinale (Spessore)</div>
+          </button>
+          <button onclick="runCellAnim('anticlinale')" class="p-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm sm:text-base border-2 border-emerald-900 shadow transition text-left">
+            <div class="text-xs uppercase tracking-wider opacity-90">Animazione B</div>
+            <div>↔️ Divisione Anticlinale (Circonferenza)</div>
+          </button>
+          <button onclick="runCellAnim('combinato')" class="p-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-black text-sm sm:text-base border-2 border-slate-950 shadow transition text-left">
+            <div class="text-xs uppercase tracking-wider text-amber-300">Animazione C</div>
+            <div>💥 Ciclo Combinato + Spacco Corteccia</div>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- SVG Microscopio -->
+          <div class="lg:col-span-7 bg-slate-50 rounded-2xl border-2 border-slate-200 p-4">
+            <svg id="svgMicroscope" viewBox="0 0 600 410" class="w-full h-auto rounded-xl bg-white border border-slate-200"></svg>
+          </div>
+
+          <!-- Spiegazione Step-by-Step Live -->
+          <div class="lg:col-span-5 space-y-4">
+            <div id="cellStatusBox" class="p-5 rounded-2xl bg-amber-50 border-2 border-amber-300">
+              <div class="text-xs font-black uppercase text-amber-900 mb-1">Stato Osservazione</div>
+              <h3 id="cellStatusTitle" class="text-lg sm:text-xl font-black text-slate-950">Seleziona un'animazione sopra</h3>
+              <p id="cellStatusDesc" class="text-sm sm:text-base text-slate-800 mt-2 leading-relaxed">
+                Osserva la fila gialla di <strong>cellule staminali del Cambio</strong>: in basso si trova l'Alburno (legno rigido), in alto il Libro (Floema) e la Corteccia esterna rigida.
+              </p>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-slate-900 text-white space-y-2">
+              <h4 class="text-base font-black text-amber-400">🔄 Come Aumentano le Cellule lungo l'Anello</h4>
+              <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                Immagina che nel primo anno di vita l'anello del cambio sia formato da <strong>una fila circolare iniziale di cellule staminali</strong>:
+              </p>
+              <ul class="text-xs sm:text-sm text-slate-200 space-y-1.5 list-disc pl-5">
+                <li>Con le <strong>divisioni periclinali</strong> produce molte cellule di <strong>xilema</strong> verso l'interno e poche di <strong>floema</strong> verso l'esterno, spingendo il cerchio in fuori.</li>
+                <li>Con le <strong>divisioni anticlinali</strong> (laterali) inserisce nuove cellule sulla stessa fila: il loro numero <strong>aumenta continuamente</strong> di anno in anno mantenendo l'anello sempre chiuso!</li>
+              </ul>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-xs sm:text-sm text-emerald-950">
+              <strong>🔬 Nota tecnica di approfondimento:</strong> Verso l'interno i vasi conduttori muoiono a maturità, ma nell'alburno restano vivi i <strong>raggi midollari</strong> (finché non diventano durame). Verso l'esterno, oltre ai tubi cribrosi vivi, si formano fibre floematiche di sostegno, mentre gli strati più vecchi di floema vengono schiacciati contro la corteccia che si fessura.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODULO 3: LA METAFORA DELL'AULA ("IL PALLONE CHE SI GONFIA")
+         ===================================================================== -->
+    <section id="mod-3" class="mod-section hidden space-y-6">
+      <div class="bg-white rounded-3xl shadow-md border-2 border-slate-200 p-5 sm:p-7">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b-2 border-slate-100">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold uppercase tracking-wider mb-1">Modulo 3 · Analogia Visiva per la LIM</span>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-900">La Metafora d'Aula: Il Girotondo attorno al Pallone</h2>
+            <p class="text-sm sm:text-base text-slate-700 mt-1">Una metafora immediata per spiegare in classe perché il cambio si allarga senza rompersi mentre la corteccia si strappa.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="inflateBalloonStep()" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm border-2 border-slate-900 shadow transition">
+              🎈 Gonfia il Pallone (+1 Stagione)
+            </button>
+            <button id="btnNoLateral" onclick="simulateNoLateralDivision()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-sm shadow transition">
+              ⚠️ Cosa succede SENZA divisione laterale?
+            </button>
+            <button onclick="resetBalloon()" class="px-3.5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-900 font-extrabold text-sm transition">
+              🔄 Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- Slider Gonfiaggio -->
+        <div class="my-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+          <div class="flex justify-between items-center mb-1.5">
+            <span class="text-sm font-extrabold text-slate-900">Volume del Cilindro Rigido di Legno (Pallone centrale):</span>
+            <span id="lblBalloonStage" class="px-3 py-1 rounded-xl bg-slate-900 text-amber-300 font-black text-sm">Stadio 1 / 5 (8 Persone nel Girotondo)</span>
+          </div>
+          <input id="sliderBalloon" type="range" min="1" max="5" value="1" oninput="setBalloonStage(+this.value)" class="w-full h-3 accent-amber-500 cursor-pointer" />
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- SVG Metafora Pallone -->
+          <div class="lg:col-span-7 bg-slate-50 rounded-2xl border-2 border-slate-200 p-4 flex flex-col items-center">
+            <svg id="svgBalloon" viewBox="0 0 500 500" class="w-full max-w-[470px] h-auto"></svg>
+          </div>
+
+          <!-- Spiegazione Metafora -->
+          <div class="lg:col-span-5 space-y-4">
+            <div id="balloonAlertBox" class="p-5 rounded-2xl bg-amber-50 border-2 border-amber-300">
+              <h3 class="text-lg sm:text-xl font-black text-slate-950 mb-2">🗣️ Come raccontarlo agli studenti</h3>
+              <p class="text-sm sm:text-base text-slate-800 leading-relaxed">
+                «Immaginate il <strong>Cambio</strong> come una <strong>fila circolare di persone che si tengono per mano</strong> attorno a un pallone che si gonfia (il nuovo legno rigido). Per non lasciarsi andare man mano che il cerchio si allarga, <strong>ogni tanto si inserisce una nuova persona tra due compagni</strong> (divisione laterale anticlinale). Chi sta fuori dal cerchio con un <strong>cappotto rigido</strong> (la corteccia esterna), invece, vede il cappotto strapparsi!»
+              </p>
+            </div>
+
+            <div class="space-y-2.5">
+              <div class="p-3.5 rounded-xl bg-amber-100 border border-amber-300 flex items-center gap-3">
+                <span class="text-2xl">🎈</span>
+                <div class="text-xs sm:text-sm text-slate-900"><strong>Pallone che si gonfia:</strong> accumulo annuale del cilindro rigido di legno (Xilema).</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-yellow-100 border border-yellow-400 flex items-center gap-3">
+                <span class="text-2xl">🤝</span>
+                <div class="text-xs sm:text-sm text-slate-900"><strong>Omini che si tengono per mano:</strong> le cellule del Cambio; inserendo nuovi compagni (divisione anticlinale) la catena non si spezza mai.</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-stone-200 border border-stone-400 flex items-center gap-3">
+                <span class="text-2xl">🧥</span>
+                <div class="text-xs sm:text-sm text-slate-900"><strong>Cappotto rigido esterno:</strong> la Corteccia Esterna morta, che non può aggiungere nuove cellule e si strappa in crepe longitudinali.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODULO 4: ALBERO SECOLARE & CANTIERE (RISCHIO ANELLATURA A 5 MM)
+         ===================================================================== -->
+    <section id="mod-4" class="mod-section hidden space-y-6">
+      <!-- PARTE 1: CONFRONTO ALBERO GIOVANE vs ALBERO SECOLARE -->
+      <div class="bg-white rounded-3xl shadow-md border-2 border-slate-200 p-5 sm:p-7">
+        <div class="pb-4 border-b-2 border-slate-100">
+          <span class="inline-block px-3 py-1 rounded-full bg-rose-100 text-rose-900 text-xs font-extrabold uppercase tracking-wider mb-1">Modulo 4 · Applicazione Operativa in Cantiere</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-900">Perché un Taglio di 5 mm Uccide Anche un Albero Secolare</h2>
+          <p class="text-sm sm:text-base text-slate-700 mt-1">
+            Proprio perché il cambio migra sempre verso l'esterno restando subito sotto la corteccia, anche su un tronco di <strong>1 metro di diametro</strong> la fascia vitale (Floema + Cambio) rimane sempre superficiale!
+          </p>
+        </div>
+
+        <!-- Confronto Giovane vs Secolare -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 my-5">
+          <div class="bg-slate-50 rounded-2xl border-2 border-slate-200 p-4">
+            <h3 class="text-base sm:text-lg font-black text-slate-900 mb-2 text-center">Confronto: Giovane (Ø 12 cm) vs Secolare (Ø 100 cm)</h3>
+            <svg viewBox="0 0 540 270" class="w-full h-auto">
+              <!-- Albero Giovane -->
+              <circle cx="95" cy="135" r="46" fill="#5c3a21" />
+              <circle cx="95" cy="135" r="40" fill="#16a34a" />
+              <circle cx="95" cy="135" r="36" fill="#facc15" />
+              <circle cx="95" cy="135" r="32" fill="#eab676" />
+              <circle cx="95" cy="135" r="8" fill="#4a2c11" />
+              <text x="95" y="205" text-anchor="middle" font-size="13" fill="#111827" stroke="#ffffff" stroke-width="3" class="svg-lbl">Albero Giovane</text>
+              <text x="95" y="223" text-anchor="middle" font-size="12" fill="#475569" class="svg-lbl">Ø 12 cm · Cambio a ~4 mm</text>
+
+              <!-- Albero Secolare -->
+              <circle cx="345" cy="135" r="112" fill="#5c3a21" />
+              <circle cx="345" cy="135" r="102" fill="#16a34a" />
+              <circle cx="345" cy="135" r="97" fill="#facc15" />
+              <circle cx="345" cy="135" r="92" fill="#eab676" />
+              <circle cx="345" cy="135" r="65" fill="#8d5524" />
+              <circle cx="345" cy="135" r="12" fill="#4a2c11" />
+
+              <!-- Lente d'ingrandimento sul bordo esterno dell'albero secolare -->
+              <circle cx="448" cy="95" r="34" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-dasharray="6 3" />
+              <line x1="478" y1="80" x2="520" y2="55" stroke="#dc2626" stroke-width="3" />
+              <text x="345" y="263" text-anchor="middle" font-size="13" fill="#111827" stroke="#ffffff" stroke-width="3" class="svg-lbl">Albero Secolare (Ø 100 cm): Cambio sempre in periferia a ~5 mm!</text>
+            </svg>
+          </div>
+
+          <!-- Zoom Bordo Esterno (Lente) -->
+          <div class="bg-amber-50 rounded-2xl border-2 border-amber-300 p-4 flex flex-col justify-between">
+            <div>
+              <h3 class="text-base sm:text-lg font-black text-slate-900 mb-2">🔍 Zoom Lente sul Bordo Esterno (Primi 15 mm)</h3>
+              <svg viewBox="0 0 460 175" class="w-full h-auto rounded-xl bg-white border border-amber-200">
+                <!-- Strati verticali da sinistra (esterno) a destra (interno) -->
+                <rect x="10" y="15" width="75" height="125" fill="#5c3a21" />
+                <text x="47" y="75" text-anchor="middle" font-size="11.5" fill="#ffffff" class="svg-lbl">CORTECCIA</text>
+                <text x="47" y="93" text-anchor="middle" font-size="11" fill="#fde68a" class="svg-lbl">0 - 3 mm</text>
+
+                <rect x="85" y="15" width="65" height="125" fill="#16a34a" />
+                <text x="117" y="75" text-anchor="middle" font-size="11.5" fill="#ffffff" class="svg-lbl">FLOEMA</text>
+                <text x="117" y="93" text-anchor="middle" font-size="11" fill="#dcfce7" class="svg-lbl">3 - 5 mm</text>
+
+                <rect x="150" y="15" width="35" height="125" fill="#facc15" stroke="#111827" stroke-width="2" />
+                <text x="167" y="82" text-anchor="middle" font-size="10.5" fill="#111827" transform="rotate(-90 167 82)" class="svg-lbl">CAMBIO</text>
+
+                <rect x="185" y="15" width="165" height="125" fill="#eab676" />
+                <text x="267" y="75" text-anchor="middle" font-size="13" fill="#451a03" class="svg-lbl">ALBURNO (Legno Giovane)</text>
+                <text x="267" y="95" text-anchor="middle" font-size="11" fill="#78350f" class="svg-lbl">Trasporta Acqua (Xilema)</text>
+
+                <rect x="350" y="15" width="100" height="125" fill="#8d5524" />
+                <text x="400" y="82" text-anchor="middle" font-size="12" fill="#ffffff" class="svg-lbl">DURAME</text>
+
+                <!-- Quota 5 mm -->
+                <line x1="10" y1="154" x2="185" y2="154" stroke="#dc2626" stroke-width="3" />
+                <line x1="10" y1="146" x2="10" y2="162" stroke="#dc2626" stroke-width="3" />
+                <line x1="185" y1="146" x2="185" y2="162" stroke="#dc2626" stroke-width="3" />
+                <text x="97" y="170" text-anchor="middle" font-size="11.5" fill="#dc2626" class="svg-lbl">Fascia vitale superficiale: 5 mm!</text>
+              </svg>
+            </div>
+            <p class="text-xs sm:text-sm font-bold text-slate-900 mt-3">
+              ⚠️ Non importa quanto sia grande il tronco: la rete di distribuzione discendente degli zuccheri (Libro/Floema) e l'anello generatore (Cambio) restano sempre a <strong>pochi millimetri dalla superficie</strong>.
+            </p>
+          </div>
+        </div>
+
+        <!-- PARTE 2: SIMULATORE INTERATTIVO TAGLIO CIRCOLARE (0 - 10 MM) -->
+        <div class="mt-6 bg-slate-900 text-white rounded-3xl p-5 sm:p-6 border-2 border-slate-700">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+            <div>
+              <h3 class="text-xl sm:text-2xl font-black text-amber-400">🪚 Simulatore Interattivo: Taglio Circolare in Cantiere (Anellatura)</h3>
+              <p class="text-xs sm:text-sm text-slate-300 mt-1">Simula il danno provocato dal filo del decespugliatore o da un cavo/tutoraggio legato stretto attorno al tronco.</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="setCutMm(0)" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold">0 mm (Intatto)</button>
+              <button onclick="setCutMm(5)" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-extrabold">5 mm (Anellatura!)</button>
+              <button onclick="setCutMm(10)" class="px-3 py-2 rounded-xl bg-red-800 hover:bg-red-700 text-xs font-extrabold">10 mm (Profondo)</button>
+            </div>
+          </div>
+
+          <!-- Slider Profondità Taglio -->
+          <div class="bg-slate-800 p-4 rounded-2xl border border-slate-700 mb-5">
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-sm sm:text-base font-extrabold">Profondità dell'incisione circolare:</span>
+              <span id="lblCutMm" class="px-3.5 py-1 rounded-xl bg-amber-400 text-slate-950 font-black text-lg">0 mm</span>
+            </div>
+            <input id="sliderCutMm" type="range" min="0" max="10" step="1" value="0" oninput="setCutMm(+this.value)" class="w-full h-3 accent-rose-500 cursor-pointer" />
+            <div class="flex justify-between text-xs font-bold text-slate-400 mt-1">
+              <span>0 mm (Sano)</span>
+              <span>3 mm (Solo Corteccia)</span>
+              <span class="text-rose-400">5 mm (Floema + Cambio recisi!)</span>
+              <span>10 mm (Incide Alburno)</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <!-- SVG Albero Intero con Flussi Linfatici -->
+            <div class="lg:col-span-7 bg-slate-950 rounded-2xl border border-slate-700 p-3">
+              <svg id="svgGirdlingTree" viewBox="0 0 540 430" class="w-full h-auto"></svg>
+            </div>
+
+            <!-- Diagnosi Fisiologica -->
+            <div class="lg:col-span-5 space-y-3.5">
+              <div class="p-4 rounded-2xl bg-slate-800 border border-slate-700">
+                <div class="text-xs font-bold uppercase text-sky-400">💧 Flusso Xilematico (Acqua: Radici → Chioma)</div>
+                <div id="diagXylem" class="text-base sm:text-lg font-black text-emerald-400 mt-1">✅ ATTIVO – L'acqua sale nell'Alburno</div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-slate-800 border border-slate-700">
+                <div class="text-xs font-bold uppercase text-orange-400">🍯 Flusso Floematico (Zuccheri: Chioma → Radici)</div>
+                <div id="diagPhloem" class="text-base sm:text-lg font-black text-emerald-400 mt-1">✅ ATTIVO – Le radici ricevono energia</div>
+              </div>
+
+              <div id="diagBox" class="p-5 rounded-2xl bg-emerald-950 border-2 border-emerald-500 text-emerald-100">
+                <h4 id="diagTitle" class="text-lg font-black text-emerald-300">Pianta in Equilibrio Fisiologico</h4>
+                <p id="diagText" class="text-xs sm:text-sm mt-1.5 leading-relaxed">
+                  Entrambe le reti vascolari sono intatte: l'alburno interno porta acqua e minerali alle foglie; il floema esterno riporta gli zuccheri alle radici.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-slate-900 text-slate-400 text-center py-4 text-xs border-t border-slate-800">
+    Fisiologia Vegetale Applicata – Corso per Manutentori del Verde · Laboratorio Interattivo sul Cambio Cribro-Vascolare
+  </footer>
+
+  <!-- =====================================================================
+       MODALE SCHEDA SINTESI PER LA LAVAGNA / STAMPA
+       ===================================================================== -->
+  <div id="summaryModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div id="printModalContent" class="bg-white text-slate-900 rounded-3xl max-w-3xl w-full p-6 sm:p-8 shadow-2xl border-4 border-amber-400 my-auto">
+      <div class="flex items-start justify-between gap-4 pb-4 border-b-2 border-slate-200">
+        <div>
+          <span class="text-xs font-black uppercase tracking-wider px-2.5 py-1 rounded bg-amber-400 text-slate-950">Scheda Sintesi d'Aula</span>
+          <h2 class="text-2xl font-black text-slate-950 mt-2">Il Cambio Cribro-Vascolare: Come Cresce il Tronco senza Spaccarsi</h2>
+          <p class="text-xs sm:text-sm text-slate-600 font-semibold">Fisiologia Vegetale Applicata · Corso Manutentori del Verde</p>
+        </div>
+        <div class="flex gap-2 no-print">
+          <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold">🖨️ Stampa</button>
+          <button onclick="closeSummaryModal()" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-900 text-xs sm:text-sm font-extrabold">✕ Chiudi</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-5 text-sm">
+        <div class="p-4 rounded-2xl bg-amber-50 border-2 border-amber-300">
+          <h3 class="font-black text-slate-950 mb-1">1. Un Solo Anello del Cambio</h3>
+          <p class="text-slate-800">Non c'è un cambio dentro ogni anello: esiste <strong>un unico anello meristematico</strong> tra Alburno e Libro. Gli anelli del tronco sono solo legno archiviato verso il centro.</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-amber-50 border-2 border-amber-300">
+          <h3 class="font-black text-slate-950 mb-1">2. Spinta Verso l'Esterno</h3>
+          <p class="text-slate-800">Il nuovo legno prodotto all'interno è rigido e incomprimibile: accumulandosi, <strong>spinge fisicamente l'anello del cambio verso l'esterno</strong> ogni anno.</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-300">
+          <h3 class="font-black text-slate-950 mb-1">3. Divisione Laterale (Anticlinale)</h3>
+          <p class="text-slate-800">Le cellule del cambio si dividono anche <strong>lungo la circonferenza</strong> aumentando continuamente di numero e allargando il perimetro senza mai spaccarsi.</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-stone-100 border-2 border-stone-300">
+          <h3 class="font-black text-slate-950 mb-1">4. Chi si Spacca è la Corteccia</h3>
+          <p class="text-slate-800">I tessuti esterni (vecchio floema e corteccia suberosa) sono morti e incapaci di dilatarsi: spinti da dentro, <strong>si fessurano e si crepano</strong>.</p>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-slate-900 text-white mb-4">
+        <h3 class="font-black text-amber-400 text-base mb-1">🎈 La Metafora del Pallone (Per l'Aula)</h3>
+        <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+          Il Cambio è come una <strong>fila circolare di persone che si tengono per mano</strong> attorno a un pallone che si gonfia: per non lasciarsi andare, ogni tanto si inserisce una nuova persona tra due compagni. Chi sta fuori con un <strong>cappotto rigido</strong> (corteccia esterna), invece, vede il cappotto strapparsi.
+        </p>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-rose-50 border-2 border-rose-400 text-rose-950">
+        <h3 class="font-black text-rose-900 text-base mb-1">⚠️ Regola Operativa in Cantiere (Rischio Anellatura)</h3>
+        <p class="text-xs sm:text-sm font-semibold leading-relaxed">
+          Anche su un albero secolare di 1 metro di diametro, Cambio e Floema restano sempre subito sotto la corteccia: un taglio circolare di appena <strong>5 millimetri</strong> con il decespugliatore recide il Floema. L'acqua continua a salire nell'Alburno, ma le radici non ricevono più zuccheri e <strong>muoiono di fame</strong>.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // NAVIGAZIONE & ACCESSIBILITÀ DSA
+    // =========================================================================
+    function toggleDSA() {
+      const isDsa = document.body.classList.toggle('dsa-mode');
+      const badge = document.getElementById('dsaBadge');
+      const btn = document.getElementById('dsaBtn');
+      badge.textContent = isDsa ? 'ON' : 'OFF';
+      btn.setAttribute('aria-pressed', isDsa ? 'true' : 'false');
+    }
+
+    function switchModule(num) {
+      document.querySelectorAll('.mod-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById('mod-' + num).classList.remove('hidden');
+      document.querySelectorAll('.mod-tab').forEach(b => {
+        if (+b.dataset.mod === num) {
+          b.className = 'mod-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-amber-400 text-slate-950 shadow transition';
+        } else {
+          b.className = 'mod-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-800 text-slate-200 hover:bg-slate-700 transition';
+        }
+      });
+    }
+
+    function openSummaryModal() {
+      document.getElementById('summaryModal').classList.remove('hidden');
+    }
+    function closeSummaryModal() {
+      document.getElementById('summaryModal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // MODULO 1: L'ANELLO UNICO NEL TEMPO (ANNI 1 -> 10)
+    // =========================================================================
+    let currentYear = 1;
+    let yearTimer = null;
+
+    function setTreeYear(year) {
+      currentYear = Math.max(1, Math.min(10, year));
+      document.getElementById('sliderYear').value = currentYear;
+      document.getElementById('lblYearTop').textContent = `Anno ${currentYear}`;
+      renderTreeYearsSVG(currentYear);
+      updateTreeMetrics(currentYear);
+    }
+
+    function stepYear(delta) {
+      let next = currentYear + delta;
+      if (next > 10) next = 1;
+      setTreeYear(next);
+    }
+
+    function resetYears() {
+      stopPlayYears();
+      setTreeYear(1);
+    }
+
+    function togglePlayYears() {
+      if (yearTimer) {
+        stopPlayYears();
+      } else {
+        document.getElementById('btnPlayYears').textContent = '⏸️ Pausa Animazione';
+        document.getElementById('btnPlayYears').classList.replace('bg-emerald-600', 'bg-amber-600');
+        yearTimer = setInterval(() => {
+          if (currentYear >= 10) {
+            stopPlayYears();
+          } else {
+            setTreeYear(currentYear + 1);
+          }
+        }, 1150);
+      }
+    }
+
+    function stopPlayYears() {
+      clearInterval(yearTimer);
+      yearTimer = null;
+      const btn = document.getElementById('btnPlayYears');
+      btn.textContent = '▶️ Play Animazione';
+      btn.classList.replace('bg-amber-600', 'bg-emerald-600');
+    }
+
+    function updateTreeMetrics(y) {
+      document.getElementById('m1Age').textContent = `Anno ${y}`;
+      document.getElementById('m1Diam').textContent = `${y * 3} cm`;
+      document.getElementById('m1Rings').textContent = y === 1 ? '1 anello' : `${y} anelli`;
+
+      const durameRings = y >= 5 ? y - 4 : 0;
+      const alburnoRings = y - durameRings;
+      document.getElementById('m1WoodDetail').textContent = `${alburnoRings} Alburno · ${durameRings} Durame`;
+
+      const m1Cells = document.getElementById('m1Cells');
+      const m1CellsSub = document.getElementById('m1CellsSub');
+      if (y === 1) {
+        m1Cells.textContent = 'Fila iniziale';
+        m1CellsSub.textContent = 'Anello meristematico iniziale';
+      } else if (y <= 4) {
+        m1Cells.textContent = 'In aumento';
+        m1CellsSub.textContent = 'Nuove cellule inserite lateralmente';
+      } else if (y <= 7) {
+        m1Cells.textContent = 'Sempre più numerose';
+        m1CellsSub.textContent = 'Perimetro molto esteso';
+      } else {
+        m1Cells.textContent = 'Moltissime cellule';
+        m1CellsSub.textContent = 'Cerchio ampio e sempre continuo';
+      }
+
+      const barkState = document.getElementById('m1BarkState');
+      const barkDesc = document.getElementById('m1BarkDesc');
+      if (y <= 2) {
+        barkState.textContent = 'Liscia, sottile e intatta';
+        barkDesc.textContent = 'Nei primi 2 anni la corteccia giovane segue ancora il piccolo diametro del fusto.';
+      } else if (y <= 5) {
+        barkState.textContent = 'Prime micro-fessure longitudinali';
+        barkDesc.textContent = 'La spinta interna del cambio tende i tessuti morti esterni che iniziano a creparsi.';
+      } else {
+        barkState.textContent = 'Fessurata e profondamente crepata';
+        barkDesc.textContent = 'Il vecchio floema e la corteccia suberosa, non potendo moltiplicarsi, si spaccano in placche.';
+      }
+    }
+
+    function renderTreeYearsSVG(year) {
+      const svg = document.getElementById('svgTreeYears');
+      const cx = 250, cy = 250;
+      const pithR = 14;
+      const ringStep = 14.5;
+      const woodOuterR = pithR + year * ringStep;
+      const cambioR = woodOuterR + 7;
+      const floemaR = cambioR + 9;
+      const barkThick = 8 + year * 1.4;
+      const barkOuterR = floemaR + barkThick;
+
+      let html = '';
+
+      // 1. Corteccia Esterna
+      html += `<circle cx="${cx}" cy="${cy}" r="${barkOuterR}" fill="#5c3a21" stroke="#3b2313" stroke-width="2" />`;
+
+      // Crepe nella corteccia (dal 3° anno in poi)
+      if (year >= 3) {
+        const crackCount = Math.min(28, (year - 2) * 3 + 4);
+        const crackDepth = Math.min(barkThick - 1.5, (year - 2) * 1.8);
+        for (let i = 0; i < crackCount; i++) {
+          const angle = (i * 2 * Math.PI) / crackCount + (i % 2) * 0.08;
+          const x1 = cx + Math.cos(angle) * barkOuterR;
+          const y1 = cy + Math.sin(angle) * barkOuterR;
+          const x2 = cx + Math.cos(angle) * (barkOuterR - crackDepth);
+          const y2 = cy + Math.sin(angle) * (barkOuterR - crackDepth);
+          const w = year >= 6 ? 3.2 : 2;
+          html += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#1c1008" stroke-width="${w}" stroke-linecap="round" />`;
+        }
+      }
+
+      // 2. Libro / Floema
+      html += `<circle cx="${cx}" cy="${cy}" r="${floemaR}" fill="#16a34a" stroke="#14532d" stroke-width="1.5" />`;
+
+      // 3. UNICO ANELLO DEL CAMBIO (giallo oro brillante)
+      html += `<circle cx="${cx}" cy="${cy}" r="${cambioR}" fill="#facc15" stroke="#111827" stroke-width="2.2" class="pulse-cambio" />`;
+
+      // Cellule meristematiche visibili lungo la circonferenza del cambio
+      const camMidR = (cambioR + woodOuterR) / 2;
+      const dotCount = 12 + year * 4;
+      for (let i = 0; i < dotCount; i++) {
+        const a = (i * 2 * Math.PI) / dotCount;
+        const dx = cx + Math.cos(a) * camMidR;
+        const dy = cy + Math.sin(a) * camMidR;
+        html += `<circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="2.1" fill="#111827" />`;
+      }
+
+      // 4. Anelli di Legno Archiviati (dall'esterno verso l'interno per disegnare cerchi concentrici)
+      const durameThreshold = year >= 5 ? year - 4 : 0;
+      for (let rIdx = year; rIdx >= 1; rIdx--) {
+        const rOut = pithR + rIdx * ringStep;
+        const rEarly = pithR + (rIdx - 0.35) * ringStep;
+        const isDurame = rIdx <= durameThreshold;
+        const lateColor = isDurame ? '#6f4019' : '#c98a4b';
+        const earlyColor = isDurame ? '#8d5524' : '#eab676';
+        html += `<circle cx="${cx}" cy="${cy}" r="${rOut}" fill="${lateColor}" />`;
+        html += `<circle cx="${cx}" cy="${cy}" r="${rEarly}" fill="${earlyColor}" />`;
+      }
+
+      // 5. Midollo centrale
+      html += `<circle cx="${cx}" cy="${cy}" r="${pithR}" fill="#4a2c11" stroke="#2d1908" stroke-width="1.5" />`;
+
+      // 6. Puntatore chiaro verso l'unico anello del Cambio
+      const ptrX = cx + Math.cos(-Math.PI / 4) * camMidR;
+      const ptrY = cy + Math.sin(-Math.PI / 4) * camMidR;
+      html += `
+        <line x1="${ptrX.toFixed(1)}" y1="${ptrY.toFixed(1)}" x2="435" y2="42" stroke="#111827" stroke-width="2.5" />
+        <circle cx="${ptrX.toFixed(1)}" cy="${ptrY.toFixed(1)}" r="4.5" fill="#facc15" stroke="#111827" stroke-width="2" />
+        <rect x="335" y="14" width="155" height="32" rx="8" fill="#facc15" stroke="#111827" stroke-width="2" />
+        <text x="412" y="34" text-anchor="middle" font-size="12" fill="#111827" class="svg-lbl">1 UNICO CAMBIO</text>
+      `;
+
+      // Etichetta Midollo
+      html += `<text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="9.5" fill="#ffffff" class="svg-lbl">MIDOLLO</text>`;
+
+      svg.innerHTML = html;
+    }
+
+    // =========================================================================
+    // MODULO 2: ZOOM CELLULARE AL MICROSCOPIO
+    // =========================================================================
+    let cellAnimTimers = [];
+
+    function clearCellTimers() {
+      cellAnimTimers.forEach(t => clearTimeout(t));
+      cellAnimTimers = [];
+    }
+
+    function drawBaseMicroscope(options = {}) {
+      const svg = document.getElementById('svgMicroscope');
+      const {
+        cols = 6,
+        xylemRows = 2,
+        phloemRows = 1,
+        barkCracked = false,
+        highlightNewCol = -1,
+        highlightNewWood = false,
+        highlightNewPhloem = false
+      } = options;
+
+      const marginX = 35;
+      const totalW = 530;
+      const cellW = totalW / cols;
+      const cellH = 34;
+
+      // Posizionamento dal basso (interno/legno) verso l'alto (esterno/corteccia)
+      const baseBottom = 385;
+      const woodTop = baseBottom - xylemRows * cellH;
+      const cambioTop = woodTop - 40;
+      const phloemTop = cambioTop - phloemRows * cellH;
+      const barkTop = phloemTop - 46;
+
+      let html = '';
+
+      // Sfondo e frecce di orientamento
+      html += `<text x="300" y="22" text-anchor="middle" font-size="13" fill="#334155" class="svg-lbl">⬆️ ESTERNO DEL TRONCO (Verso la Corteccia)</text>`;
+      html += `<text x="300" y="403" text-anchor="middle" font-size="13" fill="#334155" class="svg-lbl">⬇️ INTERNO DEL TRONCO (Verso il Midollo)</text>`;
+
+      // 1. Corteccia Esterna (in alto)
+      if (!barkCracked) {
+        html += `<rect x="${marginX}" y="${barkTop}" width="${totalW}" height="42" rx="6" fill="#5c3a21" stroke="#2d1908" stroke-width="2" />`;
+        html += `<text x="300" y="${barkTop + 26}" text-anchor="middle" font-size="13" fill="#ffffff" class="svg-lbl">CORTECCIA ESTERNA (Tessuto suberoso morto, non si moltiplica)</text>`;
+      } else {
+        // Corteccia spaccata con fessura centrale!
+        html += `<polygon points="${marginX},${barkTop} 278,${barkTop} 292,${barkTop + 42} ${marginX},${barkTop + 42}" fill="#5c3a21" stroke="#2d1908" stroke-width="2" />`;
+        html += `<polygon points="322,${barkTop} ${marginX + totalW},${barkTop} ${marginX + totalW},${barkTop + 42} 308,${barkTop + 42}" fill="#5c3a21" stroke="#2d1908" stroke-width="2" />`;
+        html += `<text x="300" y="${barkTop + 25}" text-anchor="middle" font-size="13" fill="#dc2626" stroke="#ffffff" stroke-width="3.5" class="svg-lbl">💥 CREPA NELLA CORTECCIA!</text>`;
+      }
+
+      // 2. Floema / Libro
+      for (let r = 0; r < phloemRows; r++) {
+        const y = phloemTop + r * cellH;
+        const isNewRow = highlightNewPhloem && r === phloemRows - 1;
+        for (let c = 0; c < cols; c++) {
+          const x = marginX + c * cellW;
+          html += `<rect x="${x + 1}" y="${y + 1}" width="${cellW - 2}" height="${cellH - 2}" rx="4" fill="${isNewRow ? '#4ade80' : '#16a34a'}" stroke="#14532d" stroke-width="1.5" />`;
+        }
+      }
+      html += `<text x="300" y="${phloemTop + (phloemRows * cellH) / 2 + 5}" text-anchor="middle" font-size="12.5" fill="#ffffff" stroke="#14532d" stroke-width="3.5" class="svg-lbl">LIBRO / FLOEMA (Cellule vive verso l'esterno)</text>`;
+
+      // 3. CAMBIO CRIBRO-VASCOLARE (Fila gialla centrale)
+      for (let c = 0; c < cols; c++) {
+        const x = marginX + c * cellW;
+        const isNew = c === highlightNewCol;
+        html += `<rect x="${x + 1}" y="${cambioTop + 1}" width="${cellW - 2}" height="38" rx="6" fill="${isNew ? '#fde047' : '#facc15'}" stroke="${isNew ? '#dc2626' : '#111827'}" stroke-width="${isNew ? 3 : 2}" />`;
+        html += `<circle cx="${x + cellW / 2}" cy="${cambioTop + 20}" r="5" fill="#111827" />`;
+      }
+      html += `<text x="300" y="${cambioTop - 5}" text-anchor="middle" font-size="11.5" fill="#111827" stroke="#facc15" stroke-width="3" class="svg-lbl">CAMBIO CRIBRO-VASCOLARE (${cols === 6 ? 'Fila iniziale di cellule' : 'Cellule aumentate lateralmente'})</text>`;
+
+      // 4. Xilema / Alburno (in basso)
+      for (let r = 0; r < xylemRows; r++) {
+        const y = woodTop + r * cellH;
+        const isNewRow = highlightNewWood && r === 0;
+        for (let c = 0; c < cols; c++) {
+          const x = marginX + c * cellW;
+          html += `<rect x="${x + 1}" y="${y + 1}" width="${cellW - 2}" height="${cellH - 2}" rx="4" fill="${isNewRow ? '#fde68a' : '#eab676'}" stroke="#78350f" stroke-width="1.5" />`;
+        }
+      }
+      html += `<text x="300" y="${woodTop + (xylemRows * cellH) / 2 + 5}" text-anchor="middle" font-size="12.5" fill="#451a03" stroke="#fef3c7" stroke-width="3.5" class="svg-lbl">ALBURNO / XILEMA (Legno prodotto verso l'interno)</text>`;
+
+      svg.innerHTML = html;
+    }
+
+    function runCellAnim(type) {
+      clearCellTimers();
+      const title = document.getElementById('cellStatusTitle');
+      const desc = document.getElementById('cellStatusDesc');
+
+      if (type === 'periclinale') {
+        drawBaseMicroscope({ cols: 6, xylemRows: 2, phloemRows: 1 });
+        title.textContent = 'Step 1/2: Divisione Periclinale in corso...';
+        desc.textContent = 'Le cellule staminali del Cambio si dividono parallelamente alla superficie: una figlia resta Cambio, l\'altra diventa Legno (interno) o Floema (esterno).';
+
+        cellAnimTimers.push(setTimeout(() => {
+          drawBaseMicroscope({ cols: 6, xylemRows: 3, phloemRows: 2, highlightNewWood: true, highlightNewPhloem: true });
+          title.textContent = 'Step 2/2: Spinta verso l\'esterno completata!';
+          desc.textContent = 'Il nuovo strato di legno (evidenziato in basso) è rigido e incomprimibile: ha spinto l\'intero anello del Cambio e il Floema verso l\'esterno.';
+        }, 1200));
+      }
+
+      if (type === 'anticlinale') {
+        drawBaseMicroscope({ cols: 6, xylemRows: 2, phloemRows: 1 });
+        title.textContent = 'Step 1/2: Il cerchio si allarga, serve più perimetro...';
+        desc.textContent = 'Se restassero solo le cellule iniziali, l\'anello si strapperebbe. Le cellule del Cambio si dividono lateralmente lungo la circonferenza.';
+
+        cellAnimTimers.push(setTimeout(() => {
+          drawBaseMicroscope({ cols: 8, xylemRows: 2, phloemRows: 1, highlightNewCol: 4 });
+          title.textContent = 'Step 2/2: Nuove cellule inserite sulla stessa fila!';
+          desc.textContent = 'Nuove cellule staminali (bordate in rosso) si sono inserite tra le compagne: il numero di cellule aumenta lungo il perimetro e l\'anello resta continuo senza spaccarsi.';
+        }, 1200));
+      }
+
+      if (type === 'combinato') {
+        drawBaseMicroscope({ cols: 6, xylemRows: 2, phloemRows: 1 });
+        title.textContent = 'Step 1/3: Crescita radiale (Divisione Periclinale)...';
+        desc.textContent = 'Il Cambio produce nuovo legno rigido verso l\'interno e nuovo floema verso l\'esterno.';
+
+        cellAnimTimers.push(setTimeout(() => {
+          drawBaseMicroscope({ cols: 8, xylemRows: 3, phloemRows: 2, highlightNewCol: 3, highlightNewWood: true });
+          title.textContent = 'Step 2/3: Espansione laterale (Divisione Anticlinale)...';
+          desc.textContent = 'Il Cambio si moltiplica lateralmente allargando la propria circonferenza senza rompersi.';
+        }, 1100));
+
+        cellAnimTimers.push(setTimeout(() => {
+          drawBaseMicroscope({ cols: 8, xylemRows: 3, phloemRows: 2, barkCracked: true });
+          title.textContent = 'Step 3/3: La Corteccia Esterna si spacca!';
+          desc.textContent = 'La corteccia esterna è fatta di cellule morte che non possono moltiplicarsi: spinta da dentro dall\'espansione del cambio, si fessura e si crepa!';
+        }, 2300));
+      }
+    }
+
+    // =========================================================================
+    // MODULO 3: METAFORA DELL'AULA ("IL PALLONE CHE SI GONFIA")
+    // =========================================================================
+    let balloonStage = 1;
+    let noLateralTimer = null;
+
+    function setBalloonStage(stage, brokenChain = false) {
+      balloonStage = Math.max(1, Math.min(5, stage));
+      document.getElementById('sliderBalloon').value = balloonStage;
+      const peopleCount = 6 + balloonStage * 2; // 8, 10, 12, 14, 16
+      document.getElementById('lblBalloonStage').textContent = brokenChain
+        ? '⚠️ SIMULAZIONE SENZA DIVISIONE LATERALE: Catena spezzata!'
+        : `Stadio ${balloonStage} / 5 (${peopleCount} Persone nel Girotondo)`;
+      renderBalloonSVG(balloonStage, brokenChain);
+    }
+
+    function inflateBalloonStep() {
+      clearTimeout(noLateralTimer);
+      let next = balloonStage + 1;
+      if (next > 5) next = 1;
+      setBalloonStage(next, false);
+    }
+
+    function resetBalloon() {
+      clearTimeout(noLateralTimer);
+      setBalloonStage(1, false);
+    }
+
+    function simulateNoLateralDivision() {
+      clearTimeout(noLateralTimer);
+      // Gonfia il pallone al massimo mantenendo solo gli 8 omini iniziali → la catena si spezza!
+      renderBalloonSVG(5, true);
+      document.getElementById('lblBalloonStage').textContent = '⚠️ SENZA DIVISIONE LATERALE: gli omini non aumentano e si lasciano la mano!';
+      noLateralTimer = setTimeout(() => {
+        setBalloonStage(balloonStage, false);
+      }, 4200);
+    }
+
+    function renderBalloonSVG(stage, brokenChain) {
+      const svg = document.getElementById('svgBalloon');
+      const cx = 250, cy = 250;
+      const balloonR = 55 + stage * 22; // da 77 a 165
+      const ringR = balloonR + 28;
+      const coatR = ringR + 26;
+      const peopleCount = brokenChain ? 8 : (6 + stage * 2);
+
+      let html = '';
+
+      // 1. Cappotto rigido esterno (Corteccia Esterna)
+      if (stage === 1 && !brokenChain) {
+        html += `<circle cx="${cx}" cy="${cy}" r="${coatR}" fill="none" stroke="#5c3a21" stroke-width="10" />`;
+      } else {
+        // Cappotto strappato in archi separati
+        const arcs = stage + 2;
+        const gapAngle = 0.14 + stage * 0.04;
+        const stepAngle = (2 * Math.PI) / arcs;
+        for (let i = 0; i < arcs; i++) {
+          const a1 = i * stepAngle + gapAngle / 2;
+          const a2 = (i + 1) * stepAngle - gapAngle / 2;
+          const x1 = cx + Math.cos(a1) * coatR;
+          const y1 = cy + Math.sin(a1) * coatR;
+          const x2 = cx + Math.cos(a2) * coatR;
+          const y2 = cy + Math.sin(a2) * coatR;
+          html += `<path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${coatR} ${coatR} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="#5c3a21" stroke-width="11" stroke-linecap="butt" />`;
+        }
+      }
+
+      // 2. Pallone centrale (Cilindro rigido di legno)
+      html += `<circle cx="${cx}" cy="${cy}" r="${balloonR}" fill="#eab676" stroke="#8d5524" stroke-width="4" />`;
+      html += `<text x="${cx}" y="${cy - 6}" text-anchor="middle" font-size="14" fill="#451a03" class="svg-lbl">PALLONE CHE SI GONFIA</text>`;
+      html += `<text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="12" fill="#78350f" class="svg-lbl">(Cilindro Rigido di Legno)</text>`;
+
+      // 3. Girotondo di omini stilizzati (Cellule del Cambio)
+      const coords = [];
+      for (let i = 0; i < peopleCount; i++) {
+        const a = (i * 2 * Math.PI) / peopleCount - Math.PI / 2;
+        coords.push({ x: cx + Math.cos(a) * ringR, y: cy + Math.sin(a) * ringR, a });
+      }
+
+      // Braccia che si tengono per mano
+      for (let i = 0; i < coords.length; i++) {
+        const p1 = coords[i];
+        const p2 = coords[(i + 1) % coords.length];
+        if (brokenChain) {
+          // Braccia troppo corte: si spezzano a metà!
+          const mx1 = p1.x + (p2.x - p1.x) * 0.34;
+          const my1 = p1.y + (p2.y - p1.y) * 0.34;
+          const mx2 = p2.x + (p1.x - p2.x) * 0.34;
+          const my2 = p2.y + (p1.y - p2.y) * 0.34;
+          html += `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${mx1.toFixed(1)}" y2="${my1.toFixed(1)}" stroke="#dc2626" stroke-width="4" stroke-linecap="round" />`;
+          html += `<line x1="${p2.x.toFixed(1)}" y1="${p2.y.toFixed(1)}" x2="${mx2.toFixed(1)}" y2="${my2.toFixed(1)}" stroke="#dc2626" stroke-width="4" stroke-linecap="round" />`;
+        } else {
+          html += `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="#111827" stroke-width="4" />`;
+        }
+      }
+
+      // Teste/corpi degli omini
+      coords.forEach((p, idx) => {
+        const isNewlyAdded = !brokenChain && stage > 1 && idx >= coords.length - 2;
+        html += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="11" fill="${brokenChain ? '#ef4444' : (isNewlyAdded ? '#22c55e' : '#facc15')}" stroke="#111827" stroke-width="2.5" />`;
+        html += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="#111827" />`;
+      });
+
+      // Etichetta cappotto
+      html += `<text x="250" y="22" text-anchor="middle" font-size="12.5" fill="#5c3a21" stroke="#ffffff" stroke-width="3.5" class="svg-lbl">${stage === 1 && !brokenChain ? '🧥 Cappotto Rigido (Corteccia): ancora intero' : '🧥 Cappotto Rigido (Corteccia): STRAPPATO!'}</text>`;
+
+      if (brokenChain) {
+        html += `
+          <rect x="65" y="445" width="370" height="36" rx="10" fill="#dc2626" />
+          <text x="250" y="468" text-anchor="middle" font-size="13" fill="#ffffff" class="svg-lbl">SENZA DIVISIONE LATERALE L'ANELLO SI SPEZZA!</text>
+        `;
+      } else {
+        html += `
+          <rect x="75" y="445" width="350" height="36" rx="10" fill="#facc15" stroke="#111827" stroke-width="2" />
+          <text x="250" y="468" text-anchor="middle" font-size="12.5" fill="#111827" class="svg-lbl">Cambio: ${peopleCount} compagni uniti · Catena intatta!</text>
+        `;
+      }
+
+      svg.innerHTML = html;
+    }
+
+    // =========================================================================
+    // MODULO 4: SIMULATORE ANELLATURA IN CANTIERE (0 - 10 MM)
+    // =========================================================================
+    let cutDepthMm = 0;
+
+    function setCutMm(mm) {
+      cutDepthMm = Math.max(0, Math.min(10, mm));
+      document.getElementById('sliderCutMm').value = cutDepthMm;
+      document.getElementById('lblCutMm').textContent = `${cutDepthMm} mm`;
+      renderGirdlingTreeSVG(cutDepthMm);
+      updateGirdlingDiagnosis(cutDepthMm);
+    }
+
+    function updateGirdlingDiagnosis(mm) {
+      const dx = document.getElementById('diagXylem');
+      const dp = document.getElementById('diagPhloem');
+      const box = document.getElementById('diagBox');
+      const title = document.getElementById('diagTitle');
+      const text = document.getElementById('diagText');
+
+      if (mm < 3) {
+        dx.textContent = '✅ ATTIVO – L\'acqua sale nell\'Alburno';
+        dx.className = 'text-base sm:text-lg font-black text-emerald-400 mt-1';
+        dp.textContent = '✅ ATTIVO – Le radici ricevono energia';
+        dp.className = 'text-base sm:text-lg font-black text-emerald-400 mt-1';
+        box.className = 'p-5 rounded-2xl bg-emerald-950 border-2 border-emerald-500 text-emerald-100';
+        title.className = 'text-lg font-black text-emerald-300';
+        title.textContent = mm === 0 ? 'Pianta in Equilibrio Fisiologico' : 'Graffio Superficiale sulla Corteccia';
+        text.textContent = mm === 0
+          ? 'Entrambe le reti vascolari sono intatte: l\'alburno interno porta acqua e minerali alle foglie; il floema esterno riporta gli zuccheri alle radici.'
+          : 'La corteccia esterna suberosa è leggermente scalfita, ma Floema e Cambio sottostanti sono ancora intatti.';
+      } else if (mm < 5) {
+        dx.textContent = '✅ ATTIVO – L\'acqua sale nell\'Alburno';
+        dx.className = 'text-base sm:text-lg font-black text-emerald-400 mt-1';
+        dp.textContent = '⚠️ PARZIALMENTE COMPRESSO – Rischio elevato';
+        dp.className = 'text-base sm:text-lg font-black text-amber-400 mt-1';
+        box.className = 'p-5 rounded-2xl bg-amber-950 border-2 border-amber-500 text-amber-100';
+        title.className = 'text-lg font-black text-amber-300';
+        title.textContent = 'Allerta Cantiere: Corteccia Oltrepassata';
+        text.textContent = 'Il taglio ha superato la corteccia esterna e sta intaccando il Libro (Floema): basta 1 millimetro in più per recidere completamente il trasporto degli zuccheri.';
+      } else if (mm < 8) {
+        dx.textContent = '✅ ANCORA ATTIVO – L\'Alburno interno trasporta acqua';
+        dx.className = 'text-base sm:text-lg font-black text-sky-400 mt-1';
+        dp.textContent = '❌ BLOCCATO – Floema e Cambio recisi (Anellatura!)';
+        dp.className = 'text-base sm:text-lg font-black text-rose-400 mt-1';
+        box.className = 'p-5 rounded-2xl bg-rose-950 border-2 border-rose-500 text-rose-100';
+        title.className = 'text-lg font-black text-rose-300';
+        title.textContent = 'ANELLATURA LETALE (≥ 5 mm): Radici Condannate!';
+        text.textContent = 'L\'acqua continua a salire nell\'Alburno e la chioma appare verde per mesi, ingannando l\'operatore; ma gli zuccheri si bloccano sul taglio e le radici muoiono di fame.';
+      } else {
+        dx.textContent = '❌ COMPROMESSO – Vasi dell\'Alburno incisi';
+        dx.className = 'text-base sm:text-lg font-black text-rose-400 mt-1';
+        dp.textContent = '❌ BLOCCATO – Floema e Cambio distrutti';
+        dp.className = 'text-base sm:text-lg font-black text-rose-400 mt-1';
+        box.className = 'p-5 rounded-2xl bg-red-950 border-2 border-red-500 text-red-100';
+        title.className = 'text-lg font-black text-red-300';
+        title.textContent = 'COLLASSO IDRAULICO E NUTRIZIONALE';
+        text.textContent = 'Oltre a recidere Floema e Cambio, il taglio profondo ha danneggiato anche i vasi conduttori dell\'Alburno: disseccamento rapido dell\'intera pianta.';
+      }
+    }
+
+    function renderGirdlingTreeSVG(mm) {
+      const svg = document.getElementById('svgGirdlingTree');
+      const phloemCut = mm >= 5;
+      const xylemCut = mm >= 8;
+      const rootColor = phloemCut ? '#78350f' : '#d97706';
+      const crownColor = xylemCut ? '#ca8a04' : '#16a34a';
+
+      let html = '';
+
+      // Terreno
+      html += `<rect x="20" y="340" width="500" height="75" rx="12" fill="#292524" />`;
+      html += `<text x="455" y="362" text-anchor="middle" font-size="11" fill="#a8a29e" class="svg-lbl">SUOLO</text>`;
+
+      // Radici
+      html += `
+        <path d="M 245 340 Q 210 375 150 398 M 255 340 Q 245 380 225 405 M 285 340 Q 295 380 315 405 M 295 340 Q 330 375 390 398"
+              fill="none" stroke="${rootColor}" stroke-width="9" stroke-linecap="round" />
+      `;
+      if (phloemCut) {
+        html += `<text x="270" y="408" text-anchor="middle" font-size="12" fill="#fca5a5" class="svg-lbl">⚠️ RADICI SENZA ZUCCHERI: MUOIONO DI FAME!</text>`;
+      } else {
+        html += `<text x="270" y="408" text-anchor="middle" font-size="11.5" fill="#fde68a" class="svg-lbl">Radici nutrite dagli zuccheri del Floema</text>`;
+      }
+
+      // Tronco stratificato (Corteccia -> Floema -> Cambio -> Alburno -> Durame -> Alburno -> Cambio -> Floema -> Corteccia)
+      // Larghezza totale tronco: x da 200 a 340 (140 px)
+      html += `<rect x="200" y="130" width="140" height="210" fill="#5c3a21" />`; // Corteccia
+      html += `<rect x="210" y="130" width="120" height="210" fill="#16a34a" />`; // Floema
+      html += `<rect x="220" y="130" width="100" height="210" fill="#facc15" />`; // Cambio
+      html += `<rect x="226" y="130" width="88" height="210" fill="#eab676" />`;  // Alburno
+      html += `<rect x="252" y="130" width="36" height="210" fill="#8d5524" />`;  // Durame
+
+      // Chioma
+      html += `<ellipse cx="270" cy="85" rx="125" ry="62" fill="${crownColor}" stroke="#064e3b" stroke-width="3" />`;
+      html += `<text x="270" y="78" text-anchor="middle" font-size="13.5" fill="#ffffff" class="svg-lbl">${xylemCut ? '🍂 CHIOMA IN DISSECCAMENTO' : '🍃 CHIOMA VERDE (Fotosintesi attiva)'}</text>`;
+      html += `<text x="270" y="98" text-anchor="middle" font-size="11.5" fill="#fef08a" class="svg-lbl">${phloemCut && !xylemCut ? '(Appare verde per mesi anche a radici condannate!)' : 'Produce zuccheri con luce, CO2 e acqua'}</text>`;
+
+      // Frecce BLU ascendenti nell'Alburno (Acqua)
+      if (!xylemCut) {
+        html += `<line x1="239" y1="330" x2="239" y2="145" stroke="#2563eb" stroke-width="5" class="flow-up" />`;
+        html += `<line x1="301" y1="330" x2="301" y2="145" stroke="#2563eb" stroke-width="5" class="flow-up" />`;
+      } else {
+        html += `<line x1="239" y1="330" x2="239" y2="255" stroke="#2563eb" stroke-width="5" stroke-dasharray="6 4" />`;
+        html += `<line x1="301" y1="330" x2="301" y2="255" stroke="#2563eb" stroke-width="5" stroke-dasharray="6 4" />`;
+      }
+
+      // Frecce ARANCIONI discendenti nel Floema (Zuccheri)
+      if (!phloemCut) {
+        html += `<line x1="215" y1="145" x2="215" y2="330" stroke="#fb923c" stroke-width="5" class="flow-down" />`;
+        html += `<line x1="325" y1="145" x2="325" y2="330" stroke="#fb923c" stroke-width="5" class="flow-down" />`;
+      } else {
+        // Flusso discendente si ferma al taglio (y = 242)!
+        html += `<line x1="215" y1="145" x2="215" y2="232" stroke="#fb923c" stroke-width="5" class="flow-down" />`;
+        html += `<line x1="325" y1="145" x2="325" y2="232" stroke="#fb923c" stroke-width="5" class="flow-down" />`;
+        html += `<text x="193" y="232" text-anchor="end" font-size="11.5" fill="#fb923c" class="svg-lbl">ZUCCHERI BLOCCATI ⛔</text>`;
+      }
+
+      // Taglio circolare animato (y = 245)
+      if (mm > 0) {
+        const cutPx = Math.min(48, mm * 4.8);
+        html += `<rect x="198" y="240" width="${cutPx}" height="10" fill="#ef4444" stroke="#ffffff" stroke-width="1.5" />`;
+        html += `<rect x="${342 - cutPx}" y="240" width="${cutPx}" height="10" fill="#ef4444" stroke="#ffffff" stroke-width="1.5" />`;
+        html += `<line x1="${198 + cutPx}" y1="245" x2="${342 - cutPx}" y2="245" stroke="#ef4444" stroke-width="2" stroke-dasharray="4 3" />`;
+        html += `<text x="352" y="249" font-size="12" fill="#fca5a5" class="svg-lbl">🪚 Taglio: ${mm} mm</text>`;
+      }
+
+      // Legenda frecce laterale
+      html += `
+        <rect x="16" y="155" width="166" height="58" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1.5" />
+        <text x="26" y="177" font-size="11" fill="#60a5fa" class="svg-lbl">⬆️ Blu: Acqua (Alburno)</text>
+        <text x="26" y="199" font-size="11" fill="#fb923c" class="svg-lbl">⬇️ Arancio: Zuccheri (Floema)</text>
+      `;
+
+      svg.innerHTML = html;
+    }
+
+    // =========================================================================
+    // INIZIALIZZAZIONE
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      setTreeYear(1);
+      drawBaseMicroscope();
+      setBalloonStage(1, false);
+      setCutMm(0);
+    });
+  </script>
+</body>
+</html>
