@@ -1,0 +1,2419 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Passaporto Ecologico delle Piante – Laboratorio Interattivo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700;800&family=Merriweather:wght@700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: { 50: '#f0f7f4', 100: '#d8f3dc', 200: '#b7e4c7', 500: '#40916c', 700: '#2d6a4f', 800: '#1b4332', 900: '#081c15' },
+            wood: { 100: '#f5ebe0', 300: '#ddb892', 500: '#b08968', 700: '#7f5539', 900: '#4a2c18' },
+            cream: '#faf8f5'
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Merriweather', 'serif'],
+            dsa: ['Atkinson Hyperlegible', 'Verdana', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #faf8f5;
+      color: #1c2826;
+      font-family: 'Inter', sans-serif;
+      transition: all 0.2s ease;
+    }
+    /* Modalità Alta Leggibilità (DSA) */
+    body.dsa-mode {
+      font-family: 'Atkinson Hyperlegible', Verdana, sans-serif !important;
+      letter-spacing: 0.06em !important;
+      word-spacing: 0.16em !important;
+      line-height: 1.85 !important;
+      background-color: #fdfbf2 !important;
+    }
+    body.dsa-mode * {
+      font-family: 'Atkinson Hyperlegible', Verdana, sans-serif !important;
+    }
+
+    /* Flashcard 3D Flip */
+    .perspective-1000 { perspective: 1000px; }
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+    .flip-card-front, .flip-card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      border-radius: 1rem;
+    }
+    .flip-card-back { transform: rotateY(180deg); }
+
+    /* SVG Hotspots */
+    .svg-hotspot { cursor: pointer; transition: opacity 0.2s, filter 0.2s; }
+    .svg-hotspot:hover { filter: brightness(1.08) drop-shadow(0 0 6px rgba(45,106,79,0.45)); }
+    .svg-hotspot.active-part { filter: brightness(1.1) drop-shadow(0 0 8px rgba(217,119,6,0.75)); }
+    .svg-hotspot.active-part:not(g),
+    .svg-hotspot.active-part > rect,
+    .svg-hotspot.active-part > circle,
+    .svg-hotspot.active-part > path,
+    .svg-hotspot.active-part > polygon {
+      stroke: #d97706 !important;
+      stroke-width: 3px !important;
+    }
+
+    /* Etichette SVG ad altissimo contrasto e leggibilità */
+    .svg-label {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-weight: 800;
+      paint-order: stroke;
+      stroke-linejoin: round;
+      pointer-events: none;
+      letter-spacing: 0.02em;
+    }
+
+    /* Crossword cells */
+    .cw-cell {
+      width: 34px; height: 34px;
+      position: relative;
+      border: 1px solid #9ca3af;
+      background: #ffffff;
+    }
+    @media (max-width: 640px) {
+      .cw-cell { width: 26px; height: 26px; }
+    }
+    .cw-cell input {
+      width: 100%; height: 100%;
+      text-align: center;
+      text-transform: uppercase;
+      font-weight: 700;
+      font-size: 0.95rem;
+      background: transparent;
+      outline: none;
+      caret-color: #2d6a4f;
+    }
+    .cw-cell.highlighted { background: #d8f3dc; }
+    .cw-cell.correct { background: #bbf7d0 !important; color: #14532d; }
+    .cw-cell.wrong { background: #fecaca !important; color: #7f1d1d; }
+    .cw-num {
+      position: absolute; top: 1px; left: 2px;
+      font-size: 9px; font-weight: 700; color: #374151;
+      pointer-events: none; line-height: 1;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #95d5b2; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #52b788; }
+
+    /* Print styling for teacher report */
+    @media print {
+      header, nav, .no-print { display: none !important; }
+      body { background: white !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP HEADER -->
+  <header class="bg-forest-800 text-white shadow-lg sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-forest-500/30 border border-forest-200/40 flex items-center justify-center text-2xl">🧭</div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">Passaporto Ecologico delle Piante</h1>
+          <p class="text-xs text-forest-200">Laboratorio Interattivo · Categorie Ecologiche, Tolleranze Ambientali e Adattamento</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <!-- Toggle Alta Leggibilità (DSA) -->
+        <button id="dsaToggle" onclick="toggleDSA()" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-forest-700 hover:bg-forest-500 border border-forest-200/40 text-xs sm:text-sm font-semibold transition cursor-pointer" aria-pressed="false">
+          <span>👁️</span>
+          <span>Alta Leggibilità (DSA)</span>
+          <span id="dsaStatusBadge" class="px-1.5 py-0.5 rounded bg-forest-900 text-[10px] uppercase">OFF</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- NAVIGATION TABS -->
+    <nav class="bg-forest-900/90 border-t border-forest-700 overflow-x-auto">
+      <div class="max-w-7xl mx-auto px-2 flex items-center gap-1 py-1.5 min-w-max" id="mainNav">
+        <button onclick="switchTab('glossario')" data-tab="glossario" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-forest-500 text-white">📖 Glossario</button>
+        <button onclick="switchTab('flashcards')" data-tab="flashcards" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-forest-100 hover:bg-forest-700">🗂️ Flashcards</button>
+        <button onclick="switchTab('laboratori')" data-tab="laboratori" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-forest-100 hover:bg-forest-700">🔬 Laboratori Virtuali</button>
+        <button onclick="switchTab('trivial')" data-tab="trivial" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-forest-100 hover:bg-forest-700">🎯 Trivial Ecologico</button>
+        <button onclick="switchTab('cruciverba')" data-tab="cruciverba" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-forest-100 hover:bg-forest-700">✏️ 5 Cruciverba</button>
+        <button onclick="switchTab('impiccato')" data-tab="impiccato" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-forest-100 hover:bg-forest-700">🌳 Impiccato (10 Frasi)</button>
+        <button onclick="switchTab('docente')" data-tab="docente" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-amber-200 hover:bg-forest-700 ml-auto">🔒 Area Docente</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-forest-800 text-white px-4 py-3 rounded-xl shadow-xl border border-forest-500 text-sm font-medium max-w-sm"></div>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+
+    <!-- ==================== 1. GLOSSARIO INTERATTIVO ==================== -->
+    <section id="sec-glossario" class="tab-section">
+      <div class="bg-white rounded-2xl shadow-sm border border-forest-100 p-5 sm:p-6 mb-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+          <div>
+            <h2 class="text-2xl font-bold text-forest-800 font-serif">Glossario Tecnico del Passaporto Ecologico</h2>
+            <p class="text-sm text-gray-600 mt-1">40 termini fondamentali estratti dalla guida alle categorie ecologiche, tolleranze ambientali e corologia.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 items-center">
+            <input id="glossSearch" type="text" oninput="renderGlossary()" placeholder="Cerca termine o definizione..." class="px-4 py-2 rounded-xl border border-gray-300 focus:border-forest-500 focus:ring-2 focus:ring-forest-200 outline-none text-sm w-full sm:w-64" />
+            <span id="glossCount" class="text-xs font-bold px-3 py-2 rounded-xl bg-forest-100 text-forest-800">40 termini</span>
+          </div>
+        </div>
+        <!-- Filtri Categoria -->
+        <div class="flex flex-wrap gap-2 mb-5" id="glossFilters">
+          <button onclick="setGlossCat('Tutti')" data-cat="Tutti" class="gloss-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-forest-700 text-white">Tutti</button>
+          <button onclick="setGlossCat('Luce & Temperatura')" data-cat="Luce & Temperatura" class="gloss-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-forest-50 text-forest-800 hover:bg-forest-100">Luce & Temperatura</button>
+          <button onclick="setGlossCat('Acqua & Substrato')" data-cat="Acqua & Substrato" class="gloss-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-forest-50 text-forest-800 hover:bg-forest-100">Acqua & Substrato</button>
+          <button onclick="setGlossCat('Chimica del Suolo')" data-cat="Chimica del Suolo" class="gloss-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-forest-50 text-forest-800 hover:bg-forest-100">Chimica del Suolo</button>
+          <button onclick="setGlossCat('Strategie C-S-R')" data-cat="Strategie C-S-R" class="gloss-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-forest-50 text-forest-800 hover:bg-forest-100">Strategie C-S-R</button>
+          <button onclick="setGlossCat('Corologia & Nomenclatura')" data-cat="Corologia & Nomenclatura" class="gloss-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-forest-50 text-forest-800 hover:bg-forest-100">Corologia & Nomenclatura</button>
+        </div>
+        <!-- Griglia Termini -->
+        <div id="glossGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. FLASHCARDS DI STUDIO ==================== -->
+    <section id="sec-flashcards" class="tab-section hidden">
+      <div class="bg-white rounded-2xl shadow-sm border border-forest-100 p-5 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+          <div>
+            <h2 class="text-2xl font-bold text-forest-800 font-serif">Flashcards di Studio</h2>
+            <p class="text-sm text-gray-600 mt-1">Clicca sulla carta per girarla. I progressi vengono salvati automaticamente.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 items-center">
+            <select id="fcFilter" onchange="filterFlashcards()" class="px-3 py-2 rounded-xl border border-gray-300 text-sm font-medium bg-white">
+              <option value="Tutti">Tutti i Moduli (24)</option>
+              <option value="1. Tolleranza, Luce & Temp.">1. Tolleranza, Luce & Temp.</option>
+              <option value="2. Acqua & Substrato">2. Acqua & Substrato</option>
+              <option value="3. Chimica & Strategie C-S-R">3. Chimica & Strategie C-S-R</option>
+              <option value="4. Corologia & Nomenclatura">4. Corologia & Nomenclatura</option>
+            </select>
+            <button onclick="shuffleFlashcards()" class="px-3 py-2 rounded-xl bg-wood-100 hover:bg-wood-300 text-wood-900 text-sm font-semibold transition">🔀 Mescola</button>
+          </div>
+        </div>
+
+        <!-- Barra Padronanza -->
+        <div class="grid grid-cols-3 gap-3 mb-6">
+          <div class="bg-forest-50 border border-forest-200 rounded-xl p-3 text-center">
+            <div class="text-xs text-forest-700 font-semibold">Carta Corrente</div>
+            <div id="fcCounter" class="text-xl font-extrabold text-forest-900">1 / 24</div>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-center">
+            <div class="text-xs text-emerald-700 font-semibold">✅ Imparate</div>
+            <div id="fcLearnedCount" class="text-xl font-extrabold text-emerald-800">0</div>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-center">
+            <div class="text-xs text-amber-700 font-semibold">🔄 Da ripassare</div>
+            <div id="fcReviewCount" class="text-xl font-extrabold text-amber-800">24</div>
+          </div>
+        </div>
+
+        <!-- Carta 3D -->
+        <div class="max-w-xl mx-auto">
+          <div id="fcCard" onclick="flipFlashcard()" class="flip-card perspective-1000 h-72 sm:h-80 cursor-pointer select-none">
+            <div class="flip-card-inner shadow-lg rounded-2xl">
+              <!-- Fronte -->
+              <div class="flip-card-front bg-gradient-to-br from-forest-800 to-forest-700 text-white p-6 flex flex-col justify-between border-2 border-forest-500">
+                <div class="flex justify-between items-center">
+                  <span id="fcModBadge" class="text-xs px-2.5 py-1 rounded-full bg-white/15 font-semibold">Modulo</span>
+                  <span id="fcStatusBadge" class="text-xs px-2.5 py-1 rounded-full bg-amber-400/20 text-amber-200 font-semibold">Da ripassare</span>
+                </div>
+                <div class="text-center my-auto">
+                  <div class="text-xs uppercase tracking-widest text-forest-200 mb-2">Domanda / Concetto</div>
+                  <h3 id="fcFrontText" class="text-xl sm:text-2xl font-bold leading-snug">...</h3>
+                </div>
+                <div class="text-center text-xs text-forest-200">👆 Clicca per vedere la risposta</div>
+              </div>
+              <!-- Retro -->
+              <div class="flip-card-back bg-gradient-to-br from-cream to-wood-100 text-forest-900 p-6 flex flex-col justify-between border-2 border-wood-500">
+                <div class="flex justify-between items-center">
+                  <span class="text-xs px-2.5 py-1 rounded-full bg-wood-500/20 text-wood-900 font-semibold">Risposta Tecnica</span>
+                  <span class="text-xs text-gray-500">Passaporto Ecologico</span>
+                </div>
+                <div class="text-center my-auto">
+                  <p id="fcBackText" class="text-base sm:text-lg font-medium leading-relaxed text-gray-800">...</p>
+                </div>
+                <div class="text-center text-xs text-wood-700 font-semibold">👆 Clicca per tornare alla domanda</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Controlli Flashcards -->
+          <div class="flex flex-wrap items-center justify-between gap-3 mt-6">
+            <button onclick="prevFlashcard()" class="px-4 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold text-sm">⬅️ Precedente</button>
+            <div class="flex gap-2">
+              <button onclick="markFlashcard(false)" class="px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold text-sm border border-amber-300">🔄 Da ripassare</button>
+              <button onclick="markFlashcard(true)" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow">✅ Imparata</button>
+            </div>
+            <button onclick="nextFlashcard()" class="px-4 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold text-sm">Successiva ➡️</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. LABORATORI VIRTUALI ==================== -->
+    <section id="sec-laboratori" class="tab-section hidden">
+      <div class="bg-white rounded-2xl shadow-sm border border-forest-100 p-5 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+          <div>
+            <h2 class="text-2xl font-bold text-forest-800 font-serif">Laboratori Virtuali Interattivi</h2>
+            <p class="text-sm text-gray-600 mt-1">Simula l'ambito di tolleranza delle specie, esplora il triangolo C-S-R e decodifica i termini botanici.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="switchLab('radar')" data-lab="radar" class="lab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-forest-700 text-white">🎯 Lab A: Radar Tolleranza</button>
+            <button onclick="switchLab('csr')" data-lab="csr" class="lab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-forest-50 text-forest-800 hover:bg-forest-100">🔺 Lab B: Triangolo C-S-R & Corologia</button>
+            <button onclick="switchLab('matrice')" data-lab="matrice" class="lab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-forest-50 text-forest-800 hover:bg-forest-100">🔤 Lab C: Matrice Nomenclaturale</button>
+          </div>
+        </div>
+
+        <!-- LAB A: RADAR AMBITO DI TOLLERANZA & SPECIE -->
+        <div id="lab-radar" class="lab-panel">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- SVG Radar -->
+            <div class="lg:col-span-6 bg-cream rounded-2xl border border-forest-200 p-4 flex flex-col justify-between">
+              <div>
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                  <h3 class="font-bold text-forest-800">L'Ambito di Tolleranza (Radar 4 Vettori)</h3>
+                  <select id="radarSpeciesSel" onchange="selectRadarSpecies()" class="px-3 py-1.5 rounded-xl border border-forest-300 bg-white text-xs sm:text-sm font-bold text-forest-900">
+                    <option value="olivo">🫒 Olivo (Olea europaea)</option>
+                    <option value="sambuco">🌿 Sambuco (Sambucus nigra)</option>
+                    <option value="roverella">🌳 Roverella (Quercus pubescens)</option>
+                    <option value="iris">🌼 Iris Giallo (Limniris pseudacorus)</option>
+                    <option value="timo">🌱 Timo (Thymus vulgaris)</option>
+                    <option value="mirtillo">🫐 Mirtillo (Vaccinium myrtillus)</option>
+                    <option value="tamerice">🌊 Tamerice (Tamarix gallica)</option>
+                    <option value="ailanto">⚠️ Ailanto (Ailanthus altissima)</option>
+                  </select>
+                </div>
+
+                <svg id="svgRadar" viewBox="0 0 420 360" class="w-full max-w-md mx-auto h-auto rounded-xl bg-slate-900 border border-forest-700 shadow-inner">
+                  <!-- Cerchi concentrici -->
+                  <circle cx="210" cy="180" r="130" fill="none" stroke="#334155" stroke-width="1.5" />
+                  <circle cx="210" cy="180" r="97.5" fill="none" stroke="#334155" stroke-width="1" stroke-dasharray="4 3" />
+                  <circle cx="210" cy="180" r="65" fill="none" stroke="#334155" stroke-width="1" stroke-dasharray="4 3" />
+                  <circle cx="210" cy="180" r="32.5" fill="none" stroke="#334155" stroke-width="1" />
+                  <!-- Assi cardinali -->
+                  <line x1="210" y1="40" x2="210" y2="320" stroke="#475569" stroke-width="1.5" />
+                  <line x1="70" y1="180" x2="350" y2="180" stroke="#475569" stroke-width="1.5" />
+                  <!-- Poligono Zona di Tolleranza della Specie -->
+                  <polygon id="radarTolerancePoly" points="210,70 320,180 210,270 110,180" fill="rgba(217, 119, 6, 0.32)" stroke="#f59e0b" stroke-width="2.5" />
+                  <!-- Poligono Condizioni Ambientali Attuali -->
+                  <polygon id="radarEnvPoly" points="210,80 300,180 210,260 120,180" fill="rgba(52, 211, 153, 0.25)" stroke="#34d399" stroke-width="2.5" stroke-dasharray="5 3" />
+                  <!-- Punti ambientali -->
+                  <circle id="ptLuce" cx="210" cy="80" r="5" fill="#34d399" />
+                  <circle id="ptTemp" cx="300" cy="180" r="5" fill="#34d399" />
+                  <circle id="ptAcqua" cx="210" cy="260" r="5" fill="#34d399" />
+                  <circle id="ptSuolo" cx="120" cy="180" r="5" fill="#34d399" />
+                  <!-- Etichette Assi -->
+                  <text x="210" y="25" text-anchor="middle" font-size="13" fill="#fde047" class="svg-label">☀️ LUCE</text>
+                  <text x="382" y="184" text-anchor="middle" font-size="13" fill="#fca5a5" class="svg-label">🌡️ TEMP.</text>
+                  <text x="210" y="346" text-anchor="middle" font-size="13" fill="#7dd3fc" class="svg-label">💧 ACQUA</text>
+                  <text x="38" y="184" text-anchor="middle" font-size="13" fill="#d6d3d1" class="svg-label">🪨 SUOLO</text>
+                </svg>
+
+                <div class="flex flex-wrap justify-center gap-4 mt-2 text-xs font-semibold">
+                  <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-amber-500/60 border border-amber-500 inline-block"></span> Zona di Tolleranza Specie</span>
+                  <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-emerald-400/50 border border-emerald-500 inline-block"></span> Ambiente Simulato</span>
+                </div>
+              </div>
+
+              <!-- Scheda Specie + Avviso Tossicità Ebbio -->
+              <div id="radarSpeciesCard" class="mt-3 p-4 rounded-xl bg-white border border-forest-200 text-xs sm:text-sm"></div>
+            </div>
+
+            <!-- Controlli Ambientali -->
+            <div class="lg:col-span-6 bg-forest-50 rounded-2xl border border-forest-200 p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="font-bold text-forest-800">🎛️ Parametri Ambientali del Sito</h3>
+                  <button onclick="setOptimalForSpecies()" class="px-3 py-1.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs font-bold transition">✨ Imposta Valori Ottimali</button>
+                </div>
+
+                <div class="space-y-3.5">
+                  <div>
+                    <div class="flex justify-between text-xs font-bold text-gray-700 mb-1">
+                      <span>☀️ Intensità Luminosa</span><span id="lblRadLuce">80% (Pieno Sole - Eliofila)</span>
+                    </div>
+                    <input id="slRadLuce" type="range" min="5" max="100" value="80" oninput="updateRadarSim()" class="w-full accent-amber-500" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-xs font-bold text-gray-700 mb-1">
+                      <span>🌡️ Temperatura Media</span><span id="lblRadTemp">22 °C (Mesoterma / Termofila)</span>
+                    </div>
+                    <input id="slRadTemp" type="range" min="-5" max="40" value="22" oninput="updateRadarSim()" class="w-full accent-rose-600" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-xs font-bold text-gray-700 mb-1">
+                      <span>💧 Disponibilità Idrica</span><span id="lblRadAcqua">35% (Ambiente Arido/Asciutto)</span>
+                    </div>
+                    <input id="slRadAcqua" type="range" min="5" max="100" value="35" oninput="updateRadarSim()" class="w-full accent-blue-600" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-xs font-bold text-gray-700 mb-1">
+                      <span>🧪 Reazione del Suolo (pH)</span><span id="lblRadPh">pH 7.5 (Basifilo / Calcareo)</span>
+                    </div>
+                    <input id="slRadPh" type="range" min="4.5" max="8.5" step="0.5" value="7.5" oninput="updateRadarSim()" class="w-full accent-emerald-600" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-xs font-bold text-gray-700 mb-1">
+                      <span>🧂 Salinità (Cloruro di Sodio)</span><span id="lblRadSale">10% (Bassa salinità)</span>
+                    </div>
+                    <input id="slRadSale" type="range" min="0" max="100" value="10" oninput="updateRadarSim()" class="w-full accent-cyan-600" />
+                  </div>
+                </div>
+
+                <!-- Verdetto Ecologico -->
+                <div id="radarVerdictBox" class="mt-5 p-4 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-950 text-xs sm:text-sm"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LAB B: TRIANGOLO C-S-R & COROLOGIA -->
+        <div id="lab-csr" class="lab-panel hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Triangolo C-S-R SVG -->
+            <div class="lg:col-span-6 bg-cream rounded-2xl border border-forest-200 p-4">
+              <div class="flex justify-between items-center mb-2">
+                <h3 class="font-bold text-forest-800">Strategie di Vita: Il Triangolo C-S-R</h3>
+                <span class="text-xs text-gray-500">Clicca sui vertici o sul centro</span>
+              </div>
+              <svg viewBox="0 0 420 340" class="w-full max-w-md mx-auto h-auto">
+                <!-- Triangolo principale -->
+                <polygon points="210,36 46,304 374,304" fill="#ecfdf5" stroke="#1b4332" stroke-width="3" />
+                <line x1="210" y1="36" x2="210" y2="195" stroke="#95d5b2" stroke-width="1.5" stroke-dasharray="5 4" />
+                <line x1="46" y1="304" x2="210" y2="195" stroke="#95d5b2" stroke-width="1.5" stroke-dasharray="5 4" />
+                <line x1="374" y1="304" x2="210" y2="195" stroke="#95d5b2" stroke-width="1.5" stroke-dasharray="5 4" />
+
+                <!-- Vertice C: Competitive -->
+                <g class="svg-hotspot" onclick="selectCsrNode('C', this)">
+                  <circle cx="210" cy="52" r="34" fill="#15803d" stroke="#052e16" stroke-width="2.5" />
+                  <text x="210" y="57" text-anchor="middle" font-size="18" fill="#ffffff" class="svg-label">C</text>
+                  <text x="210" y="14" text-anchor="middle" font-size="12" fill="#14532d" stroke="#ffffff" stroke-width="3.5" class="svg-label">COMPETITIVE</text>
+                </g>
+
+                <!-- Vertice S: Stresstolleranti -->
+                <g class="svg-hotspot" onclick="selectCsrNode('S', this)">
+                  <circle cx="64" cy="292" r="34" fill="#b45309" stroke="#451a03" stroke-width="2.5" />
+                  <text x="64" y="297" text-anchor="middle" font-size="18" fill="#ffffff" class="svg-label">S</text>
+                  <text x="80" y="334" text-anchor="middle" font-size="11.5" fill="#78350f" stroke="#ffffff" stroke-width="3.5" class="svg-label">STRESSTOLLERANTI</text>
+                </g>
+
+                <!-- Vertice R: Ruderali -->
+                <g class="svg-hotspot" onclick="selectCsrNode('R', this)">
+                  <circle cx="356" cy="292" r="34" fill="#0369a1" stroke="#0c4a6e" stroke-width="2.5" />
+                  <text x="356" y="297" text-anchor="middle" font-size="18" fill="#ffffff" class="svg-label">R</text>
+                  <text x="352" y="334" text-anchor="middle" font-size="11.5" fill="#075985" stroke="#ffffff" stroke-width="3.5" class="svg-label">RUDERALI</text>
+                </g>
+
+                <!-- Centro: Ailanto (Tutte e tre) -->
+                <g class="svg-hotspot active-part" onclick="selectCsrNode('CSR', this)">
+                  <circle cx="210" cy="195" r="46" fill="#dc2626" stroke="#fef08a" stroke-width="3" />
+                  <text x="210" y="188" text-anchor="middle" font-size="11.5" fill="#ffffff" class="svg-label">AILANTO</text>
+                  <text x="210" y="204" text-anchor="middle" font-size="10.5" fill="#fef08a" class="svg-label">TUTTE E TRE</text>
+                  <text x="210" y="218" text-anchor="middle" font-size="9.5" fill="#ffffff" class="svg-label">(C-S-R)</text>
+                </g>
+              </svg>
+
+              <div id="csrInfoBox" class="mt-3 p-4 rounded-xl bg-white border border-forest-200 text-xs sm:text-sm">
+                <h4 class="font-bold text-rose-800">⚠️ Ailanto (Ailanthus altissima) – Strategia Combinata C-S-R</h4>
+                <p class="text-gray-700 mt-1">Specie invasiva formidabile perché riunisce tutte e tre le strategie: è altamente <strong>Competitiva</strong>, <strong>Stresstollerante</strong> (resiste a siccità, inquinamento e suoli poveri) e <strong>Ruderale</strong> (colonizza rapidamente margini stradali, ruderi e incolti).</p>
+              </div>
+            </div>
+
+            <!-- Esploratore Corologia & Endemismi -->
+            <div class="lg:col-span-6 bg-forest-50 rounded-2xl border border-forest-200 p-5 flex flex-col justify-between">
+              <div>
+                <h3 class="font-bold text-forest-800 mb-2">🌍 Corologia: La Geografia Botanica</h3>
+                <p class="text-xs text-gray-600 mb-3">Seleziona un corotipo o un endemismo per esplorarne distribuzione ed esempi.</p>
+
+                <div class="flex flex-wrap gap-1.5 mb-4" id="coroButtons">
+                  <button onclick="selectCoro('steno')" data-coro="steno" class="coro-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-forest-700 text-white">Stenomediterranee</button>
+                  <button onclick="selectCoro('euri')" data-coro="euri" class="coro-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white text-forest-800 border border-forest-200">Eurimediterranee</button>
+                  <button onclick="selectCoro('euras')" data-coro="euras" class="coro-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white text-forest-800 border border-forest-200">Eurasiatiche</button>
+                  <button onclick="selectCoro('atlan')" data-coro="atlan" class="coro-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white text-forest-800 border border-forest-200">Atlantiche</button>
+                  <button onclick="selectCoro('circum')" data-coro="circum" class="coro-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white text-forest-800 border border-forest-200">Circumboreali</button>
+                  <button onclick="selectCoro('artico')" data-coro="artico" class="coro-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white text-forest-800 border border-forest-200">Articoalpine</button>
+                  <button onclick="selectCoro('cosmo')" data-coro="cosmo" class="coro-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white text-forest-800 border border-forest-200">Cosmopolite</button>
+                  <button onclick="selectCoro('relitti')" data-coro="relitti" class="coro-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">🏔️ Endemismi & Relitti</button>
+                </div>
+
+                <div id="coroDetailBox" class="bg-white rounded-xl p-4 border border-forest-200 space-y-2 text-xs sm:text-sm"></div>
+              </div>
+
+              <div class="mt-4 p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-950">
+                <strong>🌸 Focus Endemismi e Relitti Locali:</strong><br/>
+                • <em>Endemica:</em> <strong>Meleagride Alpina</strong> (<em>Fritillaria tubaeformis</em>) – esclusiva delle Alpi Occidentali.<br/>
+                • <em>Relitto su rupi calcaree:</em> <strong>Moehringia lebrunii</strong> – presente in Italia solo in due località liguri.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LAB C: MATRICE NOMENCLATURALE (DECODIFICATORE) -->
+        <div id="lab-matrice" class="lab-panel hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Costruttore Prefisso + Suffisso -->
+            <div class="lg:col-span-7 bg-cream rounded-2xl border border-forest-200 p-5">
+              <h3 class="font-bold text-forest-800 text-lg mb-1">🔤 Matrice Nomenclaturale: Decodificatore Botanico</h3>
+              <p class="text-xs text-gray-600 mb-4">Combina un <strong>Prefisso (il fattore ecologico)</strong> e un <strong>Suffisso (l'azione)</strong> per leggere l'adattamento della pianta.</p>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+                <div>
+                  <label class="block text-xs font-bold text-forest-800 uppercase mb-1.5">1. Scegli il Prefisso (Fattore Ecologico)</label>
+                  <select id="matPrefix" onchange="updateMatrixDecoder()" class="w-full px-3 py-2.5 rounded-xl border-2 border-forest-300 bg-white text-sm font-bold text-forest-900">
+                    <option value="XERO">XERO- (Aridità / Scarsità d'acqua)</option>
+                    <option value="IDRO">IDRO- (Acqua / Pianta immersa)</option>
+                    <option value="IGRO">IGRO- (Umidità / Luoghi inondati)</option>
+                    <option value="ELIO">ELIO- (Sole / Esposizione luminosa)</option>
+                    <option value="SCIA">SCIA- (Ombra / Scarsa luce)</option>
+                    <option value="TERMO">TERMO- (Caldo / Temperature elevate)</option>
+                    <option value="CRIO">CRIO- / MICRO- (Freddo / Montagna)</option>
+                    <option value="CASMO">CASMO- / RUPI- (Roccia / Rupi o muri)</option>
+                    <option value="PSAMMO">PSAMMO- (Sabbia / Suoli incoerenti)</option>
+                    <option value="ALO">ALO- (Sale / Cloruro di sodio)</option>
+                    <option value="CALCI">CALCI- (Calcio / pH basico)</option>
+                    <option value="SILICI">SILICI- / OSSI- (Substrati acidi, no calcio)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-wood-900 uppercase mb-1.5">2. Scegli il Suffisso (L'Azione)</label>
+                  <select id="matSuffix" onchange="updateMatrixDecoder()" class="w-full px-3 py-2.5 rounded-xl border-2 border-wood-300 bg-white text-sm font-bold text-wood-900">
+                    <option value="FILA">-FILA / -FILO ("Amante di" – affinità)</option>
+                    <option value="FITA">-FITA / -FITE (Indica la pianta o habitat fisico)</option>
+                    <option value="FOBA">-FOBA / -FOBO (Ciò che la pianta teme o rifugge)</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Equazione Visiva -->
+              <div class="bg-white rounded-2xl border-2 border-forest-500 p-5 text-center shadow-sm">
+                <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-lg sm:text-xl font-extrabold mb-3">
+                  <span id="eqPref" class="px-3 py-1.5 rounded-xl bg-forest-100 text-forest-900">XERO</span>
+                  <span class="text-gray-400">+</span>
+                  <span id="eqSuff" class="px-3 py-1.5 rounded-xl bg-wood-100 text-wood-900">FILA</span>
+                  <span class="text-gray-400">=</span>
+                  <span id="eqRes" class="px-4 py-1.5 rounded-xl bg-forest-800 text-white tracking-wide">XEROFILA</span>
+                </div>
+                <p id="eqMeaning" class="text-sm sm:text-base font-bold text-forest-800">Pianta amante o adattata agli ambienti aridi.</p>
+                <p id="eqExample" class="text-xs text-gray-600 mt-1">Esempio pratico: specie mediterranee con foglie coriacee o ridotte per limitare la traspirazione.</p>
+              </div>
+            </div>
+
+            <!-- Mini-Quiz Decodifica al Volo -->
+            <div class="lg:col-span-5 bg-forest-50 rounded-2xl border border-forest-200 p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex justify-between items-center mb-3">
+                  <h3 class="font-bold text-forest-800">⚡ Sfida: Decodifica al Volo</h3>
+                  <span id="matQuizScore" class="px-2.5 py-1 rounded-full bg-forest-700 text-white text-xs font-bold">Punti: 0</span>
+                </div>
+                <p class="text-xs text-gray-600 mb-3">Analizza prefisso e suffisso del termine proposto e scegli il significato corretto:</p>
+
+                <div class="bg-white p-4 rounded-xl border border-forest-200 text-center mb-3">
+                  <div class="text-[11px] uppercase tracking-wider text-gray-400 font-bold">Termine Botanico</div>
+                  <div id="matQuizTerm" class="text-xl font-extrabold text-forest-900 mt-1">PSAMMOFITA</div>
+                </div>
+
+                <div id="matQuizOptions" class="space-y-2"></div>
+                <div id="matQuizFeedback" class="hidden mt-3 p-3 rounded-xl text-xs font-semibold"></div>
+              </div>
+              <button onclick="nextMatrixQuiz()" class="mt-4 w-full py-2.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs sm:text-sm font-bold transition">Prossimo Termine ➡️</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. TRIVIAL PURSUIT ECOLOGICO ==================== -->
+    <section id="sec-trivial" class="tab-section hidden">
+      <div class="bg-white rounded-2xl shadow-sm border border-forest-100 p-4 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-2xl font-bold text-forest-800 font-serif">Trivial Pursuit Ecologico</h2>
+            <p class="text-sm text-gray-600">Conquista tutti e <strong>6 gli spicchi</strong> delle categorie ecologiche. <strong>Ad ogni domanda (giusta o sbagliata) il turno passa al concorrente successivo!</strong></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnShowTrivialRules" onclick="toggleTrivialRules(true)" class="hidden px-3 py-2 rounded-xl bg-forest-100 hover:bg-forest-200 text-forest-800 text-xs sm:text-sm font-bold transition">📖 Mostra Regolamento</button>
+            <select id="trivialMode" onchange="renderTrivialNameInputs()" class="px-3 py-2 rounded-xl border border-gray-300 text-xs sm:text-sm font-semibold">
+              <option value="bot">1 Giocatore vs Bot</option>
+              <option value="2p">2 Giocatori (Locale)</option>
+              <option value="3p">3 Giocatori (Locale)</option>
+              <option value="4p">4 Giocatori (Locale)</option>
+            </select>
+            <button onclick="initTrivial()" class="px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs sm:text-sm font-bold">🔄 Nuova Partita</button>
+          </div>
+        </div>
+
+        <!-- Nomi Giocatori Modificabili -->
+        <div id="trivialNamesBar" class="mb-4 flex flex-wrap gap-2 items-center bg-cream p-3 rounded-xl border border-forest-100"></div>
+
+        <!-- Regolamento Trivial Pursuit (disattivabile una volta letto) -->
+        <div id="trivialRulesBox" class="mb-5 bg-forest-50 border-2 border-forest-200 rounded-2xl p-4 sm:p-5 relative transition-all">
+          <button onclick="toggleTrivialRules(false)" title="Chiudi regolamento" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white hover:bg-forest-100 text-forest-800 font-bold text-sm flex items-center justify-center border border-forest-200 transition">✕</button>
+          <h3 class="font-bold text-forest-900 text-base mb-2 pr-8 flex items-center gap-2">📖 Regolamento – Trivial Pursuit Ecologico (6 Spicchi)</h3>
+          <ul class="text-xs sm:text-sm text-gray-700 space-y-1.5 list-disc pl-5 mb-4">
+            <li><strong>Obiettivo:</strong> riempire la propria pedina circolare con tutti e <strong>6 gli spicchi colorati</strong> corrispondenti alle categorie del Passaporto Ecologico (<em>Giallo</em>: Luce & Fotoperiodo; <em>Rosso</em>: Temperatura; <em>Blu</em>: Acqua; <em>Marrone</em>: Substrato, pH & Salinità; <em>Verde</em>: Strategie C-S-R & Specie; <em>Viola</em>: Corologia & Nomenclatura).</li>
+            <li><strong>Cambio Turno Rigoroso:</strong> il concorrente di turno lancia il dado, muove la propria pedina sul percorso circolare e risponde alla domanda della categoria su cui è arrivato. <strong>Ad ogni domanda — sia che la risposta sia GIUSTA sia che sia SBAGLIATA — il turno passa sempre al concorrente successivo!</strong></li>
+            <li><strong>Come si conquistano gli Spicchi:</strong>
+              <span class="block mt-0.5 pl-2">• Se rispondi correttamente su una <strong>Casella Spicchio (★)</strong>, conquisti subito lo spicchio di quel colore (oltre a +150 punti).</span>
+              <span class="block pl-2">• Se rispondi correttamente su una <strong>Casella Normale</strong>, guadagni +100 punti e accumuli progressi nella categoria: ogni <strong>2 risposte esatte</strong> nella stessa categoria ottieni automaticamente lo spicchio corrispondente!</span>
+            </li>
+            <li><strong>Vittoria:</strong> vince immediatamente il primo concorrente che completa tutti e <strong>6 gli spicchi</strong>.</li>
+          </ul>
+          <div class="flex justify-end">
+            <button onclick="toggleTrivialRules(false)" class="px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs sm:text-sm font-bold shadow-sm transition">✓ Ho letto, nascondi regolamento</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Tabellone Circolare SVG (24 caselle) -->
+          <div class="lg:col-span-7 bg-cream p-3 sm:p-4 rounded-2xl border-2 border-forest-200 flex flex-col items-center">
+            <svg id="trivialBoardSvg" viewBox="0 0 540 540" class="w-full max-w-[510px] h-auto"></svg>
+            <!-- Legenda 6 Categorie -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-3 w-full text-[11px] font-bold">
+              <div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-lg border border-gray-200"><span class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span> Luce & Fotoperiodo</div>
+              <div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-lg border border-gray-200"><span class="w-3 h-3 rounded-full bg-rose-600 inline-block"></span> Temperatura</div>
+              <div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-lg border border-gray-200"><span class="w-3 h-3 rounded-full bg-blue-600 inline-block"></span> Acqua</div>
+              <div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-lg border border-gray-200"><span class="w-3 h-3 rounded-full bg-amber-800 inline-block"></span> Substrato, pH & Sale</div>
+              <div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-lg border border-gray-200"><span class="w-3 h-3 rounded-full bg-emerald-600 inline-block"></span> Strategie C-S-R & Specie</div>
+              <div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-lg border border-gray-200"><span class="w-3 h-3 rounded-full bg-purple-600 inline-block"></span> Corologia & Nomenclatura</div>
+            </div>
+          </div>
+
+          <!-- Pannello Giocatori, Pedine a Torta e Controlli -->
+          <div class="lg:col-span-5 flex flex-col gap-4">
+            <div class="bg-cream rounded-2xl border border-forest-200 p-4">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-bold text-forest-800">Concorrente di Turno</h3>
+                <span id="trivialTurnBadge" class="px-3 py-1 rounded-full bg-forest-700 text-white text-xs font-bold">Giocatore 1</span>
+              </div>
+              <div class="flex items-center justify-center gap-4 my-3">
+                <div id="trivialDiceDisplay" class="w-16 h-16 rounded-2xl bg-white border-2 border-forest-500 shadow flex items-center justify-center text-3xl font-extrabold text-forest-800">🎲</div>
+                <button id="btnRollTrivial" onclick="rollTrivialDice()" class="flex-1 py-3.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold shadow-md transition">Lancia il Dado</button>
+              </div>
+              <div id="trivialLog" class="text-xs bg-white p-3 rounded-xl border border-gray-200 h-32 overflow-y-auto space-y-1 text-gray-700"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-forest-200 p-4">
+              <h3 class="font-bold text-forest-800 text-sm mb-2">Concorrenti & Spicchi Conquistati (0/6)</h3>
+              <div id="trivialPlayersList" class="space-y-2.5"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modale Domanda Trivial Pursuit (Scelta Multipla) -->
+      <div id="trivialModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border-2 border-forest-500">
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+            <span id="trivialModalCatBadge" class="text-xs font-bold px-3 py-1 rounded-full text-white">Categoria</span>
+            <span id="trivialModalTypeBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">Casella Normale</span>
+          </div>
+          <p id="trivialQuestionText" class="text-base sm:text-lg font-bold text-gray-900 leading-snug mb-4">...</p>
+          <div id="trivialOptionsBox" class="space-y-2.5 mb-4"></div>
+          <div id="trivialFeedbackBox" class="hidden p-4 rounded-xl text-sm mb-4"></div>
+          <button id="trivialCloseBtn" onclick="closeTrivialModal()" class="hidden w-full py-2.5 rounded-xl bg-forest-800 hover:bg-forest-900 text-white font-bold text-sm">Passa il Turno al Prossimo Concorrente ➡️</button>
+        </div>
+      </div>
+
+      <!-- Modale Vittoria & Podio Trivial Pursuit -->
+      <div id="trivialWinModal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border-2 border-amber-400 text-center">
+          <div class="text-5xl mb-2">🏆</div>
+          <h3 class="text-2xl font-extrabold text-forest-900 font-serif">Passaporto Completo!</h3>
+          <p id="trivialWinnerSubtitle" class="text-sm font-bold text-amber-700 mt-1 mb-4">...</p>
+          <div id="trivialPodiumList" class="text-left space-y-2 mb-5"></div>
+          <div class="grid grid-cols-2 gap-3">
+            <button onclick="closeTrivialWinModal(); initTrivial();" class="py-2.5 px-4 rounded-xl bg-forest-700 hover:bg-forest-800 text-white font-bold text-sm">🔄 Nuova Partita</button>
+            <button onclick="closeTrivialWinModal()" class="py-2.5 px-4 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-sm">✖️ Chiudi</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. 5 CRUCIVERBA INTERATTIVI ==================== -->
+    <section id="sec-cruciverba" class="tab-section hidden">
+      <div class="bg-white rounded-2xl shadow-sm border border-forest-100 p-5 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+          <div>
+            <h2 class="text-2xl font-bold text-forest-800 font-serif">5 Cruciverba Tematici</h2>
+            <p class="text-sm text-gray-600 mt-1">Seleziona un tema, clicca su una definizione o su una casella e digita le lettere.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="checkCrossword()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold">✅ Verifica</button>
+            <button onclick="resetCrossword()" class="px-3.5 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs sm:text-sm font-bold">🔄 Azzera</button>
+            <button onclick="solveCrossword()" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs sm:text-sm font-bold">💡 Soluzione</button>
+          </div>
+        </div>
+
+        <!-- Selettore 5 Cruciverba -->
+        <div class="flex flex-wrap gap-2 mb-6" id="cwSelector"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Griglia -->
+          <div class="lg:col-span-7 overflow-x-auto bg-cream p-4 rounded-2xl border border-forest-200 flex justify-center">
+            <div id="cwGrid" class="inline-grid gap-0.5"></div>
+          </div>
+
+          <!-- Definizioni -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="bg-forest-50 rounded-xl p-4 border border-forest-200">
+              <h3 class="font-bold text-forest-800 text-sm mb-2">➡️ Orizzontali</h3>
+              <ul id="cwCluesH" class="space-y-1.5 text-xs sm:text-sm"></ul>
+            </div>
+            <div class="bg-wood-100/60 rounded-xl p-4 border border-wood-300">
+              <h3 class="font-bold text-wood-900 text-sm mb-2">⬇️ Verticali</h3>
+              <ul id="cwCluesV" class="space-y-1.5 text-xs sm:text-sm"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. GIOCO DELL'IMPICCATO (10 FRASI) ==================== -->
+    <section id="sec-impiccato" class="tab-section hidden">
+      <div class="bg-white rounded-2xl shadow-sm border border-forest-100 p-5 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+          <div>
+            <h2 class="text-2xl font-bold text-forest-800 font-serif">L'Albero della Conoscenza – Impiccato (10 Frasi)</h2>
+            <p class="text-sm text-gray-600 mt-1">Indovina le 10 frasi chiave del Passaporto Ecologico prima che l'albero perda tutte le sue 6 chiome!</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="hmProgress" class="px-3 py-1.5 rounded-xl bg-forest-100 text-forest-800 text-xs sm:text-sm font-bold">Frase 1 / 10</span>
+            <span id="hmSolvedBadge" class="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 text-xs sm:text-sm font-bold">Risolte: 0/10</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- SVG Albero Botanico (6 errori) -->
+          <div class="lg:col-span-4 bg-cream rounded-2xl border border-forest-200 p-4 flex flex-col items-center">
+            <svg viewBox="0 0 240 240" class="w-52 h-52">
+              <ellipse cx="120" cy="220" rx="90" ry="14" fill="#d4a373" />
+              <path d="M105,220 Q112,170 110,120 L130,120 Q128,170 135,220 Z" fill="#7f5539" />
+              <path d="M115,140 L80,105 M125,135 L160,100 M120,120 L120,80" stroke="#7f5539" stroke-width="6" stroke-linecap="round" />
+              <circle id="leafCluster1" cx="75" cy="95" r="28" fill="#2d6a4f" class="transition-opacity duration-300" />
+              <circle id="leafCluster2" cx="165" cy="95" r="28" fill="#40916c" class="transition-opacity duration-300" />
+              <circle id="leafCluster3" cx="120" cy="65" r="32" fill="#52b788" class="transition-opacity duration-300" />
+              <circle id="leafCluster4" cx="95" cy="70" r="24" fill="#1b4332" class="transition-opacity duration-300" />
+              <circle id="leafCluster5" cx="145" cy="70" r="24" fill="#2d6a4f" class="transition-opacity duration-300" />
+              <circle id="leafCluster6" cx="120" cy="100" r="26" fill="#40916c" class="transition-opacity duration-300" />
+            </svg>
+            <div class="mt-2 text-sm font-bold text-gray-700">Errori: <span id="hmErrors" class="text-rose-600">0 / 6</span></div>
+            <div id="hmHint" class="mt-2 text-xs text-center bg-amber-50 border border-amber-200 text-amber-900 px-3 py-2 rounded-xl w-full">Indizio...</div>
+          </div>
+
+          <!-- Frase e Tastiera -->
+          <div class="lg:col-span-8 flex flex-col gap-5">
+            <div id="hmPhraseDisplay" class="bg-forest-50 border-2 border-forest-200 rounded-2xl p-5 flex flex-wrap justify-center gap-x-4 gap-y-3 min-h-[110px] items-center"></div>
+
+            <div id="hmMessage" class="hidden p-3.5 rounded-xl text-sm font-bold text-center"></div>
+
+            <!-- Tastiera -->
+            <div id="hmKeyboard" class="flex flex-wrap justify-center gap-1.5 sm:gap-2"></div>
+
+            <!-- Navigazione Frasi -->
+            <div class="flex flex-wrap justify-between items-center gap-2 pt-2 border-t border-gray-200">
+              <button onclick="prevHangman()" class="px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs sm:text-sm font-bold">⬅️ Frase Prec.</button>
+              <button onclick="resetCurrentHangman()" class="px-4 py-2 rounded-xl bg-wood-100 hover:bg-wood-300 text-wood-900 text-xs sm:text-sm font-bold">🔄 Riprova Frase</button>
+              <button onclick="nextHangman()" class="px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs sm:text-sm font-bold">Frase Succ. ➡️</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. SEZIONE DOCENTE ==================== -->
+    <section id="sec-docente" class="tab-section hidden">
+      <!-- Login -->
+      <div id="teacherLoginBox" class="max-w-md mx-auto bg-white rounded-2xl shadow-md border border-forest-200 p-6 sm:p-8 text-center">
+        <div class="w-14 h-14 rounded-2xl bg-forest-100 text-forest-800 flex items-center justify-center text-3xl mx-auto mb-4">🔒</div>
+        <h2 class="text-xl font-bold text-forest-800 font-serif mb-2">Area Riservata Docente</h2>
+        <p class="text-xs text-gray-600 mb-5">Inserisci la password per accedere al cruscotto progressi, alle chiavi di correzione e alla rubrica di valutazione.</p>
+        <input id="teacherPwd" type="password" placeholder="Password docente..." onkeydown="if(event.key==='Enter') unlockTeacher()" class="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:border-forest-600 outline-none text-sm mb-3" />
+        <div id="teacherErr" class="hidden text-xs text-rose-600 font-bold mb-3">Password non corretta. Riprova.</div>
+        <button onclick="unlockTeacher()" class="w-full py-2.5 rounded-xl bg-forest-800 hover:bg-forest-900 text-white font-bold text-sm">Sblocca Area Docente</button>
+      </div>
+
+      <!-- Dashboard Sbloccata -->
+      <div id="teacherDashboard" class="hidden space-y-6">
+        <div class="bg-forest-800 text-white rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-bold font-serif">Cruscotto Docente – Passaporto Ecologico</h2>
+            <p class="text-xs text-forest-200">Monitoraggio in tempo reale, chiavi di correzione complete e guida didattica.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 no-print">
+            <button onclick="exportTeacherReport()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold">📥 Esporta Report (.txt)</button>
+            <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold">🖨️ Stampa</button>
+            <button onclick="resetAllProgress()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">🗑️ Azzera Dati Sessione</button>
+            <button onclick="lockTeacher()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">🔒 Esci / Blocca</button>
+          </div>
+        </div>
+
+        <!-- Statistiche Real-Time -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="teacherStatsGrid"></div>
+
+        <!-- Chiavi di Correzione & Guida -->
+        <div class="bg-white rounded-2xl border border-forest-200 p-5">
+          <div class="flex flex-wrap gap-2 mb-4 no-print">
+            <button onclick="switchTeacherSub('trivial_keys')" class="t-sub-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-forest-700 text-white">🎯 Chiavi Trivial (36 Domande)</button>
+            <button onclick="switchTeacherSub('cw_keys')" class="t-sub-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-forest-50 text-forest-800">✏️ Soluzioni 5 Cruciverba</button>
+            <button onclick="switchTeacherSub('hm_keys')" class="t-sub-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-forest-50 text-forest-800">🌳 10 Frasi Impiccato</button>
+            <button onclick="switchTeacherSub('guida')" class="t-sub-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-forest-50 text-forest-800">📋 Guida & Rubrica</button>
+          </div>
+
+          <div id="t-trivial_keys" class="t-sub-panel overflow-x-auto"></div>
+          <div id="t-cw_keys" class="t-sub-panel hidden space-y-4"></div>
+          <div id="t-hm_keys" class="t-sub-panel hidden"></div>
+          <div id="t-guida" class="t-sub-panel hidden space-y-5">
+            <div>
+              <h3 class="font-bold text-forest-800 text-lg mb-2">Guida Didattica per l'Uso in Aula (Passaporto Ecologico)</h3>
+              <p class="text-sm text-gray-700 leading-relaxed">Questa app supporta il modulo sul <strong>Passaporto Ecologico delle Piante</strong> per Manutentori del Verde e operatori botanici. Tempo consigliato: <strong>4 ore didattiche</strong>: 45 min Glossario + Flashcards; 60 min Laboratori Virtuali (Radar Tolleranza, Triangolo C-S-R, Decodificatore Nomenclaturale); 60 min sfida a squadre al Trivial Pursuit Ecologico; 45 min Cruciverba e Impiccato; 30 min debriefing finale.</p>
+            </div>
+            <div>
+              <h3 class="font-bold text-forest-800 text-lg mb-2">Rubrica di Valutazione (4 Livelli)</h3>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs sm:text-sm border-collapse border border-gray-300">
+                  <thead class="bg-forest-100 text-forest-900">
+                    <tr>
+                      <th class="border border-gray-300 p-2 text-left">Criterio</th>
+                      <th class="border border-gray-300 p-2 text-left">Base (6)</th>
+                      <th class="border border-gray-300 p-2 text-left">Intermedio (7-8)</th>
+                      <th class="border border-gray-300 p-2 text-left">Avanzato (9)</th>
+                      <th class="border border-gray-300 p-2 text-left">Eccellente (10)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="border border-gray-300 p-2 font-bold">Decodifica Nomenclaturale</td>
+                      <td class="border border-gray-300 p-2">Riconosce i prefissi/suffissi più comuni con guida.</td>
+                      <td class="border border-gray-300 p-2">Decodifica correttamente termini su luce, acqua e temperatura.</td>
+                      <td class="border border-gray-300 p-2">Ricava l'ecologia di una specie combinando prefissi e suffissi.</td>
+                      <td class="border border-gray-300 p-2">Padroneggia la matrice nomenclaturale applicandola a qualsiasi specie.</td>
+                    </tr>
+                    <tr class="bg-gray-50">
+                      <td class="border border-gray-300 p-2 font-bold">Vettori Ambientali & Tolleranza</td>
+                      <td class="border border-gray-300 p-2">Distingue le esigenze idriche e luminose di base.</td>
+                      <td class="border border-gray-300 p-2">Collega pH, salinità e substrato alle specie indicatrici.</td>
+                      <td class="border border-gray-300 p-2">Valuta l'ambito di tolleranza su tutti i 4 vettori ecologici.</td>
+                      <td class="border border-gray-300 p-2">Progetta impianti e interventi prevenendo stress abiotici.</td>
+                    </tr>
+                    <tr>
+                      <td class="border border-gray-300 p-2 font-bold">Strategie C-S-R & Corologia</td>
+                      <td class="border border-gray-300 p-2">Conosce il significato di specie invasiva ed endemica.</td>
+                      <td class="border border-gray-300 p-2">Classifica le piante nel triangolo C-S-R e nei corotipi principali.</td>
+                      <td class="border border-gray-300 p-2">Analizza la pericolosità di specie C-S-R come l'Ailanto.</td>
+                      <td class="border border-gray-300 p-2">Integra corologia, strategia vitale e tutela degli endemismi.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-forest-900 text-forest-200 text-center py-4 text-xs mt-8 no-print">
+    Passaporto Ecologico delle Piante – Laboratorio Interattivo · Corso Manutentori del Verde
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 0. STATO GLOBALE & LOCALSTORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'passaporto_ecologico_piante_v1';
+    let appState = {
+      fcLearned: [],
+      trivialCorrect: 0,
+      trivialWrong: 0,
+      trivialGamesCompleted: 0,
+      cwSolved: [],
+      hmSolved: [],
+      trivialRulesHidden: false
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) appState = { ...appState, ...JSON.parse(raw) };
+      } catch (e) {}
+    }
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {}
+      if (!document.getElementById('teacherDashboard').classList.contains('hidden')) {
+        renderTeacherStats();
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+
+    function toggleDSA() {
+      const active = document.body.classList.toggle('dsa-mode');
+      const badge = document.getElementById('dsaStatusBadge');
+      const btn = document.getElementById('dsaToggle');
+      badge.textContent = active ? 'ON' : 'OFF';
+      badge.className = active ? 'px-1.5 py-0.5 rounded bg-amber-400 text-forest-900 text-[10px] font-bold uppercase' : 'px-1.5 py-0.5 rounded bg-forest-900 text-[10px] uppercase';
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      showToast(active ? 'Modalità Alta Leggibilità (DSA) attivata' : 'Modalità Alta Leggibilità disattivata');
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById('sec-' + tabId).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        if (b.dataset.tab === tabId) {
+          b.classList.add('bg-forest-500', 'text-white');
+          b.classList.remove('text-forest-100', 'text-amber-200');
+        } else {
+          b.classList.remove('bg-forest-500', 'text-white');
+          b.classList.add(b.dataset.tab === 'docente' ? 'text-amber-200' : 'text-forest-100');
+        }
+      });
+      if (tabId === 'docente' && !document.getElementById('teacherDashboard').classList.contains('hidden')) {
+        renderTeacherStats();
+      }
+    }
+
+    // =========================================================================
+    // 1. GLOSSARIO INTERATTIVO (40 TERMINI DAL PDF)
+    // =========================================================================
+    const GLOSSARY_DATA = [
+      { term: 'Ambito di Tolleranza', cat: 'Luce & Temperatura', def: 'Intervallo ecologico entro cui una specie vegetale prospera in relazione a Luce, Temperatura, Acqua e Suolo; al di fuori dei suoi limiti perisce.' },
+      { term: 'Eliofile', cat: 'Luce & Temperatura', def: 'Piante che prediligono esposizioni molto luminose e pieno sole, come l\'Olivo (Olea europaea).' },
+      { term: 'Sciafile', cat: 'Luce & Temperatura', def: 'Piante che prediligono luoghi ombreggiati o sottobosco, come il Sambuco (Sambucus nigra).' },
+      { term: 'Eliofobe', cat: 'Luce & Temperatura', def: 'Piante che rifuggono l\'esposizione solare diretta sviluppandosi in condizioni di scarsa illuminazione.' },
+      { term: 'Fotoperiodo', cat: 'Luce & Temperatura', def: 'Durata relativa del giorno e della notte con cui molte piante sincronizzano la fioritura per riprodursi nella stagione ottimale.' },
+      { term: 'Brevidiurne', cat: 'Luce & Temperatura', def: 'Piante che fioriscono quando le ore di luce giornaliera sono ridotte (autunno/inverno).' },
+      { term: 'Longidiurne', cat: 'Luce & Temperatura', def: 'Piante che fioriscono in estate, collegate al picco massimo di ore di luce.' },
+      { term: 'Neutrodiurne', cat: 'Luce & Temperatura', def: 'Piante che fioriscono indifferentemente dalla lunghezza del giorno.' },
+      { term: 'Termofile', cat: 'Luce & Temperatura', def: 'Specie vegetali adattate a temperature relativamente elevate e climi caldi.' },
+      { term: 'Mesoterme', cat: 'Luce & Temperatura', def: 'Piante adattate a valori termici intermedi, come la Roverella (Quercus pubescens).' },
+      { term: 'Microterme / Criofile', cat: 'Luce & Temperatura', def: 'Specie adattate ad ambienti freddi, zone di montagna o alte latitudini.' },
+      { term: 'Idrofile', cat: 'Acqua & Substrato', def: 'Piante acquatiche che vivono completamente immerse nell\'acqua.' },
+      { term: 'Pleusofile', cat: 'Acqua & Substrato', def: 'Piante acquatiche natanti che galleggiano liberamente sulla superficie dell\'acqua.' },
+      { term: 'Rizofile', cat: 'Acqua & Substrato', def: 'Piante acquatiche o palustri ancorate e radicate al fondale del corpo idrico.' },
+      { term: 'Igrofile', cat: 'Acqua & Substrato', def: 'Piante tipiche di luoghi molto umidi o periodicamente inondati, come l\'Iris Giallo (Limniris pseudacorus).' },
+      { term: 'Mesofile', cat: 'Acqua & Substrato', def: 'Specie che richiedono disponibilità idriche moderate, né aride né sature.' },
+      { term: 'Xerofile', cat: 'Acqua & Substrato', def: 'Piante adattate ad ambienti aridi e siccitosi con scarsa disponibilità d\'acqua.' },
+      { term: 'Rupicole / Casmofite', cat: 'Acqua & Substrato', def: 'Piante specializzate a vivere nelle fessure di rupi verticali o vecchi muri.' },
+      { term: 'Calcicole', cat: 'Acqua & Substrato', def: 'Specie che prediligono terreni ricchi di calcare (carbonato di calcio) a reazione basica.' },
+      { term: 'Silicicole / Ossifile', cat: 'Acqua & Substrato', def: 'Piante adattate a substrati silicei acidi che temono la presenza di calcio.' },
+      { term: 'Serpentinofite', cat: 'Acqua & Substrato', def: 'Specie tolleranti a suoli ofiolitici con elevati contenuti di magnesio e metalli pesanti.' },
+      { term: 'Psammofite', cat: 'Acqua & Substrato', def: 'Piante adattate a suoli sabbiosi, sciolti o incoerenti (dune e greti).' },
+      { term: 'Argillofite', cat: 'Acqua & Substrato', def: 'Specie tipiche di terreni compatti limoso-argillosi.' },
+      { term: 'Acidofile', cat: 'Chimica del Suolo', def: 'Piante che richiedono substrati a reazione acida (pH ≤ 6), come il Mirtillo (Vaccinium myrtillus).' },
+      { term: 'Nitrofile', cat: 'Chimica del Suolo', def: 'Specie tipiche di terreni neutri (pH intorno a 7) e ricchi di composti azotati.' },
+      { term: 'Basifile', cat: 'Chimica del Suolo', def: 'Piante adattate a substrati alcalini con pH ≥ 7.5.' },
+      { term: 'Alofite', cat: 'Chimica del Suolo', def: 'Piante con elevata tolleranza al cloruro di sodio (ambienti salmastri/costieri), come la Tamerice (Tamarix gallica).' },
+      { term: 'Triangolo C-S-R', cat: 'Strategie C-S-R', def: 'Modello ecologico che classifica le strategie comportamentali di sopravvivenza delle piante in Competitive (C), Stresstolleranti (S) e Ruderali (R).' },
+      { term: 'Competitive (C)', cat: 'Strategie C-S-R', def: 'Piante con elevata capacità di crescita e adattamento che contendono efficacemente spazio e risorse ad altre specie.' },
+      { term: 'Stresstolleranti (S)', cat: 'Strategie C-S-R', def: 'Specie capaci di resistere ad agenti e condizioni ambientali estreme o limitanti.' },
+      { term: 'Ruderali (R)', cat: 'Strategie C-S-R', def: 'Specie pioniere rapide che colonizzano margini di strade, ruderi e luoghi incolti disturbati.' },
+      { term: 'Corologia', cat: 'Corologia & Nomenclatura', def: 'Disciplina della geografia botanica che studia l\'areale di distribuzione geografica delle specie vegetali.' },
+      { term: 'Stenomediterranee', cat: 'Corologia & Nomenclatura', def: 'Specie con distribuzione strettamente costiera mediterranea, coincidente con l\'areale dell\'Olivo.' },
+      { term: 'Eurimediterranee', cat: 'Corologia & Nomenclatura', def: 'Specie diffuse nell\'entroterra caldo e nel Sud Europa, corrispondenti all\'areale della Vite.' },
+      { term: 'Eurasiatiche', cat: 'Corologia & Nomenclatura', def: 'Specie distribuite lungo la fascia temperata continentale dall\'Europa fino all\'Estremo Oriente.' },
+      { term: 'Atlantiche', cat: 'Corologia & Nomenclatura', def: 'Specie legate al bioclima umido oceanico dell\'Europa occidentale.' },
+      { term: 'Circumboreali', cat: 'Corologia & Nomenclatura', def: 'Specie diffuse nelle zone temperate e fredde dei tre continenti dell\'emisfero boreale.' },
+      { term: 'Articoalpine / Cosmopolite', cat: 'Corologia & Nomenclatura', def: 'Le Articoalpine occupano l\'area artica e le maggiori catene montuose; le Cosmopolite hanno ampia distribuzione su tutti i continenti.' },
+      { term: 'Endemismo / Relitto', cat: 'Corologia & Nomenclatura', def: 'Specie con areale ristretto o nicchia di sopravvivenza, come la Meleagride Alpina (Fritillaria tubaeformis) e Moehringia lebrunii in Liguria.' },
+      { term: 'Matrice Nomenclaturale', cat: 'Corologia & Nomenclatura', def: 'Sistema per decodificare i termini botanici combinando un Prefisso ecologico (es. Xero-) con un Suffisso d\'azione (-fita, -fila, -foba).' }
+    ];
+
+    let currentGlossCat = 'Tutti';
+    function setGlossCat(cat) {
+      currentGlossCat = cat;
+      document.querySelectorAll('.gloss-cat-btn').forEach(b => {
+        if (b.dataset.cat === cat) {
+          b.classList.add('bg-forest-700', 'text-white');
+          b.classList.remove('bg-forest-50', 'text-forest-800');
+        } else {
+          b.classList.remove('bg-forest-700', 'text-white');
+          b.classList.add('bg-forest-50', 'text-forest-800');
+        }
+      });
+      renderGlossary();
+    }
+
+    function renderGlossary() {
+      const q = document.getElementById('glossSearch').value.toLowerCase().trim();
+      const filtered = GLOSSARY_DATA.filter(item => {
+        const matchCat = currentGlossCat === 'Tutti' || item.cat === currentGlossCat;
+        const matchQ = item.term.toLowerCase().includes(q) || item.def.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      document.getElementById('glossCount').textContent = `${filtered.length} termini`;
+      const grid = document.getElementById('glossGrid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 text-gray-500 text-sm">Nessun termine trovato per "${q}".</div>`;
+        return;
+      }
+      grid.innerHTML = filtered.map(item => `
+        <div class="bg-cream rounded-xl p-4 border border-forest-200 hover:shadow-md transition flex flex-col justify-between">
+          <div>
+            <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-forest-100 text-forest-800 mb-2">${item.cat}</span>
+            <h3 class="font-bold text-forest-900 text-base mb-1.5">${item.term}</h3>
+            <p class="text-xs sm:text-sm text-gray-700 leading-relaxed">${item.def}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 2. FLASHCARDS DI STUDIO (24 CARTE)
+    // =========================================================================
+    const FLASHCARDS_DATA = [
+      { id: 1, mod: '1. Tolleranza, Luce & Temp.', q: 'Quali sono i 4 vettori ecologici principali dell\'Ambito di Tolleranza?', a: 'Luce, Temperatura, Acqua e Suolo: entro i limiti di questi fattori la specie prospera, al di fuori perisce.' },
+      { id: 2, mod: '1. Tolleranza, Luce & Temp.', q: 'Che differenza c\'è tra piante Eliofile e Sciafile (con esempi del PDF)?', a: 'Le Eliofile prediligono esposizioni luminose (es. Olivo, Olea europaea); le Sciafile prediligono luoghi ombreggiati (es. Sambuco, Sambucus nigra).' },
+      { id: 3, mod: '1. Tolleranza, Luce & Temp.', q: 'Quale importante avviso di tossicità riguarda il genere Sambucus?', a: 'L\'Ebbio (Sambucus ebulus), parente erbaceo del Sambuco nero, è fortemente tossico.' },
+      { id: 4, mod: '1. Tolleranza, Luce & Temp.', q: 'Come si classificano le piante in base al Fotoperiodo?', a: 'Brevidiurne (fioriscono con poche ore di luce), Longidiurne (fioriscono in estate al picco di luce) e Neutrodiurne (indifferenti).' },
+      { id: 5, mod: '1. Tolleranza, Luce & Temp.', q: 'Quali sono le 3 fasce termiche del Termometro Ecologico?', a: 'Termofile (temperature elevate), Mesoterme (valori intermedi, come la Roverella) e Microterme o Criofile (ambienti freddi e montagna).' },
+      { id: 6, mod: '1. Tolleranza, Luce & Temp.', q: 'In quale fascia termica rientra la Roverella (Quercus pubescens)?', a: 'È una specie Mesoterma / Termofila adattata a valori termici intermedi o relativamente caldi.' },
+      { id: 7, mod: '2. Acqua & Substrato', q: 'Come si distinguono Idrofile, Pleusofile e Rizofile?', a: 'Idrofile: piante immerse; Pleusofile: piante natanti; Rizofile: piante radicate al fondale.' },
+      { id: 8, mod: '2. Acqua & Substrato', q: 'Che differenza c\'è tra Igrofile, Mesofile e Xerofile?', a: 'Igrofile: luoghi umidi/inondati (es. Iris Giallo); Mesofile: disponibilità d\'acqua moderate; Xerofile: ambienti aridi (es. Timo).' },
+      { id: 9, mod: '2. Acqua & Substrato', q: 'Dove vivono le piante Rupicole o Casmofite?', a: 'Nelle fessure di rupi verticali o muri, dove ancorano le radici in pochissimo substrato.' },
+      { id: 10, mod: '2. Acqua & Substrato', q: 'Che differenza c\'è tra piante Calcicole e Silicicole (Ossifile)?', a: 'Le Calcicole prediligono terreni ricchi di calcio (pH basico); le Silicicole/Ossifile vivono su substrati acidi e temono il calcio.' },
+      { id: 11, mod: '2. Acqua & Substrato', q: 'Quale caratteristica del suolo selezionano Serpentinofite, Psammofite e Argillofite?', a: 'Serpentinofite: alti contenuti di magnesio; Psammofite: suoli sabbiosi o incoerenti; Argillofite: terreni limoso-argillosi.' },
+      { id: 12, mod: '2. Acqua & Substrato', q: 'Quali specie sono citate come esempi per Igrofile e Xerofile?', a: 'Iris Giallo (Limniris pseudacorus) per le Igrofile; Timo (Thymus vulgaris) per gli ambienti aridi/sabbiosi.' },
+      { id: 13, mod: '3. Chimica & Strategie C-S-R', q: 'Come si classificano le piante secondo il Dashboard del pH?', a: 'Acidofile (pH ≤ 6, es. Mirtillo), Nitrofile (terreni neutri, pH 7) e Basifile (substrato alcalino, pH ≥ 7.5).' },
+      { id: 14, mod: '3. Chimica & Strategie C-S-R', q: 'Cosa sono le Alofite e qual è la specie esempio riportata nel PDF?', a: 'Piante con alta tolleranza al cloruro di sodio (salinità), come la Tamerice (Tamarix gallica).' },
+      { id: 15, mod: '3. Chimica & Strategie C-S-R', q: 'Quali sono le 3 strategie del Triangolo C-S-R?', a: 'C = Competitive (contendono il territorio), S = Stresstolleranti (resistono a condizioni estreme), R = Ruderali (pioniere rapide su incolti/ruderi).' },
+      { id: 16, mod: '3. Chimica & Strategie C-S-R', q: 'Perché l\'Ailanto (Ailanthus altissima) occupa il centro del Triangolo C-S-R?', a: 'Perché possiede tutte e tre le strategie insieme (C-S-R): è competitivo, stresstollerante e ruderale.' },
+      { id: 17, mod: '4. Corologia & Nomenclatura', q: 'Che differenza c\'è tra specie Stenomediterranee ed Eurimediterranee?', a: 'Stenomediterranee: distribuzione costiera (area dell\'Olivo); Eurimediterranee: entroterra caldo e Sud Europa (area della Vite).' },
+      { id: 18, mod: '4. Corologia & Nomenclatura', q: 'Qual è l\'areale delle specie Eurasiatiche e Atlantiche?', a: 'Eurasiatiche: fascia continentale fino all\'Estremo Oriente; Atlantiche: bioclima umido oceanico.' },
+      { id: 19, mod: '4. Corologia & Nomenclatura', q: 'Che differenza c\'è tra Circumboreali, Articoalpine e Cosmopolite?', a: 'Circumboreali: zone temperate/fredde dei 3 continenti boreali; Articoalpine: area artica + alte montagne; Cosmopolite: su tutti i continenti.' },
+      { id: 20, mod: '4. Corologia & Nomenclatura', q: 'Quali sono i due esempi di Endemismo e Relitto riportati nel PDF?', a: 'Endemica: Meleagride Alpina (Fritillaria tubaeformis) sulle Alpi Occidentali; Relitto su rupi calcaree: Moehringia lebrunii in sole due località liguri.' },
+      { id: 21, mod: '4. Corologia & Nomenclatura', q: 'Che significato hanno i suffissi -FITA/-FITE, -FILA/-FILO e -FOBA?', a: '-FITA: indica la pianta o l\'habitat fisico; -FILA: "amante di" (affinità); -FOBA: ciò che la pianta teme o rifugge.' },
+      { id: 22, mod: '4. Corologia & Nomenclatura', q: 'Quali sono i prefissi della Luce nella Matrice Nomenclaturale?', a: 'Elio- (Sole / luce intensa) e Scia- (Ombra / scarsa luminosità).' },
+      { id: 23, mod: '4. Corologia & Nomenclatura', q: 'Quali sono i prefissi del Substrato nella Matrice Nomenclaturale?', a: 'Casmo-/Rupi- (Roccia), Psammo- (Sabbia) e Alo- (Sale).' },
+      { id: 24, mod: '4. Corologia & Nomenclatura', q: 'Come si decodifica il termine XEROFILA tramite la Matrice Nomenclaturale?', a: 'XERO- (aridità) + -FILA (amante di) = pianta amante o adattata agli ambienti aridi.' }
+    ];
+
+    let fcList = [...FLASHCARDS_DATA];
+    let fcIndex = 0;
+
+    function filterFlashcards() {
+      const mod = document.getElementById('fcFilter').value;
+      fcList = mod === 'Tutti' ? [...FLASHCARDS_DATA] : FLASHCARDS_DATA.filter(c => c.mod === mod);
+      fcIndex = 0;
+      renderFlashcard();
+    }
+    function shuffleFlashcards() {
+      for (let i = fcList.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [fcList[i], fcList[j]] = [fcList[j], fcList[i]];
+      }
+      fcIndex = 0;
+      renderFlashcard();
+      showToast('Carte mescolate!');
+    }
+    function flipFlashcard() {
+      document.getElementById('fcCard').classList.toggle('flipped');
+    }
+    function renderFlashcard() {
+      const card = fcList[fcIndex];
+      document.getElementById('fcCard').classList.remove('flipped');
+      document.getElementById('fcModBadge').textContent = card.mod;
+      document.getElementById('fcFrontText').textContent = card.q;
+      document.getElementById('fcBackText').textContent = card.a;
+      document.getElementById('fcCounter').textContent = `${fcIndex + 1} / ${fcList.length}`;
+      const isLearned = appState.fcLearned.includes(card.id);
+      const badge = document.getElementById('fcStatusBadge');
+      badge.textContent = isLearned ? '✅ Imparata' : '🔄 Da ripassare';
+      badge.className = isLearned
+        ? 'text-xs px-2.5 py-1 rounded-full bg-emerald-400/25 text-emerald-100 font-semibold'
+        : 'text-xs px-2.5 py-1 rounded-full bg-amber-400/20 text-amber-200 font-semibold';
+      document.getElementById('fcLearnedCount').textContent = appState.fcLearned.length;
+      document.getElementById('fcReviewCount').textContent = FLASHCARDS_DATA.length - appState.fcLearned.length;
+    }
+    function markFlashcard(learned) {
+      const id = fcList[fcIndex].id;
+      if (learned && !appState.fcLearned.includes(id)) appState.fcLearned.push(id);
+      if (!learned) appState.fcLearned = appState.fcLearned.filter(x => x !== id);
+      saveState();
+      renderFlashcard();
+      setTimeout(nextFlashcard, 250);
+    }
+    function nextFlashcard() {
+      fcIndex = (fcIndex + 1) % fcList.length;
+      renderFlashcard();
+    }
+    function prevFlashcard() {
+      fcIndex = (fcIndex - 1 + fcList.length) % fcList.length;
+      renderFlashcard();
+    }
+
+    // =========================================================================
+    // 3. LABORATORI VIRTUALI
+    // =========================================================================
+    function switchLab(labId) {
+      document.querySelectorAll('.lab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('lab-' + labId).classList.remove('hidden');
+      document.querySelectorAll('.lab-btn').forEach(b => {
+        if (b.dataset.lab === labId) {
+          b.classList.add('bg-forest-700', 'text-white');
+          b.classList.remove('bg-forest-50', 'text-forest-800');
+        } else {
+          b.classList.remove('bg-forest-700', 'text-white');
+          b.classList.add('bg-forest-50', 'text-forest-800');
+        }
+      });
+    }
+
+    // LAB A: Radar Ambito di Tolleranza
+    const SPECIES_PROFILES = {
+      olivo: {
+        name: 'Olivo (Olea europaea)',
+        tags: 'Eliofila · Termofila · Xerofila · Stenomediterranea',
+        luce: [65, 100], temp: [12, 36], acqua: [15, 50], ph: [6.5, 8.5], sale: [0, 35],
+        opt: { luce: 90, temp: 24, acqua: 30, ph: 7.5, sale: 10 },
+        desc: 'Specie simbolo della fascia costiera stenomediterranea: richiede pieno sole, climi caldi e suoli ben drenati.',
+        warn: ''
+      },
+      sambuco: {
+        name: 'Sambuco (Sambucus nigra)',
+        tags: 'Sciafila · Mesoterma · Igrofila/Mesofila · Nitrofila',
+        luce: [15, 55], temp: [5, 25], acqua: [55, 90], ph: [6.0, 7.5], sale: [0, 15],
+        opt: { luce: 35, temp: 16, acqua: 70, ph: 7.0, sale: 0 },
+        desc: 'Predilige luoghi ombreggiati, freschi e suoli fertili/neutri (nitrofili) lungo siepi e margini boschivi.',
+        warn: '⚠️ ATTENZIONE: L\'Ebbio (Sambucus ebulus), parente erbaceo del Sambuco, è fortemente tossico!'
+      },
+      roverella: {
+        name: 'Roverella (Quercus pubescens)',
+        tags: 'Eliofila · Mesoterma/Termofila · Sub-xerofila',
+        luce: [60, 100], temp: [10, 32], acqua: [25, 60], ph: [6.5, 8.5], sale: [0, 15],
+        opt: { luce: 85, temp: 21, acqua: 40, ph: 7.5, sale: 0 },
+        desc: 'Quercia caducifoglia termofila/mesoterma, ben adattata ai versanti soleggiati e ai suoli calcarei dell\'entroterra.',
+        warn: ''
+      },
+      iris: {
+        name: 'Iris Giallo (Limniris pseudacorus)',
+        tags: 'Eliofila/Mezzombra · Mesoterma · Igrofila / Rizofila',
+        luce: [45, 95], temp: [5, 28], acqua: [80, 100], ph: [5.5, 7.5], sale: [0, 20],
+        opt: { luce: 75, temp: 18, acqua: 95, ph: 6.5, sale: 5 },
+        desc: 'Pianta igrofila e rizofila tipica di sponde, fossati e luoghi umidi o periodicamente inondati.',
+        warn: ''
+      },
+      timo: {
+        name: 'Timo (Thymus vulgaris)',
+        tags: 'Eliofila · Termofila · Xerofila · Calcicola/Psammofita',
+        luce: [70, 100], temp: [12, 36], acqua: [10, 40], ph: [7.0, 8.5], sale: [0, 25],
+        opt: { luce: 95, temp: 25, acqua: 20, ph: 8.0, sale: 5 },
+        desc: 'Suffrutice aromatico adatto ad ambienti aridi, rocciosi o sabbiosi e terreni calcarei a pH basico.',
+        warn: ''
+      },
+      mirtillo: {
+        name: 'Mirtillo (Vaccinium myrtillus)',
+        tags: 'Sciafila/Mezzombra · Microterma/Criofila · Acidofila (pH ≤ 6)',
+        luce: [20, 60], temp: [-5, 16], acqua: [55, 85], ph: [4.5, 6.0], sale: [0, 5],
+        opt: { luce: 40, temp: 8, acqua: 70, ph: 5.0, sale: 0 },
+        desc: 'Specie microterma di montagna e sottobosco montano, strettamente acidofila e silicicola (teme il calcio).',
+        warn: ''
+      },
+      tamerice: {
+        name: 'Tamerice (Tamarix gallica)',
+        tags: 'Eliofila · Termofila · Alofita · Psammofita',
+        luce: [70, 100], temp: [12, 38], acqua: [30, 80], ph: [7.0, 8.5], sale: [40, 100],
+        opt: { luce: 90, temp: 25, acqua: 55, ph: 8.0, sale: 75 },
+        desc: 'Alofita per eccellenza: tollera altissime concentrazioni di cloruro di sodio, venti marini e suoli sabbiosi costieri.',
+        warn: ''
+      },
+      ailanto: {
+        name: 'Ailanto (Ailanthus altissima)',
+        tags: 'Strategia Combinata C-S-R (Competitiva + Stresstollerante + Ruderale)',
+        luce: [25, 100], temp: [0, 38], acqua: [15, 90], ph: [5.0, 8.5], sale: [0, 65],
+        opt: { luce: 85, temp: 22, acqua: 50, ph: 7.0, sale: 20 },
+        desc: 'Specie alloctona invasiva con ambito di tolleranza amplissimo su tutti i vettori ecologici.',
+        warn: '⚠️ Specie esotica invasiva: riunisce tutte e 3 le strategie C-S-R colonizzando ruderi, strade e ambienti disturbati.'
+      }
+    };
+
+    function selectRadarSpecies() {
+      const key = document.getElementById('radarSpeciesSel').value;
+      const sp = SPECIES_PROFILES[key];
+      const card = document.getElementById('radarSpeciesCard');
+      card.innerHTML = `
+        <div class="font-extrabold text-forest-900 text-sm sm:text-base">${sp.name}</div>
+        <div class="text-xs font-bold text-amber-800 mt-0.5">${sp.tags}</div>
+        <p class="text-xs text-gray-700 mt-1.5 leading-relaxed">${sp.desc}</p>
+        ${sp.warn ? `<div class="mt-2 p-2.5 rounded-lg bg-rose-50 border border-rose-300 text-rose-900 text-xs font-bold">${sp.warn}</div>` : ''}
+      `;
+      updateRadarSim();
+    }
+
+    function setOptimalForSpecies() {
+      const key = document.getElementById('radarSpeciesSel').value;
+      const opt = SPECIES_PROFILES[key].opt;
+      document.getElementById('slRadLuce').value = opt.luce;
+      document.getElementById('slRadTemp').value = opt.temp;
+      document.getElementById('slRadAcqua').value = opt.acqua;
+      document.getElementById('slRadPh').value = opt.ph;
+      document.getElementById('slRadSale').value = opt.sale;
+      updateRadarSim();
+    }
+
+    function updateRadarSim() {
+      const key = document.getElementById('radarSpeciesSel').value;
+      const sp = SPECIES_PROFILES[key];
+
+      const luce = +document.getElementById('slRadLuce').value;
+      const temp = +document.getElementById('slRadTemp').value;
+      const acqua = +document.getElementById('slRadAcqua').value;
+      const ph = +document.getElementById('slRadPh').value;
+      const sale = +document.getElementById('slRadSale').value;
+
+      // Etichette dinamiche
+      document.getElementById('lblRadLuce').textContent = `${luce}% (${luce >= 65 ? 'Eliofila - Sole' : luce >= 35 ? 'Mezzombra' : 'Sciafila - Ombra'})`;
+      document.getElementById('lblRadTemp').textContent = `${temp} °C (${temp >= 24 ? 'Termofila' : temp >= 10 ? 'Mesoterma' : 'Microterma/Criofila'})`;
+      document.getElementById('lblRadAcqua').textContent = `${acqua}% (${acqua >= 75 ? 'Igrofila/Idrofila' : acqua >= 45 ? 'Mesofila' : 'Xerofila - Arido'})`;
+      document.getElementById('lblRadPh').textContent = `pH ${ph.toFixed(1)} (${ph <= 6 ? 'Acidofila' : ph < 7.5 ? 'Neutrofila' : 'Basifila'})`;
+      document.getElementById('lblRadSale').textContent = `${sale}% (${sale >= 40 ? 'Ambiente Salino - Alofita' : 'Bassa salinità'})`;
+
+      // Calcolo raggi Radar (max r = 130)
+      const cx = 210, cy = 180, maxR = 130;
+      const spLuceR = ((sp.luce[0] + sp.luce[1]) / 200) * maxR;
+      const spTempNorm = ((sp.temp[0] + sp.temp[1]) / 2 + 5) / 45;
+      const spTempR = Math.max(25, Math.min(1, spTempNorm)) * maxR;
+      const spAcquaR = ((sp.acqua[0] + sp.acqua[1]) / 200) * maxR;
+      const spSuoloNorm = (((sp.ph[0] + sp.ph[1]) / 2 - 4.5) / 4) * 0.6 + ((sp.sale[0] + sp.sale[1]) / 200) * 0.4;
+      const spSuoloR = Math.max(25, Math.min(1, spSuoloNorm)) * maxR;
+
+      document.getElementById('radarTolerancePoly').setAttribute('points',
+        `${cx},${(cy - spLuceR).toFixed(1)} ${(cx + spTempR).toFixed(1)},${cy} ${cx},${(cy + spAcquaR).toFixed(1)} ${(cx - spSuoloR).toFixed(1)},${cy}`
+      );
+
+      const envLuceR = (luce / 100) * maxR;
+      const envTempR = Math.max(10, ((temp + 5) / 45) * maxR);
+      const envAcquaR = (acqua / 100) * maxR;
+      const envSuoloNorm = ((ph - 4.5) / 4) * 0.6 + (sale / 100) * 0.4;
+      const envSuoloR = Math.max(10, envSuoloNorm * maxR);
+
+      const pL = `${cx},${(cy - envLuceR).toFixed(1)}`;
+      const pT = `${(cx + envTempR).toFixed(1)},${cy}`;
+      const pA = `${cx},${(cy + envAcquaR).toFixed(1)}`;
+      const pS = `${(cx - envSuoloR).toFixed(1)},${cy}`;
+
+      document.getElementById('radarEnvPoly').setAttribute('points', `${pL} ${pT} ${pA} ${pS}`);
+      document.getElementById('ptLuce').setAttribute('cy', (cy - envLuceR).toFixed(1));
+      document.getElementById('ptTemp').setAttribute('cx', (cx + envTempR).toFixed(1));
+      document.getElementById('ptAcqua').setAttribute('cy', (cy + envAcquaR).toFixed(1));
+      document.getElementById('ptSuolo').setAttribute('cx', (cx - envSuoloR).toFixed(1));
+
+      // Verifica rientro nella Zona di Tolleranza
+      const issues = [];
+      if (luce < sp.luce[0] || luce > sp.luce[1]) issues.push(`Luce fuori ambito (${sp.luce[0]}–${sp.luce[1]}%)`);
+      if (temp < sp.temp[0] || temp > sp.temp[1]) issues.push(`Temperatura fuori ambito (${sp.temp[0]}–${sp.temp[1]} °C)`);
+      if (acqua < sp.acqua[0] || acqua > sp.acqua[1]) issues.push(`Acqua fuori ambito (${sp.acqua[0]}–${sp.acqua[1]}%)`);
+      if (ph < sp.ph[0] || ph > sp.ph[1]) issues.push(`pH suolo fuori ambito (${sp.ph[0]}–${sp.ph[1]})`);
+      if (sale < sp.sale[0] || sale > sp.sale[1]) issues.push(`Salinità fuori ambito (${sp.sale[0]}–${sp.sale[1]}%)`);
+
+      const vbox = document.getElementById('radarVerdictBox');
+      if (issues.length === 0) {
+        vbox.className = 'mt-5 p-4 rounded-xl bg-emerald-100 border border-emerald-400 text-emerald-950 text-xs sm:text-sm';
+        vbox.innerHTML = `<strong>✅ DENTRO LA ZONA DI TOLLERANZA:</strong> Tutti i fattori ecologici rientrano nei limiti di <strong>${sp.name}</strong>. La pianta prospera!`;
+      } else if (issues.length === 1) {
+        vbox.className = 'mt-5 p-4 rounded-xl bg-amber-100 border border-amber-400 text-amber-950 text-xs sm:text-sm';
+        vbox.innerHTML = `<strong>⚠️ LIMITE DI TOLLERANZA SUPERATO (1 fattore):</strong><ul class="list-disc pl-4 mt-1"><li>${issues[0]}</li></ul>`;
+      } else {
+        vbox.className = 'mt-5 p-4 rounded-xl bg-rose-100 border border-rose-400 text-rose-950 text-xs sm:text-sm';
+        vbox.innerHTML = `<strong>❌ FUORI AMBITO DI TOLLERANZA (La pianta perisce):</strong><ul class="list-disc pl-4 mt-1">${issues.map(i => `<li>${i}</li>`).join('')}</ul>`;
+      }
+    }
+
+    // LAB B: Triangolo C-S-R & Corologia
+    const CSR_INFO = {
+      C: {
+        title: 'C – COMPETITIVE',
+        color: 'text-emerald-800',
+        text: 'Piante dotate di elevata capacità di adattamento e crescita vigorosa: contendono attivamente luce, acqua e spazio radicale alle altre specie in ambienti stabili e produttivi.'
+      },
+      S: {
+        title: 'S – STRESSTOLLERANTI',
+        color: 'text-amber-800',
+        text: 'Specie capaci di resistere ad agenti e situazioni ambientali estreme (aridità, freddo intenso, carenza nutrizionale, suoli salini o rocciosi) grazie a ritmi metabolici conservativi.'
+      },
+      R: {
+        title: 'R – RUDERALI',
+        color: 'text-sky-800',
+        text: 'Specie pioniere rapide a ciclo breve o elevata capacità riproduttiva: crescono ai margini di strade, ruderi e luoghi incolti soggetti a frequente disturbo.'
+      },
+      CSR: {
+        title: '⚠️ Ailanto (Ailanthus altissima) – Strategia Combinata C-S-R',
+        color: 'text-rose-800',
+        text: 'Specie invasiva formidabile perché riunisce tutte e tre le strategie: è altamente Competitiva, Stresstollerante (resiste a siccità, inquinamento e suoli poveri) e Ruderale (colonizza rapidamente margini stradali, ruderi e incolti).'
+      }
+    };
+
+    function selectCsrNode(key, el) {
+      document.querySelectorAll('#lab-csr .svg-hotspot').forEach(x => x.classList.remove('active-part'));
+      el.classList.add('active-part');
+      const d = CSR_INFO[key];
+      document.getElementById('csrInfoBox').innerHTML = `<h4 class="font-bold ${d.color}">${d.title}</h4><p class="text-gray-700 mt-1">${d.text}</p>`;
+    }
+
+    const CORO_DATA = {
+      steno: { title: 'STENOMEDITERRANEE (Area Euro-Mediterranea)', area: 'Distribuzione strettamente costiera mediterranea', ex: 'Specie indicatrice: Olivo (Olea europaea). Legata a inverni miti ed estati calde e secche.' },
+      euri: { title: 'EURIMEDITERRANEE (Area Euro-Mediterranea)', area: 'Entroterra caldo e Sud Europa', ex: 'Specie indicatrice: Vite (Vitis vinifera) e Roverella. Tollera escursioni termiche maggiori rispetto alle stenomediterranee.' },
+      euras: { title: 'EURASIATICHE (Area Euro-Mediterranea)', area: 'Fascia temperata continentale fino all\'Estremo Oriente', ex: 'Specie ad ampia diffusione lungo il continente eurasiatico.' },
+      atlan: { title: 'ATLANTICHE (Area Euro-Mediterranea)', area: 'Bioclima umido oceanico', ex: 'Legate alle regioni occidentali europee influenzate dall\'Oceano Atlantico, con elevata umidità atmosferica.' },
+      circum: { title: 'CIRCUMBOREALI (Vasta Scala)', area: 'Zona temperata e fredda dei tre continenti boreali', ex: 'Distribuite intorno al polo nord tra Europa, Asia e Nord America.' },
+      artico: { title: 'ARTICOALPINE (Vasta Scala)', area: 'Area artica + maggiori catene montuose', ex: 'Relitti glaciali presenti sia nelle regioni artiche sia sulle alte vette (Alpi, Pirenei, ecc.).' },
+      cosmo: { title: 'COSMOPOLITE (Vasta Scala)', area: 'Ampia distribuzione su tutti i continenti', ex: 'Specie molto adattabili o diffuse anche grazie all\'azione antropica su scala globale.' },
+      relitti: { title: 'ENDEMISMI E RELITTI LOCALI (Areali Ristretti)', area: 'Nicchie di sopravvivenza altamente localizzate', ex: 'Endemica: Meleagride Alpina (Fritillaria tubaeformis) sulle Alpi Occidentali. Relitto su rupi calcaree: Moehringia lebrunii, presente in Italia solo in due località liguri.' }
+    };
+
+    function selectCoro(key) {
+      document.querySelectorAll('.coro-btn').forEach(b => {
+        if (b.dataset.coro === key) {
+          b.className = 'coro-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-forest-700 text-white';
+        } else {
+          b.className = b.dataset.coro === 'relitti'
+            ? 'coro-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300'
+            : 'coro-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white text-forest-800 border border-forest-200';
+        }
+      });
+      const d = CORO_DATA[key];
+      document.getElementById('coroDetailBox').innerHTML = `
+        <h4 class="font-bold text-forest-900">${d.title}</h4>
+        <div class="text-xs font-semibold text-forest-700">📍 Distribuzione: ${d.area}</div>
+        <p class="text-gray-700 leading-relaxed">${d.ex}</p>
+      `;
+    }
+
+    // LAB C: Matrice Nomenclaturale
+    const MATRIX_PREFIXES = {
+      XERO: { label: 'XERO', desc: 'gli ambienti aridi e siccitosi', ex: 'Specie mediterranee con foglie piccole o cerose per ridurre la traspirazione.' },
+      IDRO: { label: 'IDRO', desc: 'l\'ambiente acquatico sommerso', ex: 'Piante che vivono completamente immerse nell\'acqua.' },
+      IGRO: { label: 'IGRO', desc: 'i luoghi molto umidi o inondati', ex: 'Come l\'Iris Giallo (Limniris pseudacorus) lungo fossati e sponde.' },
+      ELIO: { label: 'ELIO', desc: 'il pieno sole e l\'alta luminosità', ex: 'Come l\'Olivo (Olea europaea), che richiede esposizioni soleggiate.' },
+      SCIA: { label: 'SCIA', desc: 'l\'ombra e il sottobosco', ex: 'Come il Sambuco (Sambucus nigra), adattato a luoghi ombreggiati.' },
+      TERMO: { label: 'TERMO', desc: 'il caldo e le temperature elevate', ex: 'Piante tipiche di versanti caldi e climi mediterranei.' },
+      CRIO: { label: 'CRIO', desc: 'il freddo e gli ambienti di alta montagna', ex: 'Specie microterme adattate ad alte latitudini o quote montane.' },
+      CASMO: { label: 'CASMO', desc: 'le fessure delle rocce, rupi o muri', ex: 'Piante rupicole capaci di radicare nella roccia.' },
+      PSAMMO: { label: 'PSAMMO', desc: 'i suoli sabbiosi o incoerenti', ex: 'Specie adattate a dune litoranee e sabbie sciolte.' },
+      ALO: { label: 'ALO', desc: 'il sale (cloruro di sodio)', ex: 'Come la Tamerice (Tamarix gallica), resistente alla salinità costiera.' },
+      CALCI: { label: 'CALCI', desc: 'i terreni ricchi di calcio (pH basico)', ex: 'Piante che prosperano su substrati calcarei alcalini.' },
+      SILICI: { label: 'SILICI', desc: 'i substrati silicei acidi', ex: 'Specie acidofile come il Mirtillo, che temono il calcio.' }
+    };
+
+    const MATRIX_SUFFIXES = {
+      FILA: { label: 'FILA', action: 'amante di (affinità ecologica per)' },
+      FITA: { label: 'FITA', action: 'pianta tipica di (forma vitale legata a)' },
+      FOBA: { label: 'FOBA', action: 'che teme o rifugge' }
+    };
+
+    function updateMatrixDecoder() {
+      const pKey = document.getElementById('matPrefix').value;
+      const sKey = document.getElementById('matSuffix').value;
+      const p = MATRIX_PREFIXES[pKey];
+      const s = MATRIX_SUFFIXES[sKey];
+      const combined = p.label + s.label;
+      document.getElementById('eqPref').textContent = p.label;
+      document.getElementById('eqSuff').textContent = s.label;
+      document.getElementById('eqRes').textContent = combined;
+      document.getElementById('eqMeaning').textContent = `${combined}: pianta ${s.action} ${p.desc}.`;
+      document.getElementById('eqExample').textContent = p.ex;
+    }
+
+    const MATRIX_QUIZ_ITEMS = [
+      { term: 'PSAMMOFITA', correct: 'Pianta tipica di suoli sabbiosi o incoerenti', opts: ['Pianta tipica di suoli sabbiosi o incoerenti', 'Pianta amante dell\'ombra fitta', 'Pianta che rifugge i terreni calcarei'] },
+      { term: 'ELIOFOBA', correct: 'Pianta che rifugge l\'esposizione solare diretta', opts: ['Pianta che predilige il pieno sole', 'Pianta che rifugge l\'esposizione solare diretta', 'Pianta adattata all\'alta salinità'] },
+      { term: 'ALOFITA', correct: 'Pianta tollerante al cloruro di sodio (sale)', opts: ['Pianta tollerante al cloruro di sodio (sale)', 'Pianta che cresce solo su rupi calcaree', 'Pianta acquatica natante'] },
+      { term: 'CASMOFITA', correct: 'Pianta che vive nelle fessure di rupi o muri', opts: ['Pianta tipica di terreni argillosi compatti', 'Pianta che vive nelle fessure di rupi o muri', 'Pianta che fiorisce in inverno'] },
+      { term: 'IGROFILA', correct: 'Pianta amante di luoghi umidi o inondati', opts: ['Pianta amante di luoghi umidi o inondati', 'Pianta adattata agli ambienti aridi', 'Pianta esclusiva delle alte vette'] },
+      { term: 'CRIOFILA', correct: 'Pianta amante di ambienti freddi e di montagna', opts: ['Pianta amante delle temperature elevate', 'Pianta amante di ambienti freddi e di montagna', 'Pianta che vive su suoli sabbiosi'] }
+    ];
+    let matQuizIdx = 0;
+    let matQuizScore = 0;
+    let matQuizAnswered = false;
+
+    function renderMatrixQuiz() {
+      const item = MATRIX_QUIZ_ITEMS[matQuizIdx];
+      matQuizAnswered = false;
+      document.getElementById('matQuizTerm').textContent = item.term;
+      document.getElementById('matQuizFeedback').classList.add('hidden');
+      document.getElementById('matQuizOptions').innerHTML = item.opts.map((opt, idx) => `
+        <button onclick="answerMatrixQuiz(${idx})" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-white hover:bg-forest-100 border border-forest-200 text-xs font-semibold text-gray-800 transition">${opt}</button>
+      `).join('');
+    }
+    function answerMatrixQuiz(idx) {
+      if (matQuizAnswered) return;
+      matQuizAnswered = true;
+      const item = MATRIX_QUIZ_ITEMS[matQuizIdx];
+      const chosen = item.opts[idx];
+      const fb = document.getElementById('matQuizFeedback');
+      fb.classList.remove('hidden');
+      if (chosen === item.correct) {
+        matQuizScore += 10;
+        document.getElementById('matQuizScore').textContent = `Punti: ${matQuizScore}`;
+        fb.className = 'mt-3 p-3 rounded-xl text-xs font-semibold bg-emerald-100 text-emerald-900 border border-emerald-300';
+        fb.textContent = `✅ Esatto! ${item.term}: ${item.correct}.`;
+      } else {
+        fb.className = 'mt-3 p-3 rounded-xl text-xs font-semibold bg-rose-100 text-rose-900 border border-rose-300';
+        fb.textContent = `❌ Non esatto. Risposta corretta: ${item.correct}.`;
+      }
+    }
+    function nextMatrixQuiz() {
+      matQuizIdx = (matQuizIdx + 1) % MATRIX_QUIZ_ITEMS.length;
+      renderMatrixQuiz();
+    }
+
+    // =========================================================================
+    // 4. TRIVIAL PURSUIT ECOLOGICO (6 CATEGORIE, 36 DOMANDE, CAMBIO TURNO AD OGNI DOMANDA)
+    // =========================================================================
+    const TRIVIAL_CATS = [
+      { id: 'luce', name: 'Luce & Fotoperiodo', short: 'Luce', color: '#eab308', textColor: '#1c1917' },
+      { id: 'temp', name: 'Temperatura', short: 'Temp.', color: '#dc2626', textColor: '#ffffff' },
+      { id: 'acqua', name: 'Acqua', short: 'Acqua', color: '#2563eb', textColor: '#ffffff' },
+      { id: 'suolo', name: 'Substrato, pH & Sale', short: 'Suolo', color: '#78350f', textColor: '#ffffff' },
+      { id: 'csr', name: 'Strategie C-S-R & Specie', short: 'C-S-R', color: '#16a34a', textColor: '#ffffff' },
+      { id: 'coro', name: 'Corologia & Nomenclatura', short: 'Corol.', color: '#7e22ce', textColor: '#ffffff' }
+    ];
+
+    // 24 caselle perimetrali: ogni 4 caselle (0, 4, 8, 12, 16, 20) è una Casella Spicchio (★)
+    const TRIVIAL_BOARD = Array.from({ length: 24 }, (_, i) => {
+      const cat = TRIVIAL_CATS[i % 6];
+      const isWedge = i % 4 === 0;
+      return { idx: i, cat, isWedge };
+    });
+
+    const TRIVIAL_QUESTIONS = [
+      // LUCE & FOTOPERIODO (6)
+      { cat: 'luce', q: 'Come vengono definite le piante che prediligono esposizioni molto luminose come l\'Olivo?', opts: ['Eliofile', 'Sciafile', 'Eliofobe', 'Criofile'], ans: 0, exp: 'Le Eliofile prediligono pieno sole ed esposizioni luminose.' },
+      { cat: 'luce', q: 'Quale specie è citata nel PDF come esempio tipico di pianta Sciafila?', opts: ['Olivo (Olea europaea)', 'Sambuco (Sambucus nigra)', 'Timo (Thymus vulgaris)', 'Tamerice (Tamarix gallica)'], ans: 1, exp: 'Il Sambuco (Sambucus nigra) predilige luoghi ombreggiati.' },
+      { cat: 'luce', q: 'Quale pianta parente del Sambuco è segnalata come fortemente tossica?', opts: ['L\'Ebbio (Sambucus ebulus)', 'La Roverella (Quercus pubescens)', 'Il Mirtillo (Vaccinium myrtillus)', 'L\'Iris Giallo (Limniris pseudacorus)'], ans: 0, exp: 'L\'Ebbio (Sambucus ebulus) è fortemente tossico.' },
+      { cat: 'luce', q: 'Quando fioriscono le piante Brevidiurne?', opts: ['Quando le ore di luce sono ridotte', 'Al picco massimo di luce in estate', 'Indifferentemente dalla durata del giorno', 'Solo in alta montagna'], ans: 0, exp: 'Le Brevidiurne sincronizzano la fioritura quando le ore di luce sono ridotte.' },
+      { cat: 'luce', q: 'Cosa caratterizza le piante Neutrodiurne?', opts: ['Fioriscono indifferentemente dalla lunghezza del giorno', 'Fioriscono solo con 16 ore di luce', 'Vivono solo su terreni neutri a pH 7', 'Temono la luce solare diretta'], ans: 0, exp: 'Le Neutrodiurne fioriscono indipendentemente dal fotoperiodo.' },
+      { cat: 'luce', q: 'Cosa indica il termine "Eliofobe"?', opts: ['Piante che si sviluppano in condizioni di scarsa illuminazione', 'Piante che richiedono pieno sole tutto l\'anno', 'Piante che fioriscono solo d\'estate', 'Piante adattate ai suoli sabbiosi'], ans: 0, exp: 'Il suffisso -foba indica ciò che la pianta rifugge: le eliofobe evitano la luce diretta.' },
+
+      // TEMPERATURA (6)
+      { cat: 'temp', q: 'Quale categoria termica identifica le piante adattate a temperature relativamente elevate?', opts: ['Termofile', 'Microterme', 'Criofile', 'Mesoterme'], ans: 0, exp: 'Le Termofile sono adattate a temperature relativamente elevate.' },
+      { cat: 'temp', q: 'Come vengono chiamate le piante adattate ad ambienti freddi, montagne e alte latitudini?', opts: ['Microterme o Criofile', 'Termofile', 'Mesoterme', 'Alofite'], ans: 0, exp: 'Microterme o Criofile vivono in ambienti freddi, zone montane e alte latitudini.' },
+      { cat: 'temp', q: 'In quale categoria termica rientra la Roverella (Quercus pubescens)?', opts: ['Specie Mesoterma / Termofila', 'Specie strettamente Criofila', 'Specie Articoalpina', 'Specie Idrofila'], ans: 0, exp: 'La Roverella è indicata come specie Mesoterma / Termofila.' },
+      { cat: 'temp', q: 'Quale valore termico caratterizza le specie Mesoterme?', opts: ['Valori termici intermedi', 'Temperature costantemente sotto zero', 'Solo climi tropicali umidi', 'Escursioni termiche marine'], ans: 0, exp: 'Le Mesoterme prediligono valori intermedi di temperatura.' },
+      { cat: 'temp', q: 'Quale prefisso nomenclaturale indica il freddo nella Matrice?', opts: ['Crio- / Micro-', 'Termo-', 'Xero-', 'Psammo-'], ans: 0, exp: 'Crio- e Micro- sono i prefissi della temperatura legati al freddo.' },
+      { cat: 'temp', q: 'Cosa accade se una pianta viene coltivata al di fuori del proprio Ambito di Tolleranza termico?', opts: ['Perisce perché supera i limiti ecologici della specie', 'Cambia immediatamente corotipo geografico', 'Diventa automaticamente neutrodiurna', 'Aumenta la tolleranza al cloruro di sodio'], ans: 0, exp: 'Entro l\'ambito di tolleranza la specie prospera; al di fuori perisce.' },
+
+      // ACQUA (6)
+      { cat: 'acqua', q: 'Quale termine indica le piante acquatiche completamente immerse?', opts: ['Idrofile', 'Pleusofile', 'Xerofile', 'Psammofite'], ans: 0, exp: 'Le Idrofile sono piante acquatiche immerse.' },
+      { cat: 'acqua', q: 'Cosa sono le piante Pleusofile?', opts: ['Piante acquatiche natanti', 'Piante radicate al fondale', 'Piante di ambienti aridi', 'Piante delle rupi verticali'], ans: 0, exp: 'Le Pleusofile sono piante acquatiche natanti.' },
+      { cat: 'acqua', q: 'Quale specie è portata come esempio di pianta Igrofila (luoghi umidi/inondati)?', opts: ['Iris Giallo (Limniris pseudacorus)', 'Timo (Thymus vulgaris)', 'Olivo (Olea europaea)', 'Mirtillo (Vaccinium myrtillus)'], ans: 0, exp: 'L\'Iris Giallo è una tipica specie igrofila.' },
+      { cat: 'acqua', q: 'Quale categoria identifica le piante adattate ad ambienti aridi?', opts: ['Xerofile', 'Igrofile', 'Mesofile', 'Rizofile'], ans: 0, exp: 'Le Xerofile (Xero + fila) sono adattate agli ambienti aridi.' },
+      { cat: 'acqua', q: 'Cosa indica il termine "Rizofile"?', opts: ['Piante acquatiche/palustri radicate al fondale', 'Piante che galleggiano senza radici', 'Piante che temono l\'umidità', 'Piante dei suoli argillosi'], ans: 0, exp: 'Le Rizofile sono piante radicate.' },
+      { cat: 'acqua', q: 'Quale quantità d\'acqua richiedono le piante Mesofile?', opts: ['Quantità d\'acqua moderate', 'Saturazione idrica permanente', 'Aridità estrema tutto l\'anno', 'Acqua salmastra costiera'], ans: 0, exp: 'Le Mesofile richiedono disponibilità d\'acqua moderate.' },
+
+      // SUBSTRATO, pH & SALINITÀ (6)
+      { cat: 'suolo', q: 'Dove crescono le piante Rupicole o Casmofite?', opts: ['Su rupi verticali o muri', 'Su dune sabbiose costiere', 'In stagni profondi', 'Su terreni limoso-argillosi'], ans: 0, exp: 'Rupicole o Casmofite colonizzano rupi verticali e muri.' },
+      { cat: 'suolo', q: 'Quale suolo prediligono le piante Silicicole o Ossifile?', opts: ['Substrati acidi, poiché temono il calcio', 'Terreni ricchi di calcio a pH basico', 'Suoli sabbiosi salmastri', 'Terreni con alto contenuto di magnesio'], ans: 0, exp: 'Le Silicicole/Ossifile vivono su substrati acidi e temono il calcio.' },
+      { cat: 'suolo', q: 'Quale valore di pH caratterizza le piante Acidofile come il Mirtillo?', opts: ['pH ≤ 6', 'pH = 7', 'pH ≥ 7.5', 'pH ≥ 9'], ans: 0, exp: 'Le Acidofile richiedono reazione acida con pH ≤ 6.' },
+      { cat: 'suolo', q: 'Quale specie è citata come esempio di Alofita (alta tolleranza al cloruro di sodio)?', opts: ['Tamerice (Tamarix gallica)', 'Mirtillo (Vaccinium myrtillus)', 'Sambuco (Sambucus nigra)', 'Roverella (Quercus pubescens)'], ans: 0, exp: 'La Tamerice (Tamarix gallica) è una tipica Alofita resistente al sale.' },
+      { cat: 'suolo', q: 'Quale elemento caratterizza i suoli ospitanti le Serpentinofite?', opts: ['Alti contenuti di magnesio', 'Elevata concentrazione di calcio', 'Assenza totale di minerali', 'Saturazione di cloruro di sodio'], ans: 0, exp: 'Le Serpentinofite tollerano suoli con alti contenuti di magnesio.' },
+      { cat: 'suolo', q: 'Quale substrato fisico caratterizza le Psammofite?', opts: ['Suoli sabbiosi o incoerenti', 'Terreni limoso-argillosi', 'Rupi calcaree verticali', 'Torbiere acide'], ans: 0, exp: 'Psammo- significa sabbia: le Psammofite vivono su suoli sabbiosi o incoerenti.' },
+
+      // STRATEGIE C-S-R & SPECIE (6)
+      { cat: 'csr', q: 'Nel Triangolo C-S-R, quali ambienti colonizzano rapidamente le piante Ruderali (R)?', opts: ['Margini di strade, ruderi e luoghi incolti', 'Foreste mature indisturbate', 'Fondali marini profundi', 'Ghiacciai perenni'], ans: 0, exp: 'Le Ruderali sono pioniere rapide che crescono ai margini di strade, ruderi e luoghi incolti.' },
+      { cat: 'csr', q: 'Quale specie nel PDF è indicata al centro del Triangolo C-S-R perché possiede tutte e tre le strategie?', opts: ['Ailanto (Ailanthus altissima)', 'Olivo (Olea europaea)', 'Mirtillo (Vaccinium myrtillus)', 'Iris Giallo (Limniris pseudacorus)'], ans: 0, exp: 'L\'Ailanto riunisce le strategie Competitiva, Stresstollerante e Ruderale.' },
+      { cat: 'csr', q: 'Qual è la caratteristica principale delle specie Competitive (C)?', opts: ['Elevata capacità di adattamento e contesa del territorio', 'Resistenza esclusiva al gelo artico', 'Incapacità di crescere su suoli fertili', 'Ciclo vitale esclusivamente acquatico'], ans: 0, exp: 'Le Competitive contendono efficacemente il territorio ad altre specie.' },
+      { cat: 'csr', q: 'A cosa resistono le piante Stresstolleranti (S)?', opts: ['Ad agenti e situazioni ambientali particolari o estreme', 'Solo alla competizione di altre piante', 'Esclusivamente al taglio meccanico', 'Solo al fotoperiodo breve'], ans: 0, exp: 'Le Stresstolleranti resistono ad agenti e situazioni particolari o estreme.' },
+      { cat: 'csr', q: 'Quali sono i 4 vettori ecologici rappresentati nel grafico dell\'Ambito di Tolleranza?', opts: ['Luce, Temperatura, Acqua, Suolo', 'Vento, Fuoco, Altitudine, Fauna', 'Azoto, Fosforo, Potassio, Ferro', 'Radici, Fusto, Foglie, Fiori'], ans: 0, exp: 'I 4 assi del radar ecologico sono Luce, Temperatura, Acqua e Suolo.' },
+      { cat: 'csr', q: 'Quale specie è portata come esempio per terreni acido-silicei a pH ≤ 6?', opts: ['Mirtillo (Vaccinium myrtillus)', 'Timo (Thymus vulgaris)', 'Olivo (Olea europaea)', 'Tamerice (Tamarix gallica)'], ans: 0, exp: 'Il Mirtillo è l\'esempio di specie acidofila (pH ≤ 6).' },
+
+      // COROLOGIA & NOMENCLATURA (6)
+      { cat: 'coro', q: 'A quale specie corrisponde la distribuzione costiera delle piante Stenomediterranee?', opts: ['Area dell\'Olivo', 'Area della Vite', 'Area dell\'Abete rosso', 'Area del Mirtillo'], ans: 0, exp: 'Le Stenomediterranee hanno distribuzione costiera coincidente con l\'area dell\'Olivo.' },
+      { cat: 'coro', q: 'Dove sono distribuite le specie Eurimediterranee?', opts: ['Entroterra caldo e Sud Europa (area della Vite)', 'Solo sulle coste sabbiose atlantiche', 'In tutta la fascia artica', 'Esclusivamente in Estremo Oriente'], ans: 0, exp: 'Le Eurimediterranee occupano l\'entroterra caldo e il Sud Europa (area della Vite).' },
+      { cat: 'coro', q: 'Quale specie relitta su rupi calcaree è presente in Italia solo in due località liguri?', opts: ['Moehringia lebrunii', 'Fritillaria tubaeformis', 'Ailanthus altissima', 'Tamarix gallica'], ans: 0, exp: 'Moehringia lebrunii è un relitto su rupi calcaree presente in Italia solo in due località liguri.' },
+      { cat: 'coro', q: 'Qual è l\'areale della specie endemica Meleagride Alpina (Fritillaria tubaeformis)?', opts: ['Alpi Occidentali', 'Coste della Sicilia', 'Pianura Padana', 'Dune dell\'Adriatico'], ans: 0, exp: 'La Meleagride Alpina è endemica delle Alpi Occidentali.' },
+      { cat: 'coro', q: 'Cosa indica il suffisso "-FILA / -FILO" nella Matrice Nomenclaturale?', opts: ['"Amante di" (affinità chimica o di risorsa)', 'Ciò che la pianta teme o rifugge', 'La forma vitale acquatica', 'La resistenza al fuoco'], ans: 0, exp: '-FILA / -FILO indica "amante di", ovvero affinità chimica o di risorsa.' },
+      { cat: 'coro', q: 'Come si definiscono le specie distribuite nella zona temperata e fredda dei tre continenti boreali?', opts: ['Circumboreali', 'Stenomediterranee', 'Atlantiche', 'Endemiche'], ans: 0, exp: 'Le Circumboreali occupano la fascia temperata e fredda dei tre continenti dell\'emisfero boreale.' }
+    ];
+
+    let trivialPlayers = [];
+    let trivialTurn = 0;
+    let trivialCurrentTile = null;
+    let trivialCurrentQ = null;
+    let trivialQuestionAnswered = false;
+    let trivialGameOver = false;
+    let trivialBotTimer = null;
+
+    function toggleTrivialRules(show) {
+      appState.trivialRulesHidden = !show;
+      saveState();
+      applyTrivialRulesVisibility();
+    }
+
+    function applyTrivialRulesVisibility() {
+      const box = document.getElementById('trivialRulesBox');
+      const btn = document.getElementById('btnShowTrivialRules');
+      if (!box || !btn) return;
+      if (appState.trivialRulesHidden) {
+        box.classList.add('hidden');
+        btn.classList.remove('hidden');
+      } else {
+        box.classList.remove('hidden');
+        btn.classList.add('hidden');
+      }
+    }
+
+    function renderTrivialNameInputs() {
+      const mode = document.getElementById('trivialMode').value;
+      const bar = document.getElementById('trivialNamesBar');
+      const icons = ['🔴', '🔵', '🟠', '🟣'];
+      const count = mode === 'bot' ? 1 : parseInt(mode);
+      let html = '<span class="text-xs font-bold text-forest-800">Concorrenti:</span>';
+      for (let i = 0; i < count; i++) {
+        html += `<div class="flex items-center gap-1 bg-white px-2 py-1 rounded-lg border border-gray-300">
+          <span class="text-xs">${icons[i]}</span>
+          <input id="trivName_${i}" type="text" value="Concorrente ${i + 1}" class="text-xs font-semibold w-28 outline-none" />
+        </div>`;
+      }
+      if (mode === 'bot') {
+        html += `<div class="flex items-center gap-1 bg-gray-100 px-2 py-1 rounded-lg border border-gray-200 text-xs font-semibold text-gray-600">🔵 Botanico Bot</div>`;
+      }
+      bar.innerHTML = html;
+    }
+
+    function initTrivial() {
+      clearTimeout(trivialBotTimer);
+      const mode = document.getElementById('trivialMode').value;
+      const icons = ['🔴', '🔵', '🟠', '🟣'];
+      const colors = ['#dc2626', '#2563eb', '#ea580c', '#9333ea'];
+      trivialPlayers = [];
+
+      const createPlayer = (name, isBot, idx) => ({
+        name,
+        isBot,
+        icon: icons[idx],
+        color: colors[idx],
+        pos: 0,
+        score: 0,
+        wedges: { luce: false, temp: false, acqua: false, suolo: false, csr: false, coro: false },
+        catHits: { luce: 0, temp: 0, acqua: 0, suolo: 0, csr: 0, coro: 0 },
+        correct: 0,
+        total: 0
+      });
+
+      if (mode === 'bot') {
+        const n0 = (document.getElementById('trivName_0')?.value || '').trim() || 'Concorrente 1';
+        trivialPlayers.push(createPlayer(n0, false, 0));
+        trivialPlayers.push(createPlayer('Botanico Bot', true, 1));
+      } else {
+        const count = parseInt(mode);
+        for (let i = 0; i < count; i++) {
+          const ni = (document.getElementById(`trivName_${i}`)?.value || '').trim() || `Concorrente ${i + 1}`;
+          trivialPlayers.push(createPlayer(ni, false, i));
+        }
+      }
+
+      trivialTurn = 0;
+      trivialGameOver = false;
+      document.getElementById('btnRollTrivial').disabled = false;
+      document.getElementById('trivialLog').innerHTML = '<div>🎯 Partita iniziata! Conquista tutti e <strong>6 gli spicchi</strong>. Ricorda: <strong>cambio di concorrente ad ogni domanda!</strong></div>';
+      renderTrivialBoard();
+      renderTrivialPlayers();
+    }
+
+    function addTrivialLog(msg) {
+      const log = document.getElementById('trivialLog');
+      log.innerHTML = `<div>${msg}</div>` + log.innerHTML;
+    }
+
+    function countWedges(pl) {
+      return Object.values(pl.wedges).filter(Boolean).length;
+    }
+
+    function buildPieSVG(wedges, size = 34) {
+      const cx = size / 2, cy = size / 2, r = size / 2 - 2;
+      let slices = '';
+      TRIVIAL_CATS.forEach((cat, i) => {
+        const a1 = (i * 60 - 90) * (Math.PI / 180);
+        const a2 = ((i + 1) * 60 - 90) * (Math.PI / 180);
+        const x1 = cx + r * Math.cos(a1);
+        const y1 = cy + r * Math.sin(a1);
+        const x2 = cx + r * Math.cos(a2);
+        const y2 = cy + r * Math.sin(a2);
+        const fill = wedges[cat.id] ? cat.color : '#e5e7eb';
+        slices += `<path d="M ${cx} ${cy} L ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z" fill="${fill}" stroke="#1f2937" stroke-width="1" />`;
+      });
+      return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" class="inline-block shrink-0">${slices}</svg>`;
+    }
+
+    function renderTrivialBoard() {
+      const svg = document.getElementById('trivialBoardSvg');
+      const cx = 270, cy = 270;
+      const outerR = 248, innerR = 172, midR = (outerR + innerR) / 2;
+      const stepDeg = 360 / TRIVIAL_BOARD.length;
+      let html = '';
+
+      // Anello sfondo
+      html += `<circle cx="${cx}" cy="${cy}" r="${outerR + 4}" fill="#1b4332" />`;
+      html += `<circle cx="${cx}" cy="${cy}" r="${innerR - 4}" fill="#ffffff" stroke="#2d6a4f" stroke-width="3" />`;
+
+      TRIVIAL_BOARD.forEach((tile, i) => {
+        const startDeg = i * stepDeg - 90 - stepDeg / 2;
+        const endDeg = startDeg + stepDeg;
+        const a1 = (startDeg * Math.PI) / 180;
+        const a2 = (endDeg * Math.PI) / 180;
+        const midA = ((startDeg + endDeg) / 2 * Math.PI) / 180;
+
+        const x1o = cx + outerR * Math.cos(a1), y1o = cy + outerR * Math.sin(a1);
+        const x2o = cx + outerR * Math.cos(a2), y2o = cy + outerR * Math.sin(a2);
+        const x2i = cx + innerR * Math.cos(a2), y2i = cy + innerR * Math.sin(a2);
+        const x1i = cx + innerR * Math.cos(a1), y1i = cy + innerR * Math.sin(a1);
+
+        const isActiveTile = trivialPlayers[trivialTurn] && trivialPlayers[trivialTurn].pos === i;
+        html += `<path d="M ${x1o.toFixed(1)} ${y1o.toFixed(1)} A ${outerR} ${outerR} 0 0 1 ${x2o.toFixed(1)} ${y2o.toFixed(1)} L ${x2i.toFixed(1)} ${y2i.toFixed(1)} A ${innerR} ${innerR} 0 0 0 ${x1i.toFixed(1)} ${y1i.toFixed(1)} Z"
+          fill="${tile.cat.color}" stroke="${isActiveTile ? '#ffffff' : '#081c15'}" stroke-width="${isActiveTile ? '3.5' : '1.8'}" />`;
+
+        // Stella su Casella Spicchio
+        if (tile.isWedge) {
+          const sx = cx + (outerR - 18) * Math.cos(midA);
+          const sy = cy + (outerR - 18) * Math.sin(midA) + 5;
+          html += `<text x="${sx.toFixed(1)}" y="${sy.toFixed(1)}" text-anchor="middle" font-size="14" fill="${tile.cat.textColor}" class="svg-label">★</text>`;
+        }
+
+        // Pedine presenti sulla casella
+        const here = trivialPlayers.map((pl, idx) => ({ pl, idx })).filter(x => x.pl.pos === i);
+        here.forEach((item, hIdx) => {
+          const offsetAngle = midA + (hIdx - (here.length - 1) / 2) * 0.055;
+          const px = cx + (midR - 4) * Math.cos(offsetAngle);
+          const py = cy + (midR - 4) * Math.sin(offsetAngle);
+          html += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="10.5" fill="${item.pl.color}" stroke="#ffffff" stroke-width="2.5" />`;
+          html += `<text x="${px.toFixed(1)}" y="${(py + 3.5).toFixed(1)}" text-anchor="middle" font-size="10" fill="#ffffff" class="svg-label">${item.idx + 1}</text>`;
+        });
+      });
+
+      // Centro tabellone: ruota a 6 spicchi + testo
+      TRIVIAL_CATS.forEach((cat, i) => {
+        const a1 = (i * 60 - 90) * (Math.PI / 180);
+        const a2 = ((i + 1) * 60 - 90) * (Math.PI / 180);
+        const rLogo = 46;
+        const x1 = cx + rLogo * Math.cos(a1), y1 = cy - 42 + rLogo * Math.sin(a1);
+        const x2 = cx + rLogo * Math.cos(a2), y2 = cy - 42 + rLogo * Math.sin(a2);
+        html += `<path d="M ${cx} ${cy - 42} L ${x1.toFixed(1)} ${y1.toFixed(1)} A ${rLogo} ${rLogo} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z" fill="${cat.color}" stroke="#ffffff" stroke-width="2" />`;
+      });
+
+      html += `
+        <text x="${cx}" y="${cy + 26}" text-anchor="middle" font-size="16" fill="#1b4332" class="svg-label">TRIVIAL ECOLOGICO</text>
+        <text x="${cx}" y="${cy + 46}" text-anchor="middle" font-size="11.5" fill="#2d6a4f" class="svg-label">★ = Casella Spicchio Diretto</text>
+        <text x="${cx}" y="${cy + 65}" text-anchor="middle" font-size="11" fill="#4b5563" class="svg-label">2 risposte esatte / cat. = +1 Spicchio</text>
+        <text x="${cx}" y="${cy + 84}" text-anchor="middle" font-size="11" fill="#b45309" class="svg-label">Cambio turno ad ogni domanda</text>
+      `;
+
+      svg.innerHTML = html;
+    }
+
+    function renderTrivialPlayers() {
+      const p = trivialPlayers[trivialTurn];
+      document.getElementById('trivialTurnBadge').textContent = trivialGameOver ? '🏆 Partita Finita' : `${p.icon} ${p.name}`;
+      document.getElementById('trivialPlayersList').innerHTML = trivialPlayers.map((pl, i) => {
+        const wCount = countWedges(pl);
+        const acc = pl.total > 0 ? Math.round((pl.correct / pl.total) * 100) + '%' : '-';
+        return `
+          <div class="flex items-center justify-between p-2.5 rounded-xl border ${i === trivialTurn && !trivialGameOver ? 'bg-forest-50 border-forest-500 shadow-sm' : 'bg-gray-50 border-gray-200'}">
+            <div class="flex items-center gap-2.5">
+              ${buildPieSVG(pl.wedges, 38)}
+              <div>
+                <div class="text-xs font-bold text-gray-900">${pl.icon} ${pl.name}</div>
+                <div class="text-[10px] text-gray-600">Spicchi: <strong>${wCount}/6</strong> · Esatte: ${pl.correct}/${pl.total} (${acc})</div>
+              </div>
+            </div>
+            <span class="text-sm font-extrabold text-forest-800">${pl.score} pt</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function rollTrivialDice() {
+      if (trivialGameOver) return;
+      const btn = document.getElementById('btnRollTrivial');
+      btn.disabled = true;
+      const diceEl = document.getElementById('trivialDiceDisplay');
+      let ticks = 0;
+      const anim = setInterval(() => {
+        diceEl.textContent = Math.floor(Math.random() * 6) + 1;
+        ticks++;
+        if (ticks >= 8) {
+          clearInterval(anim);
+          const roll = Math.floor(Math.random() * 6) + 1;
+          diceEl.textContent = roll;
+          moveTrivialPlayer(roll);
+        }
+      }, 60);
+    }
+
+    function moveTrivialPlayer(roll) {
+      const p = trivialPlayers[trivialTurn];
+      p.pos = (p.pos + roll) % TRIVIAL_BOARD.length;
+      const tile = TRIVIAL_BOARD[p.pos];
+      trivialCurrentTile = tile;
+      addTrivialLog(`🎲 <strong>${p.name}</strong> fa ${roll} e arriva su <strong>${tile.cat.name}</strong> ${tile.isWedge ? '(★ Casella Spicchio)' : ''}.`);
+      renderTrivialBoard();
+      renderTrivialPlayers();
+
+      if (p.isBot) {
+        trivialBotTimer = setTimeout(() => handleTrivialBotTurn(p, tile), 950);
+      } else {
+        openTrivialQuestion(tile);
+      }
+    }
+
+    function pickQuestionForCat(catId) {
+      const pool = TRIVIAL_QUESTIONS.filter(q => q.cat === catId);
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function openTrivialQuestion(tile) {
+      trivialQuestionAnswered = false;
+      const qObj = pickQuestionForCat(tile.cat.id);
+      // Mescola le 4 opzioni mantenendo traccia di quella corretta
+      const indexedOpts = qObj.opts.map((text, i) => ({ text, isCorrect: i === qObj.ans }));
+      for (let i = indexedOpts.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [indexedOpts[i], indexedOpts[j]] = [indexedOpts[j], indexedOpts[i]];
+      }
+      trivialCurrentQ = { ...qObj, shuffledOpts: indexedOpts };
+
+      const catBadge = document.getElementById('trivialModalCatBadge');
+      catBadge.textContent = tile.cat.name;
+      catBadge.style.backgroundColor = tile.cat.color;
+      catBadge.style.color = tile.cat.textColor;
+
+      const typeBadge = document.getElementById('trivialModalTypeBadge');
+      typeBadge.textContent = tile.isWedge ? '★ Casella Spicchio Diretto' : 'Casella Normale (+100 pt)';
+
+      document.getElementById('trivialQuestionText').textContent = qObj.q;
+      document.getElementById('trivialFeedbackBox').classList.add('hidden');
+      document.getElementById('trivialCloseBtn').classList.add('hidden');
+
+      document.getElementById('trivialOptionsBox').innerHTML = indexedOpts.map((opt, idx) => `
+        <button id="trivOpt_${idx}" onclick="answerTrivialOption(${idx})" class="w-full text-left px-4 py-3 rounded-xl bg-gray-50 hover:bg-forest-50 border-2 border-gray-200 text-sm font-semibold text-gray-800 transition">
+          <span class="inline-block w-6 font-extrabold text-forest-800">${String.fromCharCode(65 + idx)}.</span> ${opt.text}
+        </button>
+      `).join('');
+
+      document.getElementById('trivialModal').classList.remove('hidden');
+    }
+
+    function awardCategoryProgress(player, tile) {
+      const catId = tile.cat.id;
+      player.catHits[catId] = (player.catHits[catId] || 0) + 1;
+      let wedgeMsg = '';
+      if (tile.isWedge) {
+        player.score += 150;
+        if (!player.wedges[catId]) {
+          player.wedges[catId] = true;
+          wedgeMsg = ` Hai conquistato lo <strong>Spicchio ${tile.cat.name}</strong>!`;
+        } else {
+          wedgeMsg = ` Possedevi già questo spicchio (+150 pt bonus).`;
+        }
+      } else {
+        player.score += 100;
+        if (!player.wedges[catId] && player.catHits[catId] >= 2) {
+          player.wedges[catId] = true;
+          wedgeMsg = ` Hai raggiunto 2 risposte esatte in questa categoria e conquistato lo <strong>Spicchio ${tile.cat.name}</strong>!`;
+        }
+      }
+      return wedgeMsg;
+    }
+
+    function answerTrivialOption(optIdx) {
+      if (trivialQuestionAnswered) return;
+      trivialQuestionAnswered = true;
+
+      const p = trivialPlayers[trivialTurn];
+      const chosen = trivialCurrentQ.shuffledOpts[optIdx];
+      const correct = chosen.isCorrect;
+      p.total++;
+
+      trivialCurrentQ.shuffledOpts.forEach((opt, i) => {
+        const btn = document.getElementById(`trivOpt_${i}`);
+        btn.disabled = true;
+        if (opt.isCorrect) {
+          btn.className = 'w-full text-left px-4 py-3 rounded-xl bg-emerald-100 border-2 border-emerald-600 text-sm font-bold text-emerald-950';
+        } else if (i === optIdx) {
+          btn.className = 'w-full text-left px-4 py-3 rounded-xl bg-rose-100 border-2 border-rose-600 text-sm font-bold text-rose-950';
+        } else {
+          btn.className = 'w-full text-left px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 text-sm text-gray-400';
+        }
+      });
+
+      const fb = document.getElementById('trivialFeedbackBox');
+      fb.classList.remove('hidden');
+      document.getElementById('trivialCloseBtn').classList.remove('hidden');
+
+      if (correct) {
+        p.correct++;
+        appState.trivialCorrect++;
+        const extra = awardCategoryProgress(p, trivialCurrentTile);
+        fb.className = 'p-4 rounded-xl text-sm mb-4 bg-emerald-50 border border-emerald-300 text-emerald-900';
+        fb.innerHTML = `<strong>✅ Risposta Esatta!</strong> ${trivialCurrentQ.exp}${extra}<br/><span class="text-xs font-bold text-forest-800 mt-1 inline-block">➡️ Come da regolamento, il turno passa ora al concorrente successivo.</span>`;
+        addTrivialLog(`✅ <strong>${p.name}</strong> risponde correttamente su ${trivialCurrentTile.cat.name}! (${countWedges(p)}/6 spicchi).`);
+      } else {
+        appState.trivialWrong++;
+        fb.className = 'p-4 rounded-xl text-sm mb-4 bg-rose-50 border border-rose-300 text-rose-900';
+        fb.innerHTML = `<strong>❌ Risposta Errata.</strong> ${trivialCurrentQ.exp}<br/><span class="text-xs font-bold text-rose-800 mt-1 inline-block">➡️ Il turno passa al concorrente successivo.</span>`;
+        addTrivialLog(`❌ <strong>${p.name}</strong> sbaglia la domanda su ${trivialCurrentTile.cat.name}.`);
+      }
+
+      saveState();
+      renderTrivialPlayers();
+    }
+
+    function handleTrivialBotTurn(p, tile) {
+      if (trivialGameOver) return;
+      p.total++;
+      if (Math.random() < 0.62) {
+        p.correct++;
+        const extra = awardCategoryProgress(p, tile);
+        addTrivialLog(`🤖 <strong>${p.name}</strong> risponde bene su ${tile.cat.name}!${extra.replace(/<[^>]+>/g, '')}`);
+      } else {
+        addTrivialLog(`🤖 <strong>${p.name}</strong> sbaglia la domanda su ${tile.cat.name}.`);
+      }
+      renderTrivialPlayers();
+      if (!checkTrivialWinner()) {
+        advanceTrivialTurn();
+      }
+    }
+
+    function closeTrivialModal() {
+      document.getElementById('trivialModal').classList.add('hidden');
+      if (!checkTrivialWinner()) {
+        advanceTrivialTurn();
+      }
+    }
+
+    function checkTrivialWinner() {
+      const p = trivialPlayers[trivialTurn];
+      if (countWedges(p) >= 6 && !trivialGameOver) {
+        trivialGameOver = true;
+        clearTimeout(trivialBotTimer);
+        document.getElementById('btnRollTrivial').disabled = true;
+        appState.trivialGamesCompleted = (appState.trivialGamesCompleted || 0) + 1;
+        saveState();
+        renderTrivialBoard();
+        renderTrivialPlayers();
+        showTrivialWinModal(p);
+        return true;
+      }
+      return false;
+    }
+
+    function advanceTrivialTurn() {
+      if (trivialGameOver) return;
+      trivialTurn = (trivialTurn + 1) % trivialPlayers.length;
+      renderTrivialBoard();
+      renderTrivialPlayers();
+      const btn = document.getElementById('btnRollTrivial');
+      if (trivialPlayers[trivialTurn].isBot) {
+        btn.disabled = true;
+        trivialBotTimer = setTimeout(() => rollTrivialDice(), 950);
+      } else {
+        btn.disabled = false;
+      }
+    }
+
+    function showTrivialWinModal(winner) {
+      document.getElementById('trivialWinnerSubtitle').textContent = `${winner.icon} ${winner.name} ha conquistato tutti e 6 gli spicchi del Passaporto Ecologico!`;
+      const ranked = [...trivialPlayers].sort((a, b) => {
+        const dw = countWedges(b) - countWedges(a);
+        return dw !== 0 ? dw : b.score - a.score;
+      });
+      const medals = ['🥇', '🥈', '🥉', '4°'];
+      document.getElementById('trivialPodiumList').innerHTML = ranked.map((pl, idx) => {
+        const acc = pl.total > 0 ? Math.round((pl.correct / pl.total) * 100) + '%' : 'N/D';
+        return `
+          <div class="flex items-center justify-between p-3 rounded-xl border ${idx === 0 ? 'bg-amber-50 border-amber-300' : 'bg-gray-50 border-gray-200'}">
+            <div class="flex items-center gap-2.5">
+              <span class="text-lg font-bold">${medals[idx] || (idx + 1) + '°'}</span>
+              ${buildPieSVG(pl.wedges, 32)}
+              <div>
+                <div class="text-xs font-extrabold text-gray-900">${pl.icon} ${pl.name}</div>
+                <div class="text-[11px] text-gray-600">Spicchi: <strong>${countWedges(pl)}/6</strong> · Precisione: <strong>${acc}</strong> (${pl.correct}/${pl.total})</div>
+              </div>
+            </div>
+            <div class="text-sm font-extrabold text-forest-800">${pl.score} pt</div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('trivialWinModal').classList.remove('hidden');
+    }
+
+    function closeTrivialWinModal() {
+      document.getElementById('trivialWinModal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 5. 5 CRUCIVERBA INTERATTIVI (GRIGLIE VERIFICATE)
+    // =========================================================================
+    const CROSSWORDS = [
+      {
+        id: "cw1", title: "1. Luce, Fotoperiodo e Temperatura", rows: 12, cols: 13,
+        words: [
+          { num: 1, dir: "V", r: 0, c: 10, word: "OLIVO", clue: "Specie simbolo delle piante eliofile e stenomediterranee" },
+          { num: 2, dir: "V", r: 1, c: 12, word: "LUCE", clue: "Primo vettore ecologico dell'Ambito di Tolleranza" },
+          { num: 3, dir: "V", r: 2, c: 7, word: "SCIAFILE", clue: "Piante che prediligono luoghi ombreggiati come il Sambuco" },
+          { num: 4, dir: "V", r: 3, c: 1, word: "MESOTERME", clue: "Piante adattate a valori termici intermedi come la Roverella" },
+          { num: 5, dir: "H", r: 4, c: 5, word: "ELIOFOBE", clue: "Piante che si sviluppano in condizioni di scarsa illuminazione" },
+          { num: 5, dir: "V", r: 4, c: 5, word: "ELIOFILE", clue: "Piante che prediligono esposizioni molto luminose come l'Olivo" },
+          { num: 6, dir: "H", r: 7, c: 1, word: "TERMOFILE", clue: "Piante adattate a temperature relativamente elevate" },
+          { num: 7, dir: "H", r: 9, c: 0, word: "CRIOFILE", clue: "Specie adattate ad ambienti freddi, montagne e alte latitudini" }
+        ]
+      },
+      {
+        id: "cw2", title: "2. Acqua e Substrato Fisico", rows: 11, cols: 12,
+        words: [
+          { num: 1, dir: "H", r: 0, c: 4, word: "OSSIFILE", clue: "Piante che vivono su substrati acidi e temono il calcio" },
+          { num: 2, dir: "V", r: 0, c: 7, word: "IDROFILE", clue: "Piante acquatiche che vivono completamente immerse" },
+          { num: 3, dir: "V", r: 2, c: 4, word: "CALCICOLE", clue: "Piante che prediligono terreni ricchi di calcio" },
+          { num: 4, dir: "V", r: 2, c: 11, word: "XEROFILE", clue: "Piante adattate agli ambienti aridi e siccitosi" },
+          { num: 5, dir: "H", r: 3, c: 2, word: "PSAMMOFITE", clue: "Piante adattate a suoli sabbiosi o incoerenti" },
+          { num: 6, dir: "V", r: 3, c: 9, word: "IGROFILE", clue: "Piante di luoghi umidi o inondati come l'Iris Giallo" },
+          { num: 7, dir: "V", r: 4, c: 1, word: "ACQUA", clue: "Terzo vettore ecologico dell'Ambito di Tolleranza" },
+          { num: 8, dir: "H", r: 7, c: 0, word: "RUPICOLE", clue: "Piante che colonizzano rupi verticali o muri" }
+        ]
+      },
+      {
+        id: "cw3", title: "3. Chimica del Suolo (pH e Salinità)", rows: 10, cols: 14,
+        words: [
+          { num: 1, dir: "V", r: 0, c: 7, word: "NITROFILE", clue: "Piante caratteristiche dei terreni neutri (pH 7)" },
+          { num: 2, dir: "V", r: 0, c: 11, word: "MIRTILLO", clue: "Specie indicatrice delle piante acidofile (Vaccinium myrtillus)" },
+          { num: 3, dir: "H", r: 1, c: 5, word: "ACIDOFILE", clue: "Piante che richiedono substrati a reazione acida (pH ≤ 6)" },
+          { num: 4, dir: "V", r: 3, c: 0, word: "ALOFITE", clue: "Piante con alta tolleranza al cloruro di sodio" },
+          { num: 5, dir: "H", r: 4, c: 5, word: "SUOLO", clue: "Quarto vettore ecologico del radar di tolleranza" },
+          { num: 6, dir: "V", r: 5, c: 3, word: "SALE", clue: "Sostanza tollerata in alte dosi dalle alofite" },
+          { num: 7, dir: "H", r: 6, c: 2, word: "BASIFILE", clue: "Piante adattate a substrati alcalini (pH ≥ 7.5)" },
+          { num: 8, dir: "H", r: 8, c: 0, word: "TAMERICE", clue: "Specie simbolo delle piante alofite (Tamarix gallica)" }
+        ]
+      },
+      {
+        id: "cw4", title: "4. Strategie C-S-R e Specie Guida", rows: 12, cols: 16,
+        words: [
+          { num: 1, dir: "V", r: 0, c: 9, word: "ROVERELLA", clue: "Quercia mesoterma/termofila (Quercus pubescens)" },
+          { num: 2, dir: "V", r: 1, c: 1, word: "COMPETITIVE", clue: "Piante che contendono il territorio ad altre specie (vertice C)" },
+          { num: 3, dir: "V", r: 2, c: 11, word: "RUDERALI", clue: "Pioniere rapide che crescono ai margini di strade e ruderi" },
+          { num: 4, dir: "V", r: 3, c: 7, word: "COROLOGIA", clue: "Geografia botanica che studia gli areali delle specie" },
+          { num: 5, dir: "V", r: 5, c: 15, word: "TIMO", clue: "Specie aromatica tipica di ambienti aridi e calcarei" },
+          { num: 6, dir: "H", r: 6, c: 0, word: "STRESSTOLLERANTI", clue: "Piante che resistono ad agenti o situazioni estreme (vertice S)" },
+          { num: 7, dir: "H", r: 8, c: 9, word: "AILANTO", clue: "Specie invasiva al centro del triangolo C-S-R" },
+          { num: 8, dir: "H", r: 11, c: 6, word: "SAMBUCO", clue: "Specie sciafila parente del tossico Ebbio" }
+        ]
+      },
+      {
+        id: "cw5", title: "5. Corologia e Matrice Nomenclaturale", rows: 13, cols: 13,
+        words: [
+          { num: 1, dir: "V", r: 0, c: 0, word: "COSMOPOLITE", clue: "Specie con ampia distribuzione su tutti i continenti" },
+          { num: 2, dir: "H", r: 1, c: 4, word: "XEROFILA", clue: "Termine composto da XERO + FILA (amante dell'aridità)" },
+          { num: 3, dir: "V", r: 1, c: 11, word: "ATLANTICHE", clue: "Specie legate al bioclima umido oceanico" },
+          { num: 4, dir: "V", r: 4, c: 4, word: "ENDEMISMO", clue: "Specie con areale ristretto come la Meleagride Alpina" },
+          { num: 5, dir: "H", r: 4, c: 8, word: "FOBA", clue: "Suffisso che indica ciò che la pianta teme o rifugge" },
+          { num: 5, dir: "V", r: 4, c: 8, word: "FILO", clue: "Suffisso che indica \"amante di\" (affinità)" },
+          { num: 6, dir: "H", r: 6, c: 6, word: "RELITTO", clue: "Specie sopravvissuta in nicchie ristrette, come Moehringia lebrunii" },
+          { num: 7, dir: "H", r: 10, c: 0, word: "EURASIATICHE", clue: "Specie della fascia continentale fino all'Estremo Oriente" }
+        ]
+      }
+    ];
+
+    let currentCwIdx = 0;
+    let activeCwWord = null;
+    let lastFocusedCwCell = null;
+
+    function initCrosswordsUI() {
+      const sel = document.getElementById('cwSelector');
+      sel.innerHTML = CROSSWORDS.map((cw, i) => `
+        <button onclick="selectCrossword(${i})" id="cwTab${i}" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${i === 0 ? 'bg-forest-700 text-white' : 'bg-forest-50 text-forest-800 hover:bg-forest-100'}">${cw.title}</button>
+      `).join('');
+      selectCrossword(0);
+    }
+
+    function selectCrossword(idx) {
+      currentCwIdx = idx;
+      activeCwWord = null;
+      lastFocusedCwCell = null;
+      CROSSWORDS.forEach((_, i) => {
+        const b = document.getElementById('cwTab' + i);
+        b.className = i === idx
+          ? 'px-3 py-1.5 rounded-xl text-xs font-bold transition bg-forest-700 text-white'
+          : 'px-3 py-1.5 rounded-xl text-xs font-bold transition bg-forest-50 text-forest-800 hover:bg-forest-100';
+      });
+      renderCrossword();
+    }
+
+    function renderCrossword() {
+      const cw = CROSSWORDS[currentCwIdx];
+      const map = {};
+      cw.words.forEach(w => {
+        for (let i = 0; i < w.word.length; i++) {
+          const r = w.dir === 'H' ? w.r : w.r + i;
+          const c = w.dir === 'H' ? w.c + i : w.c;
+          const key = `${r}_${c}`;
+          if (!map[key]) map[key] = { letter: w.word[i], num: null, words: [] };
+          if (i === 0 && map[key].num === null) map[key].num = w.num;
+          map[key].words.push(w);
+        }
+      });
+
+      const grid = document.getElementById('cwGrid');
+      grid.style.gridTemplateColumns = `repeat(${cw.cols}, auto)`;
+      grid.innerHTML = '';
+
+      for (let r = 0; r < cw.rows; r++) {
+        for (let c = 0; c < cw.cols; c++) {
+          const key = `${r}_${c}`;
+          const cellData = map[key];
+          if (!cellData) {
+            const empty = document.createElement('div');
+            empty.className = 'w-[34px] h-[34px] max-sm:w-[26px] max-sm:h-[26px]';
+            grid.appendChild(empty);
+          } else {
+            const cell = document.createElement('div');
+            cell.className = 'cw-cell rounded-sm';
+            cell.dataset.r = r;
+            cell.dataset.c = c;
+            cell.dataset.ans = cellData.letter;
+            if (cellData.num !== null) {
+              const sp = document.createElement('span');
+              sp.className = 'cw-num';
+              sp.textContent = cellData.num;
+              cell.appendChild(sp);
+            }
+            const inp = document.createElement('input');
+            inp.maxLength = 1;
+            inp.dataset.r = r;
+            inp.dataset.c = c;
+            inp.addEventListener('click', () => {
+              const cellKey = `${r}_${c}`;
+              if (lastFocusedCwCell === cellKey && cellData.words.length > 1) {
+                const other = cellData.words.find(w => w !== activeCwWord) || cellData.words[0];
+                activeCwWord = other;
+                highlightWordAt(r, c, other);
+              }
+              lastFocusedCwCell = cellKey;
+            });
+            inp.addEventListener('focus', () => {
+              highlightWordAt(r, c, cellData.words[0]);
+              lastFocusedCwCell = `${r}_${c}`;
+            });
+            inp.addEventListener('input', (e) => {
+              e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, '');
+              cell.classList.remove('correct', 'wrong');
+              if (e.target.value && activeCwWord) moveNextCwCell(r, c);
+            });
+            inp.addEventListener('keydown', (e) => {
+              if (e.key === 'Backspace' && !e.target.value && activeCwWord) {
+                movePrevCwCell(r, c);
+              } else if (e.key === 'ArrowRight') {
+                const n = document.querySelector(`#cwGrid input[data-r="${r}"][data-c="${c + 1}"]`);
+                if (n) { e.preventDefault(); n.focus(); }
+              } else if (e.key === 'ArrowLeft') {
+                const n = document.querySelector(`#cwGrid input[data-r="${r}"][data-c="${c - 1}"]`);
+                if (n) { e.preventDefault(); n.focus(); }
+              } else if (e.key === 'ArrowDown') {
+                const n = document.querySelector(`#cwGrid input[data-r="${r + 1}"][data-c="${c}"]`);
+                if (n) { e.preventDefault(); n.focus(); }
+              } else if (e.key === 'ArrowUp') {
+                const n = document.querySelector(`#cwGrid input[data-r="${r - 1}"][data-c="${c}"]`);
+                if (n) { e.preventDefault(); n.focus(); }
+              }
+            });
+            cell.appendChild(inp);
+            grid.appendChild(cell);
+          }
+        }
+      }
+
+      const cluesH = document.getElementById('cwCluesH');
+      const cluesV = document.getElementById('cwCluesV');
+      const wordsH = cw.words.filter(w => w.dir === 'H').sort((a, b) => a.num - b.num);
+      const wordsV = cw.words.filter(w => w.dir === 'V').sort((a, b) => a.num - b.num);
+      cluesH.innerHTML = wordsH.map(w => `
+        <li id="cwClue_H_${w.num}" onclick="focusCwWord(${w.num}, 'H')" class="cursor-pointer hover:bg-white p-1.5 rounded-lg transition"><strong>${w.num}.</strong> ${w.clue} <span class="text-xs text-gray-500">(${w.word.length})</span></li>
+      `).join('');
+      cluesV.innerHTML = wordsV.map(w => `
+        <li id="cwClue_V_${w.num}" onclick="focusCwWord(${w.num}, 'V')" class="cursor-pointer hover:bg-white p-1.5 rounded-lg transition"><strong>${w.num}.</strong> ${w.clue} <span class="text-xs text-gray-500">(${w.word.length})</span></li>
+      `).join('');
+    }
+
+    function focusCwWord(num, dir) {
+      const cw = CROSSWORDS[currentCwIdx];
+      const w = cw.words.find(x => x.num === num && x.dir === dir);
+      if (!w) return;
+      activeCwWord = w;
+      highlightWordAt(w.r, w.c, w);
+      const inp = document.querySelector(`#cwGrid input[data-r="${w.r}"][data-c="${w.c}"]`);
+      if (inp) inp.focus();
+    }
+
+    function highlightWordAt(r, c, fallbackWord) {
+      if (!activeCwWord || !isCellInWord(r, c, activeCwWord)) activeCwWord = fallbackWord;
+      document.querySelectorAll('#cwGrid .cw-cell').forEach(el => el.classList.remove('highlighted'));
+      document.querySelectorAll('#cwCluesH li, #cwCluesV li').forEach(el => el.classList.remove('bg-white', 'ring-1', 'ring-forest-500'));
+      if (!activeCwWord) return;
+      for (let i = 0; i < activeCwWord.word.length; i++) {
+        const wr = activeCwWord.dir === 'H' ? activeCwWord.r : activeCwWord.r + i;
+        const wc = activeCwWord.dir === 'H' ? activeCwWord.c + i : activeCwWord.c;
+        const cell = document.querySelector(`#cwGrid .cw-cell[data-r="${wr}"][data-c="${wc}"]`);
+        if (cell) cell.classList.add('highlighted');
+      }
+      const clueEl = document.getElementById(`cwClue_${activeCwWord.dir}_${activeCwWord.num}`);
+      if (clueEl) clueEl.classList.add('bg-white', 'ring-1', 'ring-forest-500');
+    }
+
+    function isCellInWord(r, c, w) {
+      if (w.dir === 'H') return r === w.r && c >= w.c && c < w.c + w.word.length;
+      return c === w.c && r >= w.r && r < w.r + w.word.length;
+    }
+
+    function moveNextCwCell(r, c) {
+      const nr = activeCwWord.dir === 'V' ? r + 1 : r;
+      const nc = activeCwWord.dir === 'H' ? c + 1 : c;
+      const next = document.querySelector(`#cwGrid input[data-r="${nr}"][data-c="${nc}"]`);
+      if (next) next.focus();
+    }
+    function movePrevCwCell(r, c) {
+      const pr = activeCwWord.dir === 'V' ? r - 1 : r;
+      const pc = activeCwWord.dir === 'H' ? c - 1 : c;
+      const prev = document.querySelector(`#cwGrid input[data-r="${pr}"][data-c="${pc}"]`);
+      if (prev) prev.focus();
+    }
+
+    function checkCrossword() {
+      const cells = document.querySelectorAll('#cwGrid .cw-cell');
+      let allOk = true;
+      cells.forEach(cell => {
+        const val = cell.querySelector('input').value.toUpperCase();
+        cell.classList.remove('correct', 'wrong');
+        if (val === cell.dataset.ans) {
+          cell.classList.add('correct');
+        } else {
+          cell.classList.add('wrong');
+          allOk = false;
+        }
+      });
+      if (allOk) {
+        const id = CROSSWORDS[currentCwIdx].id;
+        if (!appState.cwSolved.includes(id)) {
+          appState.cwSolved.push(id);
+          saveState();
+        }
+        showToast('🎉 Ottimo lavoro! Cruciverba completato correttamente!');
+      } else {
+        showToast('Alcune caselle sono errate o vuote (evidenziate in rosso).');
+      }
+    }
+
+    function resetCrossword() {
+      document.querySelectorAll('#cwGrid .cw-cell').forEach(cell => {
+        cell.classList.remove('correct', 'wrong', 'highlighted');
+        cell.querySelector('input').value = '';
+      });
+      document.querySelectorAll('#cwCluesH li, #cwCluesV li').forEach(el => el.classList.remove('bg-white', 'ring-1', 'ring-forest-500'));
+    }
+
+    function solveCrossword() {
+      document.querySelectorAll('#cwGrid .cw-cell').forEach(cell => {
+        cell.querySelector('input').value = cell.dataset.ans;
+        cell.classList.remove('wrong');
+        cell.classList.add('correct');
+      });
+    }
+
+    // =========================================================================
+    // 6. GIOCO DELL'IMPICCATO – 10 FRASI CHIAVE DAL PDF
+    // =========================================================================
+    const HANGMAN_PHRASES = [
+      { phrase: 'OGNI SPECIE VEGETALE POSSIEDE UN RIGIDO AMBITO DI TOLLERANZA', hint: 'Pagina 2 – L\'Ambito di Tolleranza' },
+      { phrase: 'L EBBIO PARENTE DEL SAMBUCO E FORTEMENTE TOSSICO', hint: 'Pagina 3 – Avviso di sicurezza sul genere Sambucus' },
+      { phrase: 'LA FIORITURA E SINCRONIZZATA CON LA LUNGHEZZA DEL GIORNO', hint: 'Pagina 4 – Vettore 1: Luce (Fotoperiodo)' },
+      { phrase: 'LE MICROTERME VIVONO IN AMBIENTI FREDDI E ZONE DI MONTAGNA', hint: 'Pagina 5 – Vettore 2: Temperatura' },
+      { phrase: 'LE XEROFILE SONO PIANTЕ ADATTATE AGLI AMBIENTI ARIDI'.replace('Е', 'E'), hint: 'Pagina 6 – Vettore 3: Acqua' },
+      { phrase: 'LE SILICICOLE VIVONO SU SUBSTRATI ACIDI E TEMONO IL CALCIO', hint: 'Pagina 7 – Vettore 4: Fisicità del Substrato' },
+      { phrase: 'LA TAMERICE E UNA ALOFITA TOLLERANTE AL CLORURO DI SODIO', hint: 'Pagina 8 – Vettore 4: Chimica del Suolo (Salinità)' },
+      { phrase: 'L AILANTO RIUNISCE TUTTE E TRE LE STRATEGIE DEL TRIANGOLO', hint: 'Pagina 9 – Strategie di Vita: Il Triangolo C-S-R' },
+      { phrase: 'LE STENOMEDITERRANEE COINCIDONO CON L AREA DELL OLIVO', hint: 'Pagina 10 – Corologia: La Geografia Botanica' },
+      { phrase: 'COMBINA UN PREFISSO E UN SUFFISSO PER LEGGERE L ADATTAMENTO', hint: 'Pagina 12 – Matrice Nomenclaturale' }
+    ];
+
+    let hmIndex = 0;
+    let hmGuessed = new Set();
+    let hmErrors = 0;
+    let hmOver = false;
+
+    function initHangman() {
+      const kb = document.getElementById('hmKeyboard');
+      const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+      kb.innerHTML = letters.map(l => `
+        <button id="hmKey_${l}" onclick="guessHangmanLetter('${l}')" class="w-9 h-10 sm:w-10 sm:h-11 rounded-xl bg-forest-100 hover:bg-forest-200 text-forest-900 font-extrabold text-sm border border-forest-300 transition">${l}</button>
+      `).join('');
+      loadHangmanPhrase();
+    }
+
+    function loadHangmanPhrase() {
+      hmGuessed = new Set();
+      hmErrors = 0;
+      hmOver = false;
+      document.getElementById('hmMessage').classList.add('hidden');
+      document.querySelectorAll('#hmKeyboard button').forEach(b => {
+        b.disabled = false;
+        b.className = 'w-9 h-10 sm:w-10 sm:h-11 rounded-xl bg-forest-100 hover:bg-forest-200 text-forest-900 font-extrabold text-sm border border-forest-300 transition';
+      });
+      renderHangman();
+    }
+
+    function renderHangman() {
+      const item = HANGMAN_PHRASES[hmIndex];
+      document.getElementById('hmProgress').textContent = `Frase ${hmIndex + 1} / ${HANGMAN_PHRASES.length}`;
+      document.getElementById('hmSolvedBadge').textContent = `Risolte: ${appState.hmSolved.length}/10`;
+      document.getElementById('hmErrors').textContent = `${hmErrors} / 6`;
+      document.getElementById('hmHint').textContent = '💡 Indizio: ' + item.hint;
+
+      for (let i = 1; i <= 6; i++) {
+        const el = document.getElementById('leafCluster' + i);
+        el.style.opacity = i <= (6 - hmErrors) ? '1' : '0.08';
+      }
+
+      const container = document.getElementById('hmPhraseDisplay');
+      const words = item.phrase.split(' ');
+      let allRevealed = true;
+      container.innerHTML = words.map(word => {
+        const chars = word.split('').map(ch => {
+          const revealed = hmGuessed.has(ch) || hmOver;
+          if (!hmGuessed.has(ch)) allRevealed = false;
+          return `<span class="inline-flex items-center justify-center w-6 h-8 sm:w-7 sm:h-9 border-b-2 ${revealed ? 'border-forest-700 text-forest-900' : 'border-gray-400 text-transparent'} font-extrabold text-sm sm:text-base">${revealed ? ch : '_'}</span>`;
+        }).join('');
+        return `<div class="inline-flex gap-1">${chars}</div>`;
+      }).join('');
+
+      if (allRevealed && !hmOver) {
+        hmOver = true;
+        if (!appState.hmSolved.includes(hmIndex)) {
+          appState.hmSolved.push(hmIndex);
+          saveState();
+        }
+        document.getElementById('hmSolvedBadge').textContent = `Risolte: ${appState.hmSolved.length}/10`;
+        const msg = document.getElementById('hmMessage');
+        msg.className = 'p-3.5 rounded-xl text-sm font-bold text-center bg-emerald-100 text-emerald-900 border border-emerald-300';
+        msg.textContent = '🎉 Complimenti! Hai indovinato la frase chiave!';
+        msg.classList.remove('hidden');
+      }
+    }
+
+    function guessHangmanLetter(letter) {
+      if (hmOver || hmGuessed.has(letter)) return;
+      hmGuessed.add(letter);
+      const item = HANGMAN_PHRASES[hmIndex];
+      const btn = document.getElementById('hmKey_' + letter);
+      btn.disabled = true;
+
+      if (item.phrase.includes(letter)) {
+        btn.className = 'w-9 h-10 sm:w-10 sm:h-11 rounded-xl bg-emerald-600 text-white font-extrabold text-sm opacity-80';
+      } else {
+        hmErrors++;
+        btn.className = 'w-9 h-10 sm:w-10 sm:h-11 rounded-xl bg-rose-500 text-white font-extrabold text-sm opacity-60';
+        if (hmErrors >= 6) {
+          hmOver = true;
+          const msg = document.getElementById('hmMessage');
+          msg.className = 'p-3.5 rounded-xl text-sm font-bold text-center bg-rose-100 text-rose-900 border border-rose-300';
+          msg.textContent = '🍂 L\'albero ha perso tutte le chiome! Ecco la frase completa.';
+          msg.classList.remove('hidden');
+        }
+      }
+      renderHangman();
+    }
+
+    function resetCurrentHangman() { loadHangmanPhrase(); }
+    function nextHangman() { hmIndex = (hmIndex + 1) % HANGMAN_PHRASES.length; loadHangmanPhrase(); }
+    function prevHangman() { hmIndex = (hmIndex - 1 + HANGMAN_PHRASES.length) % HANGMAN_PHRASES.length; loadHangmanPhrase(); }
+
+    document.addEventListener('keydown', (e) => {
+      if (!document.getElementById('sec-impiccato').classList.contains('hidden')) {
+        const k = e.key.toUpperCase();
+        if (/^[A-Z]$/.test(k)) guessHangmanLetter(k);
+      }
+    });
+
+    // =========================================================================
+    // 7. SEZIONE DOCENTE (PASSWORD: brina1234567)
+    // =========================================================================
+    function unlockTeacher() {
+      const pwd = document.getElementById('teacherPwd').value;
+      if (pwd === 'brina1234567') {
+        document.getElementById('teacherErr').classList.add('hidden');
+        document.getElementById('teacherLoginBox').classList.add('hidden');
+        document.getElementById('teacherDashboard').classList.remove('hidden');
+        renderTeacherStats();
+        renderTeacherKeys();
+      } else {
+        document.getElementById('teacherErr').classList.remove('hidden');
+      }
+    }
+
+    function lockTeacher() {
+      document.getElementById('teacherPwd').value = '';
+      document.getElementById('teacherDashboard').classList.add('hidden');
+      document.getElementById('teacherLoginBox').classList.remove('hidden');
+    }
+
+    function renderTeacherStats() {
+      const totTriv = appState.trivialCorrect + appState.trivialWrong;
+      const accTriv = totTriv > 0 ? Math.round((appState.trivialCorrect / totTriv) * 100) + '%' : 'N/D';
+      document.getElementById('teacherStatsGrid').innerHTML = `
+        <div class="bg-white p-4 rounded-2xl border border-forest-200 shadow-sm">
+          <div class="text-xs text-gray-500 font-semibold">Flashcards Imparate</div>
+          <div class="text-2xl font-extrabold text-forest-800 mt-1">${appState.fcLearned.length} / ${FLASHCARDS_DATA.length}</div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-forest-200 shadow-sm">
+          <div class="text-xs text-gray-500 font-semibold">Accuratezza Trivial Ecologico</div>
+          <div class="text-2xl font-extrabold text-emerald-700 mt-1">${accTriv} <span class="text-xs font-normal text-gray-500">(${appState.trivialCorrect}✓ / ${appState.trivialWrong}✗ · Partite: ${appState.trivialGamesCompleted || 0})</span></div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-forest-200 shadow-sm">
+          <div class="text-xs text-gray-500 font-semibold">Cruciverba Risolti</div>
+          <div class="text-2xl font-extrabold text-wood-700 mt-1">${appState.cwSolved.length} / 5</div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-forest-200 shadow-sm">
+          <div class="text-xs text-gray-500 font-semibold">Frasi Impiccato Risolte</div>
+          <div class="text-2xl font-extrabold text-amber-700 mt-1">${appState.hmSolved.length} / 10</div>
+        </div>
+      `;
+    }
+
+    function renderTeacherKeys() {
+      const catNames = Object.fromEntries(TRIVIAL_CATS.map(c => [c.id, c.name]));
+      document.getElementById('t-trivial_keys').innerHTML = `
+        <table class="w-full text-xs border-collapse border border-gray-300">
+          <thead class="bg-forest-100 text-forest-900">
+            <tr>
+              <th class="border border-gray-300 p-2">#</th>
+              <th class="border border-gray-300 p-2 text-left">Categoria</th>
+              <th class="border border-gray-300 p-2 text-left">Domanda</th>
+              <th class="border border-gray-300 p-2 text-left">Risposta Esatta</th>
+              <th class="border border-gray-300 p-2 text-left">Spiegazione</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${TRIVIAL_QUESTIONS.map((q, i) => `
+              <tr class="${i % 2 ? 'bg-gray-50' : ''}">
+                <td class="border border-gray-300 p-2 text-center font-bold">${i + 1}</td>
+                <td class="border border-gray-300 p-2 font-semibold">${catNames[q.cat]}</td>
+                <td class="border border-gray-300 p-2">${q.q}</td>
+                <td class="border border-gray-300 p-2 font-bold text-emerald-700">${q.opts[q.ans]}</td>
+                <td class="border border-gray-300 p-2 text-gray-700">${q.exp}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+
+      document.getElementById('t-cw_keys').innerHTML = CROSSWORDS.map(cw => `
+        <div class="p-4 rounded-xl bg-cream border border-forest-200">
+          <h4 class="font-bold text-forest-800 mb-2">${cw.title}</h4>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
+            ${cw.words.map(w => `<div><strong>${w.num}${w.dir === 'H' ? 'O' : 'V'} – ${w.word}:</strong> ${w.clue}</div>`).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('t-hm_keys').innerHTML = `
+        <ol class="list-decimal pl-5 space-y-2 text-sm text-gray-800">
+          ${HANGMAN_PHRASES.map(h => `<li><strong>${h.phrase}</strong> <span class="text-xs text-gray-500">(${h.hint})</span></li>`).join('')}
+        </ol>
+      `;
+    }
+
+    function switchTeacherSub(subId) {
+      document.querySelectorAll('.t-sub-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('t-' + subId).classList.remove('hidden');
+      document.querySelectorAll('.t-sub-btn').forEach(b => {
+        b.className = b.getAttribute('onclick').includes(subId)
+          ? 't-sub-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-forest-700 text-white'
+          : 't-sub-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-forest-50 text-forest-800';
+      });
+    }
+
+    function resetAllProgress() {
+      appState = { fcLearned: [], trivialCorrect: 0, trivialWrong: 0, trivialGamesCompleted: 0, cwSolved: [], hmSolved: [], trivialRulesHidden: appState.trivialRulesHidden };
+      saveState();
+      renderFlashcard();
+      renderHangman();
+      renderTeacherStats();
+      showToast('Dati della sessione azzerati!');
+    }
+
+    function exportTeacherReport() {
+      const totTriv = appState.trivialCorrect + appState.trivialWrong;
+      const accTriv = totTriv > 0 ? Math.round((appState.trivialCorrect / totTriv) * 100) + '%' : 'N/D';
+      const txt = [
+        'REPORT DIDATTICO - PASSAPORTO ECOLOGICO DELLE PIANTE',
+        'Data: ' + new Date().toLocaleString('it-IT'),
+        '------------------------------------------------------------',
+        `Flashcards Imparate: ${appState.fcLearned.length} / ${FLASHCARDS_DATA.length}`,
+        `Trivial Pursuit Ecologico: ${appState.trivialCorrect} corrette, ${appState.trivialWrong} errate (Accuratezza: ${accTriv}) | Partite completate: ${appState.trivialGamesCompleted || 0}`,
+        `Cruciverba Completati: ${appState.cwSolved.length} / 5`,
+        `Frasi Impiccato Risolte: ${appState.hmSolved.length} / 10`
+      ].join('\n');
+      const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'report_passaporto_ecologico.txt';
+      a.click();
+      showToast('Report esportato in formato .txt!');
+    }
+
+    // =========================================================================
+    // INIT
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderGlossary();
+      renderFlashcard();
+      selectRadarSpecies();
+      selectCoro('steno');
+      updateMatrixDecoder();
+      renderMatrixQuiz();
+      renderTrivialNameInputs();
+      initTrivial();
+      applyTrivialRulesVisibility();
+      initCrosswordsUI();
+      initHangman();
+    });
+  </script>
+</body>
+</html>
