@@ -1,0 +1,1788 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LabCeramica 3D – Ceramiche Dentali & Metallo-Ceramica</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --border: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-dark: #0284c7;
+      --accent: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --font-main: 'Inter', system-ui, sans-serif;
+      --line-height: 1.55;
+      --letter-spacing: normal;
+    }
+
+    body.dsa-mode {
+      --bg: #fdfbf7;
+      --surface: #ffffff;
+      --surface-2: #f3efe6;
+      --border: #cbd5e1;
+      --text: #1e293b;
+      --text-muted: #475569;
+      --primary: #0369a1;
+      --primary-dark: #075985;
+      --accent: #047857;
+      --warning: #b45309;
+      --danger: #b91c1c;
+      --font-main: 'Atkinson Hyperlegible', sans-serif;
+      --line-height: 1.85;
+      --letter-spacing: 0.03em;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-main);
+      background: var(--bg);
+      color: var(--text);
+      line-height: var(--line-height);
+      letter-spacing: var(--letter-spacing);
+      transition: background 0.25s, color 0.25s;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .brand-icon {
+      width: 42px; height: 42px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0284c7, #10b981);
+      display: grid; place-items: center;
+      font-weight: 800; color: #fff; font-size: 1.2rem;
+    }
+    .brand h1 { font-size: 1.2rem; font-weight: 800; }
+    .brand p { font-size: 0.8rem; color: var(--text-muted); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 0.5rem 0.9rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: all 0.15s;
+    }
+    button:hover { border-color: var(--primary); transform: translateY(-1px); }
+    button.active, button.btn-primary {
+      background: var(--primary-dark);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    button.btn-success {
+      background: #059669;
+      border-color: #10b981;
+      color: #fff;
+    }
+    button.btn-danger {
+      background: #dc2626;
+      border-color: #ef4444;
+      color: #fff;
+    }
+
+    nav.main-tabs {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.6rem 1.5rem;
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+    }
+
+    main {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+
+    .section { display: none; }
+    .section.active { display: block; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+    .card h2 { font-size: 1.25rem; margin-bottom: 0.6rem; color: var(--primary); }
+    .card h3 { font-size: 1.05rem; margin-bottom: 0.5rem; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.75rem;
+      font-size: 0.9rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.65rem 0.8rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-2);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .badge-blue { background: rgba(56, 189, 248, 0.18); color: var(--primary); border: 1px solid var(--primary); }
+    .badge-green { background: rgba(16, 185, 129, 0.18); color: var(--accent); border: 1px solid var(--accent); }
+    .badge-red { background: rgba(239, 68, 68, 0.18); color: var(--danger); border: 1px solid var(--danger); }
+    .badge-amber { background: rgba(245, 158, 11, 0.18); color: var(--warning); border: 1px solid var(--warning); }
+
+    /* 3D Lab Layout */
+    .lab-layout {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 1.25rem;
+    }
+    @media (max-width: 980px) {
+      .lab-layout { grid-template-columns: 1fr; }
+    }
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 450px;
+      background: #070d19;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .canvas-hud {
+      position: absolute;
+      top: 12px; left: 12px; right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .hud-pill {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid #334155;
+      color: #f8fafc;
+      padding: 0.4rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      backdrop-filter: blur(4px);
+    }
+    .timeline-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-top: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .timeline-controls input[type="range"] {
+      flex: 1;
+      min-width: 160px;
+      accent-color: var(--primary);
+    }
+    .scenario-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .scenario-btn {
+      text-align: left;
+      padding: 0.7rem 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Crosswords */
+    .cw-layout {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .cw-layout { grid-template-columns: 1fr; }
+    }
+    .cw-grid {
+      display: inline-grid;
+      gap: 2px;
+      background: var(--border);
+      padding: 4px;
+      border-radius: 8px;
+      overflow-x: auto;
+      max-width: 100%;
+    }
+    .cw-cell {
+      width: 34px; height: 34px;
+      position: relative;
+      background: #0b1120;
+    }
+    .cw-cell.active-cell {
+      background: #ffffff;
+    }
+    .cw-cell span.num {
+      position: absolute;
+      top: 1px; left: 3px;
+      font-size: 0.62rem;
+      font-weight: 800;
+      color: #0f172a;
+      pointer-events: none;
+      line-height: 1;
+    }
+    .cw-cell input {
+      width: 100%; height: 100%;
+      border: none;
+      background: transparent;
+      text-align: center;
+      font-weight: 800;
+      font-size: 1rem;
+      color: #0f172a;
+      text-transform: uppercase;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .cw-cell input:focus {
+      outline: 2px solid #0284c7;
+      background: #e0f2fe;
+    }
+    .cw-cell input.correct { background: #bbf7d0; color: #065f46; }
+    .cw-cell input.wrong { background: #fecaca; color: #991b1b; }
+
+    /* Monopoly Board */
+    .mono-board {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+    }
+    @media (max-width: 820px) {
+      .mono-board { grid-template-columns: repeat(3, 1fr); }
+    }
+    .mono-tile {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem;
+      min-height: 92px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      position: relative;
+    }
+    .mono-tile.owner-0 { border-color: #38bdf8; box-shadow: inset 0 0 0 1px #38bdf8; }
+    .mono-tile.owner-1 { border-color: #f59e0b; box-shadow: inset 0 0 0 1px #f59e0b; }
+    .tokens-row { display: flex; gap: 4px; margin-top: 4px; }
+    .token {
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 800;
+      font-size: 0.72rem;
+      color: #0f172a;
+    }
+    .token-0 { background: #38bdf8; }
+    .token-1 { background: #f59e0b; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(2, 6, 23, 0.8);
+      display: none;
+      place-items: center;
+      z-index: 200;
+      padding: 1rem;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--primary);
+      border-radius: 14px;
+      max-width: 560px;
+      width: 100%;
+      padding: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">3D</div>
+    <div>
+      <h1>LabCeramica 3D</h1>
+      <p>Ceramiche Dentali, Rinforzanti & Metallo-Ceramica (ISO 9693)</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button id="btn-dsa" onclick="toggleDSA()">👁️ Modalità Alta Leggibilità (DSA): OFF</button>
+  </div>
+</header>
+
+<nav class="main-tabs">
+  <button class="active" onclick="showTab('tab-sintesi', this)">1. Sintesi Tecnica & ISO 9693</button>
+  <button onclick="showTab('tab-lab1', this)">2. Laboratorio 1 (3D): Griffith & Rinforzanti (10 s)</button>
+  <button onclick="showTab('tab-lab2', this)">3. Laboratorio 2 (3D): Ciclo Termico & Errori CTE (10 s)</button>
+  <button onclick="showTab('tab-cruci', this)">4. I 5 Cruciverba Tematici</button>
+  <button onclick="showTab('tab-mono', this)">5. Monopoli della Ceramica (10 Giri)</button>
+  <button onclick="showTab('tab-docente', this)">6. 🔒 Guida Docente</button>
+</nav>
+
+<main>
+  <!-- ==================== TAB 1: SINTESI TECNICA ==================== -->
+  <section id="tab-sintesi" class="section active">
+    <div class="card">
+      <h2>1.1 Meccanismi di Rinforzo delle Ceramiche Dentali (Chiusura Fessure di Griffith)</h2>
+      <p>Le ceramiche dentali sono costituite da una matrice vetrosa amorfa di tetraedri <strong>SiO<sub>4</sub></strong> (priva di caolino rispetto alla porcellana tradizionale) e da una fase cristallina. Poiché non ammettono scorrimenti plastici, oltre lo <strong>0,1% di deformazione</strong> gli sforzi di trazione si concentrano sull'apice delle microfessure superficiali di <strong>Griffith</strong> provocando frattura fragile. I 5 meccanismi seguenti ostacolano la propagazione della cricca:</p>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Animazione 3D (10 s)</th>
+              <th>Meccanismo Fisico-Chimico Visualizzato in 3D</th>
+              <th>Effetto sull'Apice della Fessura</th>
+              <th>Resistenza Flessione</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>0. Vetro Non Rinforzato (Controllo)</strong></td>
+              <td>Matrice amorfa di tetraedri SiO<sub>4</sub> senza ostacoli cristallini né precompressione.</td>
+              <td>Propagazione rapida e catastrofica oltre lo 0,1% di deformazione.</td>
+              <td><span class="badge badge-red">~60–70 N/mm²</span></td>
+            </tr>
+            <tr>
+              <td><strong>1. Tempra Chimica (Na⁺ → K⁺)</strong></td>
+              <td>Immersione in sali di potassio fusi: gli ioni Na⁺ piccoli escono ed entrano ioni K⁺ più grandi (sfere oro).</td>
+              <td>Il maggior ingombro sterico dei K⁺ comprime la superficie e chiude i lembi.</td>
+              <td><span class="badge badge-blue">~180–220 N/mm²</span></td>
+            </tr>
+            <tr>
+              <td><strong>2. Tempra Termica (Strati CTE)</strong></td>
+              <td>Lo strato interno (nucleo/opaco) ha CTE maggiore rispetto allo strato esterno (smalto).</td>
+              <td>Nel raffreddamento l'interno si contrae di più mettendo in compressione l'esterno.</td>
+              <td><span class="badge badge-blue">~150–200 N/mm²</span></td>
+            </tr>
+            <tr>
+              <td><strong>3. Dispersione Cristallina (Deflessione & Ponti)</strong></td>
+              <td>Cristalli ad alto modulo elastico (allumina / lamelle di fluormica Dicor 55%).</td>
+              <td>Deviazione del percorso della cricca + ponti cristallini 3D tra i lembi.</td>
+              <td><span class="badge badge-amber">125–445 N/mm²</span></td>
+            </tr>
+            <tr>
+              <td><strong>4. Compressione da Leucite (KAlSi₂O₆)</strong></td>
+              <td>Cristalli di leucite dispersi nel vetro (sistema pressato/iniettato Empress).</td>
+              <td>Contraendosi più del vetro nel raffreddamento, generano anelli compressivi radiali.</td>
+              <td><span class="badge badge-blue">160–182 N/mm²</span></td>
+            </tr>
+            <tr>
+              <td><strong>5. Trasformazione Zirconia (ZrO₂)</strong></td>
+              <td>Grani tetragonali metastabili nel nucleo In-Ceram Zirconia (66% Al₂O₃ + 33% ZrO₂).</td>
+              <td>Passaggio tetragonale → monoclino con aumento di volume che strozza l'apice.</td>
+              <td><span class="badge badge-green">600 N/mm²</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>1.2 I 6 Requisiti Fondamentali della Lega per Metallo-Ceramica (ISO 9693)</h2>
+      <div class="grid-3">
+        <div class="card" style="margin:0; background:var(--surface-2);">
+          <h3>1. Temperatura di Fusione (Solidus)</h3>
+          <p>Nettamente superiore alla <em>T</em> di cottura della ceramica, per evitare rammollimento e distorsione dei margini cervicali e delle travate in forno.</p>
+        </div>
+        <div class="card" style="margin:0; background:var(--surface-2);">
+          <h3>2. Differenziale CTE Controllato</h3>
+          <p><strong>ΔCTE = CTE<sub>lega</sub> − CTE<sub>ceramica</sub> ≈ +0,5 ÷ +1,0 × 10⁻⁶/°C</strong>: al raffreddamento la lega contrae leggermente di più, ponendo la ceramica in precompressione benefica.</p>
+        </div>
+        <div class="card" style="margin:0; background:var(--surface-2);">
+          <h3>3. Alto Modulo Elastico (E) & Snervamento</h3>
+          <p><strong>R<sub>p0,2</sub> ≥ 250 N/mm²</strong>, allungamento ≥ 2%. La freccia di flessione è inversamente proporzionale a <strong>E · s³</strong>: impedisce che il ponte fletta oltre lo 0,1%.</p>
+        </div>
+        <div class="card" style="margin:0; background:var(--surface-2);">
+          <h3>4. Resistenza al Creep ad Alta T</h3>
+          <p>Elevata resistenza allo scorrimento viscoso a caldo durante i cicli multipli di cottura (opaco, dentina, smalto, glasatura) nei ponti molto estesi.</p>
+        </div>
+        <div class="card" style="margin:0; background:var(--surface-2);">
+          <h3>5. Strato di Ossido Controllato (Si–O–Me)</h3>
+          <p>Elementi ossidabili (<strong>Sn, In, Fe</strong> nelle nobili; <strong>Cr, Al, Ga</strong> nelle non nobili) si sciolgono nel vetro formando ponti ad ossigeno (<strong>Si–O–Me</strong>) + ritenzione meccanica da sabbiatura Al₂O₃.</p>
+        </div>
+        <div class="card" style="margin:0; background:var(--surface-2);">
+          <h3>6. Stabilità Cromatica & Pulizia Metallurgica</h3>
+          <p>Controllo sublimazione dell'<strong>Argento (Ag)</strong> (uso di condizionatori e carbone poroso) e <strong>divieto di fusione in grafite</strong> per leghe contenenti Palladio (Pd).</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: LABORATORIO 1 (3D GRIFFITH) ==================== -->
+  <section id="tab-lab1" class="section">
+    <div class="card">
+      <h2>🔬 Laboratorio 1 (3D WebGL – 10,0 s): Rinforzanti & Chiusura Fessure di Griffith</h2>
+      <p>Trascina con il mouse per ruotare il modello 3D, usa la rotella per lo zoom. Ogni ciclo dura <strong>10,0 secondi</strong>: <strong>Fase 1 (0,0–3,5 s)</strong> carico occlusale di trazione fino allo 0,1%; <strong>Fase 2 (3,5–10,0 s)</strong> intervento del rinforzante e vettori verdi di compressione.</p>
+
+      <div class="lab-layout" style="margin-top:1rem;">
+        <div>
+          <div class="canvas-wrapper" id="canvas-lab1">
+            <div class="canvas-hud">
+              <div class="hud-pill" id="lab1-phase">Fase 1 (0,0–3,5 s): Carico occlusale di trazione</div>
+              <div class="hud-pill" id="lab1-timer" style="font-family:'JetBrains Mono',monospace;">0.0 s / 10.0 s</div>
+            </div>
+          </div>
+          <div class="timeline-controls">
+            <button class="btn-primary" id="lab1-play" onclick="toggleLab1()">⏸ Pausa</button>
+            <button onclick="resetLab1()">↺ Riavvia (0,0 s)</button>
+            <input type="range" id="lab1-scrubber" min="0" max="10" step="0.05" value="0" oninput="scrubLab1(this.value)" />
+          </div>
+        </div>
+
+        <div>
+          <h3>Seleziona Sistema Ceramico / Rinforzante:</h3>
+          <div class="scenario-list" id="lab1-buttons"></div>
+          <div class="card" style="margin-top:0.85rem; background:var(--surface-2);" id="lab1-info"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: LABORATORIO 2 (3D CICLO TERMICO) ==================== -->
+  <section id="tab-lab2" class="section">
+    <div class="card">
+      <h2>⚙️ Laboratorio 2 (3D WebGL – 10,0 s): Ciclo Termico Lega / Ceramica & Errori CTE</h2>
+      <p>Simulazione 3D su ponte metallo-ceramico a 3 elementi: <strong>Fase 1 (0,0–5,0 s) Cottura in Forno</strong> | <strong>Fase 2 (5,0–10,0 s) Raffreddamento</strong>.</p>
+
+      <div class="lab-layout" style="margin-top:1rem;">
+        <div>
+          <div class="canvas-wrapper" id="canvas-lab2">
+            <div class="canvas-hud">
+              <div class="hud-pill" id="lab2-phase">Fase 1 (0,0–5,0 s): Cottura in Forno</div>
+              <div class="hud-pill" id="lab2-timer" style="font-family:'JetBrains Mono',monospace;">0.0 s | 25 °C</div>
+            </div>
+          </div>
+          <div class="timeline-controls">
+            <button class="btn-primary" id="lab2-play" onclick="toggleLab2()">⏸ Pausa</button>
+            <button onclick="resetLab2()">↺ Riavvia (0,0 s)</button>
+            <input type="range" id="lab2-scrubber" min="0" max="10" step="0.05" value="0" oninput="scrubLab2(this.value)" />
+          </div>
+        </div>
+
+        <div>
+          <h3>Seleziona Caso Clinico / Errore di Laboratorio:</h3>
+          <div class="scenario-list" id="lab2-buttons"></div>
+          <div class="card" style="margin-top:0.85rem; background:var(--surface-2);" id="lab2-info"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: I 5 CRUCIVERBA ==================== -->
+  <section id="tab-cruci" class="section">
+    <div class="card">
+      <h2>🧩 I 5 Cruciverba Tematici Interattivi</h2>
+      <p>Seleziona uno dei 5 schemi, clicca sulle caselle e digita le lettere (avanzamento automatico). Usa <strong>Verifica Griglia</strong> per controllare gli incroci.</p>
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin:0.8rem 0;" id="cw-tabs"></div>
+      <div style="display:flex; gap:0.6rem; flex-wrap:wrap; margin-bottom:1rem;">
+        <button class="btn-success" onclick="checkCrossword()">✔ Verifica Griglia</button>
+        <button onclick="clearCrossword()">↺ Svuota Griglia</button>
+        <span id="cw-feedback" style="align-self:center; font-weight:700;"></span>
+      </div>
+      <div class="cw-layout">
+        <div id="cw-grid-container"></div>
+        <div class="grid-2" id="cw-clues-container"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 5: MONOPOLI DELLA CERAMICA ==================== -->
+  <section id="tab-mono" class="section">
+    <div class="card">
+      <h2>🎲 Monopoli della Ceramica – Sfida a 10 Giri (o Bancarotta Prima)</h2>
+      <p><strong>Regolamento:</strong> 2 giocatori (<strong>Tecnico Alfa</strong> e <strong>Tecnico Beta</strong>) con <strong>alternanza perfetta obbligatoria a ogni turno</strong> (sia con risposta esatta sia errata). Su casella libera: rispondi al quesito (+50 € e scelta di acquistare o passare se esatto; −50 € se errato). Su proprietà avversaria: paga affitto intero oppure tenta una <strong>Domanda Difensiva Difficile</strong> per dimezzarlo. Passaggio dal VIA = +200 € e +1 Giro. Vince chi dopo <strong>10 giri completati</strong> ha più cassa (spareggio: patrimonio totale) oppure chi manda in bancarotta l'avversario (saldo < 0 €).</p>
+
+      <div class="grid-2" style="margin-top:1rem;">
+        <div class="card" style="margin:0; border-color:#38bdf8;" id="player-card-0"></div>
+        <div class="card" style="margin:0; border-color:#f59e0b;" id="player-card-1"></div>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:1rem; margin:1rem 0; flex-wrap:wrap;">
+        <button class="btn-primary" id="btn-roll" onclick="rollMonopolyDice()">🎲 Lancia Dado (Turno: Tecnico Alfa)</button>
+        <button onclick="resetMonopoly()">↺ Nuova Partita</button>
+        <span id="mono-log" style="font-weight:700; color:var(--primary);">Partita pronta! Tocca a Tecnico Alfa.</span>
+      </div>
+
+      <div class="mono-board" id="mono-board"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 6: GUIDA DOCENTE ==================== -->
+  <section id="tab-docente" class="section">
+    <div class="card" id="docente-lock-box">
+      <h2>🔒 Area Riservata Docente</h2>
+      <p>Inserisci la password docente per sbloccare le chiavi dei 5 cruciverba, la rubrica di valutazione analitica su 4 livelli e le indicazioni DSA per la LIM.</p>
+      <div style="display:flex; gap:0.6rem; margin-top:0.8rem; max-width:420px;">
+        <input type="password" id="docente-pwd" placeholder="Password docente..." style="flex:1; padding:0.55rem; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:var(--text);" onkeydown="if(event.key==='Enter') unlockDocente()" />
+        <button class="btn-primary" onclick="unlockDocente()">Sblocca</button>
+      </div>
+      <p id="docente-err" style="color:var(--danger); margin-top:0.5rem; font-weight:700;"></p>
+    </div>
+
+    <div id="docente-content" style="display:none;">
+      <div class="card">
+        <h2>🔓 Accesso Docente Sbloccato – A. Soluzioni dei 5 Cruciverba</h2>
+        <div class="grid-2" id="docente-solutions"></div>
+      </div>
+
+      <div class="card">
+        <h2>B. Rubrica di Valutazione Sintetica (4 Livelli) & Adattamenti DSA</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Livello / Voto</th>
+              <th>Descrittore delle Competenze Tecniche e di Laboratorio</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="badge badge-amber">Livello Base (6)</span></td>
+              <td>Distingue matrice vetrosa e fase cristallina; riconosce la fragilità da fessure di Griffith e i requisiti base di CTE e <em>T</em> di fusione della lega.</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-blue">Livello Intermedio (7)</span></td>
+              <td>Descrive tempra chimica (Na⁺/K⁺), tempra termica, leucite e zirconia; giustifica perché CTE<sub>lega</sub> > CTE<sub>ceramica</sub> di 0,5–1,0 × 10⁻⁶/°C.</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-green">Livello Avanzato (8–9)</span></td>
+              <td>Collega la trasformazione <em>t → m</em> della zirconia (600 N/mm²) e la cottura sottovuoto (porosità 5% → 0,5%) alla prestazione clinica; previene gli errori su oro universale/idrotermica, sublimazione Ag e crogioli in grafite su leghe al Pd.</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-green">Livello Eccellente (10)</span></td>
+              <td>Progetta e diagnostica l'intero accoppiamento metallo-ceramica o integrale interpretando modulo elastico <em>E</em>, creep, legami Si–O–Me e fratture Tipo I–VI.</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="card" style="margin-top:1rem; background:var(--surface-2);">
+          <h3>Supporto DSA & Conduzione alla LIM</h3>
+          <p>Attivare il pulsante <strong>Modalità Alta Leggibilità (DSA)</strong> in alto a destra per impostare il font <em>Atkinson Hyperlegible</em>, interlinea 1.85 e contrasto elevato. Utilizzare le animazioni 3D da 10 secondi con lo scrubber manuale per fermare l'immagine esattamente a <strong>3,5 s</strong> (soglia di Griffith 0,1%) e a <strong>7,0 s</strong> (chiusura compressiva).</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Modal per Monopoli -->
+<div class="modal-backdrop" id="mono-modal">
+  <div class="modal-box" id="mono-modal-body"></div>
+</div>
+
+<script>
+/* ==================== NAVIGAZIONE & ACCESSIBILITÀ DSA ==================== */
+function showTab(tabId, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('nav.main-tabs button').forEach(b => b.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (tabId === 'tab-lab1') resizeLab1();
+  if (tabId === 'tab-lab2') resizeLab2();
+}
+
+function toggleDSA() {
+  const active = document.body.classList.toggle('dsa-mode');
+  document.getElementById('btn-dsa').textContent = `👁️ Modalità Alta Leggibilità (DSA): ${active ? 'ON' : 'OFF'}`;
+}
+
+/* ==================== DATI LABORATORIO 1 (GRIFFITH 3D) ==================== */
+const lab1Scenarios = [
+  {
+    id: 0,
+    title: "0. Vetro Non Rinforzato (Controllo)",
+    flex: "~60–70 N/mm²",
+    badge: "badge-red",
+    mech: "Matrice amorfa di tetraedri SiO₄ senza ostacoli cristallini né precompressione.",
+    effect: "Oltre 3,5 s (deformazione > 0,1%) la fessura di Griffith propaga rapidamente e spezza in due il provino."
+  },
+  {
+    id: 1,
+    title: "1. Tempra Chimica (Na⁺ → K⁺)",
+    flex: "~180–220 N/mm²",
+    badge: "badge-blue",
+    mech: "Immersione in sali di potassio fusi: ioni Na⁺ piccoli (azzurri) escono ed entrano ioni K⁺ grandi (sfere oro).",
+    effect: "L'ingombro sterico degli ioni K⁺ genera vettori verdi di compressione superficiale che serrano i lembi."
+  },
+  {
+    id: 2,
+    title: "2. Tempra Termica (Strati CTE)",
+    flex: "~150–200 N/mm²",
+    badge: "badge-blue",
+    mech: "Nucleo/opaco interno ad alto CTE abbinato a smalto esterno a basso CTE.",
+    effect: "Durante il raffreddamento l'interno contrae maggiormente tirando verso il centro e comprimendo lo smalto."
+  },
+  {
+    id: 3,
+    title: "3. Dispersione Cristallina (Dicor / Allumina)",
+    flex: "125–445 N/mm²",
+    badge: "badge-amber",
+    mech: "Cristalli ad alto modulo elastico (allumina / lamelle di fluormica Dicor 55%) dispersi nel vetro.",
+    effect: "Deviazione a zig-zag del percorso della cricca + formazione di ponti cristallini 3D tra i lembi."
+  },
+  {
+    id: 4,
+    title: "4. Compressione da Leucite (KAlSi₂O₆)",
+    flex: "160–182 N/mm²",
+    badge: "badge-blue",
+    mech: "Cristalli di leucite dispersi nel vetro (sistema pressato/iniettato Empress).",
+    effect: "Contraendosi più del vetro al raffreddamento, generano anelli compressivi radiali attorno ai cristalli."
+  },
+  {
+    id: 5,
+    title: "5. Trasformazione Zirconia (ZrO₂)",
+    flex: "600 N/mm²",
+    badge: "badge-green",
+    mech: "Grani tetragonali metastabili nel nucleo In-Ceram Zirconia (66% Al₂O₃ + 33% ZrO₂).",
+    effect: "Passaggio tetragonale → monoclino con espansione volumetrica (+4%) che strozza l'apice della cricca."
+  }
+];
+
+let lab1State = { time: 0, playing: true, mode: 1 };
+let scene1, camera1, renderer1, leftBlock1, rightBlock1, crackTipGlow1, dynamicGroup1;
+let rot1 = { x: 0.35, y: 0.45, dragging: false, px: 0, py: 0 };
+
+function initLab1() {
+  const container = document.getElementById('canvas-lab1');
+  scene1 = new THREE.Scene();
+  scene1.background = new THREE.Color(0x070d19);
+
+  camera1 = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.1, 100);
+  camera1.position.set(0, 2.2, 7.2);
+
+  renderer1 = new THREE.WebGLRenderer({ antialias: true });
+  renderer1.setSize(container.clientWidth, container.clientHeight);
+  container.appendChild(renderer1.domElement);
+
+  const amb = new THREE.AmbientLight(0xffffff, 0.65);
+  scene1.add(amb);
+  const dir = new THREE.DirectionalLight(0xffffff, 0.9);
+  dir.position.set(5, 8, 6);
+  scene1.add(dir);
+
+  const matGlass = new THREE.MeshPhongMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55, shininess: 90 });
+  const geoHalf = new THREE.BoxGeometry(2.2, 1.5, 2.2);
+  leftBlock1 = new THREE.Mesh(geoHalf, matGlass);
+  leftBlock1.position.set(-1.12, 0, 0);
+  rightBlock1 = new THREE.Mesh(geoHalf, matGlass.clone());
+  rightBlock1.position.set(1.12, 0, 0);
+  scene1.add(leftBlock1, rightBlock1);
+
+  crackTipGlow1 = new THREE.Mesh(
+    new THREE.SphereGeometry(0.18, 16, 16),
+    new THREE.MeshBasicMaterial({ color: 0xef4444 })
+  );
+  crackTipGlow1.position.set(0, 0.15, 0);
+  scene1.add(crackTipGlow1);
+
+  dynamicGroup1 = new THREE.Group();
+  scene1.add(dynamicGroup1);
+
+  // Orbit controls
+  const dom = renderer1.domElement;
+  dom.addEventListener('mousedown', e => { rot1.dragging = true; rot1.px = e.clientX; rot1.py = e.clientY; });
+  window.addEventListener('mouseup', () => rot1.dragging = false);
+  window.addEventListener('mousemove', e => {
+    if (!rot1.dragging) return;
+    rot1.y += (e.clientX - rot1.px) * 0.008;
+    rot1.x = Math.max(-1.2, Math.min(1.2, rot1.x + (e.clientY - rot1.py) * 0.008));
+    rot1.px = e.clientX; rot1.py = e.clientY;
+  });
+  dom.addEventListener('wheel', e => {
+    e.preventDefault();
+    camera1.position.z = Math.max(3.8, Math.min(12, camera1.position.z + e.deltaY * 0.005));
+  }, { passive: false });
+
+  renderLab1Buttons();
+  selectLab1Mode(1);
+}
+
+function renderLab1Buttons() {
+  const box = document.getElementById('lab1-buttons');
+  box.innerHTML = lab1Scenarios.map(s => `
+    <button class="scenario-btn ${lab1State.mode === s.id ? 'active' : ''}" onclick="selectLab1Mode(${s.id})">
+      <span><strong>${s.title}</strong></span>
+      <span class="badge ${s.badge}">${s.flex}</span>
+    </button>
+  `).join('');
+}
+
+function selectLab1Mode(id) {
+  lab1State.mode = id;
+  lab1State.time = 0;
+  lab1State.playing = true;
+  document.getElementById('lab1-play').textContent = '⏸ Pausa';
+  renderLab1Buttons();
+  const s = lab1Scenarios[id];
+  document.getElementById('lab1-info').innerHTML = `
+    <p><strong>Meccanismo 3D:</strong> ${s.mech}</p>
+    <p style="margin-top:0.4rem;"><strong>Effetto sull'apice:</strong> ${s.effect}</p>
+    <p style="margin-top:0.4rem;"><strong>Resistenza a Flessione:</strong> <span class="badge ${s.badge}">${s.flex}</span></p>
+  `;
+  buildLab1Entities();
+}
+
+function buildLab1Entities() {
+  while (dynamicGroup1.children.length) dynamicGroup1.remove(dynamicGroup1.children[0]);
+  const m = lab1State.mode;
+
+  // Tensile red arrows (left & right)
+  const arrowMatRed = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+  [-1, 1].forEach(side => {
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.4, 12), arrowMatRed);
+    cone.rotation.z = side === 1 ? -Math.PI / 2 : Math.PI / 2;
+    cone.position.set(side * 2.65, 0.4, 0);
+    cone.userData = { type: 'tensile', side };
+    dynamicGroup1.add(cone);
+  });
+
+  // Compression green arrows
+  const arrowMatGreen = new THREE.MeshBasicMaterial({ color: 0x10b981 });
+  [-1, 1].forEach(side => {
+    [-0.5, 0.5].forEach(zOff => {
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.38, 12), arrowMatGreen);
+      cone.rotation.z = side === 1 ? Math.PI / 2 : -Math.PI / 2;
+      cone.position.set(side * 1.4, 0.45, zOff);
+      cone.userData = { type: 'compArrow', side };
+      dynamicGroup1.add(cone);
+    });
+  });
+
+  if (m === 1) {
+    // Na+ small blue & K+ big gold spheres on top surface
+    for (let i = -3; i <= 3; i++) {
+      for (let j = -2; j <= 2; j++) {
+        if (Math.abs(i) === 0) continue;
+        const isK = true;
+        const sphere = new THREE.Mesh(
+          new THREE.SphereGeometry(0.13, 14, 14),
+          new THREE.MeshPhongMaterial({ color: 0xf59e0b, emissive: 0x78350f })
+        );
+        sphere.position.set(i * 0.55, 0.85, j * 0.45);
+        sphere.userData = { type: 'ionK' };
+        dynamicGroup1.add(sphere);
+      }
+    }
+  } else if (m === 2) {
+    // Thermal tempering inner high-CTE core
+    const core = new THREE.Mesh(
+      new THREE.BoxGeometry(3.8, 0.65, 1.7),
+      new THREE.MeshPhongMaterial({ color: 0xf97316, transparent: true, opacity: 0.75 })
+    );
+    core.position.set(0, -0.35, 0);
+    core.userData = { type: 'coreCTE' };
+    dynamicGroup1.add(core);
+  } else if (m === 3) {
+    // Dicor fluormica plates / alumina bridges across crack
+    for (let k = -2; k <= 2; k++) {
+      const plate = new THREE.Mesh(
+        new THREE.BoxGeometry(0.95, 0.08, 0.35),
+        new THREE.MeshPhongMaterial({ color: 0xe2e8f0 })
+      );
+      plate.position.set((k % 2 === 0 ? 0.12 : -0.12), 0.25 - Math.abs(k) * 0.12, k * 0.42);
+      plate.rotation.y = k * 0.35;
+      plate.userData = { type: 'bridge' };
+      dynamicGroup1.add(plate);
+    }
+  } else if (m === 4) {
+    // Leucite crystals + radial green compression rings
+    [-0.75, 0.75].forEach(xPos => {
+      [-0.5, 0.5].forEach(zPos => {
+        const cryst = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.24),
+          new THREE.MeshPhongMaterial({ color: 0xa855f7 })
+        );
+        cryst.position.set(xPos, 0.35, zPos);
+        const ring = new THREE.Mesh(
+          new THREE.TorusGeometry(0.38, 0.04, 10, 24),
+          new THREE.MeshBasicMaterial({ color: 0x10b981 })
+        );
+        ring.rotation.x = Math.PI / 2;
+        ring.position.set(xPos, 0.35, zPos);
+        ring.userData = { type: 'leuciteRing' };
+        dynamicGroup1.add(cryst, ring);
+      });
+    });
+  } else if (m === 5) {
+    // Zirconia t -> m transforming grains around crack tip
+    [-0.36, 0.36].forEach(xPos => {
+      [-0.45, 0, 0.45].forEach(zPos => {
+        const grain = new THREE.Mesh(
+          new THREE.DodecahedronGeometry(0.2),
+          new THREE.MeshPhongMaterial({ color: 0x10b981, emissive: 0x064e3b })
+        );
+        grain.position.set(xPos, 0.25, zPos);
+        grain.userData = { type: 'zrGrain' };
+        dynamicGroup1.add(grain);
+      });
+    });
+  }
+}
+
+function updateLab1Visuals() {
+  const t = lab1State.time;
+  const m = lab1State.mode;
+  document.getElementById('lab1-timer').textContent = `${t.toFixed(1)} s / 10.0 s`;
+  document.getElementById('lab1-scrubber').value = t;
+
+  let gap = 0.02;
+  let tilt = 0;
+  let phaseText = '';
+  let reinforcementFactor = 0;
+
+  if (t <= 3.5) {
+    const p = t / 3.5;
+    gap = 0.02 + p * 0.22;
+    tilt = p * 0.14;
+    const strain = (p * 0.10).toFixed(3);
+    phaseText = `Fase 1 (0,0–3,5 s): Trazione occlusale (ε = ${strain}% → soglia 0,1%)`;
+    crackTipGlow1.scale.setScalar(0.7 + p * 1.1);
+    crackTipGlow1.material.color.setHex(0xef4444);
+  } else {
+    const p2 = (t - 3.5) / 6.5;
+    if (m === 0) {
+      // Catastrophic failure
+      gap = 0.24 + p2 * 1.15;
+      tilt = 0.14 + p2 * 0.45;
+      phaseText = `Fase 2 (3,5–10,0 s): FRATTURA CATASTROFICA (nessun rinforzo)`;
+      crackTipGlow1.scale.setScalar(1.8 + p2);
+    } else {
+      reinforcementFactor = Math.min(1, p2 * 1.4);
+      gap = 0.24 * (1 - reinforcementFactor * 0.92) + 0.015;
+      tilt = 0.14 * (1 - reinforcementFactor * 0.92);
+      phaseText = `Fase 2 (3,5–10,0 s): Chiusura compressiva della cricca (${Math.round(reinforcementFactor * 100)}%)`;
+      crackTipGlow1.scale.setScalar(Math.max(0.2, 1.8 * (1 - reinforcementFactor)));
+      crackTipGlow1.material.color.setHex(reinforcementFactor > 0.5 ? 0x10b981 : 0xf59e0b);
+    }
+  }
+
+  document.getElementById('lab1-phase').textContent = phaseText;
+  leftBlock1.position.x = -1.1 - gap;
+  rightBlock1.position.x = 1.1 + gap;
+  leftBlock1.rotation.z = tilt;
+  rightBlock1.rotation.z = -tilt;
+
+  dynamicGroup1.children.forEach(obj => {
+    const u = obj.userData;
+    if (u.type === 'tensile') {
+      obj.visible = t <= 4.0;
+      obj.position.x = u.side * (2.45 + (t <= 3.5 ? (t / 3.5) * 0.35 : 0.35));
+    } else if (u.type === 'compArrow') {
+      obj.visible = m !== 0 && t > 3.5;
+      obj.scale.setScalar(0.5 + reinforcementFactor * 0.8);
+      obj.position.x = u.side * (1.55 - reinforcementFactor * 0.45);
+    } else if (u.type === 'ionK') {
+      obj.visible = t > 3.5;
+      obj.scale.setScalar(0.3 + reinforcementFactor * 0.95);
+    } else if (u.type === 'coreCTE') {
+      obj.scale.x = 1 - reinforcementFactor * 0.08;
+    } else if (u.type === 'bridge') {
+      obj.visible = t > 3.2;
+      obj.scale.setScalar(0.4 + reinforcementFactor * 0.65);
+    } else if (u.type === 'leuciteRing') {
+      obj.visible = t > 3.5;
+      obj.scale.setScalar(0.4 + reinforcementFactor * 0.85);
+    } else if (u.type === 'zrGrain') {
+      obj.scale.setScalar(1 + reinforcementFactor * 0.45);
+    }
+  });
+}
+
+function toggleLab1() {
+  lab1State.playing = !lab1State.playing;
+  document.getElementById('lab1-play').textContent = lab1State.playing ? '⏸ Pausa' : '▶ Avvia';
+}
+function resetLab1() { lab1State.time = 0; lab1State.playing = true; document.getElementById('lab1-play').textContent = '⏸ Pausa'; }
+function scrubLab1(val) { lab1State.time = parseFloat(val); lab1State.playing = false; document.getElementById('lab1-play').textContent = '▶ Avvia'; }
+function resizeLab1() {
+  const c = document.getElementById('canvas-lab1');
+  if (!renderer1 || !c.clientWidth) return;
+  camera1.aspect = c.clientWidth / c.clientHeight;
+  camera1.updateProjectionMatrix();
+  renderer1.setSize(c.clientWidth, c.clientHeight);
+}
+
+/* ==================== DATI LABORATORIO 2 (CICLO TERMICO 3D) ==================== */
+const lab2Scenarios = [
+  {
+    id: 0,
+    title: "0. Accoppiamento Ottimale (ISO 9693)",
+    badge: "badge-green",
+    params: "T_sol > T_cott; ΔCTE = +0,8 × 10⁻⁶/°C; ossido controllato Sn/In.",
+    effect: "Travata stabile in forno (0–5 s); precompressione benefica e legame chimico Si–O–Me al raffreddamento (5–10 s).",
+    fix: "Protocollo conforme ISO 9693: sabbiatura Al₂O₃, degassaggio controllato e raffreddamento lento."
+  },
+  {
+    id: 1,
+    title: "1. Oro Universale + Feldspatica Standard",
+    badge: "badge-red",
+    params: "T_sol = 890–1070 °C vs T_cott = 940 °C; ΔCTE = +3,3 × 10⁻⁶/°C.",
+    effect: "Cedimento per creep della travata in forno (0–5 s) + distacco a scaglie al raffreddamento (5–10 s).",
+    fix: "Abbinare ceramiche idrotermiche (660 °C) o idrotermiche leucitiche (780 °C, CTE 15,8)."
+  },
+  {
+    id: 2,
+    title: "2. CTE Lega < CTE Ceramica (Crazing)",
+    badge: "badge-red",
+    params: "Lega 12,5 × 10⁻⁶/°C + Ceramica 14,5 × 10⁻⁶/°C (ΔCTE negativo).",
+    effect: "La ceramica si contrae più del metallo rimanendo in trazione → cricche radiali (crazing) in 5–10 s.",
+    fix: "Scegliere lega con CTE superiore di 0,5–1,0 × 10⁻⁶/°C rispetto alla ceramica."
+  },
+  {
+    id: 3,
+    title: "3. CTE Lega >> CTE Ceramica (Δ > 1,5)",
+    badge: "badge-amber",
+    params: "Eccessivo divario di contrazione al raffreddamento (ΔCTE > +1,5).",
+    effect: "Sovracompressione e sforzi di taglio interfacciali → delaminazione (spalling) in 5–10 s.",
+    fix: "Riallineare i CTE tra sottostruttura metallica e massa ceramica."
+  },
+  {
+    id: 4,
+    title: "4. Ossido Eccessivo / Lucidata a Gommino",
+    badge: "badge-red",
+    params: "Spessore ossido incontrollato oppure residui organici da gommino.",
+    effect: "Bolle di gas in forno (0–5 s) + frattura coesiva nell'ossido (Tipo IV) o distacco netto (Tipo I) in 5–10 s.",
+    fix: "Distensione termica, frese al carburo/allumina, sabbiatura Al₂O₃ e pulizia a vapore."
+  },
+  {
+    id: 5,
+    title: "5. Lega Pd-Ag / Au-Pd-Ag senza Condizionatore",
+    badge: "badge-amber",
+    params: "Sublimazione Ag ad alta T e scambio ionico con Na⁺/K⁺ della ceramica.",
+    effect: "Vapori d'argento in forno (0–5 s) + alone verde-bruno ai margini cervicali e muffola contaminata (5–10 s).",
+    fix: "Applicare condizionatore d'oro/ceramico + decontaminazione forno con carbone poroso."
+  }
+];
+
+let lab2State = { time: 0, playing: true, mode: 1 };
+let scene2, camera2, renderer2, ponticGroup2, ceramicMesh2, defectGroup2;
+let rot2 = { x: 0.3, y: -0.45, dragging: false, px: 0, py: 0 };
+
+function initLab2() {
+  const container = document.getElementById('canvas-lab2');
+  scene2 = new THREE.Scene();
+  scene2.background = new THREE.Color(0x070d19);
+
+  camera2 = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.1, 100);
+  camera2.position.set(0, 2.5, 7.6);
+
+  renderer2 = new THREE.WebGLRenderer({ antialias: true });
+  renderer2.setSize(container.clientWidth, container.clientHeight);
+  container.appendChild(renderer2.domElement);
+
+  scene2.add(new THREE.AmbientLight(0xffffff, 0.7));
+  const dir = new THREE.DirectionalLight(0xffffff, 0.9);
+  dir.position.set(4, 8, 5);
+  scene2.add(dir);
+
+  // Two abutment pillars
+  const pillarMat = new THREE.MeshPhongMaterial({ color: 0x94a3b8, shininess: 80 });
+  const pLeft = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.75, 1.8, 20), pillarMat);
+  pLeft.position.set(-2.1, -0.3, 0);
+  const pRight = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.75, 1.8, 20), pillarMat);
+  pRight.position.set(2.1, -0.3, 0);
+  scene2.add(pLeft, pRight);
+
+  // Pontic metal + ceramic veneer group
+  ponticGroup2 = new THREE.Group();
+  const metalBar = new THREE.Mesh(
+    new THREE.BoxGeometry(4.4, 0.45, 1.1),
+    new THREE.MeshPhongMaterial({ color: 0xeab308, shininess: 100 })
+  );
+  metalBar.position.set(0, 0.55, 0);
+
+  ceramicMesh2 = new THREE.Mesh(
+    new THREE.BoxGeometry(4.3, 0.55, 1.05),
+    new THREE.MeshPhongMaterial({ color: 0xf8fafc, shininess: 60 })
+  );
+  ceramicMesh2.position.set(0, 1.08, 0);
+
+  ponticGroup2.add(metalBar, ceramicMesh2);
+  scene2.add(ponticGroup2);
+
+  defectGroup2 = new THREE.Group();
+  scene2.add(defectGroup2);
+
+  const dom = renderer2.domElement;
+  dom.addEventListener('mousedown', e => { rot2.dragging = true; rot2.px = e.clientX; rot2.py = e.clientY; });
+  window.addEventListener('mouseup', () => rot2.dragging = false);
+  window.addEventListener('mousemove', e => {
+    if (!rot2.dragging) return;
+    rot2.y += (e.clientX - rot2.px) * 0.008;
+    rot2.x = Math.max(-1.2, Math.min(1.2, rot2.x + (e.clientY - rot2.py) * 0.008));
+    rot2.px = e.clientX; rot2.py = e.clientY;
+  });
+  dom.addEventListener('wheel', e => {
+    e.preventDefault();
+    camera2.position.z = Math.max(4.0, Math.min(12, camera2.position.z + e.deltaY * 0.005));
+  }, { passive: false });
+
+  renderLab2Buttons();
+  selectLab2Mode(1);
+}
+
+function renderLab2Buttons() {
+  const box = document.getElementById('lab2-buttons');
+  box.innerHTML = lab2Scenarios.map(s => `
+    <button class="scenario-btn ${lab2State.mode === s.id ? 'active' : ''}" onclick="selectLab2Mode(${s.id})">
+      <span><strong>${s.title}</strong></span>
+      <span class="badge ${s.badge}">${s.id === 0 ? 'OK' : 'ERRORE'}</span>
+    </button>
+  `).join('');
+}
+
+function selectLab2Mode(id) {
+  lab2State.mode = id;
+  lab2State.time = 0;
+  lab2State.playing = true;
+  document.getElementById('lab2-play').textContent = '⏸ Pausa';
+  renderLab2Buttons();
+  const s = lab2Scenarios[id];
+  document.getElementById('lab2-info').innerHTML = `
+    <p><strong>Parametri Critici:</strong> ${s.params}</p>
+    <p style="margin-top:0.4rem;"><strong>Effetto Visibile in 3D:</strong> ${s.effect}</p>
+    <p style="margin-top:0.4rem; color:var(--accent);"><strong>Correzione Tecnica:</strong> ${s.fix}</p>
+  `;
+  buildLab2Defects();
+}
+
+function buildLab2Defects() {
+  while (defectGroup2.children.length) defectGroup2.remove(defectGroup2.children[0]);
+  const m = lab2State.mode;
+  ceramicMesh2.material.color.setHex(0xf8fafc);
+
+  if (m === 2) {
+    // Radial crazing lines on ceramic top
+    for (let i = -3; i <= 3; i++) {
+      const crack = new THREE.Mesh(
+        new THREE.BoxGeometry(0.04, 0.03, 1.02),
+        new THREE.MeshBasicMaterial({ color: 0xef4444 })
+      );
+      crack.position.set(i * 0.55, 1.37, 0);
+      crack.rotation.y = (i % 2 === 0 ? 0.25 : -0.25);
+      crack.userData = { type: 'crazing' };
+      defectGroup2.add(crack);
+    }
+  } else if (m === 4) {
+    // Gas bubbles at metal-ceramic interface
+    for (let i = -3; i <= 3; i++) {
+      const bub = new THREE.Mesh(
+        new THREE.SphereGeometry(0.11, 12, 12),
+        new THREE.MeshBasicMaterial({ color: 0xf59e0b })
+      );
+      bub.position.set(i * 0.52, 0.8, (i % 2 === 0 ? 0.35 : -0.35));
+      bub.userData = { type: 'bubble' };
+      defectGroup2.add(bub);
+    }
+  } else if (m === 5) {
+    // Ag green-brown halo + vapor particles
+    [-1.75, 1.75].forEach(xPos => {
+      const halo = new THREE.Mesh(
+        new THREE.BoxGeometry(0.7, 0.28, 1.08),
+        new THREE.MeshBasicMaterial({ color: 0x65a30d })
+      );
+      halo.position.set(xPos, 0.92, 0);
+      halo.userData = { type: 'agHalo' };
+      defectGroup2.add(halo);
+    });
+  }
+}
+
+function updateLab2Visuals() {
+  const t = lab2State.time;
+  const m = lab2State.mode;
+  document.getElementById('lab2-scrubber').value = t;
+
+  let temp = 25;
+  let phaseStr = '';
+  if (t <= 5.0) {
+    const p = t / 5.0;
+    temp = Math.round(25 + p * (m === 1 ? 915 : 895));
+    phaseStr = `Fase 1 (0,0–5,0 s): Cottura in Forno (${temp} °C)`;
+    scene2.background.setRGB(0.03 + p * 0.16, 0.05 + p * 0.03, 0.10);
+  } else {
+    const p2 = (t - 5.0) / 5.0;
+    temp = Math.round((m === 1 ? 940 : 920) - p2 * 895);
+    phaseStr = `Fase 2 (5,0–10,0 s): Raffreddamento a T ambiente (${temp} °C)`;
+    scene2.background.setRGB(0.19 - p2 * 0.16, 0.08 - p2 * 0.03, 0.10);
+  }
+
+  document.getElementById('lab2-phase').textContent = phaseStr;
+  document.getElementById('lab2-timer').textContent = `${t.toFixed(1)} s | ${temp} °C`;
+
+  // Reset transforms
+  ponticGroup2.position.y = 0;
+  ponticGroup2.scale.y = 1;
+  ceramicMesh2.position.set(0, 1.08, 0);
+  ceramicMesh2.rotation.set(0, 0, 0);
+
+  if (m === 1) {
+    // Creep sag in 0-5s + flake detachment in 5-10s
+    const sag = Math.min(1, t / 5.0) * 0.35;
+    ponticGroup2.position.y = -sag;
+    if (t > 5.0) {
+      const p2 = (t - 5.0) / 5.0;
+      ceramicMesh2.position.y = 1.08 + p2 * 0.65;
+      ceramicMesh2.rotation.z = p2 * 0.28;
+    }
+  } else if (m === 3 && t > 5.0) {
+    // Spalling shear delamination
+    const p2 = (t - 5.0) / 5.0;
+    ceramicMesh2.position.x = p2 * 0.55;
+    ceramicMesh2.position.y = 1.08 + p2 * 0.45;
+    ceramicMesh2.rotation.z = -p2 * 0.22;
+  } else if (m === 4 && t > 5.0) {
+    // Oxide cohesive / adhesive detachment
+    const p2 = (t - 5.0) / 5.0;
+    ceramicMesh2.position.y = 1.08 + p2 * 0.55;
+  }
+
+  defectGroup2.children.forEach(obj => {
+    if (obj.userData.type === 'crazing') {
+      obj.visible = t > 5.2;
+      obj.scale.setScalar(t > 5.2 ? Math.min(1, (t - 5.2) / 2.5) : 0.01);
+    } else if (obj.userData.type === 'bubble') {
+      obj.visible = t > 2.0;
+      obj.scale.setScalar(t > 2.0 ? Math.min(1.2, (t - 2.0) / 3.0) : 0.01);
+    } else if (obj.userData.type === 'agHalo') {
+      obj.visible = t > 4.0;
+      obj.scale.setScalar(t > 4.0 ? Math.min(1, (t - 4.0) / 3.0) : 0.01);
+    }
+  });
+}
+
+function toggleLab2() {
+  lab2State.playing = !lab2State.playing;
+  document.getElementById('lab2-play').textContent = lab2State.playing ? '⏸ Pausa' : '▶ Avvia';
+}
+function resetLab2() { lab2State.time = 0; lab2State.playing = true; document.getElementById('lab2-play').textContent = '⏸ Pausa'; }
+function scrubLab2(val) { lab2State.time = parseFloat(val); lab2State.playing = false; document.getElementById('lab2-play').textContent = '▶ Avvia'; }
+function resizeLab2() {
+  const c = document.getElementById('canvas-lab2');
+  if (!renderer2 || !c.clientWidth) return;
+  camera2.aspect = c.clientWidth / c.clientHeight;
+  camera2.updateProjectionMatrix();
+  renderer2.setSize(c.clientWidth, c.clientHeight);
+}
+
+/* ==================== I 5 CRUCIVERBA TEMATICI ==================== */
+const crosswordsData = [
+  {
+    title: "Cruciverba 1: Struttura & Composizione",
+    across: [
+      { num: 1, word: "FELDSPATI", clue: "Costituenti principali (silicati di Al e K/Na) responsabili della fase vetrosa (9)" },
+      { num: 3, word: "GRIFFITH", clue: "Microfessure superficiali che concentrano le tensioni di trazione (8)" },
+      { num: 5, word: "QUARZO", clue: "Forma cristallina di silice (SiO₂) presente con feldspati e allumina (6)" },
+      { num: 7, word: "TERBIO", clue: "Elemento delle terre rare usato come ossido per la fluorescenza al posto dell'uranio (6)" },
+      { num: 9, word: "VETRO", clue: "Matrice amorfa principale delle ceramiche dentali dopo cottura (5)" }
+    ],
+    down: [
+      { num: 2, word: "SILICATI", clue: "Tetraedri disordinati che formano la struttura amorfa della fase vetrosa (8)" },
+      { num: 4, word: "ALLUMINA", clue: "Ossido di alluminio (Al₂O₃) aggiunto al 40–50% nel nucleo (8)" },
+      { num: 6, word: "CAOLINO", clue: "Argilla presente al 50% nella porcellana vera ma assente nella ceramica dentale (7)" },
+      { num: 8, word: "FRITTA", clue: "Polvere ottenuta vetrificando e macinando le ceramiche a bassa temperatura (6)" },
+      { num: 10, word: "RUTILO", clue: "Ossido di titanio (TiO₂) impiegato come opacizzante (6)" }
+    ]
+  },
+  {
+    title: "Cruciverba 2: Rinforzo & Sistemi Ceramici",
+    across: [
+      { num: 1, word: "ZIRCONIA", clue: "Ossido (ZrO₂) che espandendosi da tetragonale a monoclino chiude le fessure (8)" },
+      { num: 3, word: "POTASSIO", clue: "Catione voluminoso (K⁺) che sostituisce il sodio comprimendo il vetro (8)" },
+      { num: 5, word: "LEUCITE", clue: "Minerale (KAlSi₂O₆) ad alto CTE che mette in compressione il vetro circostante (7)" },
+      { num: 7, word: "SILANO", clue: "Agente accoppiante applicato dopo mordenzatura con HF per chiudere le microfessure (6)" },
+      { num: 9, word: "DICOR", clue: "Vetroceramica colabile a cera persa rinforzata con lamelle di fluormica (5)" }
+    ],
+    down: [
+      { num: 2, word: "CRISTALLI", clue: "Particelle ad alto modulo elastico disperse nel vetro per deviare le cricche (9)" },
+      { num: 4, word: "SPINELLO", clue: "Ossido misto (MgAl₂O₄) usato nei nuclei traslucidi In-Ceram (8)" },
+      { num: 6, word: "EMPRESS", clue: "Sistema in vetroceramica alla leucite realizzato per iniezione a cera persa (7)" },
+      { num: 8, word: "TEMPRA", clue: "Trattamento chimico o termico che genera precompressione superficiale (6)" },
+      { num: 10, word: "MICA", clue: "Cristallo lamellare precipitato al 55% nelle corone Dicor (4)" }
+    ]
+  },
+  {
+    title: "Cruciverba 3: Lavorazione & Cottura",
+    across: [
+      { num: 1, word: "CONDENSAZIONE", clue: "Compattazione delle particelle per ridurre il ritiro dal 30% al 10% (13)" },
+      { num: 3, word: "GLASATURA", clue: "Fase finale di vetrinatura che rende la superficie liscia e impermeabile (9)" },
+      { num: 5, word: "DENTINA", clue: "Strato ceramico pigmentato di rosa (codice ISO) che dà corpo al dente (7)" },
+      { num: 7, word: "SMALTO", clue: "Strato superficiale traslucido (codice azzurro) che ricopre la dentina (6)" },
+      { num: 9, word: "VUOTO", clue: "Condizione di cottura (medio vuoto) che abbatte la porosità allo 0,5% (5)" }
+    ],
+    down: [
+      { num: 2, word: "VIBRAZIONE", clue: "Tecnica più diffusa di condensazione che fa affiorare il liquido in superficie (10)" },
+      { num: 4, word: "POROSITA", clue: "Bolle d'aria residue ridotte a un decimo del volume dal vuoto (8)" },
+      { num: 6, word: "MARTORA", clue: "Tipo di pennello pregiato impiegato per deporre l'impasto ceramico (7)" },
+      { num: 8, word: "RITIRO", clue: "Contrazione volumetrica (10–30%) durante essiccazione e sinterizzazione (6)" },
+      { num: 10, word: "SHOCK", clue: "Trauma termico causato da raffreddamenti o riscaldamenti troppo bruschi (5)" }
+    ]
+  },
+  {
+    title: "Cruciverba 4: Leghe Metallo-Ceramica",
+    across: [
+      { num: 1, word: "DILATAZIONE", clue: "Coefficiente termico della lega che deve superare quello della ceramica (11)" },
+      { num: 3, word: "PLATINO", clue: "Metallo nobile (Pt) che alza la T di fusione e abbassa il CTE (7)" },
+      { num: 5, word: "CARBONE", clue: "Materiale poroso inserito nel forno per decontaminarlo dai vapori di Ag (7)" },
+      { num: 7, word: "NOBILI", clue: "Famiglia di leghe a base di Au, Pt e Pd ad alta resistenza a corrosione (6)" },
+      { num: 9, word: "CREEP", clue: "Scorrimento viscoso a caldo cui la lega deve resistere in forno (5)" }
+    ],
+    down: [
+      { num: 2, word: "ARGENTO", clue: "Metallo che sublimando in forno può inverdire i margini della ceramica (7)" },
+      { num: 4, word: "BONDING", clue: "Agente legante con particelle d'oro per migliorare adesione e colore (7)" },
+      { num: 6, word: "STAGNO", clue: "Elemento (Sn) aggiunto con l'indio per formare ossidi leganti (6)" },
+      { num: 8, word: "OSSIDO", clue: "Pellicola superficiale sulla lega che sciogliendosi nel vetro crea legame chimico (6)" },
+      { num: 10, word: "INDIO", clue: "Elemento ossidabile (In) indispensabile per l'adesione nelle leghe nobili (5)" }
+    ]
+  },
+  {
+    title: "Cruciverba 5: Sfida Master",
+    across: [
+      { num: 1, word: "COMPRESSIONE", clue: "Stato di tensione benefico che chiude le fessure di Griffith (12)" },
+      { num: 3, word: "MONOCLINA", clue: "Fase cristallina della zirconia a T ambiente con volume maggiore (9)" },
+      { num: 5, word: "DEGUSINT", clue: "Sistema per sottostrutture sinterizzate con metallurgia delle polveri (8)" },
+      { num: 7, word: "GALVANO", clue: "Tecnica di elettrodeposizione di oro puro (0,2 mm) per corone (7)" },
+      { num: 9, word: "OPACO", clue: "Primo strato ceramico (max 0,2 mm) che maschera il metallo (5)" }
+    ],
+    down: [
+      { num: 2, word: "CONNETTORI", clue: "Elementi di unione tra pilastri ed intermedi nei ponti (10)" },
+      { num: 4, word: "PALLADIO", clue: "Metallo che può assorbire idrogeno o carbonio se fuso in grafite (8)" },
+      { num: 6, word: "FACCETTE", clue: "Sottili gusci estetici (0,4–0,7 mm) cementati adesivamente sullo smalto (8)" },
+      { num: 8, word: "CAPTEK", clue: "Sottostruttura composita ottenuta infiltrando oro puro su scaglie Au-Pt-Pd (6)" },
+      { num: 10, word: "CROMO", clue: "Elemento delle leghe non nobili (Ni-Cr, Co-Cr) che passiva (5)" }
+    ]
+  }
+];
+
+let currentCW = 0;
+
+function buildCrosswordLayout(cw) {
+  // Deterministic non-overlapping placement with genuine shared crossings
+  const grid = {}; // "r,c" -> { char, dirs: Set, nums: [] }
+  const placed = [];
+
+  function canPlace(word, r, c, dir) {
+    const dr = dir === 'A' ? 0 : 1;
+    const dc = dir === 'A' ? 1 : 0;
+    if (grid[`${r - dr},${c - dc}`] || grid[`${r + word.length * dr},${c + word.length * dc}`]) return -1;
+    let crosses = 0;
+    for (let i = 0; i < word.length; i++) {
+      const nr = r + i * dr, nc = c + i * dc;
+      const cell = grid[`${nr},${nc}`];
+      if (cell) {
+        if (cell.char !== word[i] || cell.dirs.has(dir)) return -1;
+        crosses++;
+      } else {
+        const p1 = dir === 'A' ? `${nr - 1},${nc}` : `${nr},${nc - 1}`;
+        const p2 = dir === 'A' ? `${nr + 1},${nc}` : `${nr},${nc + 1}`;
+        if (grid[p1] || grid[p2]) return -1;
+      }
+    }
+    return crosses;
+  }
+
+  function putWord(item, r, c, dir) {
+    const dr = dir === 'A' ? 0 : 1;
+    const dc = dir === 'A' ? 1 : 0;
+    for (let i = 0; i < item.word.length; i++) {
+      const nr = r + i * dr, nc = c + i * dc;
+      const k = `${nr},${nc}`;
+      if (!grid[k]) grid[k] = { char: item.word[i], dirs: new Set(), nums: [] };
+      grid[k].dirs.add(dir);
+      if (i === 0) grid[k].nums.push(item.num);
+    }
+    placed.push({ ...item, r, c, dir });
+  }
+
+  const queue = [
+    ...cw.across.map(x => ({ ...x, dir: 'A' })),
+    ...cw.down.map(x => ({ ...x, dir: 'D' }))
+  ];
+
+  // Place first word at (12, 12)
+  putWord(queue.shift(), 12, 12, 'A');
+
+  while (queue.length) {
+    let bestIdx = -1, bestPos = null, bestCross = 0;
+    for (let q = 0; q < queue.length; q++) {
+      const item = queue[q];
+      for (const key in grid) {
+        const [gr, gc] = key.split(',').map(Number);
+        const cell = grid[key];
+        if (cell.dirs.has(item.dir)) continue;
+        for (let i = 0; i < item.word.length; i++) {
+          if (item.word[i] === cell.char) {
+            const r = item.dir === 'A' ? gr : gr - i;
+            const c = item.dir === 'A' ? gc - i : gc;
+            const cr = canPlace(item.word, r, c, item.dir);
+            if (cr > bestCross) {
+              bestCross = cr;
+              bestIdx = q;
+              bestPos = { r, c };
+            }
+          }
+        }
+      }
+    }
+    if (bestIdx !== -1) {
+      const item = queue.splice(bestIdx, 1)[0];
+      putWord(item, bestPos.r, bestPos.c, item.dir);
+    } else {
+      // Fallback row below existing cluster so every word is always placed cleanly
+      const item = queue.shift();
+      const maxR = Math.max(...Object.keys(grid).map(k => Number(k.split(',')[0])));
+      putWord(item, maxR + 2, 12, item.dir);
+    }
+  }
+
+  const coords = Object.keys(grid).map(k => k.split(',').map(Number));
+  const minR = Math.min(...coords.map(x => x[0]));
+  const maxR = Math.max(...coords.map(x => x[0]));
+  const minC = Math.min(...coords.map(x => x[1]));
+  const maxC = Math.max(...coords.map(x => x[1]));
+
+  return { grid, minR, maxR, minC, maxC };
+}
+
+function renderCrossword(idx) {
+  currentCW = idx;
+  document.getElementById('cw-feedback').textContent = '';
+  document.getElementById('cw-tabs').innerHTML = crosswordsData.map((c, i) => `
+    <button class="${i === idx ? 'active' : ''}" onclick="renderCrossword(${i})">Cruciverba ${i + 1}</button>
+  `).join('');
+
+  const cw = crosswordsData[idx];
+  const { grid, minR, maxR, minC, maxC } = buildCrosswordLayout(cw);
+  const rows = maxR - minR + 1;
+  const cols = maxC - minC + 1;
+
+  const container = document.getElementById('cw-grid-container');
+  let html = `<div class="cw-grid" style="grid-template-columns: repeat(${cols}, 34px);">`;
+  for (let r = minR; r <= maxR; r++) {
+    for (let c = minC; c <= maxC; c++) {
+      const cell = grid[`${r},${c}`];
+      if (!cell) {
+        html += `<div class="cw-cell"></div>`;
+      } else {
+        const numLabel = cell.nums.length ? `<span class="num">${cell.nums.join('/')}</span>` : '';
+        html += `<div class="cw-cell active-cell">${numLabel}<input maxlength="1" data-ans="${cell.char}" oninput="handleCWInput(this)" /></div>`;
+      }
+    }
+  }
+  html += `</div>`;
+  container.innerHTML = html;
+
+  document.getElementById('cw-clues-container').innerHTML = `
+    <div class="card" style="margin:0; background:var(--surface-2);">
+      <h3>Orizzontali</h3>
+      <ul style="padding-left:1.1rem;">${cw.across.map(a => `<li><strong>${a.num}.</strong> ${a.clue}</li>`).join('')}</ul>
+    </div>
+    <div class="card" style="margin:0; background:var(--surface-2);">
+      <h3>Verticali</h3>
+      <ul style="padding-left:1.1rem;">${cw.down.map(d => `<li><strong>${d.num}.</strong> ${d.clue}</li>`).join('')}</ul>
+    </div>
+  `;
+}
+
+function handleCWInput(inp) {
+  inp.value = inp.value.toUpperCase().replace(/[^A-Z]/g, '');
+  inp.classList.remove('correct', 'wrong');
+  if (inp.value.length === 1) {
+    const all = Array.from(document.querySelectorAll('#cw-grid-container input'));
+    const pos = all.indexOf(inp);
+    if (pos >= 0 && pos + 1 < all.length) all[pos + 1].focus();
+  }
+}
+
+function checkCrossword() {
+  const inputs = document.querySelectorAll('#cw-grid-container input');
+  let ok = 0, total = inputs.length;
+  inputs.forEach(inp => {
+    const val = inp.value.trim().toUpperCase();
+    const ans = inp.dataset.ans;
+    inp.classList.remove('correct', 'wrong');
+    if (val === ans) { inp.classList.add('correct'); ok++; }
+    else if (val !== '') { inp.classList.add('wrong'); }
+  });
+  document.getElementById('cw-feedback').textContent = `Risultato: ${ok} / ${total} lettere corrette!`;
+}
+
+function clearCrossword() {
+  document.querySelectorAll('#cw-grid-container input').forEach(inp => {
+    inp.value = '';
+    inp.classList.remove('correct', 'wrong');
+  });
+  document.getElementById('cw-feedback').textContent = '';
+}
+
+function autoFillCrosswordForTeacher(idx) {
+  showTab('tab-cruci', document.querySelectorAll('nav.main-tabs button')[3]);
+  renderCrossword(idx);
+  document.querySelectorAll('#cw-grid-container input').forEach(inp => {
+    inp.value = inp.dataset.ans;
+    inp.classList.add('correct');
+  });
+  document.getElementById('cw-feedback').textContent = 'Soluzione proiettata dalla Guida Docente.';
+}
+
+/* ==================== MONOPOLI DELLA CERAMICA (10 GIRI) ==================== */
+const monoTiles = [
+  { name: "VIA! Laboratorio", type: "via", price: 0, rent: 0 },
+  { name: "Feldspati & Quarzo", type: "prop", price: 100, rent: 30 },
+  { name: "Tempra Chimica Na⁺/K⁺", type: "prop", price: 140, rent: 40 },
+  { name: "Imprevisto Forno", type: "chance", price: 0, rent: 0 },
+  { name: "Vetroceramica Dicor", type: "prop", price: 160, rent: 45 },
+  { name: "Sistema Empress Leucite", type: "prop", price: 180, rent: 50 },
+  { name: "In-Ceram Spinello", type: "prop", price: 200, rent: 55 },
+  { name: "Zirconia Y-TZP (600 N/mm²)", type: "prop", price: 260, rent: 75 },
+  { name: "Cottura Sottovuoto", type: "prop", price: 150, rent: 45 },
+  { name: "Lega Nobile Au-Pt-Pd", type: "prop", price: 220, rent: 65 },
+  { name: "Strato Ossido Sn / In", type: "prop", price: 190, rent: 55 },
+  { name: "Ceramica Idrotermica 660°C", type: "prop", price: 240, rent: 70 }
+];
+
+const monoQuestions = [
+  { q: "Qual è la soglia critica di deformazione oltre la quale le ceramiche fratturano per fessure di Griffith?", opts: ["0,1%", "2,5%", "10%"], ans: 0 },
+  { q: "Nella tempra chimica, quali ioni sostituiscono il sodio (Na⁺) nella superficie vetrosa?", opts: ["Ioni Potassio (K⁺)", "Ioni Calcio (Ca²⁺)", "Ioni Litio (Li⁺)"], ans: 0 },
+  { q: "Quale valore deve avere ΔCTE = CTE_lega − CTE_ceramica secondo ISO 9693?", opts: ["+0,5 ÷ +1,0 × 10⁻⁶/°C", "−2,0 × 10⁻⁶/°C", "+4,5 × 10⁻⁶/°C"], ans: 0 },
+  { q: "Quale trasformazione cristallina rinforza la zirconia (600 N/mm²) strozzando le cricche?", opts: ["Tetragonale → Monoclina", "Cubica → Amorfa", "Monoclina → Tetragonale"], ans: 0 },
+  { q: "Quale componente della porcellana vera (50%) è assente nella ceramica dentale?", opts: ["Caolino", "Feldspato", "Quarzo"], ans: 0 },
+  { q: "Perché si usa un crogiolo ceramico e NON in grafite per fondere leghe con Palladio (Pd)?", opts: ["Il Pd assorbe carbonio infragilendosi", "La grafite fonde a 800 °C", "Il Pd sublima"], ans: 0 },
+  { q: "Come si decontamina la muffola del forno dai vapori di Argento (Ag)?", opts: ["Con carbone poroso", "Con acido fluoridrico", "Con sabbia quarzifera"], ans: 0 },
+  { q: "La cottura in medio vuoto abbatte la porosità interna della ceramica dal 5% a:", opts: ["0,5%", "3,5%", "0,0%"], ans: 0 }
+];
+
+const monoHardQuestions = [
+  { q: "DOMANDA DIFENSIVA: Cosa provoca l'abbinamento Oro Universale (CTE 16,6) + Feldspatica standard (CTE 13,3; T_cott 940 °C)?", opts: ["Creep della travata in forno + spalling al raffreddamento", "Crazing per ceramica in trazione", "Inverdimento da sublimazione di rame"], ans: 0 },
+  { q: "DOMANDA DIFENSIVA: Quale frattura metallo-ceramica indica cedimento coesivo dentro uno strato di ossido troppo spesso?", opts: ["Tipo IV", "Tipo I", "Tipo VI"], ans: 0 },
+  { q: "DOMANDA DIFENSIVA: Da quali parametri geometrici e fisici dipende inversamente la freccia di flessione di un ponte?", opts: ["E · s³ (Modulo elastico × spessore al cubo)", "CTE · T_solidus", "R_p0,2 / s"], ans: 0 }
+];
+
+let monoState;
+
+function resetMonopoly() {
+  monoState = {
+    turn: 0,
+    gameOver: false,
+    players: [
+      { name: "Tecnico Alfa", cash: 600, pos: 0, laps: 0, color: "#38bdf8" },
+      { name: "Tecnico Beta", cash: 600, pos: 0, laps: 0, color: "#f59e0b" }
+    ],
+    owners: Array(monoTiles.length).fill(null)
+  };
+  document.getElementById('btn-roll').disabled = false;
+  document.getElementById('mono-log').textContent = "Nuova partita avviata! Tocca a Tecnico Alfa.";
+  renderMonopoly();
+}
+
+function getNetWorth(pIdx) {
+  let propsVal = 0;
+  monoState.owners.forEach((o, i) => { if (o === pIdx) propsVal += monoTiles[i].price; });
+  return monoState.players[pIdx].cash + propsVal;
+}
+
+function renderMonopoly() {
+  [0, 1].forEach(i => {
+    const p = monoState.players[i];
+    const activeTurn = monoState.turn === i && !monoState.gameOver;
+    document.getElementById(`player-card-${i}`).innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3>${p.name} ${activeTurn ? '<span class="badge badge-green">TURNO ATTIVO</span>' : ''}</h3>
+        <span class="badge ${i === 0 ? 'badge-blue' : 'badge-amber'}">Giri: ${p.laps} / 10</span>
+      </div>
+      <p style="margin-top:0.4rem;">Cassa: <strong>${p.cash} €</strong> | Patrimonio Totale: <strong>${getNetWorth(i)} €</strong></p>
+    `;
+  });
+
+  document.getElementById('btn-roll').textContent = `🎲 Lancia Dado (Turno: ${monoState.players[monoState.turn].name})`;
+
+  document.getElementById('mono-board').innerHTML = monoTiles.map((t, idx) => {
+    const owner = monoState.owners[idx];
+    const ownerClass = owner === 0 ? 'owner-0' : (owner === 1 ? 'owner-1' : '');
+    const tokens = monoState.players
+      .map((pl, pi) => pl.pos === idx ? `<span class="token token-${pi}">${pi === 0 ? 'ALFA' : 'BETA'}</span>` : '')
+      .join('');
+    return `
+      <div class="mono-tile ${ownerClass}">
+        <div>
+          <strong>${idx}. ${t.name}</strong>
+          ${t.type === 'prop' ? `<div style="color:var(--text-muted); font-size:0.75rem;">Prezzo: ${t.price}€ | Affitto: ${t.rent}€</div>` : ''}
+          ${owner !== null ? `<div style="font-size:0.72rem; font-weight:700;">Prop: ${monoState.players[owner].name}</div>` : ''}
+        </div>
+        <div class="tokens-row">${tokens}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function endMonopolyTurn() {
+  const p0 = monoState.players[0], p1 = monoState.players[1];
+  // Check bankruptcy
+  if (p0.cash < 0 || p1.cash < 0) {
+    monoState.gameOver = true;
+    const winner = p0.cash < 0 ? p1 : p0;
+    document.getElementById('mono-log').textContent = `🏆 BANCAROTTA! Vince ${winner.name}!`;
+    document.getElementById('btn-roll').disabled = true;
+    renderMonopoly();
+    return;
+  }
+  // Check 10 laps completed by both or active player finishing 10th lap
+  if (p0.laps >= 10 && p1.laps >= 10) {
+    monoState.gameOver = true;
+    let msg = '';
+    if (p0.cash > p1.cash) msg = `🏆 FINE 10 GIRI! Vince ${p0.name} per cassa (${p0.cash}€ vs ${p1.cash}€)!`;
+    else if (p1.cash > p0.cash) msg = `🏆 FINE 10 GIRI! Vince ${p1.name} per cassa (${p1.cash}€ vs ${p0.cash}€)!`;
+    else {
+      const nw0 = getNetWorth(0), nw1 = getNetWorth(1);
+      msg = nw0 >= nw1
+        ? `🏆 SPAREGGIO PATRIMONIO! Vince ${p0.name} (${nw0}€ vs ${nw1}€)!`
+        : `🏆 SPAREGGIO PATRIMONIO! Vince ${p1.name} (${nw1}€ vs ${nw0}€)!`;
+    }
+    document.getElementById('mono-log').textContent = msg;
+    document.getElementById('btn-roll').disabled = true;
+    renderMonopoly();
+    return;
+  }
+
+  // Strict alternating turn
+  monoState.turn = 1 - monoState.turn;
+  document.getElementById('btn-roll').disabled = false;
+  renderMonopoly();
+}
+
+function rollMonopolyDice() {
+  if (monoState.gameOver) return;
+  document.getElementById('btn-roll').disabled = true;
+  const pIdx = monoState.turn;
+  const p = monoState.players[pIdx];
+  const roll = Math.floor(Math.random() * 6) + 1;
+  let nextPos = p.pos + roll;
+  let lapBonus = '';
+  if (nextPos >= monoTiles.length) {
+    nextPos %= monoTiles.length;
+    p.laps += 1;
+    p.cash += 200;
+    lapBonus = ` Passa dal VIA (+200€, Giro ${p.laps}/10)!`;
+  }
+  p.pos = nextPos;
+  const tile = monoTiles[nextPos];
+  document.getElementById('mono-log').textContent = `${p.name} tira ${roll} → ${tile.name}.${lapBonus}`;
+  renderMonopoly();
+
+  if (tile.type === 'via') {
+    endMonopolyTurn();
+  } else if (tile.type === 'chance') {
+    const delta = Math.random() > 0.5 ? 80 : -60;
+    p.cash += delta;
+    openMonoModal(`
+      <h3>⚡ Imprevisto di Laboratorio</h3>
+      <p style="margin:0.75rem 0;">${delta > 0 ? 'Cottura sottovuoto perfetta: porosità 0,5%! Guadagni +80 €.' : 'Shock termico in raffreddamento! Paghi −60 € di rifacimento.'}</p>
+      <button class="btn-primary" onclick="closeMonoModal(); endMonopolyTurn();">Continua</button>
+    `);
+  } else if (tile.type === 'prop') {
+    const owner = monoState.owners[nextPos];
+    if (owner === null) {
+      const qObj = monoQuestions[Math.floor(Math.random() * monoQuestions.length)];
+      openMonoModal(`
+        <h3>🔬 Proprietà Libera: ${tile.name}</h3>
+        <p style="margin:0.6rem 0;"><strong>Quesito Tecnico (+50 € e diritto d'acquisto se esatto; −50 € se errato):</strong><br>${qObj.q}</p>
+        <div style="display:flex; flex-direction:column; gap:0.5rem;">
+          ${qObj.opts.map((opt, oi) => `<button onclick="answerFreeProp(${nextPos}, ${oi === qObj.ans})">${opt}</button>`).join('')}
+        </div>
+      `);
+    } else if (owner === pIdx) {
+      document.getElementById('mono-log').textContent += ' Sei su una tua proprietà.';
+      endMonopolyTurn();
+    } else {
+      const hObj = monoHardQuestions[Math.floor(Math.random() * monoHardQuestions.length)];
+      openMonoModal(`
+        <h3>💰 Proprietà di ${monoState.players[owner].name}: ${tile.name}</h3>
+        <p style="margin:0.6rem 0;">Affitto intero: <strong>${tile.rent} €</strong>. Puoi pagare subito oppure tentare una <strong>Domanda Difensiva Difficile</strong> per dimezzarlo (${Math.ceil(tile.rent / 2)} €):</p>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.8rem;">
+          <button class="btn-danger" onclick="payRent(${nextPos}, false)">Paga Affitto Intero (${tile.rent} €)</button>
+        </div>
+        <div style="border-top:1px solid var(--border); padding-top:0.7rem;">
+          <p style="margin-bottom:0.5rem;"><strong>${hObj.q}</strong></p>
+          <div style="display:flex; flex-direction:column; gap:0.45rem;">
+            ${hObj.opts.map((opt, oi) => `<button onclick="payRent(${nextPos}, ${oi === hObj.ans})">${opt}</button>`).join('')}
+          </div>
+        </div>
+      `);
+    }
+  }
+}
+
+function answerFreeProp(tileIdx, isCorrect) {
+  const pIdx = monoState.turn;
+  const p = monoState.players[pIdx];
+  const tile = monoTiles[tileIdx];
+  if (isCorrect) {
+    p.cash += 50;
+    renderMonopoly();
+    openMonoModal(`
+      <h3>✅ Risposta Esatta! (+50 €)</h3>
+      <p style="margin:0.7rem 0;">Cassa attuale: <strong>${p.cash} €</strong>. Vuoi acquistare <strong>${tile.name}</strong> per <strong>${tile.price} €</strong>?</p>
+      <div style="display:flex; gap:0.6rem;">
+        ${p.cash >= tile.price ? `<button class="btn-success" onclick="buyProp(${tileIdx})">Acquista (${tile.price} €)</button>` : ''}
+        <button onclick="closeMonoModal(); endMonopolyTurn();">Passa</button>
+      </div>
+    `);
+  } else {
+    p.cash -= 50;
+    openMonoModal(`
+      <h3>❌ Risposta Errata! (−50 €)</h3>
+      <p style="margin:0.7rem 0;">Cassa attuale: <strong>${p.cash} €</strong>. Il turno passa all'avversario.</p>
+      <button class="btn-primary" onclick="closeMonoModal(); endMonopolyTurn();">Fine Turno</button>
+    `);
+  }
+}
+
+function buyProp(tileIdx) {
+  const pIdx = monoState.turn;
+  const tile = monoTiles[tileIdx];
+  monoState.players[pIdx].cash -= tile.price;
+  monoState.owners[tileIdx] = pIdx;
+  closeMonoModal();
+  endMonopolyTurn();
+}
+
+function payRent(tileIdx, halved) {
+  const pIdx = monoState.turn;
+  const owner = monoState.owners[tileIdx];
+  const due = halved ? Math.ceil(monoTiles[tileIdx].rent / 2) : monoTiles[tileIdx].rent;
+  monoState.players[pIdx].cash -= due;
+  monoState.players[owner].cash += due;
+  closeMonoModal();
+  endMonopolyTurn();
+}
+
+function openMonoModal(html) {
+  document.getElementById('mono-modal-body').innerHTML = html;
+  document.getElementById('mono-modal').classList.add('open');
+}
+function closeMonoModal() {
+  document.getElementById('mono-modal').classList.remove('open');
+}
+
+/* ==================== AREA RISERVATA DOCENTE ==================== */
+function unlockDocente() {
+  const val = document.getElementById('docente-pwd').value.trim();
+  if (val === 'brina1234567') {
+    document.getElementById('docente-lock-box').style.display = 'none';
+    document.getElementById('docente-content').style.display = 'block';
+    renderDocenteSolutions();
+  } else {
+    document.getElementById('docente-err').textContent = 'Password non corretta.';
+  }
+}
+
+function renderDocenteSolutions() {
+  document.getElementById('docente-solutions').innerHTML = crosswordsData.map((cw, idx) => {
+    const merged = [...cw.across, ...cw.down].sort((a, b) => a.num - b.num);
+    return `
+      <div class="card" style="margin:0; background:var(--surface-2);">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+          <h3>${cw.title}</h3>
+          <button class="btn-primary" onclick="autoFillCrosswordForTeacher(${idx})">Proietta su LIM</button>
+        </div>
+        <p style="margin-top:0.5rem; font-family:'JetBrains Mono',monospace; font-size:0.84rem;">
+          ${merged.map(m => `<strong>${m.num}.</strong> ${m.word}`).join(' | ')}
+        </p>
+      </div>
+    `;
+  }).join('');
+}
+
+/* ==================== LOOP PRINCIPALE ==================== */
+let lastFrame = performance.now();
+function animateLoop(now) {
+  requestAnimationFrame(animateLoop);
+  const dt = Math.min(0.1, (now - lastFrame) / 1000);
+  lastFrame = now;
+
+  if (lab1State.playing) {
+    lab1State.time = (lab1State.time + dt) % 10.0;
+  }
+  if (scene1 && renderer1) {
+    scene1.rotation.x = rot1.x;
+    scene1.rotation.y = rot1.y;
+    updateLab1Visuals();
+    renderer1.render(scene1, camera1);
+  }
+
+  if (lab2State.playing) {
+    lab2State.time = (lab2State.time + dt) % 10.0;
+  }
+  if (scene2 && renderer2) {
+    scene2.rotation.x = rot2.x;
+    scene2.rotation.y = rot2.y;
+    updateLab2Visuals();
+    renderer2.render(scene2, camera2);
+  }
+}
+
+window.addEventListener('resize', () => { resizeLab1(); resizeLab2(); });
+window.addEventListener('DOMContentLoaded', () => {
+  initLab1();
+  initLab2();
+  renderCrossword(0);
+  resetMonopoly();
+  requestAnimationFrame(animateLoop);
+});
+</script>
+</body>
+</html>

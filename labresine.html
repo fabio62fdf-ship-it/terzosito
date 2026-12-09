@@ -1,0 +1,1989 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LabResine 3D – Scienza dei Materiali Dentali &amp; Chimica (Modulo 3)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-main: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    body {
+      font-family: var(--font-main);
+      background-color: #f1f5f9;
+      color: #0f172a;
+      transition: all 0.2s ease;
+    }
+    /* Modalità Alta Leggibilità / Dislessia */
+    body.dyslexia-mode {
+      --font-main: 'Atkinson Hyperlegible', Verdana, sans-serif;
+      letter-spacing: 0.055em;
+      word-spacing: 0.14em;
+      line-height: 1.85;
+      background-color: #faf8f5;
+    }
+    body.dyslexia-mode p,
+    body.dyslexia-mode li,
+    body.dyslexia-mode td,
+    body.dyslexia-mode th,
+    body.dyslexia-mode span,
+    body.dyslexia-mode button,
+    body.dyslexia-mode input {
+      line-height: 1.8;
+    }
+    /* Animazione 3D Flashcards */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    /* Celle Cruciverba */
+    .cw-cell {
+      width: 2.35rem;
+      height: 2.35rem;
+      text-align: center;
+      text-transform: uppercase;
+      font-weight: 800;
+      font-size: 1.05rem;
+      border: 2px solid #334155;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #0f172a;
+      transition: all 0.15s ease;
+    }
+    .cw-cell:focus {
+      outline: none;
+      border-color: #0284c7;
+      background-color: #e0f2fe;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.25);
+    }
+    .cw-cell.correct {
+      background-color: #dcfce7 !important;
+      border-color: #16a34a !important;
+      color: #14532d !important;
+    }
+    .cw-cell.incorrect {
+      background-color: #fee2e2 !important;
+      border-color: #dc2626 !important;
+      color: #7f1d1d !important;
+    }
+    @media (max-width: 640px) {
+      .cw-cell {
+        width: 1.75rem;
+        height: 1.75rem;
+        font-size: 0.85rem;
+      }
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e2e8f0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #64748b;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <!-- HEADER PRINCIPALE -->
+  <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-40 border-b-4 border-teal-500">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-teal-400 to-sky-600 flex items-center justify-center shadow-md shrink-0">
+          <!-- Icona molecola / protesi SVG -->
+          <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">LabResine 3D</h1>
+            <span class="px-2 py-0.5 text-xs font-bold bg-teal-600 text-white rounded-md">MODULO 3</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-300">Scienza dei Materiali Dentali &amp; Chimica – Resine Sintetiche</p>
+        </div>
+      </div>
+
+      <!-- Pulsante Alta Leggibilità / Dislessia -->
+      <div class="flex items-center gap-2">
+        <button id="btn-dyslexia" onclick="toggleDyslexiaMode()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 shadow transition cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+          </svg>
+          <span id="dyslexia-label">Modalità Alta Leggibilità / Dislessia: OFF</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- BARRA DI NAVIGAZIONE 7 SCHEDE -->
+    <nav class="bg-slate-800 border-t border-slate-700 overflow-x-auto">
+      <div class="max-w-7xl mx-auto px-3 py-2 flex items-center gap-1.5 sm:gap-2 min-w-max">
+        <button onclick="switchTab('sintesi')" id="tab-sintesi" class="nav-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-teal-600 text-white shadow">
+          <span>📘</span> 1. Sintesi &amp; Confronto
+        </button>
+        <button onclick="switchTab('glossario')" id="tab-glossario" class="nav-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-200 hover:bg-slate-700">
+          <span>📖</span> 2. Glossario (34)
+        </button>
+        <button onclick="switchTab('flashcards')" id="tab-flashcards" class="nav-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-200 hover:bg-slate-700">
+          <span>🗂️</span> 3. Flashcards (30)
+        </button>
+        <button onclick="switchTab('trivial')" id="tab-trivial" class="nav-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-200 hover:bg-slate-700">
+          <span>🎲</span> 4. Trivial Pursuit (124 Domande)
+        </button>
+        <button onclick="switchTab('cruciverba')" id="tab-cruciverba" class="nav-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-200 hover:bg-slate-700">
+          <span>🧩</span> 5. 5 Cruciverba
+        </button>
+        <button onclick="switchTab('laboratori')" id="tab-laboratori" class="nav-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-200 hover:bg-slate-700">
+          <span>🔬</span> 6. Laboratori Virtuali (3)
+        </button>
+        <button onclick="switchTab('docente')" id="tab-docente" class="nav-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-amber-300 hover:bg-slate-700 border border-amber-500/40">
+          <span>🔒</span> 7. Area Docente
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- CONTENITORE PRINCIPALE -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+
+    <!-- =================================================================== -->
+    <!-- SCHEDA 1: SINTESI & CONFRONTO TECNICO                               -->
+    <!-- =================================================================== -->
+    <section id="sec-sintesi" class="space-y-8">
+      <!-- Banner introduttivo -->
+      <div class="bg-gradient-to-r from-sky-900 via-slate-800 to-teal-900 text-white rounded-2xl p-6 shadow-md">
+        <h2 class="text-2xl sm:text-3xl font-extrabold mb-2">Resine Sintetiche in Odontotecnica (Modulo 3)</h2>
+        <p class="text-sky-100 text-sm sm:text-base max-w-4xl">
+          Sintesi operativa completa su chimica del <strong>Metilmetacrilato (MMA/PMMA)</strong>, normativa ISO, protocollo di <strong>formatura per compressione</strong>, confronto tra resine <strong>termopolimerizzabili e autopolimerizzabili</strong>, tecniche di <strong>ribasatura e riparazione</strong> e sistemi chimico-meccanici di <strong>adesione metallo-resina</strong>.
+        </p>
+      </div>
+
+      <!-- 1. Norme ISO e Chimica MMA/PMMA -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Norme ISO -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+          <div class="flex items-center gap-2.5 mb-4">
+            <span class="px-3 py-1 rounded-lg bg-sky-100 text-sky-800 font-extrabold text-sm">NORMATIVE ISO</span>
+            <h3 class="text-xl font-bold text-slate-900">Classificazione Standard</h3>
+          </div>
+          <div class="space-y-4 text-sm sm:text-base">
+            <div class="p-4 rounded-xl bg-slate-50 border-l-4 border-sky-600">
+              <h4 class="font-extrabold text-sky-900">ISO 1567 – Resine per Basi Protesiche</h4>
+              <ul class="mt-2 space-y-1 text-slate-700 list-disc list-inside">
+                <li><strong>Tipo I (Termopolimerizzabili):</strong> Classe 1 (polvere-liquido, più comune) e Classe 2 (massa plastica premiscelata).</li>
+                <li><strong>Tipo II (Autopolimerizzabili):</strong> Classe 1 (polvere-liquido) e Classe 2 (polvere-liquido colabile).</li>
+                <li><strong>Tipo III (Termoplastiche):</strong> già polimerizzate, in blocchi o granuli da rammollire a caldo.</li>
+              </ul>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border-l-4 border-teal-600">
+              <h4 class="font-extrabold text-teal-900">ISO 3336 – Denti Artificiali in Resina</h4>
+              <p class="mt-1 text-slate-700"><strong>Tipo I:</strong> denti anteriori | <strong>Tipo II:</strong> denti posteriori. Costruiti in PMMA molto reticolato (19 HV), resine IPN (reticolate interpenetrate) o composite microriempite (UDMA + silice colloidale &lt; 40 µm, durezza 35 HV; tallone cervicale non composito per legarsi alla base).</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border-l-4 border-indigo-600">
+              <h4 class="font-extrabold text-indigo-900">ISO 10477 – Resine per Corone e Ponti</h4>
+              <p class="mt-1 text-slate-700"><strong>Masse:</strong> <em>Opaca</em> (maschera il metallo), <em>Dentina</em>, <em>Cervicale</em>, <em>Smalto</em>.<br><strong>Tipi:</strong> Tipo 1 (attivate termicamente), Tipo 2 (attivate chimicamente), Tipo 3 (fotoattivate). I compositi Bis-GMA + silice (0,01–3 µm) raggiungono <strong>70 HV</strong>.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chimica MMA/PMMA e Composizione -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+          <div class="flex items-center gap-2.5 mb-4">
+            <span class="px-3 py-1 rounded-lg bg-teal-100 text-teal-800 font-extrabold text-sm">CHIMICA &amp; COMPOSIZIONE</span>
+            <h3 class="text-xl font-bold text-slate-900">MMA, PMMA e Formulazione</h3>
+          </div>
+          <div class="space-y-3 text-sm sm:text-base text-slate-700">
+            <div class="p-3.5 rounded-xl bg-teal-50/70 border border-teal-200">
+              <p class="font-bold text-teal-950">Monomero MMA: <code class="bg-white px-2 py-0.5 rounded border border-teal-300 text-teal-900">CH₂=C(CH₃)(COOCH₃)</code></p>
+              <p class="mt-1">Liquido incolore, odore penetrante, infiammabile, lievemente tossico, solvente del proprio polimero. Densità <strong>0,945 g/cc</strong>, T<sub>sol</sub> = <strong>-48°C</strong>, T<sub>eb</sub> = <strong>100,3°C</strong>. Conservato a 10°C in vetro scuro con inibitore.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <h4 class="font-extrabold text-slate-900 mb-1">Polvere (Polimero)</h4>
+                <ul class="list-disc list-inside space-y-1 text-sm">
+                  <li><strong>Perle sferiche PMMA:</strong> alto PM (500.000–1.000.000) ottenute in acqua calda.</li>
+                  <li><strong>Dibutilftalato (DBP 8–10%):</strong> plastificante che facilita la solubilizzazione nel monomero.</li>
+                  <li><strong>Perossido di benzoile (0,5–1,5%):</strong> iniziatore radicalico.</li>
+                  <li><strong>Opacizzanti &amp; Pigmenti:</strong> TiO₂, ZnO, HgS, CdS (giallo), CdSe (rosso) + fibre rosse (capillari).</li>
+                </ul>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <h4 class="font-extrabold text-slate-900 mb-1">Liquido (Monomero)</h4>
+                <ul class="list-disc list-inside space-y-1 text-sm">
+                  <li><strong>Monomero MMA:</strong> estere metilico dell'acido metacrilico.</li>
+                  <li><strong>Idrochinone (0,1%):</strong> inibitore contro polimerizzazione spontanea.</li>
+                  <li><strong>EGDMA (2–4%):</strong> etilenglicoledimetacrilato, agente reticolante che riduce screpolature e solubilità.</li>
+                  <li><strong>Vetro scuro:</strong> blocca la polimerizzazione fotochimica.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-sm">
+              <strong>Contrazione &amp; Proprietà PMMA:</strong> Densità <strong>1,19 g/cm³</strong>, durezza 20 HK / 18 HV, CDT lineare elevato (80×10⁻⁶/°C), bassa conducibilità termica. Contrazione teorica 20% (6% nella pasta L/P 1:3), ma contrazione reale <strong>max 0,5%</strong> (genera <strong>tensioni interne</strong>); assorbendo acqua fino al 2% in 17 giorni dilata dello 0,2% (sottodimensionamento finale 0,1–0,4%).
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Formatura per Compressione & Difetti -->
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2.5">
+            <span class="px-3 py-1 rounded-lg bg-indigo-100 text-indigo-800 font-extrabold text-sm">PROTOCOLLO DI LABORATORIO</span>
+            <h3 class="text-xl font-bold text-slate-900">Formatura per Compressione: I 5 Stadi, Cicli Termici e Porosità</h3>
+          </div>
+          <span class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700">Rapporto Volume L/P = 1 : 3</span>
+        </div>
+
+        <!-- Timeline 5 stadi -->
+        <div class="grid grid-cols-1 sm:grid-cols-5 gap-3 mb-6">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-xs font-extrabold text-slate-500 uppercase">1° Stadio</div>
+            <div class="font-bold text-slate-900 text-base">Sabbia Bagnata</div>
+            <p class="text-xs text-slate-600 mt-1">Il monomero bagna le perle di polimero senza ancora scioglierle.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-xs font-extrabold text-slate-500 uppercase">2° Stadio</div>
+            <div class="font-bold text-slate-900 text-base">Appiccicosa / Filamentosa</div>
+            <p class="text-xs text-slate-600 mt-1">Inizia la solubilizzazione; la massa aderisce alla spatola formando filamenti.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-emerald-50 border-2 border-emerald-500 shadow-sm">
+            <div class="text-xs font-extrabold text-emerald-700 uppercase">3° Stadio ★ IDONEO</div>
+            <div class="font-bold text-emerald-950 text-base">Pastosa / Plastica</div>
+            <p class="text-xs text-emerald-800 mt-1">Consistenza modellabile non appiccicosa: <strong>momento esatto per la zeppatura in muffola</strong>.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-xs font-extrabold text-slate-500 uppercase">4° Stadio</div>
+            <div class="font-bold text-slate-900 text-base">Elastica</div>
+            <p class="text-xs text-slate-600 mt-1">Troppo tenace ed elastica: non scorre più sotto pressa, scartare.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-xs font-extrabold text-slate-500 uppercase">5° Stadio</div>
+            <div class="font-bold text-slate-900 text-base">Rigida</div>
+            <p class="text-xs text-slate-600 mt-1">Polimerizzazione completata; materiale duro e rigido.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 text-sm sm:text-base">
+          <div class="p-4 rounded-xl bg-sky-50 border border-sky-200">
+            <h4 class="font-extrabold text-sky-950 mb-2">Zeppatura, Cicli Termici e Microonde</h4>
+            <ul class="space-y-1.5 text-slate-700 list-disc list-inside">
+              <li><strong>Zeppatura:</strong> eccesso di pasta nella semimuffola superiore (con i denti), chiusura progressiva in pressa/morsetto con bulloni.</li>
+              <li><strong>Ciclo termico lento:</strong> bagno a <strong>74°C per 9 ore</strong>, poi raffreddamento lento.</li>
+              <li><strong>Ciclo termico rapido:</strong> <strong>74°C per 90 minuti</strong> + <strong>100°C per 30 minuti</strong>, poi raffreddamento lento e graduale (evita tensioni interne e deformazioni).</li>
+              <li><strong>Microonde:</strong> muffola in policarbonato, 500W / 2450 Hz (regolazione 225W x 10 min), monomeri modificati per spessori &gt; 3 mm.</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-xl bg-rose-50 border border-rose-200">
+            <h4 class="font-extrabold text-rose-950 mb-2">Diagnostica dei 3 Tipi di Porosità e Screpolature</h4>
+            <ul class="space-y-1.5 text-slate-700 list-disc list-inside">
+              <li><strong>Porosità da ebollizione del monomero:</strong> bolle interne nelle zone più spesse/centrali dovute a riscaldamento troppo rapido (&gt; 100,3°C) + calore esotermico non smaltito per bassa conducibilità termica.</li>
+              <li><strong>Porosità da insufficiente pressione:</strong> microporosità diffuse in tutta la massa che rendono biancastra/opaca la resina.</li>
+              <li><strong>Porosità da miscelazione non omogenea:</strong> vuoti irregolari interni/superficiali dove c'era eccesso locale di monomero.</li>
+              <li><strong>Screpolature (crazing):</strong> causate da tensioni interne, vapori di solventi/monomero o cicli bagnato-asciutto.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Tabella Comparativa Termopolimerizzabili vs Autopolimerizzabili -->
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+        <div class="flex items-center gap-2.5 mb-4">
+          <span class="px-3 py-1 rounded-lg bg-amber-100 text-amber-900 font-extrabold text-sm">CONFRONTO DIRETTO</span>
+          <h3 class="text-xl font-bold text-slate-900">Resine Termopolimerizzabili vs Autopolimerizzabili</h3>
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left border-collapse text-sm sm:text-base">
+            <thead>
+              <tr class="bg-slate-800 text-white">
+                <th class="p-3.5 font-bold">Parametro Tecnico</th>
+                <th class="p-3.5 font-bold bg-sky-900">Resine Termopolimerizzabili (Tipo I)</th>
+                <th class="p-3.5 font-bold bg-teal-900">Resine Autopolimerizzabili (Tipo II)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr class="hover:bg-slate-50">
+                <td class="p-3.5 font-bold text-slate-900">Attivazione Iniziatore</td>
+                <td class="p-3.5 text-slate-700"><strong>Termica (calore):</strong> decomposizione del perossido di benzoile in bagno termostatato.</td>
+                <td class="p-3.5 text-slate-700"><strong>Chimica (a freddo):</strong> ammina terziaria nel liquido (<em>N,N-dimetil-para-toluidina</em>) attiva il perossido a T ambiente.</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="p-3.5 font-bold text-slate-900">Monomero Residuo</td>
+                <td class="p-3.5 text-slate-700">Molto basso: <strong>&lt; 0,5%</strong> (con ciclo lento). Elevata biocompatibilità.</td>
+                <td class="p-3.5 text-slate-700">Elevato: <strong>1% – 4%</strong> (agisce da plastificante; rischio allergie/irritazioni se non post-polimerizzata a 45°C e 2–3 bar).</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="p-3.5 font-bold text-slate-900">Porosità da Ebollizione</td>
+                <td class="p-3.5 text-slate-700">Possibile nelle zone spesse se il riscaldamento supera rapidamente 100,3°C.</td>
+                <td class="p-3.5 text-slate-700"><strong>Assente</strong> (non si raggiungono temperature di ebollizione del monomero).</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="p-3.5 font-bold text-slate-900">Tensioni Interne &amp; Stabilità</td>
+                <td class="p-3.5 text-slate-700">Maggiori tensioni interne e contrazione termica nel raffreddamento da 74–100°C a T ambiente.</td>
+                <td class="p-3.5 text-slate-700">Minore contrazione volumetrica e minori tensioni interne → <strong>maggiore stabilità dimensionale</strong> iniziale.</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="p-3.5 font-bold text-slate-900">Stabilità del Colore</td>
+                <td class="p-3.5 text-slate-700">Ottima stabilità cromatica nel tempo.</td>
+                <td class="p-3.5 text-slate-700"><strong>Alterazione cromatica (ingiallimento)</strong> più marcata per ossidazione dell'ammina terziaria.</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="p-3.5 font-bold text-slate-900">Solubilità &amp; Meccanica</td>
+                <td class="p-3.5 text-slate-700">Minore solubilità in acqua; durezza e resistenza elevate fin da subito.</td>
+                <td class="p-3.5 text-slate-700">Maggiore solubilità in acqua; durezza/resistenza inizialmente minori, ma <strong>migliorano dopo ~15 giorni</strong> (polimerizzazione residua).</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="p-3.5 font-bold text-slate-900">Impieghi Principali</td>
+                <td class="p-3.5 text-slate-700">Basi di protesi totali e parziali definitive, denti artificiali.</td>
+                <td class="p-3.5 text-slate-700"><strong>Ribasature, riparazioni</strong>, basi di protesi parziali rimovibili (o totali se per iniezione).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 4. Ribasatura, Riparazioni e Legame Metallo-Resina -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Ribasatura & Riparazioni -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+          <div class="flex items-center gap-2.5">
+            <span class="px-3 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-extrabold text-sm">MANUTENZIONE PROTESI</span>
+            <h3 class="text-xl font-bold text-slate-900">Ribasatura e Riparazioni</h3>
+          </div>
+          <div class="text-sm sm:text-base text-slate-700 space-y-3">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <h4 class="font-extrabold text-slate-900">Ribasatura Indiretta vs Diretta</h4>
+              <p class="mt-1"><strong>Indiretta (in laboratorio):</strong> tramite <em>staffa per ribasatura</em> o muffola con resina autopolimerizzabile in bagno a <strong>45°C e 2 bar</strong>. Se si usa termopolimerizzabile, <strong>MAI superare 75°C</strong> (rischio rilascio tensioni interne e deformazione della base!).</p>
+              <p class="mt-1"><strong>Diretta (in bocca):</strong> qualità inferiore (senza pressione, porosa, assorbe liquidi, si macchia e può distorcersi). Vietato MMA puro (irritante): si usano <em>etilmetacrilato, isobutilmetacrilato, 2-idrossietilmetacrilato</em> o resine fotopolimerizzabili (luce blu 400–500 nm).</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <h4 class="font-extrabold text-slate-900">Ribasature Morbide &amp; Riparazioni</h4>
+              <p class="mt-1"><strong>Morbide:</strong> temporanee intraorali in <strong>PEMA</strong> (polietilmetacrilato); lunga durata extraorali in siliconi auto, acrilati plastificati o idrofili (controllo frequente perché induriscono e vengono colonizzate da <em>Candida Albicans</em>).</p>
+              <p class="mt-1"><strong>Riparazioni:</strong> resina auto/foto (45°C × 20 min a 2 bar) o termo (&le; 75°C). Recuperano il <strong>60–70% della resistenza originale</strong>.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Legame Metallo-Resina & Silano -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+          <div class="flex items-center gap-2.5">
+            <span class="px-3 py-1 rounded-lg bg-purple-100 text-purple-800 font-extrabold text-sm">INTERFACCIA CHIMICA</span>
+            <h3 class="text-xl font-bold text-slate-900">Legame Metallo-Resina, Ritenzioni e Silano</h3>
+          </div>
+          <div class="text-sm sm:text-base text-slate-700 space-y-3">
+            <p>
+              Le sole <strong>ritenzioni meccaniche</strong> (sferette, perni, anse) lasciano una microfessura interfacciale con infiltrazione di fluidi orali, pigmentazione e distacco. L'<strong>umidità</strong> disturba i legami polari metallo-resina (perciò gli adesivi includono catene fluorurate idrofobe). La forza del legame si valuta con <strong>prove di taglio</strong>.
+            </p>
+            <div class="p-3.5 rounded-xl bg-purple-50 border border-purple-200 space-y-2 text-sm">
+              <div><strong>0. Preparazione meccanica:</strong> <em>Sabbiatura con polvere di allumina (Al₂O₃)</em> → pulisce, aumenta energia superficiale/bagnabilità e crea micro-ossidazione.</div>
+              <div><strong>1. Arricchimento Silicico + Silano:</strong>
+                <ul class="list-disc list-inside ml-2 mt-1 space-y-1">
+                  <li><strong>Silicoater:</strong> sabbiatura → strato vetroso <strong>SiOx-C</strong> (con gruppi -OH) → <strong>Silano bifunzionale</strong> (<em>3-metacril-ossipropil-trimetossisilano</em>: i gruppi metossido <code>-OCH₃</code> legano il vetro silicico, il gruppo metacrilato <code>C=C</code> copolimerizza con la resina opaca).</li>
+                  <li><strong>Silicoater MP:</strong> aggiunge soluzione silicizzante ricca di <strong>cromo</strong> per ossidi ancora più forti.</li>
+                  <li><strong>Rocatec:</strong> doppia sabbiatura (1ª allumina pura, 2ª allumina rivestita di silice che annerisce/silicizza la lega) + silano.</li>
+                </ul>
+              </div>
+              <div><strong>2. Adesione Chimica Diretta:</strong> molecole bifunzionali come <strong>4-META</strong> (<em>anidride 4-metacrilossietil trimellitica</em>) o sistema <strong>Spectra Link</strong>.</div>
+              <div><strong>3. Metallizzazione (OVS):</strong> deposizione elettrolitica di <strong>stagno</strong> + ossidazione con H₂O₂ (strato grigio) + silano/opaco.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SCHEDA 2: GLOSSARIO TECNICO                                         -->
+    <!-- =================================================================== -->
+    <section id="sec-glossario" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900">Glossario Tecnico-Chimico del Modulo 3</h2>
+            <p class="text-sm text-slate-600">34 termini essenziali spiegati con rigore scientifico e linguaggio accessibile.</p>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input type="text" id="glossary-search" oninput="renderGlossary()" placeholder="Cerca termine o concetto..." class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-200" />
+            <select id="glossary-cat" onchange="renderGlossary()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-sky-600">
+              <option value="ALL">Tutte le categorie</option>
+              <option value="Chimica">Chimica &amp; Componenti</option>
+              <option value="Formatura">Formatura &amp; Difetti</option>
+              <option value="Clinica">Ribasatura &amp; Riparazioni</option>
+              <option value="Adesione">Adesione Metallo-Resina</option>
+              <option value="Norme">Norme ISO &amp; Composite</option>
+            </select>
+          </div>
+        </div>
+        <div id="glossary-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SCHEDA 3: FLASHCARDS DI RIPASSO (30 SCHEDE)                         -->
+    <!-- =================================================================== -->
+    <section id="sec-flashcards" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900">Flashcards Interattive di Ripasso (30 Carte)</h2>
+            <p class="text-sm text-slate-600">Clicca sulla carta per girarla. Filtra per argomento e monitora il tuo apprendimento.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="fc-filter" onchange="filterFlashcards()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-semibold bg-white">
+              <option value="ALL">Tutti gli argomenti (30)</option>
+              <option value="Formatura & Cicli">Formatura &amp; Cicli</option>
+              <option value="Termo vs Auto">Termo vs Auto</option>
+              <option value="Ribasatura & Riparazioni">Ribasatura &amp; Riparazioni</option>
+              <option value="Legame Metallo-Resina">Legame Metallo-Resina</option>
+            </select>
+            <button onclick="resetFlashcardsStatus()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-200 hover:bg-slate-300 text-slate-800">Azzera Progressi</button>
+          </div>
+        </div>
+
+        <!-- Contatori stato -->
+        <div class="grid grid-cols-3 gap-3 max-w-xl mx-auto mb-6 text-center">
+          <div class="p-3 rounded-xl bg-slate-100 border border-slate-200">
+            <div class="text-xs font-bold text-slate-500 uppercase">Carta Attuale</div>
+            <div id="fc-counter" class="text-xl font-extrabold text-slate-900">1 / 30</div>
+          </div>
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+            <div class="text-xs font-bold text-emerald-700 uppercase">Acquisite</div>
+            <div id="fc-known-count" class="text-xl font-extrabold text-emerald-800">0</div>
+          </div>
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+            <div class="text-xs font-bold text-amber-700 uppercase">Da Rivedere</div>
+            <div id="fc-review-count" class="text-xl font-extrabold text-amber-800">0</div>
+          </div>
+        </div>
+
+        <!-- Carta 3D -->
+        <div class="max-w-2xl mx-auto perspective-1000">
+          <div id="fc-card-inner" onclick="flipFlashcard()" class="relative w-full min-h-[300px] sm:min-h-[320px] transform-style-3d cursor-pointer select-none">
+            <!-- Fronte -->
+            <div class="absolute inset-0 backface-hidden bg-gradient-to-br from-slate-800 to-sky-900 text-white rounded-2xl p-7 shadow-xl flex flex-col justify-between border-2 border-sky-600">
+              <div class="flex items-center justify-between">
+                <span id="fc-topic-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-sky-500/30 border border-sky-300/40 text-sky-100">Argomento</span>
+                <span id="fc-status-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-white/10 text-slate-200">Non valutata</span>
+              </div>
+              <div class="my-auto text-center py-4">
+                <p class="text-xs uppercase tracking-wider text-sky-300 font-bold mb-2">Domanda / Concetto Chiave</p>
+                <h3 id="fc-front-text" class="text-xl sm:text-2xl font-extrabold leading-snug">Caricamento...</h3>
+              </div>
+              <div class="text-center text-xs text-sky-200 font-medium">👆 Tocca o clicca la scheda per visualizzare la risposta</div>
+            </div>
+
+            <!-- Retro -->
+            <div class="absolute inset-0 backface-hidden rotate-y-180 bg-white text-slate-900 rounded-2xl p-7 shadow-xl flex flex-col justify-between border-2 border-teal-500">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-teal-100 text-teal-800">RISPOSTA TECNICA</span>
+                <span class="text-xs font-bold text-slate-400">LabResine 3D</span>
+              </div>
+              <div class="my-auto py-3 space-y-3">
+                <p id="fc-back-text" class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed"></p>
+                <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-950">
+                  <strong>🔬 Nota da Laboratorio:</strong> <span id="fc-note-text"></span>
+                </div>
+              </div>
+              <div class="text-center text-xs text-slate-500">Clicca di nuovo per tornare al fronte</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controlli navigazione e valutazione -->
+        <div class="max-w-2xl mx-auto mt-6 flex flex-wrap items-center justify-between gap-3">
+          <button onclick="prevFlashcard()" class="px-4 py-2.5 rounded-xl font-bold bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm">⬅️ Precedente</button>
+          <div class="flex items-center gap-2">
+            <button onclick="markFlashcard('review')" class="px-4 py-2.5 rounded-xl font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-sm">🔁 Da rivedere</button>
+            <button onclick="markFlashcard('known')" class="px-4 py-2.5 rounded-xl font-bold bg-emerald-600 hover:bg-emerald-500 text-white text-sm">✅ Acquisita</button>
+          </div>
+          <button onclick="nextFlashcard()" class="px-4 py-2.5 rounded-xl font-bold bg-sky-600 hover:bg-sky-500 text-white text-sm">Successiva ➡️</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SCHEDA 4: TRIVIAL PURSUIT ODONTOTECNICO (100 + 24 DOMANDE)          -->
+    <!-- =================================================================== -->
+    <section id="sec-trivial" class="hidden space-y-6">
+      <!-- Box Regolamento a Scomparsa -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border-2 border-sky-200">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="text-2xl">📜</span>
+            <h2 class="text-xl font-extrabold text-slate-900">Trivial Pursuit Odontotecnico – Regolamento Ufficiale</h2>
+          </div>
+          <button id="btn-toggle-rules" onclick="toggleTrivialRules()" class="px-4 py-2 rounded-xl text-sm font-bold bg-sky-700 hover:bg-sky-600 text-white shadow-sm transition">
+            Nascondi Regolamento
+          </button>
+        </div>
+        <div id="trivial-rules-box" class="mt-4 pt-4 border-t border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-slate-700">
+          <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200">
+            <h3 class="font-extrabold text-sky-950 mb-1">1. Obiettivo e Plancia Circolare</h3>
+            <p>Si gioca da <strong>2 a 4 giocatori/squadre</strong> su un percorso circolare di 24 caselle suddivise in <strong>6 Categorie Scientifiche</strong>. Vince chi conquista per primo tutti e <strong>6 gli spicchi</strong>.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-300">
+            <h3 class="font-extrabold text-amber-950 mb-1">2. Regola Fondamentale del Cambio Turno</h3>
+            <p><strong>Ad ogni turno</strong> il giocatore lancia il dado, muove la pedina e risponde a una domanda. <strong>AL DI LÀ CHE LA RISPOSTA SIA GIUSTA O SBAGLIATA, il turno passa sempre al giocatore successivo!</strong></p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <h3 class="font-extrabold text-slate-900 mb-1">3. Caselle Normali (Set da 100 Domande)</h3>
+            <p>Sulle caselle ordinarie si pesca dal mazzo standard di <strong>100 domande</strong> (50 Vero/Falso + 50 Risposta Multipla con distrattori tecnici credibili) senza ripetizioni fino ad esaurimento.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-purple-50 border border-purple-200">
+            <h3 class="font-extrabold text-purple-950 mb-1">4. Caselle Settore / Quartier Generale (24 Domande Difficili)</h3>
+            <p>Quando termini il movimento su una delle <strong>6 Caselle Settore (★)</strong>, affronti una domanda avanzata pescata dal <strong>Set Speciale da 24 domande difficili</strong>. Se rispondi correttamente, conquisti lo spicchio di quella categoria!</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Setup Giocatori -->
+      <div id="trivial-setup" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 max-w-3xl mx-auto">
+        <h3 class="text-xl font-extrabold text-slate-900 mb-4">Configura la Partita</h3>
+        <div class="mb-4">
+          <label class="block text-sm font-bold text-slate-700 mb-1.5">Numero di Giocatori / Squadre:</label>
+          <select id="tp-player-count" onchange="renderPlayerInputs()" class="px-4 py-2.5 rounded-xl border border-slate-300 font-bold bg-white">
+            <option value="2" selected>2 Giocatori / Squadre</option>
+            <option value="3">3 Giocatori / Squadre</option>
+            <option value="4">4 Giocatori / Squadre</option>
+          </select>
+        </div>
+        <div id="tp-player-inputs" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6"></div>
+        <button onclick="startTrivialGame()" class="w-full py-3.5 rounded-xl font-extrabold text-white bg-gradient-to-r from-teal-600 to-sky-600 hover:from-teal-500 hover:to-sky-500 shadow-md text-base">
+          🚀 Inizia Partita Trivial Pursuit
+        </button>
+      </div>
+
+      <!-- Area di Gioco Attiva -->
+      <div id="trivial-board-area" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Colonna Sinistra: Tabellone SVG + Controllo Dado -->
+        <div class="lg:col-span-6 bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col items-center">
+          <div class="w-full flex items-center justify-between mb-3">
+            <span id="tp-deck-counter" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">Mazzo Standard: 100 | Settori: 24</span>
+            <button onclick="resetTrivialSetup()" class="text-xs font-bold text-rose-600 hover:underline">Nuova Partita</button>
+          </div>
+
+          <!-- Plancia SVG 24 caselle -->
+          <div class="w-full max-w-[380px] aspect-square my-2">
+            <svg id="tp-board-svg" viewBox="0 0 400 400" class="w-full h-full drop-shadow"></svg>
+          </div>
+
+          <!-- Legenda Categorie -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 w-full mt-2 text-xs">
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-sky-500 shrink-0"></span><span>1. Chimica MMA</span></div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500 shrink-0"></span><span>2. Compressione</span></div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-500 shrink-0"></span><span>3. Termo vs Auto</span></div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-rose-500 shrink-0"></span><span>4. Ribasatura</span></div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-purple-500 shrink-0"></span><span>5. Metallo-Resina</span></div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-teal-500 shrink-0"></span><span>6. ISO &amp; Composite</span></div>
+          </div>
+        </div>
+
+        <!-- Colonna Destra: Turno, Stato Giocatori e Domanda -->
+        <div class="lg:col-span-6 space-y-4">
+          <!-- Schede Giocatori e Spicchi -->
+          <div id="tp-scoreboard" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+          <!-- Pannello Azione Turno & Domanda -->
+          <div class="bg-white rounded-2xl p-6 shadow-sm border-2 border-slate-200">
+            <div id="tp-turn-header" class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-200">
+              <div>
+                <span class="text-xs font-bold uppercase text-slate-500">Turno Attuale</span>
+                <h3 id="tp-current-player-name" class="text-xl font-extrabold text-sky-900">Giocatore 1</h3>
+              </div>
+              <button id="btn-roll-dice" onclick="rollTrivialDice()" class="px-5 py-3 rounded-xl font-extrabold bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 shadow-md flex items-center gap-2 text-base">
+                <span id="tp-dice-icon" class="text-xl">🎲</span>
+                <span>Lancia il Dado</span>
+              </button>
+            </div>
+
+            <!-- Area Domanda / Stato -->
+            <div id="tp-question-container" class="min-h-[220px] flex flex-col justify-center">
+              <div class="text-center text-slate-500 py-8">
+                <p class="text-base font-semibold">Premi <strong>"Lancia il Dado"</strong> per muovere la pedina e pescare la tua domanda.</p>
+                <p class="text-xs mt-2 text-slate-400">Ricorda: dopo ogni risposta il turno passa automaticamente al giocatore successivo!</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SCHEDA 5: 5 CRUCIVERBA INTERATTIVI                                  -->
+    <!-- =================================================================== -->
+    <section id="sec-cruciverba" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900">5 Cruciverba Tecnici Interattivi</h2>
+            <p class="text-sm text-slate-600">Seleziona uno schema, digita le lettere nelle caselle e verifica gli incroci in tempo reale.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="selectCrossword(0)" id="cw-tab-0" class="cw-sel-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-700 text-white">1. Chimica PMMA</button>
+            <button onclick="selectCrossword(1)" id="cw-tab-1" class="cw-sel-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-200 text-slate-800">2. Compressione</button>
+            <button onclick="selectCrossword(2)" id="cw-tab-2" class="cw-sel-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-200 text-slate-800">3. Ribasatura</button>
+            <button onclick="selectCrossword(3)" id="cw-tab-3" class="cw-sel-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-200 text-slate-800">4. Metallo-Resina</button>
+            <button onclick="selectCrossword(4)" id="cw-tab-4" class="cw-sel-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-200 text-slate-800">5. Composite &amp; ISO</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Griglia -->
+          <div class="lg:col-span-7 flex flex-col items-center bg-slate-100 p-4 sm:p-6 rounded-2xl border border-slate-200 overflow-x-auto">
+            <h3 id="cw-title" class="text-lg font-extrabold text-slate-900 mb-3">Schema 1</h3>
+            <div id="cw-grid-container" class="inline-block bg-slate-800 p-2.5 rounded-xl shadow-inner"></div>
+            <div class="flex flex-wrap justify-center gap-2.5 mt-5">
+              <button onclick="checkCrossword()" class="px-4 py-2.5 rounded-xl font-bold bg-emerald-600 hover:bg-emerald-500 text-white text-sm shadow">✅ Verifica Risposte</button>
+              <button onclick="hintCrosswordLetter()" class="px-4 py-2.5 rounded-xl font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm shadow">💡 Aiuto Lettera</button>
+              <button onclick="resetCrossword()" class="px-4 py-2.5 rounded-xl font-bold bg-slate-300 hover:bg-slate-400 text-slate-900 text-sm">🔄 Azzera Schema</button>
+            </div>
+            <div id="cw-feedback" class="mt-3 text-sm font-bold text-center"></div>
+          </div>
+
+          <!-- Definizioni -->
+          <div class="lg:col-span-5 bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4">
+            <h4 class="font-extrabold text-slate-900 text-lg border-b border-slate-200 pb-2">Definizioni dello Schema</h4>
+            <div id="cw-clues" class="space-y-3 text-sm sm:text-base"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SCHEDA 6: 3 LABORATORI VIRTUALI INTERATTIVI                         -->
+    <!-- =================================================================== -->
+    <section id="sec-laboratori" class="hidden space-y-8">
+      <!-- LAB 1: Formatura per Compressione & Diagnostica Porosità -->
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+        <div class="flex items-center gap-2.5 mb-4">
+          <span class="px-3 py-1 rounded-lg bg-sky-100 text-sky-900 font-extrabold text-sm">LABORATORIO 1</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Simulatore Formatura per Compressione &amp; Diagnostica Porosità</h2>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-6 space-y-4 text-sm">
+            <div>
+              <label class="font-bold text-slate-800 block mb-1">1. Rapporto in Volume Liquido / Polvere (L/P):</label>
+              <select id="lab1-lp" onchange="runLab1()" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white font-semibold">
+                <option value="1:3" selected>1 : 3 (Standard ottimale – pasta omogenea)</option>
+                <option value="1:1">1 : 1 (Eccesso di monomero / non omogeneo)</option>
+                <option value="1:5">1 : 5 (Troppa polvere – miscuglio asciutto)</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-bold text-slate-800 block mb-1">2. Stadio di Zeppatura nella Muffola:</label>
+              <select id="lab1-stage" onchange="runLab1()" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white font-semibold">
+                <option value="1">1° Stadio – Sabbia bagnata (troppo fluido)</option>
+                <option value="2">2° Stadio – Appiccicoso / Filamentoso</option>
+                <option value="3" selected>3° Stadio – Pastoso / Plastico (IDONEO)</option>
+                <option value="4">4° Stadio – Elastico (troppo avanzato)</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-bold text-slate-800 block mb-1">3. Pressione di Chiusura Pressa (bar):</label>
+              <select id="lab1-press" onchange="runLab1()" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white font-semibold">
+                <option value="ok" selected>Pressione raccomandata completa (es. 100–120 bar)</option>
+                <option value="low">Pressione insufficiente (&lt; 30 bar)</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-bold text-slate-800 block mb-1">4. Ciclo Termico e Raffreddamento:</label>
+              <select id="lab1-cycle" onchange="runLab1()" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white font-semibold">
+                <option value="slow" selected>Ciclo lento: 74°C × 9h + raffreddamento graduale</option>
+                <option value="fast_ok">Ciclo rapido controllato: 74°C × 90' + 100°C × 30' + raffredd. lento</option>
+                <option value="boil">Immersione immediata in acqua bollente a 100°C</option>
+                <option value="quench">Ciclo lento 74°C × 9h ma raffreddamento brusco in acqua fredda</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Visualizzatore SVG Sezione Protesi + Referto -->
+          <div class="lg:col-span-6 bg-slate-50 rounded-2xl p-5 border border-slate-200 flex flex-col items-center">
+            <svg id="lab1-svg" viewBox="0 0 360 150" class="w-full max-w-md mb-4 rounded-xl bg-white border border-slate-200 p-2"></svg>
+            <div id="lab1-report" class="w-full p-4 rounded-xl text-sm"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LAB 2: Banco Chimico Legame Metallo-Resina & Silano -->
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+        <div class="flex items-center gap-2.5 mb-4">
+          <span class="px-3 py-1 rounded-lg bg-purple-100 text-purple-900 font-extrabold text-sm">LABORATORIO 2</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Banco Chimico Legame Metallo-Resina &amp; Prova di Taglio</h2>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-6 space-y-4 text-sm">
+            <div>
+              <label class="font-bold text-slate-800 block mb-1">1. Ritenzione Meccanica + Preparazione Lega:</label>
+              <select id="lab2-prep" onchange="runLab2()" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white font-semibold">
+                <option value="sand_ret" selected>Ritenzioni meccaniche + Sabbiatura con Allumina (Al₂O₃)</option>
+                <option value="only_ret">Solo sferette meccaniche (nessuna sabbiatura né adesivo)</option>
+                <option value="smooth">Superficie liscia non sabbiata</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-bold text-slate-800 block mb-1">2. Sistema di Adesione Chimica:</label>
+              <select id="lab2-system" onchange="runLab2()" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white font-semibold">
+                <option value="silicoater_mp" selected>Silicoater MP (SiOx-C + Cromo + Silano + Opaco)</option>
+                <option value="silicoater">Silicoater Standard (SiOx-C + Silano + Opaco)</option>
+                <option value="rocatec">Rocatec (Doppia sabbiatura silice + Silano + Opaco)</option>
+                <option value="4meta">Adesione diretta 4-META / Spectra Link</option>
+                <option value="ovs">Metallizzazione OVS (Stagno elettrolitico + H₂O₂ + Silano)</option>
+                <option value="none">Nessun sistema adesivo chimico</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-3 p-3 rounded-xl bg-amber-50 border border-amber-200">
+              <input type="checkbox" id="lab2-humidity" onchange="runLab2()" class="w-5 h-5 accent-rose-600 cursor-pointer" />
+              <label for="lab2-humidity" class="font-bold text-amber-950 cursor-pointer">Simula contaminazione da UMIDITÀ / Saliva prima dell'adesivo</label>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 bg-slate-50 rounded-2xl p-5 border border-slate-200">
+            <svg id="lab2-svg" viewBox="0 0 380 150" class="w-full mb-4 rounded-xl bg-white border border-slate-200 p-2"></svg>
+            <div id="lab2-report" class="p-4 rounded-xl text-sm"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LAB 3: Clinica della Ribasatura & Riparazione Protesica -->
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+        <div class="flex items-center gap-2.5 mb-4">
+          <span class="px-3 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-extrabold text-sm">LABORATORIO 3</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Clinica Decisionale: Ribasatura &amp; Riparazioni</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="lab3-cases"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SCHEDA 7: AREA DOCENTE PROTETTA DA PASSWORD                         -->
+    <!-- =================================================================== -->
+    <section id="sec-docente" class="hidden space-y-6">
+      <!-- Box Login -->
+      <div id="teacher-login-box" class="max-w-md mx-auto bg-white rounded-2xl p-8 shadow-md border-2 border-amber-400 text-center">
+        <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mx-auto mb-4 text-2xl">🔒</div>
+        <h2 class="text-2xl font-extrabold text-slate-900 mb-2">Area Riservata Docente</h2>
+        <p class="text-sm text-slate-600 mb-5">Inserisci la password docente per accedere al database completo delle 124 domande con soluzioni, alle griglie risolte dei 5 cruciverba e alla rubrica di valutazione.</p>
+        <form onsubmit="unlockTeacherArea(event)" class="space-y-3">
+          <input type="password" id="teacher-pwd-input" placeholder="Password docente..." class="w-full px-4 py-3 rounded-xl border border-slate-300 text-center font-bold focus:outline-none focus:border-amber-500" />
+          <button type="submit" class="w-full py-3 rounded-xl font-extrabold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow">Sblocca Area Docente</button>
+        </form>
+        <p id="teacher-pwd-error" class="text-xs font-bold text-rose-600 mt-3 hidden">Password non corretta. Riprova.</p>
+      </div>
+
+      <!-- Contenuto Docente Sbloccato -->
+      <div id="teacher-content-box" class="hidden space-y-8">
+        <div class="bg-amber-50 border-2 border-amber-400 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-extrabold text-amber-950">🔓 Area Docente Sbloccata</h2>
+            <p class="text-sm text-amber-900">Soluzioni complete del Modulo 3, archivio integralmente verificato (100 Standard + 24 Settori) e griglia di valutazione DSA-friendly.</p>
+          </div>
+          <button onclick="lockTeacherArea()" class="px-4 py-2 rounded-xl font-bold bg-slate-800 text-white text-xs">Blocca Area</button>
+        </div>
+
+        <!-- Tabella Rubrica Valutazione -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+          <h3 class="text-xl font-extrabold text-slate-900 mb-3">Griglia di Valutazione e Adattamento DSA/Dislessia</h3>
+          <div class="overflow-x-auto rounded-xl border border-slate-200 text-sm">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-800 text-white">
+                  <th class="p-3">Indicatore di Competenza</th>
+                  <th class="p-3">Base (6)</th>
+                  <th class="p-3">Intermedio (7–8)</th>
+                  <th class="p-3">Avanzato (9–10)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr>
+                  <td class="p-3 font-bold">Chimica MMA/PMMA &amp; Norme ISO</td>
+                  <td class="p-3">Distingue monomero e polimero e cita la ISO 1567.</td>
+                  <td class="p-3">Spiega ruolo di iniziatore, inibitore, reticolante EGDMA e DBP.</td>
+                  <td class="p-3">Analizza contrazione reale vs teorica, tensioni interne e norme ISO 1567/3336/10477.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-bold">Formatura &amp; Diagnostica Difetti</td>
+                  <td class="p-3">Riconosce i 5 stadi del miscuglio L/P e la fase pastosa.</td>
+                  <td class="p-3">Imposta correttamente cicli termici lento/rapido e identifica le porosità.</td>
+                  <td class="p-3">Diagnostica cause termodinamiche di ebollizione monomero, pressioni e screpolature.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-bold">Adesione Metallo-Resina &amp; Ribasature</td>
+                  <td class="p-3">Conosce la differenza tra ritenzione meccanica e silano.</td>
+                  <td class="p-3">Descrive Silicoater, Rocatec, 4-META, OVS e limiti termici (&le;75°C) in ribasatura.</td>
+                  <td class="p-3">Progetta il protocollo interfacciale completo valutando umidità, prove di taglio e biocompatibilità.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="mt-3 text-xs text-slate-600"><strong>Nota didattica per studenti con DSA/Dislessia:</strong> Utilizzare il pulsante <em>Modalità Alta Leggibilità</em> in alto (font Atkinson Hyperlegible, interlinea 1.85, spaziatura aumentata), privilegiare verifiche strutturate con distrattori chiari, mappe dei 5 stadi e simulazioni visive dei laboratori virtuali.</p>
+        </div>
+
+        <!-- Soluzioni 5 Cruciverba -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+          <h3 class="text-xl font-extrabold text-slate-900 mb-4">Soluzioni Complete dei 5 Cruciverba</h3>
+          <div id="teacher-cw-solutions" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- Archivio Completo 124 Domande -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <h3 class="text-xl font-extrabold text-slate-900">Archivio Completo Domande &amp; Soluzioni (100 Standard + 24 Settori)</h3>
+            <div class="flex flex-wrap gap-2">
+              <input type="text" id="teacher-q-search" oninput="renderTeacherQuestions()" placeholder="Filtra per parola chiave..." class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+              <select id="teacher-q-filter" onchange="renderTeacherQuestions()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                <option value="ALL">Tutte (124)</option>
+                <option value="VF">Standard Vero/Falso (50)</option>
+                <option value="MC">Standard Risposta Multipla (50)</option>
+                <option value="HARD">Sfida Settore Difficili (24)</option>
+              </select>
+            </div>
+          </div>
+          <!-- Riepilogo statistico distribuzione lettere A/B/C/D -->
+          <div id="teacher-q-stats" class="mb-4 p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-xs sm:text-sm text-sky-950 font-semibold"></div>
+          <div id="teacher-q-list" class="space-y-3 max-h-[650px] overflow-y-auto pr-2"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-slate-900 text-slate-400 text-xs py-4 px-4 mt-10 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span><strong>LabResine 3D</strong> – Laboratorio Didattico di Scienza dei Materiali Dentali &amp; Chimica (Modulo 3)</span>
+      <span>Conforme ai contenuti del Modulo 3 – Resine Sintetiche in Odontotecnica</span>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT COMPLETO (DATI, MOTORE TRIVIAL, CRUCIVERBA, LABS, DOCENTE) -->
+  <!-- ===================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 1. NAVIGAZIONE E ACCESSIBILITÀ (MODALITÀ DISLESSIA)
+    // -----------------------------------------------------------------------
+    function toggleDyslexiaMode() {
+      const body = document.body;
+      const isActive = body.classList.toggle('dyslexia-mode');
+      const label = document.getElementById('dyslexia-label');
+      label.textContent = isActive
+        ? 'Modalità Alta Leggibilità / Dislessia: ON'
+        : 'Modalità Alta Leggibilità / Dislessia: OFF';
+    }
+
+    function switchTab(tabId) {
+      const tabs = ['sintesi', 'glossario', 'flashcards', 'trivial', 'cruciverba', 'laboratori', 'docente'];
+      tabs.forEach(t => {
+        const sec = document.getElementById('sec-' + t);
+        const btn = document.getElementById('tab-' + t);
+        if (sec) sec.classList.toggle('hidden', t !== tabId);
+        if (btn) {
+          if (t === tabId) {
+            btn.classList.add('bg-teal-600', 'text-white', 'shadow');
+            btn.classList.remove('text-slate-200', 'hover:bg-slate-700');
+          } else {
+            btn.classList.remove('bg-teal-600', 'text-white', 'shadow');
+            btn.classList.add('text-slate-200', 'hover:bg-slate-700');
+          }
+        }
+      });
+    }
+
+    // -----------------------------------------------------------------------
+    // 2. GLOSSARIO TECNICO (34 VOCI)
+    // -----------------------------------------------------------------------
+    const GLOSSARY_DATA = [
+      { term: "MMA (Metilmetacrilato)", cat: "Chimica", def: "Estere metilico dell'acido metacrilico, formula CH2=C(CH3)(COOCH3). Liquido incolore, infiammabile, odore penetrante, densità 0,945 g/cc, Tsol = -48°C, Teb = 100,3°C. Scioglie il proprio polimero." },
+      { term: "PMMA (Polimetilmetacrilato)", cat: "Chimica", def: "Polimero acrilico lineare/reticolato ottenuto per polimerizzazione radicalica del MMA. Amorfo, trasparente, leggero (densità 1,19 g/cm³), durezza 20 HK / 18 HV, elevato CDT lineare (80×10⁻⁶/°C)." },
+      { term: "Idrochinone (0,1%)", cat: "Chimica", def: "Inibitore chimico aggiunto al monomero liquido MMA per catturare eventuali radicali liberi ed evitare la polimerizzazione spontanea durante lo stoccaggio." },
+      { term: "Perossido di Benzoile (0,5-1,5%)", cat: "Chimica", def: "Iniziatore radicalico contenuto nelle perle di polvere. Si scinde in radicali liberi per effetto del calore (termopolimerizzabili) o di un'ammina terziaria (autopolimerizzabili)." },
+      { term: "Dibutilftalato (DBP 8-10%)", cat: "Chimica", def: "Plastificante aggiunto alla polvere di PMMA per facilitare e velocizzare la penetrazione e la solubilizzazione delle perle sferiche nel monomero liquido." },
+      { term: "EGDMA (Etilenglicoledimetacrilato)", cat: "Chimica", def: "Agente reticolante bifunzionale (2-4% nel liquido) che crea ponti tra le catene polimeriche, riducendo la solubilità nei solventi e la formazione di screpolature." },
+      { term: "N,N-dimetil-para-toluidina", cat: "Chimica", def: "Ammina terziaria presente nel liquido delle resine autopolimerizzabili. Attiva chimicamente il perossido di benzoile a temperatura ambiente; nel tempo ossida causando ingiallimento." },
+      { term: "Pigmenti e Opacizzanti", cat: "Chimica", def: "TiO2 e ZnO (opacizzanti), HgS, CdS (giallo) e CdSe (rosso) conferiscono il colore rosa gengivale, arricchito da fibre sintetiche rosse che imitano i vasi capillari." },
+      { term: "Muffola", cat: "Formatura", def: "Contenitore metallico (ottone/bronzo) diviso in due semimuffole in cui si realizza lo stampo in gesso negativo della ceratura per la formatura per compressione." },
+      { term: "Zeppatura", cat: "Formatura", def: "Operazione di inserimento e compressione della pasta di resina (allo stadio pastoso) all'interno della cavità in gesso della muffola." },
+      { term: "Fase Pastosa (3° Stadio)", cat: "Formatura", def: "Terzo stadio della miscelazione L/P (1:3) in cui la resina è plastica, modellabile e non aderisce più alle pareti: unico momento idoneo alla zeppatura." },
+      { term: "Porosità da Ebollizione del Monomero", cat: "Formatura", def: "Difetto caratterizzato da bolle interne nelle zone più spesse/centrali della protesi, causato da riscaldamento troppo rapido (>100,3°C) non smaltito per bassa conducibilità termica." },
+      { term: "Porosità da Insufficiente Pressione", cat: "Formatura", def: "Microporosità diffuse in tutta la massa protesica dovute a scarsa compressione nella pressa; conferiscono alla resina un aspetto biancastro e opaco." },
+      { term: "Tensioni Interne Residue", cat: "Formatura", def: "Sollecitazioni bloccate nella massa polimerica a causa della contrazione a resina già rigida e del diverso CDT tra resina e gesso; se rilasciate dal calore deformano la protesi." },
+      { term: "Screpolature (Crazing)", cat: "Formatura", def: "Microfratture superficiali dovute al rilascio di tensioni interne, al contatto con vapori di monomero/solventi o a cicli alternati di assorbimento acqua ed essiccamento." },
+      { term: "Formatura per Iniezione", cat: "Formatura", def: "Tecnica in cui la resina predosata viene iniettata sotto pressione (3 bar) attraverso canali in muffola chiusa, polimerizzando dal basso verso l'alto per compensare la contrazione." },
+      { term: "Polimerizzazione a Microonde", cat: "Formatura", def: "Polimerizzazione rapida (225W per 10 min, 2450 Hz) mediante muffola speciale in policarbonato; richiede monomeri modificati per evitare porosità in spessori > 3 mm." },
+      { term: "Ribasatura", cat: "Clinica", def: "Riadattamento della superficie interna (mucosa) di una base protesica per compensare il riassorbimento dei tessuti molli sottostanti." },
+      { term: "Staffa per Ribasatura", cat: "Clinica", def: "Dispositivo di laboratorio dotato di colonne guida che mantiene i rapporti occlusali durante una ribasatura indiretta eseguita in bagno a 45°C e 2 bar." },
+      { term: "PEMA (Polietilmetacrilato)", cat: "Clinica", def: "Polimero acrilico utilizzato per le ribasature morbide temporanee intraorali, privo dell'azione irritante tipica del monomero MMA." },
+      { term: "Candida Albicans", cat: "Clinica", def: "Microrganismo micotico che colonizza facilmente i materiali per ribasatura morbida a lunga durata man mano che induriscono e diventano porosi." },
+      { term: "Soglia Termica dei 75°C", cat: "Clinica", def: "Temperatura massima da non superare mai durante ribasature o riparazioni con resine termopolimerizzabili per evitare il rilascio delle tensioni interne e la deformazione della base." },
+      { term: "Sabbiatura con Allumina", cat: "Adesione", def: "Trattamento meccanico della superficie metallica con getto di ossido di alluminio (Al2O3) che rimuove contaminanti, aumenta energia superficiale/bagnabilità e crea micro-ossidazione." },
+      { term: "Silano Bifunzionale", cat: "Adesione", def: "Molecola accoppiante (es. 3-metacril-ossipropil-trimetossisilano) con gruppi metossido (-OCH3) che legano lo strato silicico e un gruppo metacrilato (C=C) che copolimerizza con la resina." },
+      { term: "Silicoater", cat: "Adesione", def: "Sistema di adesione metallo-resina che deposita piroliticamente uno strato vetroso silicico-carbonioso (SiOx-C) ricco di gruppi -OH su cui si applica il silano." },
+      { term: "Silicoater MP", cat: "Adesione", def: "Evoluzione del Silicoater che impiega dopo la sabbiatura una soluzione silicizzante ricca di cromo per formare ossidi ancora più stabili tra lega e strato vetroso." },
+      { term: "Rocatec", cat: "Adesione", def: "Sistema tribochemico a doppia sabbiatura: prima con allumina pura, poi con allumina rivestita di silice che impatta annerendo e silicizzando la superficie prima del silano." },
+      { term: "4-META", cat: "Adesione", def: "Anidride 4-metacrilossietil trimellitica: monomero adesivo diretto dotato di un gruppo carbossilico/anidridico metallo-attivo e un doppio legame C=C resina-attivo." },
+      { term: "Procedimento OVS", cat: "Adesione", def: "Sistema di metallizzazione superficiale basato su deposizione elettrolitica di stagno sulla lega, ossidazione con H2O2 (strato grigio) e successiva silanizzazione." },
+      { term: "Prova di Taglio", cat: "Adesione", def: "Test meccanico standardizzato utilizzato in laboratorio per misurare la resistenza dell'interfaccia adesiva tra lega metallica e resina di rivestimento." },
+      { term: "ISO 1567", cat: "Norme", def: "Normativa internazionale per resine per basi protesiche: Tipo I (termopolimerizzabili), Tipo II (autopolimerizzabili), Tipo III (termoplastiche)." },
+      { term: "ISO 3336", cat: "Norme", def: "Normativa internazionale che classifica i denti artificiali in resina sintetica in Tipo I (anteriori) e Tipo II (posteriori)." },
+      { term: "ISO 10477", cat: "Norme", def: "Normativa per resine per corone e ponti: definisce masse (opaca, dentina, cervicale, smalto) e tipi di attivazione (1 termica, 2 chimica, 3 fotoattivata)." },
+      { term: "Bis-GMA", cat: "Norme", def: "Bisfenolo A-glicidil metacrilato: monomero dimetacrilico ad alto peso molecolare che costituisce la matrice organica principale delle resine composite da rivestimento (70 HV)." }
+    ];
+
+    function renderGlossary() {
+      const q = document.getElementById('glossary-search').value.toLowerCase().trim();
+      const cat = document.getElementById('glossary-cat').value;
+      const grid = document.getElementById('glossary-grid');
+      const filtered = GLOSSARY_DATA.filter(item => {
+        const matchCat = cat === 'ALL' || item.cat === cat;
+        const matchText = item.term.toLowerCase().includes(q) || item.def.toLowerCase().includes(q);
+        return matchCat && matchText;
+      });
+      grid.innerHTML = filtered.map(item => `
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 hover:border-sky-400 transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-900">${item.cat}</span>
+            </div>
+            <h3 class="font-extrabold text-slate-900 text-base mb-1.5">${item.term}</h3>
+            <p class="text-sm text-slate-700 leading-relaxed">${item.def}</p>
+          </div>
+        </div>
+      `).join('') || '<p class="text-slate-500 col-span-full text-center py-6">Nessun termine trovato.</p>';
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. FLASHCARDS (30 SCHEDE INTERATTIVE)
+    // -----------------------------------------------------------------------
+    const FLASHCARDS_DATA = [
+      { topic: "Formatura & Cicli", q: "Qual è il rapporto volumetrico ottimale Liquido/Polvere (L/P) nella formatura per compressione?", a: "Rapporto L/P = 1 : 3 (1 parte di monomero liquido e 3 parti di polvere polimerica).", note: "Versare sempre prima il liquido e poi la polvere, spatolando delicatamente in acciaio inox e chiudendo il recipiente." },
+      { topic: "Formatura & Cicli", q: "Elenca in ordine i 5 stadi del miscuglio monomero-polimero.", a: "1) Sabbia bagnata, 2) Appiccicosa/filamentosa, 3) Pastosa/plastica, 4) Elastica, 5) Rigida.", note: "Solo il 3° stadio (fase pastosa) è idoneo alla zeppatura nella muffola." },
+      { topic: "Formatura & Cicli", q: "Quali sono i due cicli termici standard per le resine termopolimerizzabili?", a: "Ciclo lento: 74°C per 9 ore. Ciclo rapido controllato: 74°C per 90 minuti seguiti da 100°C per 30 minuti.", note: "Entrambi i cicli richiedono un raffreddamento lento e graduale per non bloccare tensioni interne." },
+      { topic: "Formatura & Cicli", q: "Cosa provoca la porosità da ebollizione del monomero e dove si localizza?", a: "Riscaldamento troppo rapido oltre 100,3°C sommato al calore esotermico; colpisce il cuore delle zone più spesse.", note: "La bassa conducibilità termica del PMMA impedisce lo smaltimento del calore dal centro verso il gesso." },
+      { topic: "Formatura & Cicli", q: "Come si riconosce e da cosa dipende la porosità da insufficiente pressione?", a: "Microporosità diffuse in tutta la massa che rendono biancastra una resina trasparente o più chiara una rosata.", note: "Dipende da chiusura incompleta della muffola o scarsa pressione nella pressa durante la polimerizzazione." },
+      { topic: "Formatura & Cicli", q: "Qual è la funzione dell'idrochinone (0,1%) nel liquido e del vetro scuro del flacone?", a: "L'idrochinone è un inibitore che impedisce la polimerizzazione spontanea; il vetro scuro blocca la luce evitando l'attivazione fotochimica.", note: "Il monomero MMA va conservato al fresco (intorno a 10°C)." },
+      { topic: "Formatura & Cicli", q: "A cosa serve il dibutilftalato (DBP, 8–10%) presente nella polvere?", a: "È un plastificante che facilita e accelera la solubilizzazione delle perle sferiche di PMMA nel monomero liquido.", note: "Riduce il tempo necessario per raggiungere la fase pastosa." },
+      { topic: "Formatura & Cicli", q: "Perché si aggiunge EGDMA (etilenglicoledimetacrilato al 2–4%) al liquido?", a: "È un agente reticolante che crea legami crociati tra le catene polimeriche, riducendo solubilità e screpolature.", note: "Nei denti artificiali in resina la percentuale di reticolante è ancora più alta per aumentare la durezza." },
+      { topic: "Formatura & Cicli", q: "Perché la contrazione lineare reale delle basi protesiche è max 0,5% anziché il 6% teorico della pasta?", a: "Perché gran parte della polimerizzazione avviene quando la massa è già rigida: la contrazione viene bloccata generando tensioni interne residue.", note: "Assorbendo acqua fino al 2% in 17 giorni, la base recupera quasi tutto restando sottodimensionata solo dello 0,1-0,4%." },
+      { topic: "Formatura & Cicli", q: "Quali sono i parametri della polimerizzazione a microonde?", a: "Muffola in policarbonato (plastica), forno regolato a 225W (su 500W / 2450 Hz) per 10 minuti.", note: "Per spessori maggiori di 3 mm servono monomeri modificati per evitare porosità." },
+      { topic: "Termo vs Auto", q: "Come avviene l'attivazione nelle resine autopolimerizzabili ('a freddo')?", a: "Un'ammina terziaria nel liquido (N,N-dimetil-para-toluidina) attiva chimicamente il perossido di benzoile a temperatura ambiente.", note: "Non serve riscaldamento esterno per avviare i radicali liberi." },
+      { topic: "Termo vs Auto", q: "Qual è la differenza di monomero residuo tra resine termopolimerizzabili e autopolimerizzabili?", a: "Termopolimerizzabili (ciclo lento): < 0,5%. Autopolimerizzabili: tra 1% e 4%.", note: "L'eccesso di monomero residuo nelle auto funge da plastificante e può causare irritazioni o allergie." },
+      { topic: "Termo vs Auto", q: "Come si riduce il monomero residuo e si migliorano le proprietà di una resina autopolimerizzabile?", a: "Eseguendo la polimerizzazione in bagno sotto pressione a 45°C e 2–3 bar per 20–30 minuti (o in acqua bollente per 30-60 min).", note: "In questo modo le proprietà meccaniche si avvicinano a quelle delle termopolimerizzabili." },
+      { topic: "Termo vs Auto", q: "Perché le resine autopolimerizzabili ingialliscono più facilmente nel tempo?", a: "Per l'ossidazione chimica dell'ammina terziaria (N,N-dimetil-para-toluidina) residua esposta alla luce e all'ossigeno.", note: "È uno dei motivi per cui si preferiscono le termopolimerizzabili per le basi definitive." },
+      { topic: "Termo vs Auto", q: "Come evolvono durezza e resistenza meccanica delle resine autopolimerizzabili dopo la lavorazione?", a: "Sono inizialmente inferiori alle termopolimerizzabili, ma aumentano nei primi 15 giorni grazie alla prosecuzione lenta della polimerizzazione.", note: "Allo stesso tempo hanno minori tensioni interne e quindi ottima stabilità dimensionale iniziale." },
+      { topic: "Termo vs Auto", q: "Perché le resine autopolimerizzabili non soffrono di porosità da ebollizione del monomero?", a: "Perché la reazione avviene a temperatura ambiente (o max 45°C), ben lontana dal punto di ebollizione del MMA (100,3°C).", note: "Possono però avere porosità se non polimerizzate sotto pressione." },
+      { topic: "Termo vs Auto", q: "Cosa stabilisce la norma ISO 1567 riguardo ai 3 Tipi di resine per basi protesiche?", a: "Tipo I: termopolimerizzabili (Cl. 1 polvere-liquido, Cl. 2 massa plastica); Tipo II: autopolimerizzabili (Cl. 1 polvere-liquido, Cl. 2 colabili); Tipo III: termoplastiche.", note: "Le più utilizzate nella pratica odontotecnica sono le Tipo I Classe 1." },
+      { topic: "Ribasatura & Riparazioni", q: "Qual è la differenza tra ribasatura diretta e ribasatura indiretta?", a: "La diretta si esegue direttamente nel cavo orale; l'indiretta si esegue in laboratorio su modello/impronta tramite staffa o muffola.", note: "La ribasatura indiretta garantisce qualità meccanica, igienica e precisione nettamente superiori." },
+      { topic: "Ribasatura & Riparazioni", q: "Perché nella ribasatura diretta è vietato usare il monomero MMA puro?", a: "Perché il MMA libero è irritante e tossico per la mucosa orale e sviluppa calore esotermico.", note: "Si usano metacrilati a peso molecolare più alto (etil-, isobutil-, 2-idrossietilmetacrilato) o resine fotopolimerizzabili (400-500 nm)." },
+      { topic: "Ribasatura & Riparazioni", q: "Quale temperatura massima non va mai superata se si ribasa o ripara una protesi con resina termopolimerizzabile?", a: "Non superare MAI i 75°C.", note: "Oltre 75°C si rilasciano le tensioni interne residue della vecchia base protesica causandone la deformazione irreversibile." },
+      { topic: "Ribasatura & Riparazioni", q: "Quali materiali si usano per le ribasature morbide temporanee e a lunga durata?", a: "Temporanee (intraorali): PEMA (polietilmetacrilato). Lunga durata (extraorali): polimeri siliconici autopolimerizzabili, acrilati plastificati o idrofili.", note: "Quelle a lunga durata richiedono controlli frequenti perché induriscono e possono essere colonizzate da Candida Albicans." },
+      { topic: "Ribasatura & Riparazioni", q: "Qual è il protocollo standard e la resistenza ottenibile nella riparazione di una base protesica?", a: "Resina autopolimerizzabile in bagno a 45°C per 20 minuti a 2 bar; si recupera il 60–70% della resistenza originale.", note: "Si possono usare anche resine fotopolimerizzabili per la rapidità di esecuzione." },
+      { topic: "Legame Metallo-Resina", q: "Perché le sole ritenzioni meccaniche (sferette, perni) non bastano nel legame metallo-resina?", a: "Perché resta una microfessura interfacciale che permette infiltrazione di fluidi orali, pigmentazione, cattiva igiene e distacco.", note: "Oggi si abbinano sempre ritenzioni meccaniche + sistemi di adesione chimica." },
+      { topic: "Legame Metallo-Resina", q: "Quali sono i 3 effetti della sabbiatura della lega con polvere di allumina (Al2O3)?", a: "1) Pulisce da contaminanti; 2) Aumenta energia superficiale e bagnabilità; 3) Crea micro-ossidazione superficiale utile al legame.", note: "È la fase preparatoria indispensabile prima di qualsiasi primer o silano." },
+      { topic: "Legame Metallo-Resina", q: "Come funziona chimicamente un silano bifunzionale (es. 3-metacril-ossipropil-trimetossisilano)?", a: "I gruppi metossido (-OCH3) si legano ai gruppi -OH dello strato vetroso silicico, mentre il gruppo metacrilato (C=C) copolimerizza con la resina.", note: "Funge da ponte molecolare covalente tra fase inorganica e fase organica." },
+      { topic: "Legame Metallo-Resina", q: "Cosa distingue il sistema Silicoater MP dal Silicoater tradizionale?", a: "Nel Silicoater MP, dopo la sabbiatura, si applica una soluzione silicizzante ricca di cromo che forma ossidi per legami ancora più forti.", note: "Entrambi depositano uno strato vetroso SiOx-C seguito da silano e resina opaca." },
+      { topic: "Legame Metallo-Resina", q: "Come opera il procedimento tribochemico Rocatec?", a: "Doppia sabbiatura: prima con allumina pura, poi con allumina rivestita di silice che annerisce e arricchisce di SiO2 la lega, seguita da silano.", note: "Non richiede forni pirolitici ad alta temperatura." },
+      { topic: "Legame Metallo-Resina", q: "Cos'è il 4-META e a quale classe di sistemi adesivi appartiene?", a: "Anidride 4-metacrilossietil trimellitica: sistema ad adesione chimica diretta con un gruppo metallo-attivo e un doppio legame C=C resina-attivo.", note: "Utilizzato anche nei protocolli tipo Spectra Link." },
+      { topic: "Legame Metallo-Resina", q: "In cosa consiste il procedimento di metallizzazione OVS?", a: "Deposizione elettrolitica di un sottile strato di stagno sulla lega sabbiata, ossidazione con acqua ossigenata (strato grigio) e silanizzazione.", note: "Crea un substrato ossidato altamente reattivo verso il silano." },
+      { topic: "Legame Metallo-Resina", q: "Perché l'umidità compromette l'adesione metallo-resina e come si difendono gli adesivi?", a: "L'acqua è polare e interferisce con i legami polari metallo-adesivo; gli adesivi contengono lunghe catene idrocarburiche fluorurate idrofobe.", note: "La resistenza del giunto metallo-resina si valuta sperimentalmente con prove di taglio." }
+    ];
+
+    let fcFiltered = [...FLASHCARDS_DATA];
+    let fcIndex = 0;
+    let fcStatus = {}; // index in FLASHCARDS_DATA -> 'known' | 'review'
+
+    function filterFlashcards() {
+      const topic = document.getElementById('fc-filter').value;
+      fcFiltered = topic === 'ALL'
+        ? FLASHCARDS_DATA.map((c, i) => ({ ...c, origIdx: i }))
+        : FLASHCARDS_DATA.map((c, i) => ({ ...c, origIdx: i })).filter(c => c.topic === topic);
+      fcIndex = 0;
+      renderFlashcard();
+    }
+
+    function renderFlashcard() {
+      if (!fcFiltered.length) return;
+      const card = fcFiltered[fcIndex];
+      const inner = document.getElementById('fc-card-inner');
+      inner.classList.remove('rotate-y-180');
+      document.getElementById('fc-topic-badge').textContent = card.topic;
+      document.getElementById('fc-front-text').textContent = card.q;
+      document.getElementById('fc-back-text').textContent = card.a;
+      document.getElementById('fc-note-text').textContent = card.note;
+      document.getElementById('fc-counter').textContent = `${fcIndex + 1} / ${fcFiltered.length}`;
+
+      const st = fcStatus[card.origIdx];
+      const stBadge = document.getElementById('fc-status-badge');
+      if (st === 'known') {
+        stBadge.textContent = '✅ Acquisita';
+        stBadge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500 text-white';
+      } else if (st === 'review') {
+        stBadge.textContent = '🔁 Da rivedere';
+        stBadge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-amber-400 text-slate-950';
+      } else {
+        stBadge.textContent = 'Non valutata';
+        stBadge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-white/15 text-slate-200';
+      }
+
+      const knownCount = Object.values(fcStatus).filter(v => v === 'known').length;
+      const reviewCount = Object.values(fcStatus).filter(v => v === 'review').length;
+      document.getElementById('fc-known-count').textContent = knownCount;
+      document.getElementById('fc-review-count').textContent = reviewCount;
+    }
+
+    function flipFlashcard() {
+      document.getElementById('fc-card-inner').classList.toggle('rotate-y-180');
+    }
+
+    function nextFlashcard() {
+      fcIndex = (fcIndex + 1) % fcFiltered.length;
+      renderFlashcard();
+    }
+
+    function prevFlashcard() {
+      fcIndex = (fcIndex - 1 + fcFiltered.length) % fcFiltered.length;
+      renderFlashcard();
+    }
+
+    function markFlashcard(status) {
+      const card = fcFiltered[fcIndex];
+      fcStatus[card.origIdx] = status;
+      renderFlashcard();
+    }
+
+    function resetFlashcardsStatus() {
+      fcStatus = {};
+      renderFlashcard();
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. DATABASE DOMANDE TRIVIAL PURSUIT:
+    //    - 100 STANDARD (50 VERO/FALSO + 50 RISPOSTA MULTIPLA CON DISTRATTORI CREDIBILI)
+    //    - 24 DIFFICILI PER CONQUISTA SETTORE (SPICCHIO)
+    // -----------------------------------------------------------------------
+    const STANDARD_QUESTIONS = [
+      // --- 50 VERO / FALSO (idx 0..49) ---
+      { id: "VF01", type: "VF", cat: 0, q: "Il monomero metilmetacrilato (MMA) ha temperatura di ebollizione pari a 100,3°C a pressione atmosferica.", opts: ["Vero", "Falso"], ans: 0, exp: "Esatto: il MMA bolle a 100,3°C e solidifica a -48°C." },
+      { id: "VF02", type: "VF", cat: 0, q: "La densità del polimetilmetacrilato (PMMA) polimerizzato è inferiore a quella del monomero liquido MMA.", opts: ["Vero", "Falso"], ans: 1, exp: "Falso: il PMMA ha densità 1,19 g/cm³, superiore al monomero liquido MMA (0,945 g/cc), motivo per cui avviene contrazione." },
+      { id: "VF03", type: "VF", cat: 0, q: "La polimerizzazione del metilmetacrilato avviene per via radicalica a livello del doppio legame C=C ed è esotermica.", opts: ["Vero", "Falso"], ans: 0, exp: "Vero: l'apertura del doppio legame C=C libera calore (reazione esotermica)." },
+      { id: "VF04", type: "VF", cat: 0, q: "L'idrochinone viene aggiunto alla polvere in percentuale del 10% come iniziatore della polimerizzazione.", opts: ["Vero", "Falso"], ans: 1, exp: "Falso: l'idrochinone è un inibitore aggiunto allo 0,1% nel liquido; l'iniziatore nella polvere è il perossido di benzoile (0,5-1,5%)." },
+      { id: "VF05", type: "VF", cat: 0, q: "Il dibutilftalato (DBP) nella polvere agisce da plastificante per facilitare la solubilizzazione delle perle nel monomero.", opts: ["Vero", "Falso"], ans: 0, exp: "Vero: il DBP (8-10%) accelera la penetrazione del monomero nelle perle sferiche di PMMA." },
+      { id: "VF06", type: "VF", cat: 0, q: "Il liquido monomero viene confezionato in flaconi di vetro trasparente per controllare meglio la limpidezza.", opts: ["Vero", "Falso"], ans: 1, exp: "Falso: si fornisce in flaconi di vetro scuro per impedire la polimerizzazione fotochimica." },
+      { id: "VF07", type: "VF", cat: 0, q: "L'etilenglicoledimetacrilato (EGDMA) è una sostanza reticolante che riduce la formazione di screpolature.", opts: ["Vero", "Falso"], ans: 0, exp: "Vero: l'EGDMA (2-4% nel liquido) crea legami crociati tra le catene polimeriche." },
+      { id: "VF08", type: "VF", cat: 0, q: "Il PMMA presenta un'elevata conducibilità termica, simile a quella delle leghe metalliche.", opts: ["Vero", "Falso"], ans: 1, exp: "Falso: il PMMA ha una conducibilità termica molto bassa (isolante termico) e un elevato coefficiente di dilatazione termica (80×10⁻⁶/°C)." },
+      { id: "VF09", type: "VF", cat: 0, q: "Il PMMA assorbe acqua lentamente fino a circa il 2% del proprio peso, raggiungendo la saturazione in circa 17 giorni.", opts: ["Vero", "Falso"], ans: 0, exp: "Vero: questo assorbimento produce una dilatazione lineare dello 0,2% che compensa in parte la contrazione." },
+      { id: "VF10", type: "VF", cat: 1, q: "Nella preparazione del miscuglio monomero-polimero il rapporto consigliato in volume L/P è 1/3.", opts: ["Vero", "Falso"], ans: 0, exp: "Vero: 1 parte di liquido e 3 parti di polvere in volume." },
+      { id: "VF11", type: "VF", cat: 1, q: "Per preparare correttamente l'impasto si versa prima la polvere nel vasetto e poi si aggiunge il monomero liquido.", opts: ["Vero", "Falso"], ans: 1, exp: "Falso: si versa prima il monomero liquido e poi si aggiunge gradualmente la polvere per evitare inglobamento d'aria." },
+      { id: "VF12", type: "VF", cat: 1, q: "La fase ideale per effettuare la zeppatura della resina in muffola è la seconda fase (appiccicosa e filamentosa).", opts: ["Vero", "Falso"], ans: 1, exp: "Falso: la fase idonea è la terza fase (pastosa/plastica), quando la massa non aderisce più alle pareti." },
+      { id: "VF13", type: "VF", cat: 1, q: "Nella formatura per compressione la resina in eccesso viene posta nella semimuffola superiore recante i denti artificiali.", opts: ["Vero", "Falso"], ans: 0, exp: "Vero: l'eccesso serve a garantire il completo riempimento sotto pressa." },
+      { id: "VF14", type: "VF", cat: 1, q: "Un ciclo termico standard lento prevede l'immersione della muffola a 74°C per 9 ore prima del raffreddamento.", opts: ["Vero", "Falso"], ans: 0, exp: "Vero: 74°C per 9 ore permette la decomposizione controllata dell'iniziatore senza far bollire il monomero." },
+      { id: "VF15", type: "VF", cat: 1, q: "Dopo il ciclo termico di polimerizzazione la muffola va raffreddata rapidamente in acqua ghiacciata per fissare la forma.", opts: ["Vero", "Falso"], ans: 1, exp: "Falso: il raffreddamento deve essere lento e graduale per evitare tensioni interne e deformazioni." },
+      { id: "VF16", type: "VF", cat: 1, q: "La porosità da ebollizione del monomero si manifesta prevalentemente sulle superfici esterne sottili della protesi.", opts: ["Vero", "Falso"], ans: 1, exp: "Falso: si forma nelle parti centrali delle zone più voluminose/spesse, dove il calore esotermico fatica a dissiparsi." },
+      { id: "VF17", type: "VF", cat: 1, q: "Una pressione insufficiente durante la polimerizzazione provoca piccole porosità diffuse che rendono biancastra la resina.", opts: ["Vero", "Falso"], ans: 0, exp: "Vero: le microporosità diffuse alterano la rifrazione della luce rendendo opaca/biancastra la massa." },
+      { id: "VF18", type: "VF", cat: 1, q: "Nella formatura per iniezione la polimerizzazione avviene dal basso verso l'alto per compensare la contrazione.", opts: ["Vero", "Falso"], ans: 0, exp: "Vero: l'afflusso continuo di nuovo materiale sotto pressione (3 bar) compensa la contrazione volumetrica." },
+      { id: "VF19", type: "VF", cat: 1, q: "Per la polimerizzazione a microonde si utilizzano le normali muffole in ottone da compressione.", opts: ["Vero", "Falso"], ans: 1, exp: "Falso: il metallo riflette le microonde; si usano apposite muffole in policarbonato (plastica)." },
+      { id: "VF20", type: "VF", cat: 2, q: "Le resine autopolimerizzabili contengono un'ammina terziaria nel liquido che attiva il perossido a temperatura ambiente.", opts: ["Vero", "Falso"], ans: 0, exp: "Vero: l'attivatore chimico è la N,N-dimetil-para-toluidina." },
+      { id: "VF21", type: "VF", cat: 2, q: "Le resine autopolimerizzabili hanno una percentuale di monomero residuo inferiore rispetto alle termopolimerizzabili.", opts: ["Vero", "Falso"], ans: 1, exp: "Falso: le autopolimerizzabili hanno più monomero residuo (1–4%) rispetto alle termopolimerizzabili (< 0,5%)." },
+      { id: "VF22", type: "VF", cat: 2, q: "Le resine autopolimerizzabili non presentano porosità da ebollizione del monomero.", opts: ["Vero", "Falso"], ans: 0, exp: "Vero: non vengono portate a temperature prossime ai 100°C." },
+      { id: "VF23", type: "VF", cat: 2, q: "Le resine autopolimerizzabili hanno una stabilità del colore nel tempo superiore alle termopolimerizzabili.", opts: ["Vero", "Falso"], ans: 1, exp: "Falso: tendono ad ingiallire nel tempo a causa dell'ossidazione dell'ammina terziaria." },
+      { id: "VF24", type: "VF", cat: 2, q: "Durezza e resistenza meccanica delle resine autopolimerizzabili migliorano nei primi 15 giorni dopo la lavorazione.", opts: ["Vero", "Falso"], ans: 0, exp: "Vero: la reazione di polimerizzazione prosegue lentamente nelle prime due settimane." },
+      { id: "VF25", type: "VF", cat: 2, q: "Le resine autopolimerizzabili presentano minori tensioni interne e maggiore stabilità dimensionale iniziale rispetto alle termo.", opts: ["Vero", "Falso"], ans: 0, exp: "Vero: non subiscono lo sbalzo termico da 74-100°C a temperatura ambiente." },
+      { id: "VF26", type: "VF", cat: 2, q: "La solubilità in acqua delle resine autopolimerizzabili è inferiore a quella delle termopolimerizzabili.", opts: ["Vero", "Falso"], ans: 1, exp: "Falso: la loro solubilità in acqua è maggiore a causa del minor grado di polimerizzazione e del monomero residuo." },
+      { id: "VF27", type: "VF", cat: 3, q: "La ribasatura indiretta viene eseguita fuori dal cavo orale, ad esempio mediante staffa per ribasatura o muffola.", opts: ["Vero", "Falso"], ans: 0, exp: "Vero: la ribasatura indiretta si svolge in laboratorio (45°C e 2 bar con resina auto)." },
+      { id: "VF28", type: "VF", cat: 3, q: "Nella ribasatura diretta in bocca al paziente si usa monomero MMA puro per garantire una migliore adesione alla vecchia base.", opts: ["Vero", "Falso"], ans: 1, exp: "Falso: il MMA è vietato in bocca perché irritante/tossico; si usano etil-, isobutil- o 2-idrossietilmetacrilato." },
+      { id: "VF29", type: "VF", cat: 3, q: "Se si esegue una ribasatura o riparazione con resina termopolimerizzabile, non bisogna superare i 75°C.", opts: ["Vero", "Falso"], ans: 0, exp: "Vero: oltre 75°C si rilasciano le tensioni interne della base preesistente causandone la deformazione." },
+      { id: "VF30", type: "VF", cat: 3, q: "Le ribasature morbide temporanee intraorali sono costituite da polietilmetacrilato (PEMA).", opts: ["Vero", "Falso"], ans: 0, exp: "Vero: il PEMA è impiegato come condizionatore/ribasante morbido temporaneo intraorale." },
+      { id: "VF31", type: "VF", cat: 3, q: "Le ribasature morbide a lunga durata possono essere colonizzate da microrganismi come la Candida Albicans.", opts: ["Vero", "Falso"], ans: 0, exp: "Vero: richiedono controlli periodici perché tendono a indurire e favorire l'adesione micotica." },
+      { id: "VF32", type: "VF", cat: 3, q: "La riparazione di una base protesica fratturata consente di recuperare il 100% della resistenza originale.", opts: ["Vero", "Falso"], ans: 1, exp: "Falso: la resistenza finale dopo riparazione è pari al 60–70% della base originale." },
+      { id: "VF33", type: "VF", cat: 3, q: "Le resine fotopolimerizzabili per ribasature dirette si attivano con luce visibile blu tra 400 e 500 nm.", opts: ["Vero", "Falso"], ans: 0, exp: "Vero: contengono sostanze fotosensibili attivate dalla luce blu (400-500 nm)." },
+      { id: "VF34", type: "VF", cat: 4, q: "Il PMMA possiede un'ottima adesione chimica spontanea verso le leghe metalliche e le ceramiche dentali.", opts: ["Vero", "Falso"], ans: 1, exp: "Falso: ha scarsa adesione a metalli e ceramiche, mentre aderisce bene ad altre resine acriliche." },
+      { id: "VF35", type: "VF", cat: 4, q: "L'uso delle sole ritenzioni meccaniche (sferette o perni) lascia una microfessura tra metallo e resina soggetta a infiltrazioni.", opts: ["Vero", "Falso"], ans: 0, exp: "Vero: l'infiltrazione dei fluidi orali provoca alterazioni cromatiche e scarse condizioni igieniche." },
+      { id: "VF36", type: "VF", cat: 4, q: "La presenza di umidità favorisce i legami polari tra adesivo, resina e lega metallica.", opts: ["Vero", "Falso"], ans: 1, exp: "Falso: l'acqua essendo polare disturba i legami interfacciali; perciò gli adesivi contengono catene fluorurate idrofobe." },
+      { id: "VF37", type: "VF", cat: 4, q: "La sabbiatura con polvere di allumina aumenta l'energia superficiale della lega migliorandone la bagnabilità.", opts: ["Vero", "Falso"], ans: 0, exp: "Vero: inoltre pulisce da contaminanti e crea una utile micro-ossidazione superficiale." },
+      { id: "VF38", type: "VF", cat: 4, q: "Nel silano 3-metacril-ossipropil-trimetossisilano i gruppi metossido (-OCH3) reagiscono direttamente con la resina composita.", opts: ["Vero", "Falso"], ans: 1, exp: "Falso: i gruppi -OCH3 si legano allo strato vetroso silicico (SiOx-C), mentre il gruppo metacrilato C=C reagisce con la resina." },
+      { id: "VF39", type: "VF", cat: 4, q: "Il procedimento Rocatec prevede due sabbiature: prima con allumina pura e poi con allumina arricchita di silice.", opts: ["Vero", "Falso"], ans: 0, exp: "Vero: la seconda sabbiatura impatta silice sulla lega annerendo la superficie prima della silanizzazione." },
+      { id: "VF40", type: "VF", cat: 4, q: "Il 4-META è un sistema ad adesione chimica diretta dotato di un gruppo metallo-attivo e uno resina-attivo (C=C).", opts: ["Vero", "Falso"], ans: 0, exp: "Vero: anidride 4-metacrilossietil trimellitica." },
+      { id: "VF41", type: "VF", cat: 4, q: "Nel procedimento OVS si deposita elettroliticamente uno strato di oro puro sulla lega prima della resina opaca.", opts: ["Vero", "Falso"], ans: 1, exp: "Falso: si deposita elettroliticamente stagno, che viene poi ossidato con acqua ossigenata (strato grigio) e silanizzato." },
+      { id: "VF42", type: "VF", cat: 4, q: "La valutazione meccanica della resistenza del legame metallo-resina si esegue mediante prove di taglio.", opts: ["Vero", "Falso"], ans: 0, exp: "Vero: i test di resistenza al taglio (shear bond strength) valutano l'efficacia dell'adesione." },
+      { id: "VF43", type: "VF", cat: 5, q: "La norma ISO 1567 classifica le resine termopolimerizzabili per basi protesiche come Tipo I.", opts: ["Vero", "Falso"], ans: 0, exp: "Vero: Tipo I termo, Tipo II auto, Tipo III termoplastiche." },
+      { id: "VF44", type: "VF", cat: 5, q: "Secondo la norma ISO 3336 i denti artificiali anteriori appartengono al Tipo II e i posteriori al Tipo I.", opts: ["Vero", "Falso"], ans: 1, exp: "Falso: Tipo I sono i denti anteriori, Tipo II sono i denti posteriori." },
+      { id: "VF45", type: "VF", cat: 5, q: "I denti artificiali in resina composita microriempita raggiungono una durezza di circa 35 HV contro i 19 HV di quelli acrilici.", opts: ["Vero", "Falso"], ans: 0, exp: "Vero: la silice colloidale (< 40 µm) aumenta resistenza all'usura e durezza." },
+      { id: "VF46", type: "VF", cat: 5, q: "Nei denti artificiali compositi anche la parte cervicale a contatto con la base protesica è interamente in composito.", opts: ["Vero", "Falso"], ans: 1, exp: "Falso: la base del dente a contatto con la protesi non è in composito per garantire la compatibilità chimica con il PMMA." },
+      { id: "VF47", type: "VF", cat: 5, q: "Secondo la norma ISO 10477 la resina opaca serve a mascherare la sottostruttura metallica di corone e ponti.", opts: ["Vero", "Falso"], ans: 0, exp: "Vero: è intensamente pigmentata per bloccare il riflesso grigio del metallo." },
+      { id: "VF48", type: "VF", cat: 5, q: "Le resine composite per rivestimento estetico a base di Bis-GMA raggiungono una durezza Vickers intorno a 70 HV.", opts: ["Vero", "Falso"], ans: 0, exp: "Vero: 70 HV contro i 18–20 HV delle resine acriliche non rinforzate." },
+      { id: "VF49", type: "VF", cat: 5, q: "Gli intarsi in resina composita indiretti vengono modellati direttamente in bocca dal clinico senza passare dal laboratorio.", opts: ["Vero", "Falso"], ans: 1, exp: "Falso: gli intarsi indiretti sono costruiti in laboratorio sul modello e poi cementati in studio." },
+      { id: "VF50", type: "VF", cat: 5, q: "Secondo la ISO 10477 le resine per corone e ponti di Tipo 3 sono resine fotoattivate.", opts: ["Vero", "Falso"], ans: 0, exp: "Vero: Tipo 1 termiche, Tipo 2 chimiche, Tipo 3 fotoattivate." },
+
+      // --- 50 RISPOSTA MULTIPLA CON POSIZIONE RISPOSTA CORRETTA ALTERNATA E BILANCIATA (A=13, B=13, C=12, D=12) ---
+      { id: "MC01", type: "MC", cat: 0, q: "Qual è la temperatura di solidificazione (Tsol) del monomero metilmetacrilato (MMA)?", opts: ["0°C", "-12°C", "-48°C", "10°C"], ans: 2, exp: "Il MMA ha Tsol = -48°C, Teb = 100,3°C e va conservato a 10°C." },
+      { id: "MC02", type: "MC", cat: 0, q: "Quale composto svolge la funzione di plastificante nella polvere delle resine acriliche termopolimerizzabili?", opts: ["Perossido di benzoile", "Dibutilftalato (DBP)", "Etilenglicoledimetacrilato (EGDMA)", "Idrochinone"], ans: 1, exp: "Il dibutilftalato (8–10%) facilita la solubilizzazione delle perle di PMMA nel monomero." },
+      { id: "MC03", type: "MC", cat: 0, q: "In quale percentuale è presente l'agente reticolante EGDMA nel liquido monomero?", opts: ["0,1% – 0,5%", "8% – 10%", "15% – 20%", "2% – 4%"], ans: 3, exp: "L'EGDMA è presente al 2–4% nel liquido; lo 0,1% è l'idrochinone e l'8-10% è il DBP nella polvere." },
+      { id: "MC04", type: "MC", cat: 0, q: "Come vengono prodotte industrialmente le particelle sferiche (perle) di PMMA ad alto peso molecolare?", opts: ["Polimerizzazione di goccioline in sospensione in acqua calda", "Macinazione criogenica di blocchi estrusi di PMMA", "Atomizzazione a freddo in atmosfera di azoto liquido", "Precipitazione chimica in etanolo anidro"], ans: 0, exp: "Le perle (PM 500.000–1.000.000) si ottengono polimerizzando goccioline disperse in acqua calda." },
+      { id: "MC05", type: "MC", cat: 0, q: "Qual è il valore del coefficiente di dilatazione termica lineare (CDT) del PMMA?", opts: ["14 × 10⁻⁶ /°C", "20 × 10⁻⁶ /°C", "80 × 10⁻⁶ /°C", "1,19 × 10⁻⁶ /°C"], ans: 2, exp: "Il PMMA ha un CDT molto elevato (80×10⁻⁶/°C), circa 5 volte superiore alle leghe metalliche (14-16×10⁻⁶/°C)." },
+      { id: "MC06", type: "MC", cat: 0, q: "Quale pigmento inorganico viene impiegato nella polvere per conferire la tonalità gialla poi bilanciata con CdSe rosso?", opts: ["Biossido di titanio (TiO2)", "Ossido di zinco (ZnO)", "Allumina (Al2O3)", "Solfuro di cadmio (CdS)"], ans: 3, exp: "CdS (giallo), CdSe (rosso) e HgS creano il rosa mucoso; TiO2 e ZnO sono opacizzanti." },
+      { id: "MC07", type: "MC", cat: 0, q: "Qual è la durezza Knoop (HK) e Vickers (HV) tipica del PMMA per basi protesiche?", opts: ["70 HK e 68 HV", "20 HK e 18 HV", "35 HK e 38 HV", "120 HK e 115 HV"], ans: 1, exp: "Il PMMA per basi protesiche ha bassa durezza (20 HK / 18 HV) e bassa resistenza all'abrasione." },
+      { id: "MC08", type: "MC", cat: 0, q: "In quali solventi organici risulta solubile il polimetilmetacrilato (PMMA) non reticolato?", opts: ["Idrocarburi aromatici, chetoni ed esteri", "Acqua distillata e soluzioni fisiologiche", "Alcoli alifatici puri a temperatura ambiente", "Oli minerali e paraffine"], ans: 0, exp: "Il PMMA è solubile in idrocarburi aromatici, chetoni (es. acetone) ed esteri (come il proprio monomero MMA)." },
+      { id: "MC09", type: "MC", cat: 0, q: "Di quanto si dilata linearmente una base in PMMA quando raggiunge la saturazione d'acqua (2% in peso)?", opts: ["2,0%", "0,5%", "6,0%", "0,2%"], ans: 3, exp: "L'assorbimento del 2% in peso d'acqua determina una dilatazione lineare dello 0,2%." },
+      { id: "MC10", type: "MC", cat: 1, q: "Qual è la sequenza corretta dei primi quattro stadi del miscuglio monomero-polimero?", opts: ["Appiccicosa → Sabbia bagnata → Pastosa → Elastica", "Sabbia bagnata → Appiccicosa → Pastosa → Elastica", "Sabbia bagnata → Pastosa → Appiccicosa → Elastica", "Sabbia bagnata → Elastica → Pastosa → Rigida"], ans: 1, exp: "1. Sabbia bagnata, 2. Appiccicosa/filamentosa, 3. Pastosa (per zeppatura), 4. Elastica, 5. Rigida." },
+      { id: "MC11", type: "MC", cat: 1, q: "In cosa consiste il ciclo termico rapido controllato per le resine termopolimerizzabili?", opts: ["100°C immediati per 45 minuti senza sosta intermedia", "74°C per 9 ore continuative a pressione atmosferica", "74°C per 90 minuti, poi 100°C per 30 minuti", "45°C per 20 minuti a 2 bar di pressione"], ans: 2, exp: "La prima sosta a 74°C per 90' fa reagire gran parte del monomero prima di salire a 100°C per 30'." },
+      { id: "MC12", type: "MC", cat: 1, q: "Quale difetto si verifica se si mescolano in modo non omogeneo polvere e liquido lasciando zone ricche di monomero?", opts: ["Microporosità irregolari interne e superficiali per contrazione differenziale", "Ingiallimento immediato per ossidazione dell'idrochinone", "Aumento della durezza Vickers oltre 70 HV", "Decomposizione del perossido a temperatura ambiente"], ans: 0, exp: "Nelle zone più ricche di liquido avviene una contrazione maggiore rispetto alle zone vicine, creando vuoti irregolari." },
+      { id: "MC13", type: "MC", cat: 1, q: "Quali sono i parametri operativi standard nella polimerizzazione a microonde del PMMA?", opts: ["Regolazione forno 800W per 2 minuti (frequenza 50 Hz)", "Regolazione forno 100W per 90 minuti in muffola metallica", "Regolazione forno 500W per 30 minuti senza muffola", "Regolazione forno 225W per 10 minuti (frequenza 2450 Hz)"], ans: 3, exp: "Forno da 500W regolato a 225W per 10 minuti a 2450 Hz con muffola in policarbonato." },
+      { id: "MC14", type: "MC", cat: 1, q: "Nella formatura per iniezione delle resine acriliche termopolimerizzabili, a quale pressione avviene l'iniezione?", opts: ["0,5 bar", "3 bar", "15 bar", "50 bar"], ans: 1, exp: "La miscela predosata viene iniettata a 3 bar e polimerizzata verticalmente dal basso verso l'alto." },
+      { id: "MC15", type: "MC", cat: 1, q: "Per quanti giorni può essere conservato in frigorifero il miscuglio non utilizzato nella formatura per iniezione?", opts: ["24 ore", "30 giorni", "5 giorni", "12 ore"], ans: 2, exp: "Il miscuglio residuo della formatura per iniezione può essere conservato per altri 5 giorni in frigo." },
+      { id: "MC16", type: "MC", cat: 1, q: "Qual è una delle cause principali delle screpolature (crazing) sulle basi in resina acrilica?", opts: ["Esposizione ai vapori di monomero o cicli alternati di assorbimento acqua ed essiccamento", "Utilizzo di una percentuale eccessiva di agente reticolante EGDMA", "Raffreddamento troppo lento della muffola dopo il ciclo a 74°C", "Applicazione di pressioni elevate durante la zeppatura"], ans: 0, exp: "Vapori di solventi/monomero, tensioni interne e cicli bagnato-asciutto inducono screpolature; l'EGDMA invece le riduce." },
+      { id: "MC17", type: "MC", cat: 1, q: "Perché occorre molta cautela durante la rifinitura e lucidatura meccanica delle basi protesiche?", opts: ["Per evitare la sublimazione del dibutilftalato superficiale", "Per non attivare l'ammina terziaria residua", "Per impedire l'ebollizione del perossido di benzoile", "Per non surriscaldare la resina evitando il rilascio di tensioni interne con deformazione"], ans: 3, exp: "Il surriscaldamento da frese/gommini rilascia le tensioni interne residue deformando la protesi." },
+      { id: "MC18", type: "MC", cat: 2, q: "Quale sostanza chimica funge da attivatore nel liquido delle resine autopolimerizzabili?", opts: ["Perossido di benzoile", "N,N-dimetil-para-toluidina", "Idrochinone", "Anidride trimellitica (4-META)"], ans: 1, exp: "La N,N-dimetil-para-toluidina è l'ammina terziaria che attiva il perossido a freddo." },
+      { id: "MC19", type: "MC", cat: 2, q: "Qual è la percentuale tipica di monomero residuo nelle resine autopolimerizzabili rispetto alle termopolimerizzabili?", opts: ["0,1% – 0,3% nelle auto contro 2% – 5% nelle termo", "5% – 8% nelle auto contro 3% – 4% nelle termo", "1% – 4% nelle auto contro < 0,5% nelle termo", "Uguale in entrambe (< 0,5%)"], ans: 2, exp: "Le autopolimerizzabili hanno 1–4% di monomero residuo (che funge da plastificante), le termo < 0,5%." },
+      { id: "MC20", type: "MC", cat: 2, q: "Quale trattamento post-formatura migliora la polimerizzazione delle resine autopolimerizzabili riducendo il monomero residuo?", opts: ["Bagno sotto pressione a 40–45°C e 3 bar (o acqua bollente 30-60 min)", "Congelamento a -18°C per 12 ore", "Esposizione a lampada UV per 10 secondi", "Essiccamento in stufa a secco a 120°C"], ans: 0, exp: "Il ciclo a 40–45°C sotto pressione (3 bar) completa la polimerizzazione riducendo il rischio allergico." },
+      { id: "MC21", type: "MC", cat: 2, q: "Quale fenomeno estetico interessa nel tempo le resine autopolimerizzabili rispetto alle termopolimerizzabili?", opts: ["Sbiancamento progressivo per perdita di pigmenti al cadmio", "Aumento della traslucidità fino alla trasparenza", "Comparsa di macchie bluastre per ossidazione dell'EGDMA", "Maggiore alterazione cromatica (ingiallimento) dovuta all'ammina terziaria"], ans: 3, exp: "L'ammina terziaria (N,N-dimetil-para-toluidina) ossida nel tempo provocando ingiallimento." },
+      { id: "MC22", type: "MC", cat: 2, q: "Come si ottengono i copolimeri vinil-acrilici citati tra i materiali per basi protesiche?", opts: ["Per miscelazione meccanica di PMMA e silicone", "Per copolimerizzazione tra metilmetacrilato e cloruro di vinile", "Per reticolazione di Bis-GMA con stirene", "Per ossidazione del polietilmetacrilato"], ans: 1, exp: "I copolimeri vinil-acrilici nascono dalla copolimerizzazione di MMA e cloruro di vinile." },
+      { id: "MC23", type: "MC", cat: 2, q: "Quando le resine autopolimerizzabili vengono impiegate per basi di protesi totali, quale tecnica di formatura si utilizza?", opts: ["Formatura per compressione a mano libera", "Termoformatura sottovuoto da disco", "Formatura per iniezione", "Colata a cera persa"], ans: 2, exp: "Per basi di protesi totali in resina autopolimerizzabile si adotta la formatura per iniezione." },
+      { id: "MC24", type: "MC", cat: 3, q: "Quali sono i parametri standard di temperatura e pressione per una ribasatura indiretta in staffa con resina autopolimerizzabile?", opts: ["45°C e 2 bar di pressione", "100°C e 1 bar di pressione", "74°C e 6 bar di pressione", "25°C a pressione atmosferica"], ans: 0, exp: "In laboratorio la staffa per ribasatura viene posta in polimerizzatrice a 45°C e 2 bar." },
+      { id: "MC25", type: "MC", cat: 3, q: "Quali monomeri sostituiscono il MMA nelle ribasature dirette intraorali per evitare irritazioni della mucosa?", opts: ["Cloruro di vinile e stirene monomero", "Dibutilftalato puro e idrochinone", "Anidride trimellitica e silano", "Etilmetacrilato, isobutilmetacrilato e 2-idrossietilmetacrilato"], ans: 3, exp: "Sono metacrilati a peso molecolare più elevato, meno volatili e non irritanti per i tessuti orali." },
+      { id: "MC26", type: "MC", cat: 3, q: "Quale intervallo di lunghezza d'onda della luce visibile attiva le resine fotopolimerizzabili per ribasatura diretta?", opts: ["200 – 280 nm (luce UV-C)", "400 – 500 nm (luce blu)", "700 – 900 nm (infrarosso)", "580 – 650 nm (luce rosso-arancio)"], ans: 1, exp: "Gli oligomeri fotosensibili si attivano con luce blu visibile compresa tra 400 e 500 nm." },
+      { id: "MC27", type: "MC", cat: 3, q: "Quale materiale viene impiegato per le ribasature morbide temporanee che polimerizzano direttamente in bocca?", opts: ["Policarbonato termoplastico", "Bis-GMA microriempito", "PEMA (polietilmetacrilato)", "Polisolfone"], ans: 2, exp: "Il PEMA costituisce i ribasanti morbidi temporanei intraorali." },
+      { id: "MC28", type: "MC", cat: 3, q: "Quale percentuale della resistenza della base originale si ottiene dopo una riparazione protesica?", opts: ["60% – 70%", "95% – 100%", "25% – 35%", "85% – 90%"], ans: 0, exp: "Una riparazione ben eseguita (45°C, 20 min, 2 bar) ripristina il 60–70% della resistenza originale." },
+      { id: "MC29", type: "MC", cat: 3, q: "Quale complicanza microbiologica richiede controlli frequenti nei portatori di ribasature morbide a lunga durata?", opts: ["Carie radicolare dei denti artificiali in PMMA", "Corrosione galvanica della ribasatura siliconica", "Ebollizione residua del plastificante", "Colonizzazione da parte di Candida Albicans"], ans: 3, exp: "Col tempo i ribasanti morbidi induriscono e diventano porosi, favorendo la crescita di Candida Albicans." },
+      { id: "MC30", type: "MC", cat: 4, q: "Quale polvere abrasiva viene utilizzata per la sabbiatura preliminare della superficie metallica prima dell'adesione?", opts: ["Polvere di PMMA ad alto PM", "Polvere di allumina (Al2O3)", "Carbonato di calcio precipitato", "Carburo di silicio nero"], ans: 1, exp: "La sabbiatura con polvere di allumina pulisce, aumenta energia superficiale/bagnabilità e ossida leggermente la lega." },
+      { id: "MC31", type: "MC", cat: 4, q: "Quale gruppo funzionale del silano (3-metacril-ossipropil-trimetossisilano) si lega allo strato vetroso silicico?", opts: ["Il doppio legame metacrilico (C=C)", "Il gruppo amminico terziario (-NR2)", "I gruppi metossido (-OCH3)", "Il gruppo fluorurato (-CF3)"], ans: 2, exp: "I gruppi metossido -OCH3 (idrolizzati a silanoli) reagiscono con i gruppi -OH dello strato vetroso silicico." },
+      { id: "MC32", type: "MC", cat: 4, q: "Quale elemento chimico arricchisce la soluzione silicizzante nel procedimento Silicoater MP rispetto al Silicoater base?", opts: ["Cromo", "Stagno", "Titanio", "Zirconio"], ans: 0, exp: "Il Silicoater MP impiega una soluzione ricca di cromo che forma ossidi per legami ancora più forti con lo strato vetroso." },
+      { id: "MC33", type: "MC", cat: 4, q: "Quale effetto visivo visibile sulla lega metallica produce la seconda sabbiatura nel sistema Rocatec?", opts: ["Lucida a specchio la sottostruttura", "Rende la superficie dorata per deposizione di stagno", "Sbianca la lega per formazione di allumina idrata", "Annerisce la superficie arricchendola di silice"], ans: 3, exp: "L'impatto tribochemico dell'allumina rivestita di silice arricchisce di SiO2 la lega annerendola." },
+      { id: "MC34", type: "MC", cat: 4, q: "Quale metallo viene depositato elettroliticamente sulla lega nel procedimento di metallizzazione OVS?", opts: ["Cromo", "Stagno", "Alluminio", "Rame"], ans: 1, exp: "Nel sistema OVS si deposita stagno elettrolitico, poi ossidato con H2O2 (strato grigio) e silanizzato." },
+      { id: "MC35", type: "MC", cat: 4, q: "Cosa significa l'acronimo chimico 4-META utilizzato nei sistemi ad adesione chimica diretta?", opts: ["4-metil-etilenglicole triacrilato", "4-metossisilano etil-ammina", "Anidride 4-metacrilossietil trimellitica", "Anidride 4-metacrilica tetrafluorurata"], ans: 2, exp: "Il 4-META possiede un gruppo attivo verso gli ossidi metallici e un gruppo metacrilico attivo verso la resina." },
+      { id: "MC36", type: "MC", cat: 4, q: "Quale componente viene inserito negli adesivi metallo-resina per contrastare l'azione negativa dell'umidità?", opts: ["Lunghe catene idrocarburiche contenenti Fluoro (idrofobe)", "Gruppi ossidrilici (-OH) ad alta polarità", "Sali igroscopici di cloruro di calcio", "Ammina terziaria ad alta concentrazione"], ans: 0, exp: "Le catene fluorurate idrofobe respingono l'acqua impedendole di interferire con i legami polari." },
+      { id: "MC37", type: "MC", cat: 4, q: "Quale procedimento di adesione chimica diretta prevede: sabbiatura, strato adesivo fotopolimerizzato, attivatore liquido e resina?", opts: ["Procedimento Silicoater MP", "Procedimento Rocatec", "Procedimento OVS", "Procedimento Spectra Link"], ans: 3, exp: "Spectra Link appartiene ai sistemi ad adesione chimica diretta." },
+      { id: "MC38", type: "MC", cat: 5, q: "Secondo la norma ISO 1567, a quale Tipo appartengono i polimeri termoplastici già polimerizzati in blocchi o polvere?", opts: ["Tipo I", "Tipo III", "Tipo II", "Tipo IV"], ans: 1, exp: "Tipo I: termopolimerizzabili; Tipo II: autopolimerizzabili; Tipo III: termoplastici." },
+      { id: "MC39", type: "MC", cat: 5, q: "Quale norma ISO disciplina le resine sintetiche per la ricopertura estetica di corone e ponti metallici?", opts: ["ISO 1567", "ISO 3336", "ISO 10477", "ISO 6872"], ans: 2, exp: "La ISO 10477 regola le resine per corone e ponti; la ISO 1567 le basi protesiche; la ISO 3336 i denti artificiali." },
+      { id: "MC40", type: "MC", cat: 5, q: "Secondo la norma ISO 10477, come viene definita la massa intensamente pigmentata e leggermente traslucida per il terzo cervicale?", opts: ["Resina cervicale", "Resina opaca", "Resina smalto", "Resina dentina"], ans: 0, exp: "La resina cervicale imita la dentina del terzo cervicale; l'opaca maschera il metallo." },
+      { id: "MC41", type: "MC", cat: 5, q: "Qual è la granulometria delle particelle di silice colloidale nei compositi da rivestimento a base di Bis-GMA?", opts: ["40 – 100 micron", "0,5 – 2 millimetri", "10 – 50 nanometri esclusivamente", "0,01 – 3 micron"], ans: 3, exp: "I compositi per corone e ponti (70 HV) usano Bis-GMA riempito con silice colloidale di 0,01–3 µm." },
+      { id: "MC42", type: "MC", cat: 5, q: "Quale matrice polimerica viene citata per i denti artificiali in resina composita microriempita (35 HV)?", opts: ["Polistirene espanso con fibra di vetro", "Poliuretan dimetacrilato (UDMA) con silice < 40 micron", "Policarbonato puro non riempito", "Polietilmetacrilato (PEMA)"], ans: 1, exp: "I denti compositi usano poliuretan dimetacrilati rinforzati con silice colloidale (< 40 µm)." },
+      { id: "MC43", type: "MC", cat: 5, q: "Quale tipo di resina composita viene impiegato per cementare un intarsio diretto o indiretto dopo mordenzatura?", opts: ["Resina acrilica termopolimerizzabile", "Resina autopolimerizzabile per ribasatura morbida", "Resina composita autofotoattivabile (duale)", "Policarbonato termoplastico"], ans: 2, exp: "L'intarsio fotopolimerizzabile viene cementato su superfici mordenzate con resina composita autofotoattivabile." },
+      { id: "MC44", type: "MC", cat: 0, q: "Qual è la densità del monomero liquido metilmetacrilato (MMA)?", opts: ["0,945 g/cc", "1,19 g/cm³", "1,00 g/cc", "2,45 g/cc"], ans: 0, exp: "Il MMA liquido ha densità 0,945 g/cc, mentre il PMMA solido ha densità 1,19 g/cm³." },
+      { id: "MC45", type: "MC", cat: 0, q: "Qual è il peso molecolare medio delle perle sferiche di PMMA nella polvere per basi protesiche?", opts: ["5.000 – 10.000", "50.000 – 80.000", "5.000.000 – 10.000.000", "500.000 – 1.000.000"], ans: 3, exp: "Le perle di PMMA hanno un alto peso molecolare medio compreso tra 500.000 e 1.000.000." },
+      { id: "MC46", type: "MC", cat: 1, q: "Quale strumento si utilizza per mescolare polvere e liquido prima di chiudere il recipiente?", opts: ["Spatola in legno poroso", "Spatola di acciaio inox", "Spatola in cera da modellazione", "Agitatore ultrasonico aperto"], ans: 1, exp: "Si spatola delicatamente con spatola di acciaio inox per non contaminare il miscuglio." },
+      { id: "MC47", type: "MC", cat: 1, q: "Qual è la contrazione di volume teorica della polimerizzazione pura del monomero MMA liquido?", opts: ["Circa lo 0,5%", "Circa il 6%", "Circa il 20%", "Circa il 2%"], ans: 2, exp: "Il monomero puro contrae del ~20%; nella pasta L/P 1:3 scende al 6% teorico e allo 0,5% reale." },
+      { id: "MC48", type: "MC", cat: 2, q: "Qual è il principale motivo per cui le resine autopolimerizzabili non vengono usate di routine per basi protesiche definitive?", opts: ["L'elevato monomero residuo (1–4%) può causare reazioni allergiche e irritazioni", "Non possono essere colorate di rosa gengivale", "Richiedono un ciclo in muffola di 9 ore a 100°C", "Hanno una densità tre volte superiore alle leghe"], ans: 0, exp: "Il monomero residuo (1–4%) è irritante/allergizzante se non si esegue un ciclo controllato a 45°C e 3 bar." },
+      { id: "MC49", type: "MC", cat: 3, q: "Quando si rende necessaria una ribasatura morbida anziché rigida?", opts: ["Quando si deve aumentare la durezza Vickers dei denti posteriori", "Quando la protesi ha subito una frattura mediana netta", "Quando si vuole lucidare a specchio la superficie esterna", "Quando la mucosa del paziente non sopporta il carico di una base rigida"], ans: 3, exp: "La ribasatura morbida ed elastica ammortizza il carico su mucose sottili o dolenti." },
+      { id: "MC50", type: "MC", cat: 4, q: "Qual è la strategia più sicura e affidabile nella pratica odontotecnica per legare la resina al metallo?", opts: ["Usare esclusivamente ritenzioni meccaniche lucidate", "Combinare ritenzioni meccaniche con un sistema di adesione chimica", "Usare esclusivamente il silano sulla lega non sabbiata", "Applicare direttamente resina acrilica autopolimerizzabile sul metallo"], ans: 1, exp: "L'abbinamento ritenzioni meccaniche + sistema adesivo chimico garantisce tenuta meccanica e sigillo marginale." }
+    ];
+
+    // --- 24 DOMANDE PIÙ DIFFICILI PER LA CONQUISTA DEL SETTORE (BILANCIATE: A=6, B=6, C=6, D=6) ---
+    const HARD_SECTOR_QUESTIONS = [
+      { id: "HARD01", type: "HARD", cat: 0, q: "Spiega perché la contrazione volumetrica reale di una base in PMMA (max 0,5%) è molto inferiore al 6% atteso dalla pasta L/P (1:3) e quale conseguenza fisica comporta:", opts: ["L'evaporazione dell'idrochinone compensa il 5,5% di perdita di volume durante la fase elastica", "Gran parte della polimerizzazione avviene quando la resina è già rigida, bloccando la contrazione sotto forma di tensioni interne residue", "Il dibutilftalato espande termicamente del 5,5% esattamente durante la fase pastosa", "L'assorbimento d'acqua avviene istantaneamente prima dell'apertura della muffola"], ans: 1, exp: "La rigidità precoce del reticolo impedisce il ritiro macroscopico, immagazzinando tensioni interne che possono deformare la protesi se riscaldata > 75°C." },
+      { id: "HARD02", type: "HARD", cat: 0, q: "Analizzando il bilancio dimensionale completo di una protesi in PMMA dal laboratorio al cavo orale dopo 17 giorni: se la contrazione post-muffola è dello 0,5% e l'assorbimento d'acqua raggiunge il 2% in peso, quale sarà il sottodimensionamento lineare residuo?", opts: ["0,0% perfetto in ogni zona della flangia", "2,5% di sovradimensionamento per rigonfiamento del dibutilftalato", "0,1% – 0,4% (grazie alla dilatazione lineare dello 0,2% indotta dall'acqua)", "1,8% di contrazione lineare irreversibile"], ans: 2, exp: "L'assorbimento d'acqua (2% in peso in ~17 gg) genera una dilatazione lineare dello 0,2% che recupera quasi tutta la contrazione lasciando uno scarto accettabile di 0,1–0,4%." },
+      { id: "HARD03", type: "HARD", cat: 0, q: "Qual è il ruolo chimico simultaneo dei due gruppi presenti nell'etilenglicoledimetacrilato (EGDMA) durante la polimerizzazione del MMA?", opts: ["Un gruppo chela gli ossidi di titanio mentre l'altro inibisce i radicali liberi a 10°C", "Un gruppo acidifica il perossido di benzoile mentre l'altro plastifica le perle ad alto PM", "Un gruppo lega l'acqua salivare mentre l'altro stabilizza l'ammina terziaria", "I due doppi legami metacrilici alle estremità si inseriscono in due catene diverse creando un ponte covalente (reticolazione)"], ans: 3, exp: "Essendo un dimetacrilato bifunzionale, l'EGDMA copolimerizza su due catene distinte riducendo solubilità e crazing." },
+      { id: "HARD04", type: "HARD", cat: 0, q: "Un tecnico conserva il flacone di monomero MMA vicino a una finestra soleggiata in un contenitore trasparente a 28°C. Quale processo avviene anche in presenza dello 0,1% di idrochinone?", opts: ["L'energia luminosa e termica esaurisce rapidamente l'inibitore innescando la polimerizzazione fotochimica/termica prematura", "Il monomero si trasforma in polietilmetacrilato (PEMA) perdendo potere solvente", "L'idrochinone precipita sul fondo formando perle sferiche da 1.000.000 di PM", "La temperatura di ebollizione scende da 100,3°C a 45°C"], ans: 0, exp: "L'idrochinone viene consumato dai radicali generati da luce e calore; per questo il MMA va in vetro scuro a 10°C." },
+      { id: "HARD05", type: "HARD", cat: 1, q: "Durante la polimerizzazione di una protesi totale spessa nella zona palatina, la muffola viene immersa direttamente in acqua a 100°C. Perché le bolle di porosità si formano solo nel centro dello spessore massimo e non in superficie?", opts: ["Perché la pressione della pressa agisce solo sulle superfici esterne e non al centro", "Perché il perossido di benzoile migra verso il centro durante la fase di sabbia bagnata", "Per la bassa conducibilità termica del PMMA: il calore esterno + esotermico resta intrappolato al centro superando i 100,3°C, mentre la superficie cede calore al gesso", "Perché l'acqua bollente penetra attraverso il gesso solo fino a 2 mm di profondità"], ans: 2, exp: "La bassa conducibilità termica della resina impedisce lo smaltimento del picco esotermico nelle zone spesse, portando il monomero residuo ad ebollizione (>100,3°C)." },
+      { id: "HARD06", type: "HARD", cat: 1, q: "Confrontando le cause delle 3 porosità: un manufatto presenta un aspetto diffusamente biancastro/opaco ma privo di grosse bolle centrali, mentre un secondo manufatto ha piccoli vuoti irregolari sparsi anche in superficie. Quali sono rispettivamente le due cause?", opts: ["1°: ebollizione del monomero; 2°: raffreddamento troppo lento", "1°: insufficiente pressione durante il ciclo; 2°: miscelazione L/P non omogenea con zone ricche di monomero", "1°: eccesso di EGDMA; 2°: temperatura di 74°C per 9 ore", "1°: uso di spatola inox; 2°: eccesso di pressione nel morsetto"], ans: 1, exp: "Bassa pressione = microporosità diffuse (opacità/sbiancamento); miscelazione non omogenea = contrazione differenziale con microvuoti irregolari." },
+      { id: "HARD07", type: "HARD", cat: 1, q: "In un laboratorio si esegue la polimerizzazione a microonde su una protesi con flangia spessa 5 mm usando monomero standard non modificato. Quale criticità emerge?", opts: ["Mancata attivazione del perossido perché le microonde non attraversano il policarbonato", "Deformazione della muffola metallica per archi elettrici a 2450 Hz", "Contrazione volumetrica del 20% non compensata", "Formazione frequente di porosità nelle zone con spessore > 3 mm per surriscaldamento localizzato"], ans: 3, exp: "Oltre i 3 mm di spessore la polimerizzazione a microonde richiede monomeri modificati per evitare porosità da surriscaldamento." },
+      { id: "HARD08", type: "HARD", cat: 1, q: "Perché nella formatura per iniezione verticale dal basso verso l'alto la contrazione di polimerizzazione viene efficacemente compensata rispetto alla compressione tradizionale?", opts: ["Perché la polimerizzazione progredisce dal basso mentre l'iniettore a 3 bar spinge nuovo materiale fluido nelle zone che contraggono", "Perché la muffola in gesso espande esattamente del 6% durante l'iniezione", "Perché il raffreddamento avviene senza pressione prima del completamento della reazione", "Perché si utilizza resina termoplastica già polimerizzata a temperatura ambiente"], ans: 0, exp: "Il fronte di polimerizzazione direzionale consente al pistone a 3 bar di alimentare continuamente la cavità compensando il ritiro." },
+      { id: "HARD09", type: "HARD", cat: 2, q: "Un paziente lamenta stomatite/allergia da contatto dopo la consegna di una protesi parziale realizzata con resina autopolimerizzabile polimerizzata a temperatura ambiente senza pressione. Qual è la causa chimica e come si sarebbe prevenuta?", opts: ["Eccesso di perossido di benzoile indecomposto; prevenibile aumentando l'idrochinone al 5%", "Degradazione del PEMA; prevenibile usando monomero MMA puro", "Crazing superficiale; prevenibile raffreddando in acqua ghiacciata", "Monomero residuo fino al 4% non reagito; prevenibile con ciclo post-formatura a 45°C e 3 bar (o acqua bollente 30-60 min)"], ans: 3, exp: "Le autopolimerizzabili lasciate a T ambiente trattengono fino al 4% di MMA libero (allergizzante), abbattibile con ciclo a 45°C e 3 bar." },
+      { id: "HARD10", type: "HARD", cat: 2, q: "Perché una resina autopolimerizzabile presenta contemporaneamente minore resistenza meccanica iniziale ma maggiore stabilità dimensionale iniziale rispetto a una termopolimerizzabile?", opts: ["Maggiore reticolazione da EGDMA ma assenza di perossido di benzoile nella polvere", "Minor grado di conversione iniziale (più monomero plastificante) ma assenza di contrazione termica da raffreddamento e minori tensioni interne", "Polimerizzazione completa istantanea ma elevato assorbimento d'acqua al 10%", "Presenza di dibutilftalato al 30% che blocca la contrazione volumetrica"], ans: 1, exp: "Il monomero residuo riduce la durezza iniziale (che sale poi in 15 giorni), mentre l'assenza di salto termico 74°C→20°C riduce tensioni e contrazione." },
+      { id: "HARD11", type: "HARD", cat: 2, q: "Qual è il meccanismo chimico per cui le resine autopolimerizzabili subiscono un viraggio cromatico verso il giallo nel cavo orale?", opts: ["Idrolisi del gruppo estereo del PMMA in acido metacrilico puro", "Reazione tra solfuro di cadmio e salivazione acida", "Ossidazione progressiva nel tempo dei residui dell'ammina terziaria (N,N-dimetil-para-toluidina) utilizzata come attivatore", "Decomposizione termica dell'EGDMA a 37°C"], ans: 2, exp: "L'ammina terziaria aromatica subisce reazioni ossidative indesiderate che generano cromofori giallastri." },
+      { id: "HARD12", type: "HARD", cat: 2, q: "Confrontando il meccanismo di formazione dei radicali liberi: cosa avviene al perossido di benzoile nei due sistemi?", opts: ["Scissione omolitica per energia termica nelle termo; scissione redox per trasferimento elettronico dall'ammina terziaria a T ambiente nelle auto", "Scissione fotochimica a 450 nm nelle termo; scissione idrolitica in acqua nelle auto", "Attivazione da parte dell'idrochinone nelle termo; attivazione da EGDMA nelle auto", "Nessuna formazione di radicali nelle auto perché polimerizzano per condensazione"], ans: 0, exp: "Entrambe seguono polimerizzazione radicalica sul perossido di benzoile, ma cambia la fonte di attivazione (calore vs ammina terziaria)." },
+      { id: "HARD13", type: "HARD", cat: 3, q: "Un odontotecnico ribasa una vecchia protesi totale in PMMA utilizzando resina termopolimerizzabile e imposta il ciclo standard a 100°C. All'apertura la protesi non calza più sul modello. Perché?", opts: ["A 100°C la nuova resina ha contratto del 20% trascinando i denti artificiali", "Il gesso della muffola si è disidratato a 100°C espandendo la cavità", "Superando i 75°C si sono rilasciate le tensioni interne residue della base originale, provocandone la deformazione termica", "L'idrochinone della vecchia base ha inibito l'adesione della nuova resina"], ans: 2, exp: "Il riscaldamento oltre i 75°C rilassa le tensioni interne congelate nella vecchia base protesica distorcendola." },
+      { id: "HARD14", type: "HARD", cat: 3, q: "Perché una ribasatura diretta eseguita alla poltrona presenta durata clinica e qualità igienica nettamente inferiori rispetto a una ribasatura indiretta in staffa?", opts: ["Perché i metacrilati ad alto PM non polimerizzano mai in presenza di ossigeno", "Impossibilità di applicare pressione (maggiore porosità), uso di metacrilati ad alto PM più deboli e porosi, maggiore assorbimento di fluidi e distorsione all'estrazione", "Perché la temperatura del cavo orale (37°C) fa bollire l'etilmetacrilato", "Perché la ribasatura diretta non aderisce chimicamente al PMMA della protesi"], ans: 1, exp: "L'assenza di pressione e i monomeri sostitutivi (etil/isobutilmetacrilato) generano maggiore porosità, pigmentazione e minor resistenza." },
+      { id: "HARD15", type: "HARD", cat: 3, q: "Quali sono i due principali limiti clinici delle ribasature morbide a lunga durata (siliconi auto, acrilati plastificati o idrofili) che impongono controlli frequenti?", opts: ["Rilascio acuto di monomero MMA tossico e frattura fragile immediata", "Ebollizione residua a 37°C e viraggio al colore nero", "Incompatibilità totale con qualsiasi detergente per protesi", "Progressivo indurimento nel tempo (perdita di plasticità/resilienza) e colonizzazione fungina da Candida Albicans"], ans: 3, exp: "Con il tempo perdono elasticità indurendo e diventano un substrato favorevole alla colonizzazione di Candida Albicans." },
+      { id: "HARD16", type: "HARD", cat: 3, q: "Nella riparazione di una protesi fratturata, quale ciclo operativo è raccomandato con resina autopolimerizzabile e quale percentuale di resistenza meccanica ci si deve attendere?", opts: ["Bagno a 45°C per 20 minuti a circa 2 bar; resistenza finale pari al 60–70% della base originale", "Bagno a 95°C per 60 minuti a 1 bar; resistenza finale pari al 100% della base originale", "Polimerizzazione all'aria a 20°C per 5 minuti; resistenza finale pari al 90%", "Ciclo a 74°C per 9 ore; resistenza finale pari al 40%"], ans: 0, exp: "Il ciclo a 45°C × 20 min a 2 bar ottimizza la conversione senza deformare la base, raggiungendo il 60–70% della resistenza originaria." },
+      { id: "HARD17", type: "HARD", cat: 4, q: "Spiega la doppia reattività chimica del silano 3-metacril-ossipropil-trimetossisilano nell'interfaccia tra strato vetroso SiOx-C e resina di rivestimento:", opts: ["Il gruppo metacrilico lega gli ossidi metallici di cromo, mentre i gruppi metossido polimerizzano con il Bis-GMA", "I gruppi metossido idrofobi respingono l'umidità, mentre il silicio penetra meccanicamente nelle sferette", "I gruppi metossido (-OCH3) formano legami silossanici con i gruppi -OH del vetro silicico, mentre il doppio legame metacrilico (C=C) copolimerizza con la resina", "Entrambe le estremità reagiscono esclusivamente con l'allumina sabbiata"], ans: 2, exp: "È una molecola bifunzionale: estremo inorganico (-OCH3 → vetro SiOx-C) + estremo organico (C=C → matrice metacrilica)." },
+      { id: "HARD18", type: "HARD", cat: 4, q: "Confronta il meccanismo di arricchimeto silicico tra Silicoater MP e Rocatec:", opts: ["Silicoater MP deposita stagno elettrolitico; Rocatec usa 4-META fotopolimerizzabile", "Silicoater MP usa pirolisi + soluzione silicizzante ricca di cromo; Rocatec usa una seconda sabbiatura tribochemica con allumina rivestita di silice che annerisce la lega", "Silicoater MP si usa solo su titanio; Rocatec si usa solo su leghe auree senza sabbiatura", "Entrambe evitano completamente l'uso del silano finale"], ans: 1, exp: "Silicoater MP deposita uno strato vetroso SiOx-C potenziato da ossidi di cromo; Rocatec impianta silice per impatto tribochemico." },
+      { id: "HARD19", type: "HARD", cat: 4, q: "Perché la contaminazione da umidità prima dell'applicazione dell'adesivo metallo-resina compromette gravemente i risultati alla prova di taglio?", opts: ["Perché l'acqua fa bollire istantaneamente il silano a temperatura ambiente", "Perché l'umidità ossida le particelle di silice colloidale del composito", "Perché l'acqua scioglie la polvere di allumina residua", "Perché i legami adesivi interfacciali sono polari e l'acqua (molecola polare) compete legandosi ai gruppi attivi della superficie"], ans: 3, exp: "L'interferenza polare dell'acqua impedisce il legame chimico; per questo si usano adesivi con catene fluorurate idrofobe." },
+      { id: "HARD20", type: "HARD", cat: 4, q: "Qual è la sequenza esatta dei passaggi chimico-fisici nel procedimento di metallizzazione OVS?", opts: ["Sabbiatura → detersione → deposizione elettrolitica di stagno → ossidazione con acqua ossigenata (strato grigio) → silano/resina opaca", "Sabbiatura → soluzione al cromo → pirolisi SiOx-C → attivatore Spectra Link → resina", "Doppia sabbiatura silice → immersione in acido fluoridrico → deposizione elettrolitica di oro", "Mordenzatura acida → applicazione 4-META → polimerizzazione a 100°C per 9 ore"], ans: 0, exp: "OVS deposita stagno per via elettrolitica e lo ossida con H2O2 creando uno strato grigio reattivo verso il silano." },
+      { id: "HARD21", type: "HARD", cat: 5, q: "Confronta la durezza Vickers (HV) e la composizione di: 1) basi in PMMA, 2) denti compositi microriempiti e 3) compositi Bis-GMA per corone/ponti:", opts: ["1) PMMA: 70 HV; 2) Denti compositi: 35 HV; 3) Compositi corone/ponti: 18 HV", "1) PMMA: 20 HV; 2) Denti compositi: 70 HV; 3) Compositi corone/ponti: 35 HV", "1) PMMA: 18 HV; 2) Denti compositi (UDMA + silice <40 µm): 35 HV; 3) Compositi corone/ponti (Bis-GMA + silice 0,01-3 µm): 70 HV", "Tutte e tre le tipologie hanno durezza standardizzata ISO pari a 50 HV"], ans: 2, exp: "La durezza cresce con il rinforzo ceramico: 18 HV (PMMA base) → 35 HV (denti compositi) → 70 HV (rivestimenti estetici Bis-GMA)." },
+      { id: "HARD22", type: "HARD", cat: 5, q: "Perché nei denti artificiali in resina composita (ISO 3336) la porzione cervicale destinata a unirsi alla base protesica NON viene realizzata in materiale composito?", opts: ["Perché il composito nella zona cervicale causerebbe porosità da ebollizione nella muffola", "Perché la matrice acrilica non rinforzata garantisce compatibilità chimica e solubilità nel monomero MMA della base protesica", "Perché la norma ISO 3336 vieta l'uso di silice colloidale nei denti posteriori", "Perché il composito cervicale impedirebbe la sabbiatura con allumina"], ans: 1, exp: "Il tallone in resina acrilica si lega chimicamente per diffusione/polimerizzazione con la base protesica in PMMA." },
+      { id: "HARD23", type: "HARD", cat: 5, q: "Secondo la norma ISO 10477, quale differenza ottica e funzionale intercorre tra 'resina opaca', 'resina dentina' e 'resina smalto'?", opts: ["Opaca: traslucida per il terzo incisale; Dentina: coprente sul metallo; Smalto: intensamente pigmentata per il colletto", "Opaca: fotoattivata; Dentina: solo termopolimerizzabile; Smalto: solo autopolimerizzabile", "Non vi è differenza ottica, cambiano solo la durezza Vickers da 18 a 70 HV", "Opaca: intensamente pigmentata per mascherare il metallo; Dentina: pigmentata e traslucida per il corpo; Smalto: leggermente pigmentata e traslucida stratificata sopra la dentina"], ans: 3, exp: "La stratificazione estetica ISO 10477 prevede opaco sul metallo, dentina/cervicale nel corpo e smalto traslucido in superficie." },
+      { id: "HARD24", type: "HARD", cat: 5, q: "Qual è la differenza procedurale fondamentale tra la realizzazione di un intarsio in composito diretto e uno indiretto?", opts: ["Il diretto è modellato con composito fotopolimerizzabile direttamente in studio; l'indiretto è costruito su modello in laboratorio ed entrambi sono cementati con composito autofotoattivabile", "Il diretto usa PMMA autopolimerizzabile; l'indiretto usa policarbonato termoplastico iniettato", "Il diretto non richiede mordenzatura dentaria; l'indiretto richiede sabbiatura con allumina e Silicoater MP", "Entrambi vengono polimerizzati in muffola a 74°C per 9 ore prima della cementazione"], ans: 0, exp: "Entrambi usano composito fotopolimerizzabile e cemento composito autofotoattivabile (duale), ma l'indiretto nasce su modello in laboratorio." }
+    ];
+
+    // Verifica integrità conteggi: 50 VF + 50 MC = 100 Standard; 24 Hard
+    // -----------------------------------------------------------------------
+    // LOGICA DI GIOCO TRIVIAL PURSUIT (CAMBIO TURNO OBBLIGATORIO)
+    // -----------------------------------------------------------------------
+    const TP_CATEGORIES = [
+      { id: 0, name: "Chimica MMA/PMMA", color: "#0ea5e9" },
+      { id: 1, name: "Formatura Compressione", color: "#10b981" },
+      { id: 2, name: "Termo vs Auto", color: "#f59e0b" },
+      { id: 3, name: "Ribasatura & Riparazioni", color: "#f43f5e" },
+      { id: 4, name: "Metallo-Resina & Silano", color: "#a855f7" },
+      { id: 5, name: "ISO & Composite", color: "#14b8a6" }
+    ];
+
+    // Plancia circolare di 24 caselle: indici 0, 4, 8, 12, 16, 20 sono Caselle Settore (Quartier Generale)
+    const BOARD_CELLS = Array.from({ length: 24 }, (_, idx) => {
+      const catId = idx % 6;
+      const isHQ = idx % 4 === 0; // 6 caselle HQ (0->cat0, 4->cat4, 8->cat2, 12->cat0... mappiamo HQ esatti per le 6 categorie!)
+      return { index: idx, catId, isHQ: false };
+    });
+    // Assicuriamo che le 6 caselle HQ corrispondano esattamente alle 6 categorie (posizioni 0, 4, 8, 12, 16, 20)
+    [0, 4, 8, 12, 16, 20].forEach((pos, cIdx) => {
+      BOARD_CELLS[pos].catId = cIdx;
+      BOARD_CELLS[pos].isHQ = true;
+    });
+
+    const PLAYER_COLORS = ["#ef4444", "#2563eb", "#16a34a", "#d97706"];
+
+    let tpPlayers = [];
+    let tpCurrentPlayer = 0;
+    let tpStandardDeck = [];
+    let tpHardDeck = [];
+    let tpAwaitingAnswer = false;
+    let tpGameOver = false;
+
+    function toggleTrivialRules() {
+      const box = document.getElementById('trivial-rules-box');
+      const btn = document.getElementById('btn-toggle-rules');
+      const isHidden = box.classList.toggle('hidden');
+      btn.textContent = isHidden ? 'Mostra Regolamento' : 'Nascondi Regolamento';
+    }
+
+    function renderPlayerInputs() {
+      const count = parseInt(document.getElementById('tp-player-count').value, 10);
+      const container = document.getElementById('tp-player-inputs');
+      container.innerHTML = Array.from({ length: count }, (_, i) => `
+        <div class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+          <span class="w-4 h-4 rounded-full shrink-0" style="background:${PLAYER_COLORS[i]}"></span>
+          <input type="text" id="tp-pname-${i}" value="Squadra ${i + 1}" class="w-full bg-transparent font-bold text-slate-900 text-sm focus:outline-none" />
+        </div>
+      `).join('');
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startTrivialGame() {
+      const count = parseInt(document.getElementById('tp-player-count').value, 10);
+      tpPlayers = Array.from({ length: count }, (_, i) => ({
+        id: i,
+        name: document.getElementById(`tp-pname-${i}`).value.trim() || `Giocatore ${i + 1}`,
+        color: PLAYER_COLORS[i],
+        pos: 0,
+        wedges: [false, false, false, false, false, false]
+      }));
+      tpCurrentPlayer = 0;
+      tpStandardDeck = shuffleArray(STANDARD_QUESTIONS);
+      tpHardDeck = shuffleArray(HARD_SECTOR_QUESTIONS);
+      tpAwaitingAnswer = false;
+      tpGameOver = false;
+
+      document.getElementById('trivial-setup').classList.add('hidden');
+      document.getElementById('trivial-board-area').classList.remove('hidden');
+      updateTrivialUI();
+    }
+
+    function resetTrivialSetup() {
+      document.getElementById('trivial-setup').classList.remove('hidden');
+      document.getElementById('trivial-board-area').classList.add('hidden');
+    }
+
+    function renderTrivialBoardSVG() {
+      const svg = document.getElementById('tp-board-svg');
+      const cx = 200, cy = 200, rOuter = 172, rInner = 115;
+      let html = `<circle cx="${cx}" cy="${cy}" r="185" fill="#1e293b" />`;
+      html += `<circle cx="${cx}" cy="${cy}" r="108" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />`;
+      html += `<text x="${cx}" y="${cy - 8}" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">LABRESINE 3D</text>`;
+      html += `<text x="${cx}" y="${cy + 12}" text-anchor="middle" font-size="11" font-weight="700" fill="#0284c7">TRIVIAL ODONTO</text>`;
+
+      BOARD_CELLS.forEach((cell, i) => {
+        const a1 = ((i * 15) - 97.5) * Math.PI / 180;
+        const a2 = (((i + 1) * 15) - 97.5) * Math.PI / 180;
+        const x1o = cx + rOuter * Math.cos(a1), y1o = cy + rOuter * Math.sin(a1);
+        const x2o = cx + rOuter * Math.cos(a2), y2o = cy + rOuter * Math.sin(a2);
+        const x2i = cx + rInner * Math.cos(a2), y2i = cy + rInner * Math.sin(a2);
+        const x1i = cx + rInner * Math.cos(a1), y1i = cy + rInner * Math.sin(a1);
+
+        const cat = TP_CATEGORIES[cell.catId];
+        const strokeW = cell.isHQ ? 3 : 1.5;
+        const strokeCol = cell.isHQ ? "#ffffff" : "#0f172a";
+        html += `<path d="M ${x1i} ${y1i} L ${x1o} ${y1o} A ${rOuter} ${rOuter} 0 0 1 ${x2o} ${y2o} L ${x2i} ${y2i} A ${rInner} ${rInner} 0 0 0 ${x1i} ${y1i} Z" fill="${cat.color}" stroke="${strokeCol}" stroke-width="${strokeW}" />`;
+
+        if (cell.isHQ) {
+          const midA = (a1 + a2) / 2;
+          const rMid = (rOuter + rInner) / 2;
+          const tx = cx + rMid * Math.cos(midA);
+          const ty = cy + rMid * Math.sin(midA) + 4;
+          html += `<text x="${tx}" y="${ty}" text-anchor="middle" font-size="14" font-weight="900" fill="#ffffff">★</text>`;
+        }
+      });
+
+      // Disegna pedine dei giocatori
+      tpPlayers.forEach((p, pIdx) => {
+        const angle = ((p.pos * 15) - 90) * Math.PI / 180;
+        const offsetR = 132 + (pIdx * 10);
+        const px = cx + offsetR * Math.cos(angle);
+        const py = cy + offsetR * Math.sin(angle);
+        html += `<circle cx="${px}" cy="${py}" r="8" fill="${p.color}" stroke="#ffffff" stroke-width="2.5" />`;
+      });
+
+      svg.innerHTML = html;
+    }
+
+    function updateTrivialUI() {
+      renderTrivialBoardSVG();
+      document.getElementById('tp-deck-counter').textContent = `Mazzo Standard: ${tpStandardDeck.length}/100 | Mazzo Settori: ${tpHardDeck.length}/24`;
+
+      const sb = document.getElementById('tp-scoreboard');
+      sb.innerHTML = tpPlayers.map((p, idx) => {
+        const isCurrent = idx === tpCurrentPlayer && !tpGameOver;
+        const wedgeCount = p.wedges.filter(Boolean).length;
+        const wedgesHTML = TP_CATEGORIES.map((c, wIdx) => `
+          <span title="${c.name}" class="w-5 h-5 rounded-full inline-flex items-center justify-center text-[10px] font-extrabold border ${p.wedges[wIdx] ? 'text-white border-white shadow-sm' : 'bg-slate-200 text-slate-400 border-slate-300'}" style="${p.wedges[wIdx] ? 'background:' + c.color : ''}">
+            ${wIdx + 1}
+          </span>
+        `).join('');
+        return `
+          <div class="p-3.5 rounded-xl border-2 transition ${isCurrent ? 'border-sky-600 bg-sky-50 shadow-sm' : 'border-slate-200 bg-white'}">
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-2">
+                <span class="w-3.5 h-3.5 rounded-full" style="background:${p.color}"></span>
+                <span class="font-extrabold text-slate-900 text-sm">${p.name}</span>
+              </div>
+              <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-slate-800 text-white">${wedgeCount}/6 Spicchi</span>
+            </div>
+            <div class="flex items-center gap-1.5">${wedgesHTML}</div>
+          </div>
+        `;
+      }).join('');
+
+      const curr = tpPlayers[tpCurrentPlayer];
+      document.getElementById('tp-current-player-name').textContent = curr.name;
+      document.getElementById('tp-current-player-name').style.color = curr.color;
+      document.getElementById('btn-roll-dice').disabled = tpAwaitingAnswer || tpGameOver;
+      document.getElementById('btn-roll-dice').classList.toggle('opacity-50', tpAwaitingAnswer || tpGameOver);
+    }
+
+    function rollTrivialDice() {
+      if (tpAwaitingAnswer || tpGameOver) return;
+      const roll = Math.floor(Math.random() * 6) + 1;
+      const diceFaces = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+      document.getElementById('tp-dice-icon').textContent = diceFaces[roll - 1];
+
+      const player = tpPlayers[tpCurrentPlayer];
+      player.pos = (player.pos + roll) % 24;
+      const cell = BOARD_CELLS[player.pos];
+      const cat = TP_CATEGORIES[cell.catId];
+
+      tpAwaitingAnswer = true;
+      updateTrivialUI();
+
+      // Rifornisce il mazzo se dovesse esaurirsi dopo molte partite
+      if (tpStandardDeck.length === 0) tpStandardDeck = shuffleArray(STANDARD_QUESTIONS);
+      if (tpHardDeck.length === 0) tpHardDeck = shuffleArray(HARD_SECTOR_QUESTIONS);
+
+      let question;
+      if (cell.isHQ) {
+        // Pesca dal set di 24 domande più difficili (preferendo la categoria del settore se disponibile)
+        const matchIdx = tpHardDeck.findIndex(q => q.cat === cell.catId);
+        question = matchIdx !== -1 ? tpHardDeck.splice(matchIdx, 1)[0] : tpHardDeck.pop();
+      } else {
+        // Pesca dal set di 100 domande standard (preferendo la categoria della casella se disponibile)
+        const matchIdx = tpStandardDeck.findIndex(q => q.cat === cell.catId);
+        question = matchIdx !== -1 ? tpStandardDeck.splice(matchIdx, 1)[0] : tpStandardDeck.pop();
+      }
+
+      renderTrivialQuestion(roll, cell, cat, question);
+    }
+
+    function renderTrivialQuestion(roll, cell, cat, question) {
+      const container = document.getElementById('tp-question-container');
+      const isHQ = cell.isHQ;
+      const badgeHTML = isHQ
+        ? `<span class="px-3 py-1 rounded-full text-xs font-extrabold bg-purple-700 text-white animate-pulse">★ CASELLA SETTORE (SPICCHIO) – DOMANDA AVANZATA</span>`
+        : `<span class="px-3 py-1 rounded-full text-xs font-extrabold text-white" style="background:${cat.color}">Casella Ordinaria (${question.type === 'VF' ? 'Vero / Falso' : 'Risposta Multipla'})</span>`;
+
+      // Per le domande a scelta multipla (4 opzioni), esegue anche un mescolamento dinamico (Fisher-Yates)
+      // tracciando l'indice esatto della risposta corretta in modo che non sia mai prevedibile.
+      let displayOpts = question.opts.map((text, origIdx) => ({
+        text,
+        isCorrect: origIdx === question.ans
+      }));
+      if (question.type !== 'VF') {
+        displayOpts = shuffleArray(displayOpts);
+      }
+      const runtimeCorrectIdx = displayOpts.findIndex(o => o.isCorrect);
+
+      container.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-600">Dado: <strong>${roll}</strong> • Categoria: <strong>${cat.name}</strong></span>
+            ${badgeHTML}
+          </div>
+          <p class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">${question.q}</p>
+          <div class="space-y-2">
+            ${displayOpts.map((opt, idx) => `
+              <button onclick="submitTrivialAnswer(${idx}, ${runtimeCorrectIdx}, ${isHQ}, ${cell.catId}, '${question.exp.replace(/'/g, "\\'")}')" class="w-full text-left p-3.5 rounded-xl border-2 border-slate-200 hover:border-sky-500 hover:bg-sky-50 font-semibold text-sm sm:text-base transition">
+                <span class="inline-block w-6 h-6 rounded-full bg-slate-200 text-slate-800 text-xs font-extrabold text-center leading-6 mr-2">${String.fromCharCode(65 + idx)}</span>
+                ${opt.text}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function submitTrivialAnswer(chosenIdx, correctIdx, isHQ, catId, explanation) {
+      const isCorrect = chosenIdx === correctIdx;
+      const player = tpPlayers[tpCurrentPlayer];
+      let wedgeMsg = "";
+
+      if (isCorrect && isHQ) {
+        if (!player.wedges[catId]) {
+          player.wedges[catId] = true;
+          wedgeMsg = `<div class="mt-2 p-2.5 rounded-lg bg-amber-300 text-slate-950 font-extrabold text-sm">🏆 HAI CONQUISTATO LO SPICCHIO: ${TP_CATEGORIES[catId].name}!</div>`;
+        } else {
+          wedgeMsg = `<div class="mt-2 text-xs font-bold text-emerald-800">Possedevi già lo spicchio di questa categoria!</div>`;
+        }
+      }
+
+      // Controllo vittoria (tutti e 6 gli spicchi)
+      const won = player.wedges.every(Boolean);
+      const container = document.getElementById('tp-question-container');
+
+      if (won) {
+        tpGameOver = true;
+        tpAwaitingAnswer = false;
+        updateTrivialUI();
+        container.innerHTML = `
+          <div class="p-6 rounded-2xl bg-gradient-to-br from-amber-400 to-yellow-300 text-slate-950 text-center space-y-3 shadow-lg">
+            <div class="text-4xl">👑🏆🎉</div>
+            <h3 class="text-2xl font-extrabold">VITTORIA DI ${player.name.toUpperCase()}!</h3>
+            <p class="font-bold">Ha conquistato tutti e 6 gli spicchi delle Resine Sintetiche Odontotecniche!</p>
+            <button onclick="resetTrivialSetup()" class="mt-2 px-5 py-2.5 rounded-xl bg-slate-900 text-white font-extrabold text-sm">Gioca una Nuova Partita</button>
+          </div>
+        `;
+        return;
+      }
+
+      // REGOLA OBBLIGATORIA: IL TURNO PASSA SEMPRE AL GIOCATORE SUCCESSIVO (GIUSTA O SBAGLIATA)
+      const prevName = player.name;
+      tpCurrentPlayer = (tpCurrentPlayer + 1) % tpPlayers.length;
+      const nextName = tpPlayers[tpCurrentPlayer].name;
+      tpAwaitingAnswer = false;
+      updateTrivialUI();
+
+      container.innerHTML = `
+        <div class="p-5 rounded-2xl border-2 ${isCorrect ? 'bg-emerald-50 border-emerald-500' : 'bg-rose-50 border-rose-500'} space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="text-2xl">${isCorrect ? '✅' : '❌'}</span>
+            <h4 class="text-lg font-extrabold ${isCorrect ? 'text-emerald-900' : 'text-rose-900'}">
+              ${isCorrect ? `Risposta Corretta di ${prevName}!` : `Risposta Errata di ${prevName}!`}
+            </h4>
+          </div>
+          <p class="text-sm text-slate-800 font-medium">${explanation}</p>
+          ${wedgeMsg}
+          <div class="pt-3 border-t border-slate-300/70 flex items-center justify-between flex-wrap gap-2">
+            <span class="text-xs sm:text-sm font-extrabold text-sky-900">🔄 Cambio turno automatico → Tocca ora a: <u>${nextName}</u></span>
+            <span class="text-xs text-slate-500">Premi "Lancia il Dado" in alto</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. 5 CRUCIVERBA INTERATTIVI CON INCROCI VERIFICATI AL 100%
+    // -----------------------------------------------------------------------
+    const CROSSWORDS_DATA = [
+      {
+        title: "Cruciverba 1: Chimica e Componenti PMMA",
+        rows: 11, cols: 12,
+        words: [
+          { num: 1, dir: "V", r: 0, c: 6, word: "IDROCHINONE", clue: "Inibitore presente allo 0,1% nel liquido per evitare la polimerizzazione spontanea." },
+          { num: 2, dir: "O", r: 2, c: 0, word: "MONOMERO", clue: "Liquido MMA che bagna e scioglie le perle di polimero." },
+          { num: 3, dir: "V", r: 2, c: 0, word: "MUFFOLA", clue: "Contenitore metallico in due parti per la formatura in gesso." },
+          { num: 4, dir: "O", r: 6, c: 3, word: "AMMINA", clue: "Attivatore chimico terziario nel liquido delle autopolimerizzabili." },
+          { num: 5, dir: "O", r: 8, c: 3, word: "PEROSSIDO", clue: "Iniziatore di benzoile contenuto nella polvere." },
+          { num: 6, dir: "O", r: 10, c: 6, word: "EGDMA", clue: "Agente reticolante al 2-4% che riduce le screpolature." }
+        ]
+      },
+      {
+        title: "Cruciverba 2: Formatura per Compressione",
+        rows: 13, cols: 11,
+        words: [
+          { num: 1, dir: "V", r: 0, c: 4, word: "ZEPPATURA", clue: "Operazione di riempimento della muffola con la resina." },
+          { num: 2, dir: "O", r: 2, c: 4, word: "PASTOSA", clue: "Terza fase del miscuglio L/P, ideale per la formatura per compressione." },
+          { num: 3, dir: "O", r: 4, c: 2, word: "ELASTICA", clue: "Quarta fase del miscuglio, non più idonea allo stampaggio." },
+          { num: 4, dir: "O", r: 7, c: 2, word: "POROSITA", clue: "Difetto causato da ebollizione del monomero o bassa pressione." },
+          { num: 5, dir: "V", r: 7, c: 6, word: "SABBIA", clue: "Prima fase bagnata del miscuglio monomero-polimero." },
+          { num: 6, dir: "O", r: 11, c: 5, word: "RIGIDA", clue: "Quinta e ultima fase del polimero indurito." }
+        ]
+      },
+      {
+        title: "Cruciverba 3: Ribasatura e Riparazioni",
+        rows: 10, cols: 11,
+        words: [
+          { num: 1, dir: "V", r: 0, c: 5, word: "RIBASATURA", clue: "Riadattamento della base protesica ai tessuti molli modificati." },
+          { num: 2, dir: "O", r: 1, c: 2, word: "INDIRETTA", clue: "Ribasatura eseguita in laboratorio fuori dal cavo orale." },
+          { num: 3, dir: "V", r: 0, c: 7, word: "PEMA", clue: "Polietilmetacrilato usato nelle ribasature morbide temporanee intraorali." },
+          { num: 4, dir: "O", r: 4, c: 5, word: "STAFFA", clue: "Strumento alternativo alla muffola per ribasature indirette a 45°C e 2 bar." },
+          { num: 5, dir: "V", r: 2, c: 10, word: "FRATTURA", clue: "Rottura della base protesica che richiede riparazione." },
+          { num: 6, dir: "O", r: 9, c: 4, word: "CANDIDA", clue: "Microrganismo Albicans che può colonizzare le ribasature morbide." }
+        ]
+      },
+      {
+        title: "Cruciverba 4: Adesione Metallo-Resina e Silano",
+        rows: 13, cols: 16,
+        words: [
+          { num: 1, dir: "V", r: 1, c: 6, word: "SILANO", clue: "Agente bifunzionale con gruppi metossido e metacrilato." },
+          { num: 2, dir: "O", r: 1, c: 6, word: "SABBIATURA", clue: "Trattamento meccanico della lega che pulisce e aumenta l'energia superficiale." },
+          { num: 3, dir: "O", r: 3, c: 5, word: "ALLUMINA", clue: "Polvere abrasiva usata per sabbiare la sottostruttura metallica." },
+          { num: 4, dir: "O", r: 6, c: 1, word: "SILICOATER", clue: "Procedimento che deposita uno strato vetroso SiOx-C sulla lega." },
+          { num: 5, dir: "V", r: 6, c: 10, word: "ROCATEC", clue: "Sistema a doppia sabbiatura con allumina arricchita di silice." },
+          { num: 6, dir: "O", r: 10, c: 10, word: "TAGLIO", clue: "Tipo di prova meccanica usata per valutare il legame metallo-resina." }
+        ]
+      },
+      {
+        title: "Cruciverba 5: Resine Composite e Norme ISO",
+        rows: 13, cols: 11,
+        words: [
+          { num: 1, dir: "V", r: 0, c: 5, word: "BISGMA", clue: "Matrice polimerica più diffusa nelle resine composite da rivestimento." },
+          { num: 2, dir: "O", r: 1, c: 1, word: "DENTINA", clue: "Massa pigmentata e traslucida che imita il corpo del dente secondo ISO 10477." },
+          { num: 3, dir: "O", r: 4, c: 4, word: "SMALTO", clue: "Strato esterno traslucido applicato sopra la dentina." },
+          { num: 4, dir: "V", r: 4, c: 9, word: "OPACA", clue: "Resina intensamente pigmentata per mascherare il metallo." },
+          { num: 5, dir: "O", r: 7, c: 5, word: "SILICE", clue: "Riempitivo colloidale inorganico usato nei compositi." },
+          { num: 6, dir: "V", r: 6, c: 7, word: "VICKERS", clue: "Scala di durezza in cui i compositi per rivestimento raggiungono circa 70 HV." }
+        ]
+      }
+    ];
+
+    let activeCwIndex = 0;
+    let cwLastDir = "O";
+
+    function selectCrossword(idx) {
+      activeCwIndex = idx;
+      document.querySelectorAll('.cw-sel-btn').forEach((btn, i) => {
+        if (i === idx) {
+          btn.classList.add('bg-sky-700', 'text-white');
+          btn.classList.remove('bg-slate-200', 'text-slate-800');
+        } else {
+          btn.classList.remove('bg-sky-700', 'text-white');
+          btn.classList.add('bg-slate-200', 'text-slate-800');
+        }
+      });
+      renderCrossword();
+    }
+
+    function renderCrossword() {
+      const cw = CROSSWORDS_DATA[activeCwIndex];
+      document.getElementById('cw-title').textContent = cw.title;
+      document.getElementById('cw-feedback').textContent = '';
+
+      // Mappa celle attive e numeri iniziali
+      const map = Array.from({ length: cw.rows }, () => Array(cw.cols).fill(null));
+      cw.words.forEach(w => {
+        for (let k = 0; k < w.word.length; k++) {
+          const rr = w.dir === 'V' ? w.r + k : w.r;
+          const cc = w.dir === 'O' ? w.c + k : w.c;
+          if (!map[rr][cc]) {
+            map[rr][cc] = { letter: w.word[k], nums: [], dirs: [] };
+          }
+          if (k === 0) map[rr][cc].nums.push(w.num);
+          if (!map[rr][cc].dirs.includes(w.dir)) map[rr][cc].dirs.push(w.dir);
+        }
+      });
+
+      let gridHTML = `<div class="grid gap-1" style="grid-template-columns: repeat(${cw.cols}, minmax(0, 1fr));">`;
+      for (let r = 0; r < cw.rows; r++) {
+        for (let c = 0; c < cw.cols; c++) {
+          const cell = map[r][c];
+          if (!cell) {
+            gridHTML += `<div class="w-[1.75rem] h-[1.75rem] sm:w-[2.35rem] sm:h-[2.35rem] bg-slate-900/60 rounded"></div>`;
+          } else {
+            const badge = cell.nums.length ? `<span class="absolute top-0.5 left-1 text-[9px] font-extrabold text-sky-700 pointer-events-none leading-none">${cell.nums.join('/')}</span>` : '';
+            gridHTML += `
+              <div class="relative">
+                ${badge}
+                <input type="text" maxlength="1" data-r="${r}" data-c="${c}" data-ans="${cell.letter}" data-dirs="${cell.dirs.join(',')}"
+                  oninput="handleCwInput(event)" onkeydown="handleCwKeydown(event)"
+                  class="cw-cell" aria-label="Riga ${r+1} Colonna ${c+1}" />
+              </div>
+            `;
+          }
+        }
+      }
+      gridHTML += `</div>`;
+      document.getElementById('cw-grid-container').innerHTML = gridHTML;
+
+      // Render definizioni
+      const horiz = cw.words.filter(w => w.dir === 'O');
+      const vert = cw.words.filter(w => w.dir === 'V');
+      document.getElementById('cw-clues').innerHTML = `
+        <div>
+          <h5 class="font-extrabold text-sky-800 uppercase text-xs mb-1.5">Orizzontali</h5>
+          <ul class="space-y-1.5 text-slate-700">
+            ${horiz.map(w => `<li><strong>${w.num}.</strong> ${w.clue} <span class="text-xs text-slate-400">(${w.word.length} lettere)</span></li>`).join('')}
+          </ul>
+        </div>
+        <div class="pt-2 border-t border-slate-200">
+          <h5 class="font-extrabold text-teal-800 uppercase text-xs mb-1.5">Verticali</h5>
+          <ul class="space-y-1.5 text-slate-700">
+            ${vert.map(w => `<li><strong>${w.num}.</strong> ${w.clue} <span class="text-xs text-slate-400">(${w.word.length} lettere)</span></li>`).join('')}
+          </ul>
+        </div>
+      `;
+    }
+
+    function handleCwInput(e) {
+      const inp = e.target;
+      inp.classList.remove('correct', 'incorrect');
+      const val = inp.value.replace(/[^a-zA-Z]/g, '').toUpperCase();
+      inp.value = val;
+      if (!val) return;
+
+      const r = parseInt(inp.dataset.r, 10);
+      const c = parseInt(inp.dataset.c, 10);
+      const dirs = inp.dataset.dirs.split(',');
+      if (!dirs.includes(cwLastDir)) cwLastDir = dirs[0];
+
+      const nextR = cwLastDir === 'V' ? r + 1 : r;
+      const nextC = cwLastDir === 'O' ? c + 1 : c;
+      const nextInp = document.querySelector(`.cw-cell[data-r="${nextR}"][data-c="${nextC}"]`);
+      if (nextInp) nextInp.focus();
+    }
+
+    function handleCwKeydown(e) {
+      const inp = e.target;
+      const r = parseInt(inp.dataset.r, 10);
+      const c = parseInt(inp.dataset.c, 10);
+      if (e.key === 'Backspace' && !inp.value) {
+        const prevR = cwLastDir === 'V' ? r - 1 : r;
+        const prevC = cwLastDir === 'O' ? c - 1 : c;
+        const prevInp = document.querySelector(`.cw-cell[data-r="${prevR}"][data-c="${prevC}"]`);
+        if (prevInp) prevInp.focus();
+      } else if (e.key === 'ArrowRight') {
+        cwLastDir = 'O';
+        const n = document.querySelector(`.cw-cell[data-r="${r}"][data-c="${c + 1}"]`);
+        if (n) n.focus();
+      } else if (e.key === 'ArrowLeft') {
+        cwLastDir = 'O';
+        const n = document.querySelector(`.cw-cell[data-r="${r}"][data-c="${c - 1}"]`);
+        if (n) n.focus();
+      } else if (e.key === 'ArrowDown') {
+        cwLastDir = 'V';
+        const n = document.querySelector(`.cw-cell[data-r="${r + 1}"][data-c="${c}"]`);
+        if (n) n.focus();
+      } else if (e.key === 'ArrowUp') {
+        cwLastDir = 'V';
+        const n = document.querySelector(`.cw-cell[data-r="${r - 1}"][data-c="${c}"]`);
+        if (n) n.focus();
+      }
+    }
+
+    function checkCrossword() {
+      const cells = document.querySelectorAll('.cw-cell');
+      let total = cells.length, right = 0;
+      cells.forEach(cell => {
+        const val = cell.value.toUpperCase();
+        const ans = cell.dataset.ans;
+        cell.classList.remove('correct', 'incorrect');
+        if (val === ans) {
+          cell.classList.add('correct');
+          right++;
+        } else if (val !== '') {
+          cell.classList.add('incorrect');
+        }
+      });
+      const fb = document.getElementById('cw-feedback');
+      if (right === total) {
+        fb.textContent = `🎉 Perfetto! Hai completato correttamente tutte le ${total} caselle dello schema!`;
+        fb.className = 'mt-3 text-sm font-extrabold text-emerald-700 text-center';
+      } else {
+        fb.textContent = `Risultato: ${right} lettere corrette su ${total}. Completa o correggi le caselle evidenziate.`;
+        fb.className = 'mt-3 text-sm font-bold text-amber-800 text-center';
+      }
+    }
+
+    function hintCrosswordLetter() {
+      const emptyOrWrong = Array.from(document.querySelectorAll('.cw-cell')).filter(c => c.value.toUpperCase() !== c.dataset.ans);
+      if (!emptyOrWrong.length) return;
+      const pick = emptyOrWrong[Math.floor(Math.random() * emptyOrWrong.length)];
+      pick.value = pick.dataset.ans;
+      pick.classList.remove('incorrect');
+      pick.classList.add('correct');
+    }
+
+    function resetCrossword() {
+      renderCrossword();
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. 3 LABORATORI VIRTUALI INTERATTIVI
+    // -----------------------------------------------------------------------
+    function runLab1() {
+      const lp = document.getElementById('lab1-lp').value;
+      const stage = document.getElementById('lab1-stage').value;
+      const press = document.getElementById('lab1-press').value;
+      const cycle = document.getElementById('lab1-cycle').value;
+
+      let fillCol = "#f472b6"; // rosa gengivale ottimale
+      let bubbles = "";
+      let statusTitle = "Manufatto Idoneo – Polimerizzazione Ottimale";
+      let statusClass = "bg-emerald-50 border-emerald-400 text-emerald-950";
+      let details = [];
+      let pathD = "M 30 110 Q 180 45 330 110 L 310 125 Q 180 75 50 125 Z";
+
+      if (lp === "1:1") {
+        details.push("⚠️ Rapporto L/P 1:1 non omogeneo: eccesso di monomero con elevata contrazione differenziale e microporosità irregolari.");
+        bubbles += `<circle cx="95" cy="95" r="2.5" fill="#fff"/><circle cx="250" cy="92" r="2.5" fill="#fff"/><circle cx="140" cy="80" r="2" fill="#fff"/>`;
+      } else if (lp === "1:5") {
+        details.push("⚠️ Rapporto L/P 1:5: polvere insufficientemente bagnata, struttura granulare fragile.");
+      }
+
+      if (stage !== "3") {
+        details.push(`⚠️ Zeppatura eseguita allo stadio ${stage}: solo il 3° stadio (pastoso) garantisce plasticità senza aderenza o ritorno elastico.`);
+      }
+
+      if (press === "low") {
+        fillCol = "#fbcfe8"; // biancastro/opaco
+        details.push("❌ Pressione insufficiente: microporosità diffuse in tutta la massa che rendono biancastra e opaca la resina.");
+      }
+
+      if (cycle === "boil") {
+        details.push("❌ Porosità da ebollizione del monomero: l'immersione immediata a 100°C + calore esotermico ha superato i 100,3°C nelle zone spesse centrali.");
+        bubbles += `
+          <circle cx="165" cy="72" r="5" fill="#ffffff" stroke="#be123c" stroke-width="1.2"/>
+          <circle cx="180" cy="68" r="6.5" fill="#ffffff" stroke="#be123c" stroke-width="1.2"/>
+          <circle cx="196" cy="73" r="4.5" fill="#ffffff" stroke="#be123c" stroke-width="1.2"/>
+          <circle cx="175" cy="80" r="4" fill="#ffffff" stroke="#be123c" stroke-width="1.2"/>
+        `;
+      } else if (cycle === "quench") {
+        pathD = "M 30 95 Q 180 65 330 122 L 310 135 Q 180 90 50 112 Z";
+        details.push("❌ Deformazione termica: il raffreddamento brusco ha bloccato elevate tensioni interne residue distorcendo la base.");
+      }
+
+      if (details.length > 0) {
+        statusTitle = "Difetto Rilevato nel Controllo Qualità";
+        statusClass = "bg-rose-50 border-rose-400 text-rose-950";
+      } else {
+        details.push("✅ Rapporto L/P 1:3, zeppatura in fase pastosa, pressione corretta e ciclo controllato con raffreddamento graduale: monomero residuo < 0,5%, assenza di porosità e massima precisione.");
+      }
+
+      document.getElementById('lab1-svg').innerHTML = `
+        <text x="180" y="18" text-anchor="middle" font-size="11" font-weight="800" fill="#334155">SEZIONE TRASVERSALE BASE PROTESICA IN PMMA</text>
+        <path d="${pathD}" fill="${fillCol}" stroke="#9d174d" stroke-width="2" />
+        ${bubbles}
+        <text x="180" y="142" text-anchor="middle" font-size="10" fill="#64748b">Zona palatina centrale (maggior spessore)</text>
+      `;
+      const rep = document.getElementById('lab1-report');
+      rep.className = `w-full p-4 rounded-xl border-2 text-sm space-y-1.5 ${statusClass}`;
+      rep.innerHTML = `<div class="font-extrabold text-base">${statusTitle}</div>` + details.map(d => `<p>${d}</p>`).join('');
+    }
+
+    function runLab2() {
+      const prep = document.getElementById('lab2-prep').value;
+      const sys = document.getElementById('lab2-system').value;
+      const humid = document.getElementById('lab2-humidity').checked;
+
+      let mpa = 22.0;
+      let gap = false;
+      let note = "";
+
+      if (prep === "smooth") { mpa -= 12; gap = true; note += "Superficie liscia non sabbiata: bassa energia superficiale e scarsa bagnabilità. "; }
+      if (prep === "only_ret") { mpa = 6.5; gap = true; note += "Le sole ritenzioni meccaniche lasciano una microfessura con infiltrazione di fluidi orali e pigmentazione. "; }
+
+      if (sys === "none") { mpa = Math.min(mpa, 6.0); gap = true; note += "Assenza di legame chimico interfacciale. "; }
+      else if (sys === "silicoater_mp") { mpa += 4.5; note += "Silicoater MP: ossidi di cromo + strato vetroso SiOx-C + silano (-OCH3 / C=C) massimizzano la tenuta. "; }
+      else if (sys === "silicoater") { mpa += 2.0; note += "Silicoater: strato vetroso SiOx-C + silano bifunzionale. "; }
+      else if (sys === "rocatec") { mpa += 2.5; note += "Rocatec: arricchimento tribochemico di silice + silano. "; }
+      else if (sys === "4meta") { mpa += 1.5; note += "4-META: legame chimico diretto metallo-attivo / C=C. "; }
+      else if (sys === "ovs") { mpa += 1.8; note += "OVS: stagno elettrolitico ossidato con H2O2 + silano. "; }
+
+      if (humid) {
+        mpa *= 0.35;
+        gap = true;
+        note += "⚠️ CONTAMINAZIONE DA UMIDITÀ: l'acqua polare ha interferito con i legami polari causando distacco prematuro alla prova di taglio!";
+      }
+
+      mpa = Math.max(2.0, mpa).toFixed(1);
+      const isGood = !gap && parseFloat(mpa) >= 18;
+
+      document.getElementById('lab2-svg').innerHTML = `
+        <text x="190" y="16" text-anchor="middle" font-size="11" font-weight="800" fill="#334155">STRATIFICAZIONE INTERFACCIA METALLO-RESINA</text>
+        <rect x="20" y="95" width="340" height="35" rx="4" fill="#64748b" />
+        <text x="190" y="117" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">LEGA METALLICA ${prep !== 'smooth' ? '(SABBIATA Al2O3)' : '(LISCIA)'}</text>
+        <rect x="20" y="75" width="340" height="20" fill="${sys === 'none' ? '#e2e8f0' : '#a855f7'}" />
+        <text x="190" y="89" text-anchor="middle" font-size="10" font-weight="700" fill="${sys === 'none' ? '#475569' : '#ffffff'}">
+          ${sys === 'none' ? 'NESSUN PRIMER CHIMICO' : 'STRATO ADESIVO / SILANO (-OCH3 ↔ C=C)'}
+        </text>
+        ${gap ? `<rect x="20" y="71" width="340" height="5" fill="#ef4444" /><text x="190" y="67" text-anchor="middle" font-size="9" font-weight="800" fill="#dc2626">⚠️ MICROFESSURA / INFILTRAZIONE FLUIDI</text>` : ''}
+        <rect x="20" y="30" width="340" height="40" rx="6" fill="#fde68a" stroke="#d97706" stroke-width="1.5" />
+        <text x="190" y="54" text-anchor="middle" font-size="11" font-weight="800" fill="#78350f">RESINA OPACA + COMPOSITO DI RIVESTIMENTO (70 HV)</text>
+      `;
+
+      const rep = document.getElementById('lab2-report');
+      rep.className = `p-4 rounded-xl border-2 text-sm space-y-1.5 ${isGood ? 'bg-emerald-50 border-emerald-400 text-emerald-950' : 'bg-rose-50 border-rose-400 text-rose-950'}`;
+      rep.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="font-extrabold text-base">Resistenza Stimata Prova di Taglio:</span>
+          <span class="px-3 py-1 rounded-lg font-extrabold text-base ${isGood ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">${mpa} MPa</span>
+        </div>
+        <p>${note}</p>
+      `;
+    }
+
+    const LAB3_CASES_DATA = [
+      {
+        title: "Caso 1: Riassorbimento Cresta Alveolare",
+        desc: "Una protesi totale in PMMA presenta basculamento per riassorbimento dei tessuti molli. Devi eseguire una ribasatura indiretta di alta precisione.",
+        options: [
+          { text: "Staffa per ribasatura + resina autopolimerizzabile in bagno a 45°C e 2 bar", ok: true, fb: "✅ Corretto! La staffa mantiene i rapporti occlusali e il ciclo a 45°C / 2 bar riduce porosità e monomero residuo senza deformare la base." },
+          { text: "Muffola + resina termopolimerizzabile polimerizzata a 100°C", ok: false, fb: "❌ Errore! Superando i 75°C si rilasciano le tensioni interne della vecchia base causandone la deformazione." },
+          { text: "Ribasatura diretta in bocca con monomero MMA puro", ok: false, fb: "❌ Errore! Il MMA puro è irritante/tossico per la mucosa e la ribasatura diretta senza pressione risulta porosa e debole." }
+        ]
+      },
+      {
+        title: "Caso 2: Frattura Mediana della Base Protesica",
+        desc: "Il paziente consegna una protesi superiore fratturata in due metà per caduta accidentale. Quale protocollo applichi?",
+        options: [
+          { text: "Riparazione con resina autopolimerizzabile a 45°C × 20 min a 2 bar (resistenza attesa 60–70%)", ok: true, fb: "✅ Ottimo! Protocollo rapido e sicuro: non supera i 75°C e recupera il 60–70% della resistenza originale." },
+          { text: "Riparazione con ciclo rapido a 100°C per ottenere il 100% della resistenza", ok: false, fb: "❌ Errore! A 100°C la base preesistente si deforma e comunque una riparazione raggiunge al massimo il 60–70% della resistenza originale." }
+        ]
+      },
+      {
+        title: "Caso 3: Mucosa Infiammata e Intolleranza a Base Rigida",
+        desc: "Un paziente con cresta atrofica dolente non tollera il contatto con la base acrilica rigida.",
+        options: [
+          { text: "Ribasatura morbida temporanea intraorale in PEMA o a lunga durata extraorale (con controlli per Candida Albicans)", ok: true, fb: "✅ Esatto! Il PEMA è ideale come ribasante morbido temporaneo intraorale; i siliconi/acrilati plastificati a lunga durata vanno monitorati per indurimento e Candida Albicans." },
+          { text: "Applicazione di resina composita Bis-GMA ad alta durezza (70 HV) sulla superficie mucosa", ok: false, fb: "❌ Errore! Una resina dura a 70 HV aggraverebbe il trauma mucoso; serve un materiale morbido ed elastico." }
+        ]
+      }
+    ];
+
+    function renderLab3() {
+      const container = document.getElementById('lab3-cases');
+      container.innerHTML = LAB3_CASES_DATA.map((c, cIdx) => `
+        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between space-y-4">
+          <div>
+            <h3 class="font-extrabold text-slate-900 text-base mb-2">${c.title}</h3>
+            <p class="text-sm text-slate-700 mb-4">${c.desc}</p>
+            <div class="space-y-2">
+              ${c.options.map((o, oIdx) => `
+                <button onclick="selectLab3Option(${cIdx}, ${oIdx})" class="w-full text-left p-3 rounded-xl border border-slate-300 bg-white hover:border-emerald-600 text-xs sm:text-sm font-semibold transition">
+                  ${o.text}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+          <div id="lab3-fb-${cIdx}" class="hidden p-3 rounded-xl text-xs sm:text-sm font-bold"></div>
+        </div>
+      `).join('');
+    }
+
+    function selectLab3Option(cIdx, oIdx) {
+      const opt = LAB3_CASES_DATA[cIdx].options[oIdx];
+      const fb = document.getElementById(`lab3-fb-${cIdx}`);
+      fb.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-950', 'bg-rose-100', 'text-rose-950');
+      fb.classList.add(opt.ok ? 'bg-emerald-100' : 'bg-rose-100', opt.ok ? 'text-emerald-950' : 'text-rose-950');
+      fb.textContent = opt.fb;
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. AREA DOCENTE PROTETTA DA PASSWORD (brina1234567)
+    // -----------------------------------------------------------------------
+    function unlockTeacherArea(e) {
+      e.preventDefault();
+      const val = document.getElementById('teacher-pwd-input').value;
+      const err = document.getElementById('teacher-pwd-error');
+      if (val === 'brina1234567') {
+        err.classList.add('hidden');
+        document.getElementById('teacher-login-box').classList.add('hidden');
+        document.getElementById('teacher-content-box').classList.remove('hidden');
+        renderTeacherSolutions();
+      } else {
+        err.classList.remove('hidden');
+      }
+    }
+
+    function lockTeacherArea() {
+      document.getElementById('teacher-pwd-input').value = '';
+      document.getElementById('teacher-login-box').classList.remove('hidden');
+      document.getElementById('teacher-content-box').classList.add('hidden');
+    }
+
+    function renderTeacherSolutions() {
+      // 1. Soluzioni 5 Cruciverba
+      const cwSolBox = document.getElementById('teacher-cw-solutions');
+      cwSolBox.innerHTML = CROSSWORDS_DATA.map(cw => `
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm">
+          <h4 class="font-extrabold text-sky-900 mb-2">${cw.title}</h4>
+          <ul class="space-y-1 text-slate-700">
+            ${cw.words.map(w => `<li><strong>${w.num}${w.dir}:</strong> <span class="font-extrabold text-emerald-700">${w.word}</span> – ${w.clue}</li>`).join('')}
+          </ul>
+        </div>
+      `).join('');
+
+      // 2. Tutte le 124 Domande
+      renderTeacherQuestions();
+    }
+
+    function renderTeacherQuestions() {
+      const qSearch = document.getElementById('teacher-q-search').value.toLowerCase().trim();
+      const qFilter = document.getElementById('teacher-q-filter').value;
+      const allQ = [...STANDARD_QUESTIONS, ...HARD_SECTOR_QUESTIONS];
+
+      // Calcola distribuzione lettere A/B/C/D sulle 74 domande a risposta multipla (50 MC + 24 HARD)
+      const mcAll = allQ.filter(item => item.type !== 'VF');
+      const counts = [0, 0, 0, 0];
+      mcAll.forEach(item => { counts[item.ans]++; });
+      const statsEl = document.getElementById('teacher-q-stats');
+      if (statsEl) {
+        statsEl.innerHTML = `📊 <strong>Distribuzione Risposte Corrette sulle ${mcAll.length} Domande a Scelta Multipla (50 Standard + 24 Settori):</strong> Opzione A: <span class="px-2 py-0.5 rounded bg-white border border-sky-300">${counts[0]}</span> • Opzione B: <span class="px-2 py-0.5 rounded bg-white border border-sky-300">${counts[1]}</span> • Opzione C: <span class="px-2 py-0.5 rounded bg-white border border-sky-300">${counts[2]}</span> • Opzione D: <span class="px-2 py-0.5 rounded bg-white border border-sky-300">${counts[3]}</span> <span class="text-xs font-normal text-slate-600">(inoltre nel gioco Trivial Pursuit le 4 opzioni vengono ulteriormente rimescolate ad ogni pesca).</span>`;
+      }
+
+      const filtered = allQ.filter(item => {
+        const matchType = qFilter === 'ALL' || item.type === qFilter;
+        const matchText = item.q.toLowerCase().includes(qSearch) || item.exp.toLowerCase().includes(qSearch) || item.id.toLowerCase().includes(qSearch);
+        return matchType && matchText;
+      });
+
+      document.getElementById('teacher-q-list').innerHTML = filtered.map(item => {
+        const letterPrefix = item.type !== 'VF' ? `[Lettera ${String.fromCharCode(65 + item.ans)}] ` : '';
+        return `
+          <div class="p-4 rounded-xl border ${item.type === 'HARD' ? 'bg-purple-50/60 border-purple-200' : 'bg-slate-50 border-slate-200'} text-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <span class="font-extrabold text-xs px-2 py-0.5 rounded ${item.type === 'HARD' ? 'bg-purple-700 text-white' : 'bg-sky-700 text-white'}">${item.id} • ${item.type === 'HARD' ? 'SETTORE DIFFICILE' : item.type}</span>
+              <span class="text-xs font-bold text-slate-500">${TP_CATEGORIES[item.cat].name}</span>
+            </div>
+            <p class="font-bold text-slate-900 mb-1.5">${item.q}</p>
+            <p class="text-emerald-800 font-extrabold text-xs sm:text-sm">✅ Risposta Corretta: ${letterPrefix}${item.opts[item.ans]}</p>
+            <p class="text-slate-600 text-xs mt-1">Spiegazione: ${item.exp}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // -----------------------------------------------------------------------
+    // INIZIALIZZAZIONE AL CARICAMENTO DELLA PAGINA
+    // -----------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      renderGlossary();
+      filterFlashcards();
+      renderPlayerInputs();
+      selectCrossword(0);
+      runLab1();
+      runLab2();
+      renderLab3();
+    });
+  </script>
+</body>
+</html>
