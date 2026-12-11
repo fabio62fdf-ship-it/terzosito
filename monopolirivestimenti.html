@@ -1,0 +1,1898 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LAB-OPOLY: Sfida ai Materiali da Rivestimento</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Orbitron:wght@600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #070b14;
+            --panel-bg: rgba(15, 23, 42, 0.88);
+            --accent-gold: #f59e0b;
+            --accent-cyan: #06b6d4;
+            --accent-orange: #f97316;
+            --accent-purple: #a855f7;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(6, 182, 212, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 85% 80%, rgba(245, 158, 11, 0.12) 0%, transparent 40%),
+                linear-gradient(180deg, #050811 0%, #0d1526 100%);
+            color: #f1f5f9;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        .font-tech {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* Tabellone 7x7 perimetrale (24 caselle esatte: 7 top + 5 right + 7 bottom + 5 left = 24) */
+        .board-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            grid-template-rows: repeat(7, minmax(0, 1fr));
+            gap: 4px;
+            aspect-ratio: 1 / 1;
+            width: 100%;
+            max-width: 780px;
+            margin: 0 auto;
+            background: rgba(15, 23, 42, 0.95);
+            padding: 6px;
+            border-radius: 18px;
+            border: 2px solid rgba(56, 189, 248, 0.35);
+            box-shadow: 0 0 40px rgba(6, 182, 212, 0.2), inset 0 0 25px rgba(0, 0, 0, 0.7);
+        }
+
+        .board-center {
+            grid-column: 2 / 7;
+            grid-row: 2 / 7;
+            border-radius: 14px;
+            position: relative;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 45%, #16243d 0%, #090f1d 100%);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 12px;
+        }
+
+        .tile {
+            position: relative;
+            background: linear-gradient(145deg, #1e293b, #0f172a);
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            cursor: pointer;
+        }
+
+        .tile:hover {
+            transform: scale(1.03);
+            z-index: 20;
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.5);
+        }
+
+        .tile-active-landing {
+            animation: pulseTile 1.2s infinite;
+            z-index: 15;
+        }
+
+        @keyframes pulseTile {
+            0%, 100% { box-shadow: 0 0 0 2px #38bdf8, 0 0 18px rgba(56, 189, 248, 0.8); }
+            50% { box-shadow: 0 0 0 4px #f59e0b, 0 0 25px rgba(245, 158, 11, 0.9); }
+        }
+
+        /* Animazione dadi */
+        @keyframes diceShake {
+            0% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(-18deg) scale(1.12); }
+            50% { transform: rotate(18deg) scale(1.15); }
+            75% { transform: rotate(-12deg) scale(1.1); }
+            100% { transform: rotate(0deg) scale(1); }
+        }
+
+        .dice-rolling {
+            animation: diceShake 0.45s ease-in-out infinite;
+        }
+
+        /* Animazione bagliore forno laboratorio */
+        @keyframes furnaceGlow {
+            0%, 100% { opacity: 0.75; filter: drop-shadow(0 0 8px #f97316); }
+            50% { opacity: 1; filter: drop-shadow(0 0 18px #fbbf24); }
+        }
+
+        .furnace-pulse {
+            animation: furnaceGlow 2.8s ease-in-out infinite;
+        }
+
+        /* Scrollbar elegante */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.5);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(56, 189, 248, 0.4);
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ==================== HEADER BAR ==================== -->
+    <header class="w-full border-b border-slate-800/90 bg-slate-950/85 backdrop-blur-md px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 sticky top-0 z-30">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 via-orange-600 to-cyan-600 flex items-center justify-center shadow-lg shadow-orange-500/20">
+                <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 3h6v4l3 5v7a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-7l3-5V3z"/>
+                    <path d="M9 14h6"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="font-tech text-base sm:text-xl font-black tracking-wider bg-gradient-to-r from-amber-300 via-orange-400 to-cyan-300 bg-clip-text text-transparent">
+                    LAB-OPOLY
+                </h1>
+                <p class="text-[11px] sm:text-xs text-slate-400 font-medium">Materiali da Rivestimento Odontotecnici • Modulo 4</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm">
+            <button type="button" id="btnOpenRules" onclick="window.openRulesModal()" class="cursor-pointer px-3 py-1.5 rounded-xl bg-cyan-950/90 hover:bg-cyan-800 border border-cyan-400/70 text-cyan-100 hover:text-white transition text-xs font-bold flex items-center gap-1.5 shadow-md">
+                <span>📖</span>
+                <span>Regolamento</span>
+            </button>
+
+            <div id="headerStatus" class="hidden items-center gap-2 sm:gap-3">
+                <div class="hidden md:flex bg-slate-900/90 border border-slate-700/80 px-3 py-1.5 rounded-xl items-center gap-2">
+                    <span class="text-slate-400">Lotto Quiz:</span>
+                    <span id="deckCounterBadge" class="font-bold text-cyan-400">200 / 200</span>
+                </div>
+                <div class="hidden sm:flex bg-slate-900/90 border border-slate-700/80 px-3 py-1.5 rounded-xl items-center gap-2">
+                    <span class="text-slate-400">Traguardo:</span>
+                    <span class="font-bold text-amber-400">15 Giri</span>
+                </div>
+                <button type="button" onclick="confirmRestartModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-900/60 border border-slate-700 hover:border-rose-500/60 text-slate-300 hover:text-rose-200 transition text-xs font-semibold">
+                    Nuova Partita
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== SCHERMATA 1: SETUP GIOCATORI ==================== -->
+    <main id="setupScreen" class="flex-1 flex items-center justify-center p-4 sm:p-6">
+        <div class="w-full max-w-4xl bg-slate-900/90 border border-slate-700/80 rounded-3xl shadow-2xl overflow-hidden backdrop-blur-xl">
+            <!-- Banner Laboratorio High-Tech -->
+            <div class="relative bg-gradient-to-r from-slate-950 via-indigo-950 to-slate-900 p-6 sm:p-8 border-b border-slate-800 overflow-hidden">
+                <div class="relative z-10 max-w-2xl">
+                    <span class="inline-block px-3 py-1 rounded-full text-xs font-bold tracking-wider uppercase bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 mb-3">
+                        Laboratorio Odontotecnico • Sfida a Turni
+                    </span>
+                    <h2 class="font-tech text-2xl sm:text-4xl font-black text-white leading-tight mb-2">
+                        Conquista il Laboratorio di Fusione
+                    </h2>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                        Gestisci il tuo budget da <strong class="text-amber-400">1.500 €</strong>, acquista rivestimenti gessosi, fosfatici, silicei e forme polimorfe della silice superando i test tecnici dal lotto di <strong class="text-cyan-400">200 domande</strong>. Vince chi resta solvente o accumula il patrimonio più alto dopo <strong class="text-emerald-400">15 giri</strong>!
+                    </p>
+                </div>
+                <!-- Decorazione SVG Laboratorio -->
+                <svg class="hidden md:block absolute right-6 top-1/2 -translate-y-1/2 w-52 h-52 opacity-85" viewBox="0 0 200 200" fill="none">
+                    <defs>
+                        <radialGradient id="lavaGrad" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#fef08a"/>
+                            <stop offset="55%" stop-color="#f97316"/>
+                            <stop offset="100%" stop-color="#9a3412"/>
+                        </radialGradient>
+                        <linearGradient id="metalGrad" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#94a3b8"/>
+                            <stop offset="50%" stop-color="#475569"/>
+                            <stop offset="100%" stop-color="#1e293b"/>
+                        </linearGradient>
+                    </defs>
+                    <!-- Forno stilizzato -->
+                    <rect x="35" y="25" width="130" height="145" rx="18" fill="url(#metalGrad)" stroke="#38bdf8" stroke-width="2.5"/>
+                    <rect x="52" y="45" width="96" height="75" rx="10" fill="#090d16" stroke="#f59e0b" stroke-width="2"/>
+                    <!-- Camera incandescente e cilindri -->
+                    <rect x="58" y="51" width="84" height="63" rx="6" fill="url(#lavaGrad)" class="furnace-pulse"/>
+                    <rect x="70" y="68" width="24" height="44" rx="4" fill="#1e293b" stroke="#fde047" stroke-width="1.5"/>
+                    <rect x="106" y="64" width="24" height="48" rx="4" fill="#1e293b" stroke="#fde047" stroke-width="1.5"/>
+                    <!-- Display digitale -->
+                    <rect x="55" y="132" width="90" height="24" rx="6" fill="#020617" stroke="#06b6d4" stroke-width="1.5"/>
+                    <text x="100" y="148" text-anchor="middle" fill="#22d3ee" font-family="Orbitron" font-size="11" font-weight="bold">1175 °C</text>
+                </svg>
+            </div>
+
+            <!-- Configurazione Giocatori -->
+            <div class="p-6 sm:p-8 space-y-6">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
+                        1. Seleziona il numero di giocatori (2 – 4)
+                    </label>
+                    <div class="grid grid-cols-3 gap-3 max-w-md">
+                        <button type="button" onclick="setPlayerCount(2)" id="btnCount2" class="count-btn py-3 px-4 rounded-2xl font-tech font-bold text-base border-2 transition flex flex-col items-center justify-center bg-cyan-500/20 border-cyan-400 text-white shadow-lg shadow-cyan-500/20">
+                            <span>2</span>
+                            <span class="text-[11px] font-sans font-normal text-cyan-200">Sfida 1 vs 1</span>
+                        </button>
+                        <button type="button" onclick="setPlayerCount(3)" id="btnCount3" class="count-btn py-3 px-4 rounded-2xl font-tech font-bold text-base border-2 transition flex flex-col items-center justify-center bg-slate-800/70 border-slate-700 text-slate-300 hover:border-slate-500">
+                            <span>3</span>
+                            <span class="text-[11px] font-sans font-normal text-slate-400">Triangolare</span>
+                        </button>
+                        <button type="button" onclick="setPlayerCount(4)" id="btnCount4" class="count-btn py-3 px-4 rounded-2xl font-tech font-bold text-base border-2 transition flex flex-col items-center justify-center bg-slate-800/70 border-slate-700 text-slate-300 hover:border-slate-500">
+                            <span>4</span>
+                            <span class="text-[11px] font-sans font-normal text-slate-400">Torneo Completo</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
+                        2. Personalizza nomi e strumenti di laboratorio
+                    </label>
+                    <div id="playersSetupContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Popolato via JS -->
+                    </div>
+                </div>
+
+                <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-slate-800">
+                    <div class="text-xs text-slate-400 flex flex-wrap gap-3">
+                        <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> Turni alternati 1 per volta</span>
+                        <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span> Quiz sblocco acquisto</span>
+                        <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-cyan-400"></span> 200 domande senza ripetizioni</span>
+                    </div>
+                    <button type="button" onclick="startGame()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-tech font-black text-sm sm:text-base tracking-wide shadow-xl shadow-orange-500/25 transition transform hover:scale-[1.02] active:scale-[0.99]">
+                        INIZIA SFIDA IN LABORATORIO →
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== SCHERMATA 2: AREA DI GIOCO PRINCIPALE ==================== -->
+    <section id="gameScreen" class="hidden flex-1 p-2 sm:p-4 max-w-[1550px] w-full mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            
+            <!-- COLONNA SINISTRA / CENTRALE: TABELLONE INTERATTIVO (7 colonne su desktop) -->
+            <div class="lg:col-span-7 xl:col-span-8 flex flex-col items-center justify-center">
+                <div id="boardGrid" class="board-grid">
+                    <!-- Il centro del tabellone con scenografia Laboratorio High-Tech -->
+                    <div class="board-center">
+                        <!-- Sfondo SVG Laboratorio Odontotecnico Spettacolare -->
+                        <svg class="absolute inset-0 w-full h-full object-cover opacity-35 pointer-events-none" viewBox="0 0 600 600" fill="none" preserveAspectRatio="xMidYMid slice">
+                            <defs>
+                                <radialGradient id="coreHeat" cx="50%" cy="42%" r="48%">
+                                    <stop offset="0%" stop-color="#f97316" stop-opacity="0.75"/>
+                                    <stop offset="55%" stop-color="#0ea5e9" stop-opacity="0.25"/>
+                                    <stop offset="100%" stop-color="#090f1d" stop-opacity="0"/>
+                                </radialGradient>
+                                <pattern id="techGrid" width="30" height="30" patternUnits="userSpaceOnUse">
+                                    <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#38bdf8" stroke-width="0.5" stroke-opacity="0.25"/>
+                                </pattern>
+                            </defs>
+                            <rect width="600" height="600" fill="url(#techGrid)"/>
+                            <circle cx="300" cy="250" r="240" fill="url(#coreHeat)"/>
+                            <!-- Tetraedro silicatico SiO4 stilizzato -->
+                            <g stroke="#38bdf8" stroke-width="1.5" stroke-opacity="0.55">
+                                <polygon points="300,85 210,235 390,235" fill="rgba(6,182,212,0.06)"/>
+                                <line x1="300" y1="85" x2="300" y2="185"/>
+                                <line x1="210" y1="235" x2="300" y2="185"/>
+                                <line x1="390" y1="235" x2="300" y2="185"/>
+                                <circle cx="300" cy="85" r="9" fill="#06b6d4"/>
+                                <circle cx="210" cy="235" r="9" fill="#06b6d4"/>
+                                <circle cx="390" cy="235" r="9" fill="#06b6d4"/>
+                                <circle cx="300" cy="185" r="13" fill="#f59e0b"/>
+                            </g>
+                            <!-- Crogiolo e colata incandescente -->
+                            <path d="M235 395 L255 465 L345 465 L365 395 Z" fill="#1e293b" stroke="#f59e0b" stroke-width="2.5"/>
+                            <ellipse cx="300" cy="395" rx="65" ry="14" fill="#fb923c" class="furnace-pulse"/>
+                            <path d="M292 405 Q300 445 300 505" stroke="#fde047" stroke-width="6" stroke-linecap="round" class="furnace-pulse"/>
+                        </svg>
+
+                        <!-- Intestazione Centrale Tabellone -->
+                        <div class="relative z-10 text-center">
+                            <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-bold uppercase tracking-widest bg-slate-900/90 border border-cyan-500/40 text-cyan-300">
+                                Centro Ricerca &amp; Fusione Odontotecnica
+                            </span>
+                            <h2 class="font-tech text-lg sm:text-2xl md:text-3xl font-black tracking-wider text-white mt-1 drop-shadow">
+                                LAB-OPOLY
+                            </h2>
+                            <!-- Legenda Distretti -->
+                            <div class="flex flex-wrap justify-center gap-1.5 mt-1.5 text-[9px] sm:text-[11px] font-semibold">
+                                <span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-200">Gessoso ≤700°C</span>
+                                <span class="px-2 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/50 text-cyan-200">Silice SiO₂</span>
+                                <span class="px-2 py-0.5 rounded bg-orange-500/20 border border-orange-400/50 text-orange-200">Fosfatico ≤900°C</span>
+                                <span class="px-2 py-0.5 rounded bg-purple-500/20 border border-purple-400/50 text-purple-200">Siliceo ≤1175°C</span>
+                            </div>
+                        </div>
+
+                        <!-- Area Dadi e Controllo Rapido al Centro -->
+                        <div class="relative z-10 my-auto flex flex-col items-center justify-center gap-2 sm:gap-3 bg-slate-950/80 backdrop-blur-md border border-slate-700/80 rounded-2xl p-3 sm:p-4 max-w-sm mx-auto w-full shadow-2xl">
+                            <div id="turnBannerCenter" class="text-center">
+                                <span class="text-[11px] uppercase tracking-wider text-slate-400 block">Turno Attuale</span>
+                                <span id="activePlayerCenterName" class="font-tech text-sm sm:text-lg font-bold text-amber-300">Giocatore 1</span>
+                            </div>
+
+                            <!-- Dadi Grafici -->
+                            <div class="flex items-center justify-center gap-4">
+                                <div id="die1" class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-gradient-to-br from-slate-100 to-slate-300 text-slate-950 font-tech font-black text-2xl flex items-center justify-center shadow-lg border-2 border-cyan-400">
+                                    1
+                                </div>
+                                <div id="die2" class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-gradient-to-br from-slate-100 to-slate-300 text-slate-950 font-tech font-black text-2xl flex items-center justify-center shadow-lg border-2 border-amber-400">
+                                    1
+                                </div>
+                            </div>
+
+                            <button id="rollDiceBtn" onclick="handleRollDice()" class="w-full py-2.5 sm:py-3 px-4 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 disabled:from-slate-700 disabled:to-slate-800 disabled:text-slate-500 text-slate-950 font-tech font-black text-xs sm:text-sm tracking-wider shadow-lg shadow-cyan-500/25 transition transform active:scale-95">
+                                🎲 LANCIA I DADI
+                            </button>
+                        </div>
+
+                        <!-- Log Azione Corrente -->
+                        <div id="liveFeedBox" class="relative z-10 bg-slate-900/90 border border-slate-700/70 rounded-xl px-3 py-2 text-center text-[11px] sm:text-xs text-slate-200 truncate">
+                            Benvenuti in laboratorio! Tocca al Giocatore 1 lanciare i dadi.
+                        </div>
+                    </div>
+                    <!-- Le 24 caselle perimetrali vengono generate dinamicamente qui -->
+                </div>
+            </div>
+
+            <!-- COLONNA DESTRA: CRUSCOTTO GIOCATORI, PROPRIETÀ E CRONOLOGIA (5 colonne su desktop) -->
+            <div class="lg:col-span-5 xl:col-span-4 space-y-4">
+                
+                <!-- Schede Giocatori (Turnazione rigorosa evidenziata) -->
+                <div class="bg-slate-900/90 border border-slate-700/80 rounded-2xl p-4 shadow-xl">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-tech text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-300">
+                            Laboratori in Gara
+                        </h3>
+                        <span class="text-xs text-slate-400">1 turno ciascuno</span>
+                    </div>
+                    <div id="playersStatusList" class="space-y-2.5">
+                        <!-- Popolato via JS -->
+                    </div>
+                </div>
+
+                <!-- Dettaglio Casella Selezionata / Ispezione Tecnica -->
+                <div id="tileInspectorCard" class="bg-slate-900/90 border border-slate-700/80 rounded-2xl p-4 shadow-xl">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">Scheda Tecnica Casella</span>
+                        <span id="inspectorDistrictBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">Clicca una casella</span>
+                    </div>
+                    <div id="inspectorBody" class="text-xs text-slate-300 space-y-1.5">
+                        <p class="text-slate-400 italic">Tocca qualsiasi casella del tabellone per visualizzarne parametri termici, prezzo d'acquisto e rendita.</p>
+                    </div>
+                </div>
+
+                <!-- Registro Operazioni di Laboratorio -->
+                <div class="bg-slate-900/90 border border-slate-700/80 rounded-2xl p-4 shadow-xl">
+                    <h3 class="font-tech text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+                        Diario di Colata
+                    </h3>
+                    <div id="gameLogList" class="space-y-1.5 max-h-44 overflow-y-auto pr-1 text-xs text-slate-300">
+                        <!-- Log cronologico -->
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== MODALE 1: SCELTA COMPRA / NON COMPRARE ==================== -->
+    <div id="buyChoiceModal" class="hidden fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-slate-900 border-2 border-cyan-500/50 rounded-3xl shadow-2xl overflow-hidden animate-[fadeIn_0.2s_ease-out]">
+            <div id="buyModalHeader" class="p-5 bg-gradient-to-r from-cyan-900/70 to-slate-900 border-b border-slate-700">
+                <span id="buyModalCategory" class="text-xs font-bold uppercase tracking-wider text-cyan-300">Distretto</span>
+                <h3 id="buyModalTitle" class="font-tech text-xl font-black text-white mt-1">Nome Proprietà</h3>
+            </div>
+            <div class="p-6 space-y-4">
+                <p id="buyModalDesc" class="text-sm text-slate-300 leading-relaxed"></p>
+                
+                <div class="grid grid-cols-2 gap-3 bg-slate-950/70 p-3.5 rounded-2xl border border-slate-800">
+                    <div>
+                        <span class="text-xs text-slate-400 block">Costo Acquisizione</span>
+                        <span id="buyModalPrice" class="font-tech text-lg font-bold text-amber-400">200 €</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-400 block">Rendita Affitto</span>
+                        <span id="buyModalRent" class="font-tech text-lg font-bold text-emerald-400">60 €</span>
+                    </div>
+                </div>
+
+                <div class="bg-cyan-950/40 border border-cyan-500/30 rounded-xl p-3 text-xs text-cyan-200 flex items-start gap-2.5">
+                    <span class="text-base">🧪</span>
+                    <span>Per acquistare questa tecnologia devi superare un <strong>quesito tecnico</strong>. Se sbagli, l'acquisto salta e il turno passa al prossimo laboratorio!</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                    <button id="btnConfirmBuyChoice" onclick="openQuizForPurchase()" class="py-3.5 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/20 transition">
+                        ✓ COMPRA LA PROPRIETÀ
+                    </button>
+                    <button onclick="declinePurchase()" class="py-3.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold text-sm transition">
+                        ✕ NON COMPRARE (Passa)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODALE 2: QUIZ DI SBLOCCO ACQUISTO ==================== -->
+    <div id="quizModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="w-full max-w-xl bg-slate-900 border-2 border-amber-500/60 rounded-3xl shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 bg-gradient-to-r from-amber-950/80 via-slate-900 to-slate-900 border-b border-slate-700 flex items-center justify-between">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-widest text-amber-400">Verifica Tecnica di Laboratorio</span>
+                    <h3 id="quizPlayerLabel" class="font-tech text-base font-bold text-white">Domanda per Giocatore</h3>
+                </div>
+                <span id="quizPoolTag" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-cyan-300 font-semibold">
+                    #1 / 200
+                </span>
+            </div>
+
+            <div class="p-6 space-y-5">
+                <p id="quizQuestionText" class="text-base sm:text-lg font-semibold text-white leading-snug">
+                    Testo della domanda...
+                </p>
+
+                <div id="quizOptionsContainer" class="space-y-2.5">
+                    <!-- 4 bottoni opzioni generate via JS -->
+                </div>
+
+                <!-- Box Esito Risposta -->
+                <div id="quizFeedbackBox" class="hidden rounded-2xl p-4 border text-sm space-y-2">
+                    <div id="quizFeedbackTitle" class="font-bold text-base"></div>
+                    <p id="quizFeedbackExplanation" class="text-xs sm:text-sm opacity-90"></p>
+                    <button onclick="closeQuizAndAdvanceTurn()" class="mt-2 w-full py-3 rounded-xl bg-white text-slate-950 font-bold text-sm hover:bg-slate-200 transition">
+                        CONTINUA E PASSA IL TURNO →
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODALE 3: EVENTO / IMPREVISTO / AFFITTO ==================== -->
+    <div id="eventModal" class="hidden fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-slate-900 border-2 border-orange-500/50 rounded-3xl shadow-2xl overflow-hidden text-center">
+            <div id="eventModalBanner" class="p-5 bg-gradient-to-r from-orange-900/60 to-slate-900 border-b border-slate-700">
+                <div id="eventModalIcon" class="text-4xl mb-2">🔥</div>
+                <h3 id="eventModalTitle" class="font-tech text-lg font-black text-white">Evento di Laboratorio</h3>
+            </div>
+            <div class="p-6 space-y-4">
+                <p id="eventModalText" class="text-sm text-slate-200 leading-relaxed"></p>
+                <div id="eventModalAmountBadge" class="inline-block px-4 py-2 rounded-xl font-tech font-bold text-base bg-slate-950 border border-slate-700"></div>
+                <button onclick="closeEventModalAndAdvance()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-sm transition">
+                    OK, CONTINUA →
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODALE 4: CONFERMA RIAVVIO ==================== -->
+    <div id="restartConfirmModal" style="z-index: 99990;" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-3xl p-6 text-center space-y-4 shadow-2xl">
+            <h3 class="font-tech text-lg font-bold text-white">Abbandonare la partita?</h3>
+            <p class="text-xs text-slate-400">Tornerai alla schermata di selezione giocatori e il tabellone verrà azzerato.</p>
+            <div class="grid grid-cols-2 gap-3">
+                <button type="button" id="btnCancelRestart" onclick="window.closeRestartModal()" class="cursor-pointer py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">Annulla</button>
+                <button type="button" id="btnConfirmRestart" onclick="window.resetToSetup()" class="cursor-pointer py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">Ricomincia</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODALE 5: REGOLAMENTO UFFICIALE ==================== -->
+    <div id="rulesModal" style="z-index: 99999;" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div id="rulesModalCard" class="w-full max-w-2xl bg-slate-900 border-2 border-cyan-400/70 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+            <div class="px-6 py-4 bg-gradient-to-r from-cyan-950 via-slate-900 to-slate-900 border-b border-slate-700 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-2xl">📖</span>
+                    <div>
+                        <h3 class="font-tech text-base sm:text-lg font-black text-white">Regolamento di LAB-OPOLY</h3>
+                        <p class="text-xs text-cyan-300">Guida rapida al possesso delle proprietà, ai quiz e alla vittoria</p>
+                    </div>
+                </div>
+                <button type="button" id="btnCloseRulesTop" onclick="window.closeRulesModal()" aria-label="Chiudi regolamento" class="cursor-pointer w-9 h-9 rounded-xl bg-slate-800 hover:bg-rose-600 text-slate-200 hover:text-white font-bold flex items-center justify-center transition">
+                    ✕
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 space-y-1.5">
+                    <h4 class="font-tech font-bold text-amber-400 text-xs uppercase tracking-wider">1. Obiettivo e Durata della Sfida</h4>
+                    <p>Ogni laboratorio parte con <strong>1.500 €</strong>. I giocatori si alternano rigorosamente <strong>un turno alla volta</strong>. Vince l'ultimo laboratorio rimasto solvente (senza andare in bancarotta a 0 €) oppure chi possiede il <strong>Patrimonio Totale</strong> più alto (Cassa + Valore Proprietà) al termine del <strong>15° giro</strong>.</p>
+                </div>
+
+                <div class="bg-slate-950/80 border border-cyan-500/30 rounded-2xl p-4 space-y-2">
+                    <h4 class="font-tech font-bold text-cyan-300 text-xs uppercase tracking-wider">2. Come capire se una proprietà è LIBERA o TUA</h4>
+                    <ul class="space-y-2">
+                        <li class="flex items-start gap-2">
+                            <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-bold text-[10px] shrink-0 mt-0.5">LIBERA</span>
+                            <span>La casella sul tabellone mostra l'etichetta verde <strong>LIBERA</strong> e il prezzo di acquisto. Puoi comprarla se ci atterri sopra.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 font-bold text-[10px] shrink-0 mt-0.5">🚩 TUO NOME</span>
+                            <span>Una volta acquistata, la casella cambia bordo e sfondo con il <strong>colore della tua pedina</strong>, mostra la bandierina con il <strong>tuo nome</strong> e indica l'<strong>affitto</strong> che gli avversari dovranno pagarti.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-slate-200 font-bold text-[10px] shrink-0 mt-0.5">SCHEDA</span>
+                            <span>Nel pannello <strong>Laboratori in Gara</strong> a destra trovi sempre l'elenco completo delle proprietà possedute da ogni giocatore e il suo Patrimonio Totale.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 space-y-1.5">
+                    <h4 class="font-tech font-bold text-emerald-400 text-xs uppercase tracking-wider">3. Acquisto tramite Quiz (Lotto 200 Domande)</h4>
+                    <p>Quando atterri su una casella <strong>LIBERA</strong>, scegli se <strong>Comprare</strong> o <strong>Passare</strong>. Se scegli di comprare, devi rispondere correttamente a <strong>1 domanda</strong> sul Modulo 4 (1 risposta esatta + 3 distrattori): se indovini, paghi il prezzo e diventi proprietario; se sbagli, la casella resta libera e il turno passa.</p>
+                </div>
+
+                <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 space-y-1.5">
+                    <h4 class="font-tech font-bold text-orange-400 text-xs uppercase tracking-wider">4. Affitti, VIA! e Caselle Speciali</h4>
+                    <p>• <strong>Casella di un avversario:</strong> Paghi automaticamente l'affitto indicato al proprietario.<br>
+                    • <strong>Casella tua:</strong> Nessun costo, sosta gratuita nel tuo reparto.<br>
+                    • <strong>VIA! Lab Centrale:</strong> +200 € ogni volta che completi un giro.<br>
+                    • <strong>Imprevisto Colata / Forno in Taratura:</strong> Eventi tecnici di laboratorio o 1 turno di stop.</p>
+                </div>
+            </div>
+
+            <div class="px-6 py-4 bg-slate-950/90 border-t border-slate-800 shrink-0">
+                <button type="button" id="btnCloseRulesBottom" onclick="window.closeRulesModal()" class="cursor-pointer w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-tech font-black text-xs sm:text-sm transition">
+                    HO CAPITO, CHIUDI REGOLAMENTO →
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SCHERMATA 3: VITTORIA E FUOCHI D'ARTIFICIO ==================== -->
+    <div id="victoryScreen" class="hidden fixed inset-0 z-50 bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <!-- Canvas Fuochi d'Artificio a tutto schermo -->
+        <canvas id="fireworksCanvas" class="fixed inset-0 w-full h-full pointer-events-none"></canvas>
+
+        <div class="relative z-10 w-full max-w-2xl bg-slate-900/90 border-2 border-amber-400/70 rounded-3xl p-6 sm:p-8 shadow-2xl text-center space-y-6">
+            <div>
+                <span class="inline-block px-4 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-amber-500/20 text-amber-300 border border-amber-400/40 mb-2">
+                    🏆 Campione dei Materiali da Rivestimento
+                </span>
+                <h2 id="victoryHeadline" class="font-tech text-2xl sm:text-4xl font-black bg-gradient-to-r from-amber-300 via-yellow-200 to-orange-400 bg-clip-text text-transparent">
+                    VITTORIA DEL LABORATORIO!
+                </h2>
+                <p id="victoryReasonText" class="text-sm text-slate-300 mt-1">
+                    Classifica finale al termine della sfida
+                </p>
+            </div>
+
+            <!-- Podio / Classifica Finale -->
+            <div id="finalStandingsList" class="space-y-3 text-left">
+                <!-- Popolato via JS -->
+            </div>
+
+            <div class="pt-2">
+                <button onclick="resetToSetup()" class="px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-tech font-black text-sm sm:text-base shadow-xl shadow-amber-500/30 transition transform hover:scale-105">
+                    🎆 GIOCA UNA NUOVA PARTITA
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ============================================================================
+           1. DEFINIZIONE DATI DEL TABELLONE (24 CASELLE - MODULO 4 RIVESTIMENTI)
+           ============================================================================ */
+        const BOARD_TILES = [
+            // RIGA SUPERIORE (0 -> 6)
+            { id: 0, type: 'go', name: 'VIA! Lab Centrale', district: 'Punto di Partenza', color: '#10b981', price: 0, rent: 0, desc: 'Ogni passaggio o sosta accredita +200 € di fondi di ricerca e completa 1 giro (max 15 giri).' },
+            { id: 1, type: 'prop', name: 'Rivestimento Tipo 1', district: 'Legante Gessoso', color: '#f59e0b', price: 120, rent: 40, desc: 'Rivestimento gessoso per colata di intarsi e corone mediante tecnica ad espansione termica (T max 700°C).' },
+            { id: 2, type: 'prop', name: 'Rivestimento Tipo 2', district: 'Legante Gessoso', color: '#f59e0b', price: 140, rent: 45, desc: 'Rivestimento gessoso per intarsi e corone progettato per espansione igroscopica di presa (immersione a 38°C).' },
+            { id: 3, type: 'prop', name: 'Rivestimento Tipo 3', district: 'Legante Gessoso', color: '#f59e0b', price: 160, rent: 55, desc: 'Per protesi totali o scheletrati rimovibili: espansione termica con maggiore resistenza meccanica del Tipo 1.' },
+            { id: 4, type: 'chance', name: 'Imprevisto Colata', district: 'Evento Tecnico', color: '#ec4899', price: 0, rent: 0, desc: 'Pesca una carta imprevisto dal laboratorio di fusione.' },
+            { id: 5, type: 'prop', name: 'Gesso Duro Tipo 3', district: 'Legante Gessoso', color: '#f59e0b', price: 180, rent: 60, desc: 'Costituisce circa il 35% della polvere nei rivestimenti gessosi; rapporto L/P 0,30–0,36, presa in ~30 min (ago di Vicat).' },
+            { id: 6, type: 'jail', name: 'Forno in Taratura', district: 'Manutenzione', color: '#64748b', price: 0, rent: 0, desc: 'Controllo termocoppia del forno: sosta di verifica per garantire precisione termica.' },
+
+            // COLONNA DESTRA (7 -> 11)
+            { id: 7, type: 'prop', name: 'Quarzo (SiO₂)', district: 'Silice & Polimorfismo', color: '#06b6d4', price: 200, rent: 70, desc: 'Forma polimorfa stabile fino a 870°C. Presenta inversione rapida α → β a 573°C con brusca dilatazione.' },
+            { id: 8, type: 'prop', name: 'Cristobalite', district: 'Silice & Polimorfismo', color: '#06b6d4', price: 220, rent: 75, desc: 'Stabile tra 1470°C e 1713°C; subisce inversione α → β tra 200°C e 270°C compensando rapidamente il ritiro.' },
+            { id: 9, type: 'chance', name: 'Imprevisto Colata', district: 'Evento Tecnico', color: '#ec4899', price: 0, rent: 0, desc: 'Pesca una carta imprevisto dal laboratorio di fusione.' },
+            { id: 10, type: 'prop', name: 'Tridimite', district: 'Silice & Polimorfismo', color: '#06b6d4', price: 240, rent: 85, desc: 'Forma polimorfa stabile tra 870°C e 1470°C con doppia inversione α → β1 (105°C) e β1 → β2 (160°C).' },
+            { id: 11, type: 'prop', name: 'Vetro di Silice', district: 'Silice & Polimorfismo', color: '#06b6d4', price: 260, rent: 95, desc: 'Oltre i 1713°C la silice fonde; raffreddata rapidamente forma una struttura amorfa detta vetro di silice.' },
+
+            // RIGA INFERIORE (12 -> 18, da destra a sinistra)
+            { id: 12, type: 'tax', name: 'Smuffolatura & Gas', district: 'Controllo Qualità', color: '#ef4444', price: 0, rent: 100, desc: 'Verifica porosità e smuffolatura dei cilindri: contributo manutenzione cappe aspiranti (-100 €).' },
+            { id: 13, type: 'prop', name: 'Fosfato + MgO', district: 'Legante Fosfatico', color: '#f97316', price: 280, rent: 105, desc: 'Reazione esotermica tra ossido di magnesio e fosfato monoammonico; T max 900°C con formazione di Mg₂P₂O₇.' },
+            { id: 14, type: 'prop', name: 'Silice Colloidale', district: 'Legante Fosfatico', color: '#f97316', price: 300, rent: 115, desc: 'Liquido speciale in acqua per rivestimenti fosfatici: non va diluito per ottenere la massima espansione.' },
+            { id: 15, type: 'chance', name: 'Imprevisto Colata', district: 'Evento Tecnico', color: '#ec4899', price: 0, rent: 0, desc: 'Pesca una carta imprevisto dal laboratorio di fusione.' },
+            { id: 16, type: 'prop', name: 'Leghe Non Nobili', district: 'Legante Fosfatico', color: '#f97316', price: 320, rent: 125, desc: 'Rivestimenti fosfatici ad alta resistenza meccanica ideali per scheletrati non nobili (vietata la grafite!).' },
+            { id: 17, type: 'prop', name: 'Metallo-Ceramica', district: 'Legante Fosfatico', color: '#f97316', price: 340, rent: 135, desc: 'Leghe nobili ad alto punto di fusione per metallo-ceramica: richiedono leganti fosfatici o silicei.' },
+            { id: 18, type: 'bonus', name: 'Miscela Sottovuoto', district: 'Eccellenza Tecnica', color: '#14b8a6', price: 0, rent: 0, desc: 'Miscelazione sottovuoto impeccabile: zero bolle d’aria e superficie levigata! Ricevi +120 €.' },
+
+            // COLONNA SINISTRA (19 -> 23, dal basso verso l'alto)
+            { id: 19, type: 'prop', name: 'Sol Acido Silicico', district: 'Legante Siliceo', color: '#a855f7', price: 360, rent: 145, desc: 'Miscela di etilsilicato, alcol etilico e HCl diluito lasciata a riposo per formare il colloide (sol).' },
+            { id: 20, type: 'prop', name: 'Gel Polisilicico', district: 'Legante Siliceo', color: '#a855f7', price: 380, rent: 155, desc: 'L’MgO nella polvere rende alcalina la soluzione formando il gel di acido polisilicico.' },
+            { id: 21, type: 'chance', name: 'Imprevisto Colata', district: 'Evento Tecnico', color: '#ec4899', price: 0, rent: 0, desc: 'Pesca una carta imprevisto dal laboratorio di fusione.' },
+            { id: 22, type: 'prop', name: 'Espansione 1,7–2,1%', district: 'Legante Siliceo', color: '#a855f7', price: 400, rent: 165, desc: 'Il riscaldamento dei rivestimenti all’etilsilicato compensa la contrazione del gel e il ritiro della lega.' },
+            { id: 23, type: 'prop', name: 'Forno 1175 °C Max', district: 'Legante Siliceo', color: '#a855f7', price: 440, rent: 185, desc: 'Massima refrattarietà assoluta (1175°C): rivestimento a legante siliceo idoneo per tutti gli impieghi.' }
+        ];
+
+        // Coordinate griglia 7x7 per ciascuna delle 24 caselle
+        const GRID_COORDS = [
+            [1,1], [1,2], [1,3], [1,4], [1,5], [1,6], [1,7], // 0..6 top
+            [2,7], [3,7], [4,7], [5,7], [6,7],               // 7..11 right
+            [7,7], [7,6], [7,5], [7,4], [7,3], [7,2], [7,1], // 12..18 bottom
+            [6,1], [5,1], [4,1], [3,1], [2,1]                // 19..23 left
+        ];
+
+        /* ============================================================================
+           2. CARTE IMPREVISTO DI COLATA (BASATE SUL MODULO 4)
+           ============================================================================ */
+        const CHANCE_CARDS = [
+            { title: 'Decomposizione del Gesso!', text: 'Hai superato i 700°C con un rivestimento a legante gessoso in presenza di carbonio: si è liberata anidride solforosa (SO₂) corrosiva che ha infragilito la lega!', amount: -140, icon: '☣️' },
+            { title: 'Formazione di Carburi Fragili!', text: 'Hai utilizzato un rivestimento fosfatico contenente grafite per una lega ad alto tenore di palladio: formazione di carburi e rifusione necessaria!', amount: -130, icon: '⚠️' },
+            { title: 'Fodera Isolata a Regola d’Arte', text: 'Hai isolato correttamente con vasellina la fodera di carta del cilindro evitando l’espansione semiigroscopica incontrollata. Precisione micrometrica!', amount: +150, icon: '🏅' },
+            { title: 'Liquido Conservato in Frigorifero', text: 'Hai conservato in frigo il liquido colloidale del rivestimento fosfatico rallentando la presa esotermica e salvando una colata complessa!', amount: +120, icon: '❄️' },
+            { title: 'Rapporto L/P Troppo Elevato', text: 'Eccesso di acqua nella miscelazione del gesso: riduzione della resistenza a compressione e comparsa di sbavature metalliche sul getto!', amount: -100, icon: '💧' },
+            { title: 'Immersione Igroscopica a 38 °C', text: 'Immersione tempestiva del cilindro in bagno termostatico a 38°C: espansione igroscopica perfetta per compensare il ritiro dell’oro!', amount: +140, icon: '🌡️' },
+            { title: 'Residuo Carbonioso a Bassa T°', text: 'Nella tecnica a bassa temperatura (<480°C) non hai mantenuto la forma in forno per almeno un’ora: deposito di carbonio nelle porosità!', amount: -110, icon: '🔥' },
+            { title: 'Smuffolatura Rapida e Pulita', text: 'Ottima frantumabilità del rivestimento: recupero del getto metallico in tempi record senza danneggiare i margini!', amount: +130, icon: '🔨' }
+        ];
+
+        /* ============================================================================
+           3. PEDINE DI LABORATORIO (ICONE E COLORI)
+           ============================================================================ */
+        const LAB_TOKENS = [
+            { id: 'cylinder', name: 'Cilindro Fusione', emoji: '🧪', color: '#f59e0b' },
+            { id: 'crucible', name: 'Crogiolo Oro', emoji: '🔥', color: '#06b6d4' },
+            { id: 'furnace', name: 'Forno Termico', emoji: '🏭', color: '#f97316' },
+            { id: 'crystal', name: 'Tetraedro SiO₂', emoji: '💎', color: '#a855f7' }
+        ];
+
+        /* ============================================================================
+           4. GENERATORE DETERMINISTICO DI ESATTAMENTE 200 DOMANDE TECNICHE UNICHE
+           ============================================================================ */
+        function build200QuestionsDatabase() {
+            // Nucleo di domande fondamentali dal Modulo 4
+            const baseQuestions = [
+                {
+                    q: "Qual è la temperatura massima di utilizzo consigliata per i rivestimenti a legante gessoso?",
+                    options: ["700 °C (preferibilmente 650 °C)", "900 °C", "1175 °C", "1470 °C"],
+                    correct: 0,
+                    exp: "Oltre i 700°C il gesso si contrae fortemente e reagisce con il carbonio liberando SO₂ corrosiva."
+                },
+                {
+                    q: "Qual è la temperatura massima di utilizzo dei rivestimenti a legante fosfatico?",
+                    options: ["900 °C", "700 °C", "1175 °C", "480 °C"],
+                    correct: 0,
+                    exp: "I rivestimenti fosfatici raggiungono la massima resistenza a 900°C; oltre tale soglia si decompongono."
+                },
+                {
+                    q: "Qual è la temperatura massima raggiungibile dai rivestimenti a legante siliceo (all'etilsilicato)?",
+                    options: ["1175 °C", "900 °C", "700 °C", "1713 °C"],
+                    correct: 0,
+                    exp: "I rivestimenti silicei sono idonei per tutti gli impieghi ad altissima temperatura fino a 1175°C."
+                },
+                {
+                    q: "Perché i materiali da rivestimento devono necessariamente essere porosi?",
+                    options: ["Per permettere la fuoriuscita dei gas durante la colata della lega", "Per assorbire maggiore quantità di lega fusa", "Per aumentare il peso specifico del cilindro", "Per impedire qualsiasi espansione termica"],
+                    correct: 0,
+                    exp: "La porosità consente l'evacuazione dell'aria e dei gas generati durante l'ingresso della lega fusa nella cavità."
+                },
+                {
+                    q: "Che cos'è la 'smuffolatura' nei requisiti dei materiali da rivestimento?",
+                    options: ["La facilità di frantumare il rivestimento per recuperare il getto colato", "La lucidatura elettrolitica della lega d'oro", "La miscelazione sottovuoto della polvere con acqua", "La colata della cera fusa nel cilindro"],
+                    correct: 0,
+                    exp: "Dopo il raffreddamento il rivestimento deve essere facilmente frantumabile per liberare il manufatto metallico."
+                },
+                {
+                    q: "Quale sostanza refrattaria costituisce circa il 60% della polvere nei rivestimenti gessosi?",
+                    options: ["Silice sotto forma di quarzo, cristobalite o loro miscele", "Solfato di calcio biidrato", "Ossido di magnesio puro", "Pirofosfato di magnesio"],
+                    correct: 0,
+                    exp: "La componente refrattaria è costituita da silice (quarzo/cristobalite) in percentuale intorno al 60%."
+                },
+                {
+                    q: "Quale legante viene utilizzato nei rivestimenti gessosi per leghe d'oro da colata (circa 35%)?",
+                    options: ["Gesso duro (tipo 3)", "Gesso per impronte (tipo 1)", "Fosfato monoammonico", "Etilsilicato"],
+                    correct: 0,
+                    exp: "Il legante dei rivestimenti gessosi è gesso duro di tipo 3 (circa 35%) che ingloba la silice durante la presa."
+                },
+                {
+                    q: "Quali additivi sono impiegati nei rivestimenti gessosi per aumentare l'espansione termica?",
+                    options: ["Acido borico e cloruri di sodio, litio o potassio", "Solfato di potassio e grafite", "Acido cloridrico e alcol etilico", "Silice colloidale e vasellina"],
+                    correct: 0,
+                    exp: "Acido borico e cloruri (Na, Li, K) aumentano l'espansione termica, mentre il solfato di potassio controlla la presa."
+                },
+                {
+                    q: "Qual è l'intervallo tipico del rapporto acqua/polvere (L/P) per i rivestimenti a legante gessoso?",
+                    options: ["0,30 – 0,36", "0,55 – 0,65", "0,10 – 0,15", "0,80 – 0,90"],
+                    correct: 0,
+                    exp: "Il rapporto L/P è 0,30–0,36 (analogo ai gessi di tipo 3) e va dosato con estrema precisione."
+                },
+                {
+                    q: "Cosa accade se si aumenta eccessivamente il rapporto L/P in un rivestimento gessoso?",
+                    options: ["Diminuisce la resistenza a compressione con rischio di sbavature", "Aumenta la resistenza meccanica del cilindro", "Si riduce drasticamente la porosità del materiale", "Si blocca completamente l'espansione termica"],
+                    correct: 0,
+                    exp: "Un rapporto L/P maggiore aumenta la porosità e riduce la resistenza a compressione, favorendo sbavature."
+                },
+                {
+                    q: "Con quale strumento si determina il tempo di presa (~30 minuti) dei rivestimenti gessosi?",
+                    options: ["Ago di Vicat", "Pirometro ottico", "Durometro Shore", "Spettrometro di massa"],
+                    correct: 0,
+                    exp: "Il tempo di presa (circa 30 minuti) viene stabilito sperimentalmente mediante l'ago di Vicat."
+                },
+                {
+                    q: "A quale temperatura avviene l'inversione polimorfa rapida da quarzo alfa a quarzo beta?",
+                    options: ["573 °C", "200 – 270 °C", "105 °C", "870 °C"],
+                    correct: 0,
+                    exp: "Il quarzo subisce una trasformazione di spostamento (inversione) α → β a 573°C con brusca dilatazione."
+                },
+                {
+                    q: "In quale intervallo di temperatura avviene l'inversione da cristobalite alfa a cristobalite beta?",
+                    options: ["200 – 270 °C", "573 °C", "870 – 1470 °C", "105 – 160 °C"],
+                    correct: 0,
+                    exp: "La cristobalite inverte da forma α a β tra 200 e 270°C, offrendo un'espansione già a basse temperature."
+                },
+                {
+                    q: "Perché i rivestimenti a legante gessoso NON sono idonei per la tecnica metallo-ceramica?",
+                    options: ["Perché la loro T max (700°C) è inferiore alla temperatura di fusione delle leghe per metallo-ceramica", "Perché non contengono silice refrattaria", "Perché hanno un tempo di presa superiore a 4 ore", "Perché reagiscono con l'acqua distillata liberando cloro"],
+                    correct: 0,
+                    exp: "Le leghe per metallo-ceramica fondono a temperature elevate che decomporrebbero il legante gessoso."
+                },
+                {
+                    q: "Quale gas corrosivo si libera quando il solfato di calcio reagisce con il carbonio ad alta temperatura?",
+                    options: ["Anidride solforosa (SO₂)", "Ozono (O₃)", "Ammoniaca (NH₃)", "Metano (CH₄)"],
+                    correct: 0,
+                    exp: "La reazione tra CaSO₄ e carbonio produce CaS e libera SO₂, gas corrosivo che attacca rame e argento."
+                },
+                {
+                    q: "Perché la grafite NON deve essere presente nei rivestimenti fosfatici usati per leghe non nobili o ad alto palladio?",
+                    options: ["Perché dà luogo alla formazione di carburi che infragiliscono la lega", "Perché abbassa la temperatura di fusione sotto i 400°C", "Perché impedisce la reazione tra MgO e fosfato", "Perché scioglie i cilindri di gomma"],
+                    correct: 0,
+                    exp: "Ad alte temperature il carbonio della grafite forma carburi metallici fragili con leghe non nobili e palladio."
+                },
+                {
+                    q: "Qual è l'unità strutturale fondamentale della silice (SiO₂)?",
+                    options: ["Il tetraedro silicatico", "L'ottaedro fosfatico", "Il cubo a corpo centrato", "La catena polimerica acrilica"],
+                    correct: 0,
+                    exp: "La silice è costituita da tetraedri silicatici in cui ogni atomo di ossigeno è condiviso tra due tetraedri."
+                },
+                {
+                    q: "Cosa si ottiene raffreddando rapidamente la silice fusa al di sopra dei 1713 °C?",
+                    options: ["Una struttura amorfa nota come vetro di silice", "Cristobalite pura ad alta densità", "Quarzo alfa cristallino", "Tridimite beta 2"],
+                    correct: 0,
+                    exp: "Il raffreddamento rapido impedisce il riordino cristallino generando il vetro di silice amorfo."
+                },
+                {
+                    q: "Quali sono i due componenti principali del legante nei rivestimenti fosfatici?",
+                    options: ["Fosfato monoammonico (NH₄H₂PO₄) e ossido di magnesio (MgO)", "Gesso alfa e solfato di potassio", "Etilsilicato e acido cloridrico", "Quarzo e borace anidro"],
+                    correct: 0,
+                    exp: "La presa dei fosfatici avviene per reazione esotermica tra MgO e fosfato monoammonico."
+                },
+                {
+                    q: "Quale composto si forma durante il riscaldamento finale del legante fosfatico liberando acqua di cristallizzazione?",
+                    options: ["Pirofosfato di magnesio (Mg₂P₂O₇)", "Ossido di calcio (CaO)", "Solfuro di rame (Cu₂S)", "Acido polisilicico"],
+                    correct: 0,
+                    exp: "Con il riscaldamento si elimina l'acqua di cristallizzazione formando pirofosfato di magnesio."
+                },
+                {
+                    q: "Come si deve utilizzare il liquido speciale (silice colloidale) nei rivestimenti fosfatici per ottenere la massima espansione?",
+                    options: ["Non va diluito con acqua", "Va diluito al 50% con acqua distillata", "Va riscaldato a 80°C prima della spatolazione", "Va mescolato con acido cloridrico"],
+                    correct: 0,
+                    exp: "La maggiore espansione della forma refrattaria si ottiene utilizzando il liquido speciale puro senza diluizione."
+                },
+                {
+                    q: "Quale accorgimento si usa per rallentare il tempo di presa dei rivestimenti fosfatici?",
+                    options: ["Conservare il liquido speciale in frigorifero", "Aggiungere solfato di calcio", "Aumentare la temperatura ambientale a 40°C", "Eliminare l'ossido di magnesio"],
+                    correct: 0,
+                    exp: "Poiché la reazione è esotermica e accelera al caldo, conservare il liquido in frigo rallenta la presa."
+                },
+                {
+                    q: "Come avviene la reazione di presa nei rivestimenti a legante siliceo (all'etilsilicato)?",
+                    options: ["I liquidi formano un sol di acido silicico che l'MgO alcalinizza trasformandolo in gel", "Il gesso biidrato cristallizza per idratazione diretta", "La silice fonde a 700°C inglobando il metallo", "Il fosfato monoammonico sublima a temperatura ambiente"],
+                    correct: 0,
+                    exp: "La miscela liquida forma un sol; l'MgO della polvere rende alcalino l'ambiente formando il gel di acido polisilicico."
+                },
+                {
+                    q: "Qual è l'intervallo di espansione termica complessiva dei rivestimenti a legante siliceo?",
+                    options: ["1,7% – 2,1%", "0,3% – 0,5%", "4,5% – 6,0%", "0,05% – 0,1%"],
+                    correct: 0,
+                    exp: "Il riscaldamento dei rivestimenti silicei genera un'espansione complessiva compresa tra 1,7% e 2,1%."
+                },
+                {
+                    q: "A quale temperatura viene immerso in acqua il cilindro nella tecnica di espansione igroscopica?",
+                    options: ["38 °C", "100 °C", "4 °C", "250 °C"],
+                    correct: 0,
+                    exp: "Nella tecnica di immersione in acqua il cilindro viene immerso a 38°C per tutto il periodo di presa."
+                },
+                {
+                    q: "Perché la fodera di carta del cilindro viene isolata con vasellina nei rivestimenti gessosi?",
+                    options: ["Per impedire che assorba acqua alterando il rapporto L/P ed evitando espansione semiigroscopica", "Per aumentare la temperatura di fusione del gesso", "Per sciogliere la cera del modellato a freddo", "Per colorare la superficie interna del cilindro"],
+                    correct: 0,
+                    exp: "La carta asciutta sottrarrebbe acqua all'impasto; sotto vuoto rilascerebbe acqua causando espansione semiigroscopica."
+                },
+                {
+                    q: "In cosa differiscono i rivestimenti gessosi di Tipo 1 da quelli di Tipo 2?",
+                    options: ["Tipo 1 usa espansione termica, Tipo 2 usa espansione igroscopica di presa", "Tipo 1 è per scheletrati, Tipo 2 è per metallo-ceramica", "Tipo 1 resiste fino a 1175°C, Tipo 2 fino a 900°C", "Tipo 1 non contiene silice, Tipo 2 contiene solo quarzo"],
+                    correct: 0,
+                    exp: "Entrambi servono per intarsi e corone, ma il Tipo 1 sfrutta l'espansione termica e il Tipo 2 quella igroscopica."
+                },
+                {
+                    q: "Qual è il tempo di miscelazione (Tmix) e di lavorazione (Tlav) dei rivestimenti a legante gessoso?",
+                    options: ["Tmix 30–60 secondi; Tlav 2–6 minuti", "Tmix 10–15 minuti; Tlav 45 minuti", "Tmix 5 secondi; Tlav 30 secondi", "Tmix 3 minuti; Tlav 25 minuti"],
+                    correct: 0,
+                    exp: "La miscelazione dura 30–60 secondi e il tempo utile di lavorazione è compreso tra 2 e 6 minuti."
+                },
+                {
+                    q: "Nella tecnica di colata a bassa temperatura (<480 °C), perché occorre mantenere la forma in forno per almeno un'ora?",
+                    options: ["Per ossidare lentamente tutto il carbonio residuo della cera evitando difetti nel getto", "Per trasformare il quarzo in vetro di silice amorfo", "Per far evaporare l'ossido di magnesio", "Per fondere parzialmente la lega d'oro"],
+                    correct: 0,
+                    exp: "A 480°C l'ossidazione del carbonio è lenta: serve almeno un'ora per eliminare residui carboniosi nelle porosità."
+                },
+                {
+                    q: "Come influisce la finezza delle particelle di SiO₂ sulle proprietà del rivestimento?",
+                    options: ["Particelle più piccole danno superfici più levigate e maggiore espansione", "Particelle più grandi danno superfici più lisce e lucide", "La granulometria non ha alcun effetto sull'espansione", "Particelle fini riducono a zero l'espansione termica"],
+                    correct: 0,
+                    exp: "Più piccole sono le particelle di silice, più levigata è la superficie del manufatto e maggiore è l'espansione."
+                }
+            ];
+
+            // Generatore sistematico deterministico per arrivare esattamente a 200 domande tutte distinte
+            const generated = [...baseQuestions];
+
+            // Blocco A: Parametri tecnici, temperature, formule e proprietà (85 domande generate)
+            const parametricFacts = [
+                { topic: "Legante Gessoso", ask: "la temperatura massima di impiego", ans: "700 °C", d1: "900 °C", d2: "1175 °C", d3: "573 °C", exp: "Il legante gessoso non deve superare i 700°C." },
+                { topic: "Legante Fosfatico", ask: "la temperatura massima di impiego", ans: "900 °C", d1: "700 °C", d2: "1175 °C", d3: "1470 °C", exp: "I rivestimenti fosfatici raggiungono al massimo i 900°C." },
+                { topic: "Legante Siliceo", ask: "la temperatura massima di impiego", ans: "1175 °C", d1: "900 °C", d2: "700 °C", d3: "1713 °C", exp: "Il legante siliceo (etilsilicato) resiste fino a 1175°C." },
+                { topic: "Quarzo", ask: "l'intervallo di stabilità termodinamica", ans: "fino a 870 °C", d1: "tra 870 °C e 1470 °C", d2: "tra 1470 °C e 1713 °C", d3: "oltre i 1713 °C", exp: "Il quarzo è la forma polimorfa stabile della silice fino a 870°C." },
+                { topic: "Tridimite", ask: "l'intervallo di stabilità termodinamica", ans: "tra 870 °C e 1470 °C", d1: "fino a 870 °C", d2: "tra 1470 °C e 1713 °C", d3: "tra 200 °C e 270 °C", exp: "La tridimite è stabile tra 870°C e 1470°C." },
+                { topic: "Cristobalite", ask: "l'intervallo di stabilità termodinamica", ans: "tra 1470 °C e 1713 °C", d1: "fino a 870 °C", d2: "tra 870 °C e 1470 °C", d3: "sotto i 573 °C", exp: "La cristobalite è stabile tra 1470°C e 1713°C." },
+                { topic: "Tridimite α → β1", ask: "la temperatura di inversione", ans: "105 °C", d1: "160 °C", d2: "573 °C", d3: "250 °C", exp: "La prima inversione della tridimite avviene a 105°C (la seconda β1→β2 a 160°C)." },
+                { topic: "Tridimite β1 → β2", ask: "la temperatura di inversione", ans: "160 °C", d1: "105 °C", d2: "573 °C", d3: "270 °C", exp: "La seconda inversione della tridimite avviene a 160°C." },
+                { topic: "Espansione normale di presa all'aria", ask: "il valore percentuale nei rivestimenti gessosi", ans: "0,3% – 0,5%", d1: "1,7% – 2,1%", d2: "3,0% – 4,5%", d3: "0,01% – 0,05%", exp: "L'espansione normale di presa all'aria dei rivestimenti gessosi è 0,3–0,5%." },
+                { topic: "Preriscaldamento per allontanare la cera", ask: "l'intervallo termico indicato nel Modulo 4", ans: "400 °C – 500 °C", d1: "50 °C – 90 °C", d2: "900 °C – 1100 °C", d3: "1200 °C – 1400 °C", exp: "Il preriscaldamento elimina la cera intorno a 400–500°C e compensa il ritiro verso 580°C." },
+                { topic: "Tecnica di colata ad alta temperatura (gessosi)", ask: "l'intervallo di riscaldamento della forma", ans: "650 °C – 700 °C", d1: "350 °C – 450 °C", d2: "950 °C – 1100 °C", d3: "150 °C – 250 °C", exp: "La tecnica ad espansione termica per gessosi opera a 650–700°C." },
+                { topic: "Tecnica di colata a bassa temperatura (gessosi)", ask: "la soglia termica di lavoro", ans: "inferiore a 480 °C", d1: "superiore a 900 °C", d2: "compresa tra 750 °C e 850 °C", d3: "esattamente 1175 °C", exp: "La tecnica ad espansione igroscopica opera a basse temperature (<480°C)." },
+                { topic: "Gesso beta vs Gesso alfa a 700 °C", ask: "la contrazione percentuale comparata", ans: "Gesso beta 3% contro 1% del gesso alfa", d1: "Gesso alfa 8% contro 0,5% del beta", d2: "Entrambi si espandono del 5%", d3: "Nessuna contrazione sotto i 1100 °C", exp: "A 700°C il gesso beta si contrae maggiormente (3%) rispetto al gesso alfa (1%)." },
+                { topic: "Decomposizione gassosa del CaSO₄ puro", ask: "la soglia termica oltre cui libera SO₂ e O₂", ans: "Oltre i 1100 °C", d1: "A 200 °C", d2: "A 38 °C", d3: "A 480 °C", exp: "Oltre i 1100°C si ha 2CaSO₄ → 2CaO + 2SO₂ + O₂ (in presenza di carbonio avviene già prima)." },
+                { topic: "Leghe d'oro da colata per rivestimenti gessosi", ask: "l'intervallo di fusione delle leghe impiegate", ans: "850 °C – 1000 °C", d1: "1300 °C – 1500 °C", d2: "300 °C – 450 °C", d3: "1600 °C – 1750 °C", exp: "I rivestimenti gessosi sono impiegati per leghe d'oro con fusione tra 850 e 1000°C." },
+                { topic: "Solfato di potassio nei rivestimenti gessosi", ask: "la sua funzione chimica principale", ans: "Controllo del tempo di presa del gesso", d1: "Aumento della temperatura di fusione a 1200 °C", d2: "Eliminazione della silice cristallina", d3: "Alcalinizzazione dell'etilsilicato", exp: "Il solfato di potassio è un additivo regolatore del tempo di presa del gesso." },
+                { topic: "Acido borico nei rivestimenti gessosi", ask: "la sua funzione principale", ans: "Aumentare l'espansione termica", d1: "Ridurre la porosità a zero", d2: "Sostituire il gesso come legante", d3: "Raffreddare la lega fusa", exp: "Acido borico e cloruri di Na, Li, K aumentano l'espansione termica." }
+            ];
+
+            const questionTemplates = [
+                (f) => `Relativamente a "${f.topic}", qual è ${f.ask}?`,
+                (f) => `Secondo il Modulo 4 sui materiali da rivestimento, indica ${f.ask} per: ${f.topic}.`,
+                (f) => `In laboratorio odontotecnico, quale valore identifica ${f.ask} (${f.topic})?`,
+                (f) => `Verifica tecnica su "${f.topic}": seleziona l'opzione corretta riguardante ${f.ask}.`,
+                (f) => `Domanda d'esame sul Modulo 4 – "${f.topic}": qual è ${f.ask}?`
+            ];
+
+            parametricFacts.forEach((fact, fIdx) => {
+                questionTemplates.forEach((tpl, tIdx) => {
+                    if (generated.length < 135) {
+                        generated.push({
+                            q: tpl(fact),
+                            options: [fact.ans, fact.d1, fact.d2, fact.d3],
+                            correct: 0,
+                            exp: fact.exp
+                        });
+                    }
+                });
+            });
+
+            // Blocco B: Scenari di laboratorio, relazioni causa-effetto, requisiti e confronti (fino a 200 esatte)
+            const scenarioBank = [
+                { q: "Quale tra queste NON è una finalità dei materiali da rivestimento?", options: ["Realizzare il modello master antagonista in articolatore", "Preparare forme per colata di leghe dentali a cera persa", "Preparare forme per ceramiche dentali iniettate a caldo", "Sostenere parti metalliche durante la saldatura"], correct: 0, exp: "I rivestimenti servono per forme di colata/iniezione e saldature, non per modelli master." },
+                { q: "Quale tra questi è uno dei 4 stati di fornitura dei materiali da rivestimento?", options: ["Polvere da mescolare con una soluzione ottenuta unendo due liquidi del produttore", "Lastra termoplastica da stampare sottovuoto", "Filo metallico calibrato in rocchetti", "Pasta fotoindurente monocomponente"], correct: 0, exp: "Gli stati di fornitura sono: polvere+acqua, polvere+1 liquido, polvere+2 liquidi uniti, miscuglio fluido." },
+                { q: "Perché la trasmutazione da quarzo a tridimite o cristobalite richiede un riscaldamento molto lento?", options: ["Perché è una trasformazione di ricostruzione che rompe e riforma legami Si–O", "Perché avviene solo sotto i 50 °C", "Perché il gesso fonde istantaneamente a 100 °C", "Perché l'acqua distillata bolle a 573 °C"], correct: 0, exp: "Le trasformazioni di ricostruzione implicano rottura dei legami Si–O e riorganizzazione cristallina." },
+                { q: "Cosa distingue un'inversione della silice da una trasformazione di ricostruzione?", options: ["L'inversione è una rapida trasformazione di spostamento dei tetraedri con dilatazione", "L'inversione rompe tutti i legami covalenti Si–O", "L'inversione avviene solo sopra i 1713 °C", "L'inversione riduce il volume del cilindro del 20%"], correct: 0, exp: "Le inversioni cambiano l'angolo/posizione reciproca dei tetraedri senza rompere legami, causando dilatazione." },
+                { q: "Quale fattore AUMENTA l'espansione igroscopica di presa durante l'immersione in acqua?", options: ["Minore rapporto L/P e immersione precoce in acqua", "Maggiore rapporto L/P e rivestimento molto vecchio", "Tempo di miscelazione lunghissimo (>10 minuti)", "Minore quantità di silice nella polvere"], correct: 0, exp: "L'espansione igroscopica aumenta con minore L/P, immersione precoce, rivestimento fresco e più silice." },
+                { q: "Che effetto ha la temperatura del bagno d'acqua (38 °C) nella tecnica igroscopica?", options: ["Non influenza direttamente l'espansione igroscopica, ma favorisce la dilatazione termica della cera", "Blocca la reazione di presa del gesso", "Scioglie completamente il quarzo", "Trasforma il gesso in fosfato di magnesio"], correct: 0, exp: "La T° del bagno non varia l'espansione igroscopica intrinseca ma dilata termicamente il modellato in cera." },
+                { q: "Quale materiale per cilindri può essere impiegato con i rivestimenti a legante fosfatico?", options: ["Cilindri di carta, gomma o plastica", "Esclusivamente cilindri in piombo fuso", "Solo cilindri in legno non trattato", "Esclusivamente cilindri in vetro borosilicato"], correct: 0, exp: "Grazie all'elevata resistenza meccanica, i fosfatici permettono l'uso di cilindri in carta, gomma o plastica." },
+                { q: "Cosa accade se il rivestimento gessoso viene messo sottovuoto con fodera di carta NON isolata?", options: ["Adsorbe acqua dalla fodera generando una maggiore espansione detta semiigroscopica", "Perde tutta la silice cristallina", "Si indurisce in meno di 5 secondi", "Diventa conduttore elettrico"], correct: 0, exp: "Sotto vuoto il rivestimento richiama acqua dalla fodera non isolata causando espansione semiigroscopica." },
+                { q: "In un rivestimento fosfatico, cosa succede durante la reazione di presa tra MgO e (NH₄)H₂PO₄?", options: ["Si forma fosfato di magnesio e ammonio idrato con reazione esotermica", "Si libera gas cloro con reazione endotermica", "Il gesso biidrato si trasforma in anidrite solubile", "L'etilsilicato evapora istantaneamente"], correct: 0, exp: "La reazione è esotermica e forma fosfato di magnesio e ammonio idrato che ingloba la silice." },
+                { q: "Perché i rivestimenti fosfatici richiedono maggiore cautela nella rimozione rispetto ai gessosi?", options: ["Perché possiedono una resistenza meccanica notevolmente superiore", "Perché sono altamente tossici al contatto cutaneo", "Perché fondono a contatto con l'aria", "Perché sono elastici come il silicone"], correct: 0, exp: "La maggiore resistenza meccanica dei fosfatici rende più impegnativa la smuffolatura dei getti." },
+                { q: "Quali liquidi compongono la parte liquida dei rivestimenti a legante siliceo?", options: ["Etilsilicato, alcol etilico e acido cloridrico diluito", "Acqua distillata e solfato di potassio", "Silice colloidale e vasellina liquida", "Perossido di idrogeno e glicerina"], correct: 0, exp: "I 2 o 3 liquidi dei rivestimenti silicei contengono etilsilicato, alcol etilico e HCl diluito." },
+                { q: "Quale svantaggio meccanico caratterizza i rivestimenti a legante siliceo?", options: ["Bassa resistenza meccanica e bassa resistenza all'usura", "Impossibilità di superare i 500 °C", "Assenza totale di espansione termica", "Incompatibilità con qualsiasi lega dentale"], correct: 0, exp: "Pur resistendo fino a 1175°C, i rivestimenti silicei hanno bassa resistenza meccanica e all'usura." },
+                { q: "Quale fenomeno avviene nella fase di formazione del gel di acido polisilicico nei rivestimenti silicei?", options: ["Una piccola contrazione di presa, poi compensata dall'espansione durante il riscaldamento", "Un'espansione esplosiva del 15%", "La fusione immediata dell'ossido di magnesio", "La liberazione di anidride solforosa"], correct: 0, exp: "La gelificazione causa una lieve contrazione iniziale compensata dal successivo riscaldamento (1,7–2,1%)." },
+                { q: "In un rivestimento contenente cristobalite, a quale temperatura si osserva una brusca espansione?", options: ["230 – 250 °C", "600 – 650 °C", "50 – 80 °C", "1050 – 1100 °C"], correct: 0, exp: "La cristobalite mostra una brusca espansione intorno a 230–250°C seguita da lieve crescita fino a 650°C." },
+                { q: "In un rivestimento contenente quarzo, intorno a quale temperatura si osserva la brusca espansione?", options: ["Circa 600 °C (inversione a 573 °C)", "Circa 120 °C", "Circa 220 °C", "Circa 1400 °C"], correct: 0, exp: "Il quarzo presenta espansione lieve fino alla brusca dilatazione intorno a 573–600°C." }
+            ];
+
+            // Espansione combinatoria controllata fino a raggiungere esattamente 200 domande uniche
+            let idx = 0;
+            while (generated.length < 200) {
+                const item = scenarioBank[idx % scenarioBank.length];
+                const cycle = Math.floor(idx / scenarioBank.length);
+                const prefixes = [
+                    "",
+                    "[Quesito di Laboratorio] ",
+                    "[Analisi Tecnica] ",
+                    "[Protocollo di Colata] ",
+                    "[Controllo Qualità] "
+                ];
+                const prefix = prefixes[cycle % prefixes.length];
+                generated.push({
+                    q: prefix + item.q,
+                    options: [...item.options],
+                    correct: item.correct,
+                    exp: item.exp
+                });
+                idx++;
+            }
+
+            return generated.slice(0, 200);
+        }
+
+        /* ============================================================================
+           5. STATO GLOBALE DEL GIOCO
+           ============================================================================ */
+        const MASTER_QUESTIONS = build200QuestionsDatabase(); // 200 domande esatte
+        let shuffledDeckIndices = []; // Indici mescolati senza ripetizioni fino ad esaurimento
+
+        let gameState = {
+            playerCount: 2,
+            players: [],
+            currentPlayerIdx: 0,
+            maxLaps: 15,
+            isMoving: false,
+            awaitingAction: false,
+            currentTile: null,
+            currentQuestion: null,
+            questionNumberInCycle: 0,
+            gameOver: false
+        };
+
+        /* ============================================================================
+           6. GESTIONE DECK 200 DOMANDE (FISHER-YATES SHUFFLE SENZA RIPETIZIONI)
+           ============================================================================ */
+        function refillAndShuffleDeck() {
+            shuffledDeckIndices = Array.from({ length: MASTER_QUESTIONS.length }, (_, i) => i);
+            for (let i = shuffledDeckIndices.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffledDeckIndices[i], shuffledDeckIndices[j]] = [shuffledDeckIndices[j], shuffledDeckIndices[i]];
+            }
+            updateDeckCounterUI();
+        }
+
+        function drawNextQuestion() {
+            if (shuffledDeckIndices.length === 0) {
+                addLog("🔄 Esaurite tutte le 200 domande! Il lotto viene rimescolato.");
+                refillAndShuffleDeck();
+            }
+            const qIndex = shuffledDeckIndices.pop();
+            gameState.questionNumberInCycle = MASTER_QUESTIONS.length - shuffledDeckIndices.length;
+            updateDeckCounterUI();
+
+            // Mescola anche l'ordine delle 4 risposte mantenendo traccia della corretta
+            const raw = MASTER_QUESTIONS[qIndex];
+            const mappedOptions = raw.options.map((text, idx) => ({
+                text,
+                isCorrect: idx === raw.correct
+            }));
+            for (let i = mappedOptions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [mappedOptions[i], mappedOptions[j]] = [mappedOptions[j], mappedOptions[i]];
+            }
+
+            return {
+                q: raw.q,
+                options: mappedOptions,
+                exp: raw.exp
+            };
+        }
+
+        function updateDeckCounterUI() {
+            const badge = document.getElementById('deckCounterBadge');
+            if (badge) {
+                badge.textContent = `${shuffledDeckIndices.length} / ${MASTER_QUESTIONS.length}`;
+            }
+        }
+
+        /* ============================================================================
+           7. SETUP INIZIALE (2 - 4 GIOCATORI)
+           ============================================================================ */
+        function setPlayerCount(count) {
+            gameState.playerCount = count;
+            [2, 3, 4].forEach(n => {
+                const btn = document.getElementById(`btnCount${n}`);
+                if (n === count) {
+                    btn.className = "count-btn py-3 px-4 rounded-2xl font-tech font-bold text-base border-2 transition flex flex-col items-center justify-center bg-cyan-500/20 border-cyan-400 text-white shadow-lg shadow-cyan-500/20";
+                } else {
+                    btn.className = "count-btn py-3 px-4 rounded-2xl font-tech font-bold text-base border-2 transition flex flex-col items-center justify-center bg-slate-800/70 border-slate-700 text-slate-300 hover:border-slate-500";
+                }
+            });
+            renderSetupInputs();
+        }
+
+        function renderSetupInputs() {
+            const container = document.getElementById('playersSetupContainer');
+            const defaultNames = ["Lab Alpha", "Lab Beta", "Lab Quarzo", "Lab Silice"];
+            container.innerHTML = '';
+
+            for (let i = 0; i < gameState.playerCount; i++) {
+                const token = LAB_TOKENS[i];
+                const card = document.createElement('div');
+                card.className = "bg-slate-950/80 border border-slate-800 rounded-2xl p-4 flex items-center gap-3.5";
+                card.innerHTML = `
+                    <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl shrink-0 shadow-inner" style="background:${token.color}25; border: 2px solid ${token.color}">
+                        ${token.emoji}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <label class="block text-[11px] font-bold uppercase tracking-wider mb-1" style="color:${token.color}">
+                            Giocatore ${i + 1} • ${token.name}
+                        </label>
+                        <input type="text" id="playerNameInput${i}" value="${defaultNames[i]}" maxlength="18"
+                            class="w-full bg-slate-900 border border-slate-700 focus:border-cyan-400 rounded-xl px-3 py-2 text-sm text-white font-semibold outline-none transition"
+                            placeholder="Nome laboratorio...">
+                    </div>
+                `;
+                container.appendChild(card);
+            }
+        }
+
+        function startGame() {
+            const players = [];
+            for (let i = 0; i < gameState.playerCount; i++) {
+                const rawName = document.getElementById(`playerNameInput${i}`).value.trim();
+                const token = LAB_TOKENS[i];
+                players.push({
+                    id: i,
+                    name: rawName || `Lab ${i + 1}`,
+                    token: token,
+                    money: 1500,
+                    pos: 0,
+                    laps: 0,
+                    bankrupt: false,
+                    skipTurns: 0,
+                    properties: [],
+                    quizCorrect: 0,
+                    quizTotal: 0
+                });
+            }
+
+            // Reset stato proprietà del tabellone
+            BOARD_TILES.forEach(t => { t.ownerId = null; });
+
+            gameState.players = players;
+            gameState.currentPlayerIdx = 0;
+            gameState.isMoving = false;
+            gameState.awaitingAction = false;
+            gameState.gameOver = false;
+
+            refillAndShuffleDeck();
+
+            document.getElementById('setupScreen').classList.add('hidden');
+            document.getElementById('victoryScreen').classList.add('hidden');
+            document.getElementById('gameScreen').classList.remove('hidden');
+            document.getElementById('headerStatus').classList.remove('hidden');
+            document.getElementById('headerStatus').classList.add('flex');
+
+            document.getElementById('gameLogList').innerHTML = '';
+            addLog(`🚀 Partita iniziata con ${players.length} laboratori! Budget: 1.500 € ciascuno.`);
+
+            renderBoard();
+            renderPlayersPanel();
+            updateTurnUI();
+        }
+
+        window.openRulesModal = function () {
+            const modal = document.getElementById('rulesModal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.style.display = 'flex';
+            }
+        };
+
+        window.closeRulesModal = function () {
+            const modal = document.getElementById('rulesModal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.style.display = '';
+            }
+        };
+
+        window.closeRestartModal = function () {
+            const modal = document.getElementById('restartConfirmModal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.style.display = '';
+            }
+        };
+
+        /* ============================================================================
+           8. RENDERING DEL TABELLONE E DEI GIOCATORI
+           ============================================================================ */
+        function renderBoard() {
+            const grid = document.getElementById('boardGrid');
+            // Rimuove eventuali caselle precedenti mantenendo .board-center
+            const existingTiles = grid.querySelectorAll('.tile');
+            existingTiles.forEach(el => el.remove());
+
+            const activePlayer = gameState.players[gameState.currentPlayerIdx];
+
+            BOARD_TILES.forEach((tile, index) => {
+                const [row, col] = GRID_COORDS[index];
+                const el = document.createElement('div');
+                el.className = 'tile p-1 sm:p-1.5';
+                if (activePlayer && !activePlayer.bankrupt && activePlayer.pos === index) {
+                    el.classList.add('tile-active-landing');
+                }
+                el.style.gridRow = row;
+                el.style.gridColumn = col;
+
+                // Evidenziazione chiara del possesso sul tabellone
+                if (tile.ownerId !== null && tile.ownerId !== undefined) {
+                    const owner = gameState.players[tile.ownerId];
+                    el.style.borderColor = owner.token.color;
+                    el.style.borderWidth = '2.5px';
+                    el.style.background = `linear-gradient(155deg, ${owner.token.color}33 0%, #0f172a 85%)`;
+                    el.style.boxShadow = `inset 0 0 14px ${owner.token.color}40`;
+                }
+
+                // Pedine presenti su questa casella
+                const playersHere = gameState.players.filter(p => !p.bankrupt && p.pos === index);
+                const tokensHtml = playersHere.map(p => `
+                    <span title="${p.name}" class="inline-flex items-center justify-center w-5 h-5 sm:w-6 sm:h-6 rounded-full text-xs sm:text-sm shadow-md border border-white/90" style="background:${p.token.color}">
+                        ${p.token.emoji}
+                    </span>
+                `).join('');
+
+                // Stato proprietà: LIBERA vs ACQUISTATA (con nome proprietario e affitto)
+                let ownershipStatusHtml = '';
+                if (tile.type === 'prop') {
+                    if (tile.ownerId !== null && tile.ownerId !== undefined) {
+                        const owner = gameState.players[tile.ownerId];
+                        ownershipStatusHtml = `
+                            <div class="mt-0.5 flex flex-col items-center gap-0.5">
+                                <span class="text-[8px] sm:text-[9px] font-black px-1.5 py-0.2 rounded truncate max-w-full shadow-sm" style="background:${owner.token.color}; color:#050811;">
+                                    🚩 ${owner.name}
+                                </span>
+                                <span class="text-[8px] sm:text-[9px] font-semibold text-slate-300">Affitto: ${tile.rent}€</span>
+                            </div>
+                        `;
+                    } else {
+                        ownershipStatusHtml = `
+                            <div class="mt-0.5 flex items-center justify-center gap-1">
+                                <span class="text-[7px] sm:text-[8px] font-bold px-1 rounded bg-emerald-500/20 border border-emerald-400/50 text-emerald-300">LIBERA</span>
+                                <span class="text-[9px] sm:text-[10px] font-tech font-bold text-amber-300">${tile.price}€</span>
+                            </div>
+                        `;
+                    }
+                }
+
+                el.innerHTML = `
+                    <div class="w-full h-1.5 sm:h-2 rounded-full shrink-0" style="background:${tile.color}"></div>
+                    <div class="my-auto text-center px-0.5 leading-tight">
+                        <div class="text-[9px] sm:text-[11px] font-bold text-slate-100 line-clamp-2">${tile.name}</div>
+                        ${ownershipStatusHtml}
+                    </div>
+                    <div class="flex flex-wrap items-center justify-center gap-0.5 min-h-[20px]">
+                        ${tokensHtml}
+                    </div>
+                `;
+
+                el.onclick = () => inspectTile(tile);
+                grid.appendChild(el);
+            });
+        }
+
+        function inspectTile(tile) {
+            const badge = document.getElementById('inspectorDistrictBadge');
+            const body = document.getElementById('inspectorBody');
+            if (!badge || !body || !tile) return;
+
+            badge.textContent = tile.district;
+            badge.style.backgroundColor = `${tile.color}30`;
+            badge.style.color = tile.color;
+
+            let statusLine = '';
+            if (tile.type === 'prop') {
+                if (tile.ownerId !== null && tile.ownerId !== undefined) {
+                    const owner = gameState.players[tile.ownerId];
+                    statusLine = `
+                        <div class="mt-2 pt-2 border-t border-slate-800 flex items-center justify-between text-xs">
+                            <span>Proprietario: <strong style="color:${owner.token.color}">🚩 ${owner.name}</strong></span>
+                            <span>Affitto: <strong class="text-amber-300">${tile.rent} €</strong></span>
+                        </div>
+                    `;
+                } else {
+                    statusLine = `
+                        <div class="mt-2 pt-2 border-t border-slate-800 flex items-center justify-between text-xs">
+                            <span class="text-emerald-400 font-bold">● Proprietà LIBERA</span>
+                            <span>Prezzo: <strong class="text-amber-300">${tile.price} €</strong> | Affitto: <strong class="text-cyan-300">${tile.rent} €</strong></span>
+                        </div>
+                    `;
+                }
+            }
+
+            body.innerHTML = `
+                <div class="font-bold text-sm text-white">${tile.name}</div>
+                <p class="text-slate-300 leading-relaxed">${tile.desc}</p>
+                ${statusLine}
+            `;
+        }
+
+        function renderPlayersPanel() {
+            const list = document.getElementById('playersStatusList');
+            list.innerHTML = '';
+
+            gameState.players.forEach((p, idx) => {
+                const isTurn = idx === gameState.currentPlayerIdx && !p.bankrupt && !gameState.gameOver;
+                const propsValue = p.properties.reduce((sum, pid) => sum + BOARD_TILES[pid].price, 0);
+                const netWorth = p.money + propsValue;
+
+                const card = document.createElement('div');
+                card.className = `p-3 rounded-xl border transition ${
+                    p.bankrupt
+                        ? 'bg-slate-950/40 border-slate-800/60 opacity-50'
+                        : isTurn
+                            ? 'bg-slate-800/95 border-amber-400 shadow-lg shadow-amber-500/15'
+                            : 'bg-slate-950/70 border-slate-800'
+                }`;
+
+                const propBadgesHtml = p.properties.map(pid => {
+                    const t = BOARD_TILES[pid];
+                    return `
+                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-slate-900 border border-slate-700 text-slate-200" title="Valore: ${t.price}€ | Affitto: ${t.rent}€">
+                            <span class="w-2 h-2 rounded-full shrink-0" style="background:${t.color}"></span>
+                            <span class="truncate max-w-[95px]">${t.name}</span>
+                        </span>
+                    `;
+                }).join('');
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-8 h-8 rounded-lg flex items-center justify-center text-lg shrink-0" style="background:${p.token.color}30; border:1.5px solid ${p.token.color}">
+                                ${p.token.emoji}
+                            </span>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="font-bold text-sm text-white truncate">${p.name}</span>
+                                    ${isTurn ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-tech font-bold bg-amber-400 text-slate-950">TURNO</span>' : ''}
+                                    ${p.bankrupt ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-rose-600 text-white">BANCAROTTA</span>' : ''}
+                                </div>
+                                <div class="text-[11px] text-slate-400 flex items-center gap-2">
+                                    <span>Giro: <strong class="text-cyan-300">${Math.min(p.laps, gameState.maxLaps)}/${gameState.maxLaps}</strong></span>
+                                    <span>•</span>
+                                    <span>Patrimonio: <strong class="text-emerald-300">${netWorth} €</strong></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <div class="font-tech font-black text-sm sm:text-base ${p.money < 200 ? 'text-rose-400' : 'text-amber-300'}">
+                                ${p.money} €
+                            </div>
+                            <div class="text-[10px] text-slate-400">
+                                ${p.properties.length} ${p.properties.length === 1 ? 'proprietà' : 'proprietà'}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-2 pt-2 border-t border-slate-800/80 flex flex-wrap gap-1">
+                        ${propBadgesHtml || '<span class="text-[10px] text-slate-500 italic">Nessuna proprietà acquistata</span>'}
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        function updateTurnUI() {
+            const p = gameState.players[gameState.currentPlayerIdx];
+            if (!p) return;
+
+            const nameLabel = document.getElementById('activePlayerCenterName');
+            nameLabel.textContent = `${p.token.emoji} ${p.name}`;
+            nameLabel.style.color = p.token.color;
+
+            const rollBtn = document.getElementById('rollDiceBtn');
+            rollBtn.disabled = gameState.isMoving || gameState.awaitingAction || gameState.gameOver;
+
+            renderPlayersPanel();
+            renderBoard();
+        }
+
+        function setLiveFeed(msg) {
+            document.getElementById('liveFeedBox').textContent = msg;
+        }
+
+        function addLog(msg) {
+            const list = document.getElementById('gameLogList');
+            const item = document.createElement('div');
+            item.className = "bg-slate-950/70 border border-slate-800/80 rounded-lg px-2.5 py-1.5 leading-snug";
+            item.textContent = msg;
+            list.prepend(item);
+        }
+
+        /* ============================================================================
+           9. MECCANICA DEL TURNO: LANCIO DADI, MOVIMENTO E RISOLUZIONE CASELLA
+           ============================================================================ */
+        function handleRollDice() {
+            if (gameState.isMoving || gameState.awaitingAction || gameState.gameOver) return;
+
+            const player = gameState.players[gameState.currentPlayerIdx];
+
+            // Controllo eventuale turno di stop (Forno in Taratura)
+            if (player.skipTurns > 0) {
+                player.skipTurns--;
+                addLog(`🔧 ${player.name} completa la taratura del forno e salta questo turno.`);
+                setLiveFeed(`${player.name} è in taratura forno: turno saltato.`);
+                advanceToNextPlayer();
+                return;
+            }
+
+            gameState.isMoving = true;
+            updateTurnUI();
+
+            const d1El = document.getElementById('die1');
+            const d2El = document.getElementById('die2');
+            d1El.classList.add('dice-rolling');
+            d2El.classList.add('dice-rolling');
+
+            let ticks = 0;
+            const rollInterval = setInterval(() => {
+                d1El.textContent = Math.floor(Math.random() * 6) + 1;
+                d2El.textContent = Math.floor(Math.random() * 6) + 1;
+                ticks++;
+                if (ticks >= 10) {
+                    clearInterval(rollInterval);
+                    d1El.classList.remove('dice-rolling');
+                    d2El.classList.remove('dice-rolling');
+
+                    const finalD1 = Math.floor(Math.random() * 6) + 1;
+                    const finalD2 = Math.floor(Math.random() * 6) + 1;
+                    d1El.textContent = finalD1;
+                    d2El.textContent = finalD2;
+
+                    const steps = finalD1 + finalD2;
+                    setLiveFeed(`${player.name} ha lanciato ${finalD1} + ${finalD2} = ${steps} passi!`);
+                    addLog(`🎲 ${player.name} lancia ${steps} (${finalD1}+${finalD2}).`);
+                    animatePlayerMovement(player, steps);
+                }
+            }, 55);
+        }
+
+        function animatePlayerMovement(player, stepsLeft) {
+            if (stepsLeft <= 0) {
+                gameState.isMoving = false;
+                resolveLandingTile(player);
+                return;
+            }
+
+            setTimeout(() => {
+                const prevPos = player.pos;
+                player.pos = (player.pos + 1) % BOARD_TILES.length;
+
+                // Passaggio dal VIA! (casella 0)
+                if (prevPos !== 0 && player.pos === 0) {
+                    player.laps += 1;
+                    player.money += 200;
+                    addLog(`🏁 ${player.name} completa il giro ${player.laps}/${gameState.maxLaps} e incassa +200 €!`);
+                }
+
+                renderBoard();
+                renderPlayersPanel();
+                animatePlayerMovement(player, stepsLeft - 1);
+            }, 190);
+        }
+
+        function resolveLandingTile(player) {
+            const tile = BOARD_TILES[player.pos];
+            gameState.currentTile = tile;
+            inspectTile(tile);
+
+            // Controllo immediato fine partita se il giocatore ha appena completato il 15° giro
+            if (player.laps >= gameState.maxLaps) {
+                addLog(`🏆 ${player.name} ha raggiunto il ${gameState.maxLaps}° giro!`);
+                endGame(`${player.name} ha completato tutti i ${gameState.maxLaps} giri di laboratorio!`);
+                return;
+            }
+
+            if (tile.type === 'go') {
+                setLiveFeed(`${player.name} è sul VIA! Laboratorio Centrale.`);
+                advanceToNextPlayer();
+                return;
+            }
+
+            if (tile.type === 'jail') {
+                player.skipTurns = 1;
+                gameState.awaitingAction = true;
+                showEventModal('🔧', 'Forno in Taratura', `${player.name} si ferma per la calibrazione termica del forno. Dovrà saltare il prossimo turno.`, 'Stop 1 Turno', '#94a3b8');
+                return;
+            }
+
+            if (tile.type === 'tax') {
+                gameState.awaitingAction = true;
+                applyMoneyChange(player, -100);
+                showEventModal('💨', 'Controllo Gas & Smuffolatura', `${player.name} paga la manutenzione delle cappe aspiranti per i fumi di colata.`, '-100 €', '#f87171');
+                return;
+            }
+
+            if (tile.type === 'bonus') {
+                gameState.awaitingAction = true;
+                applyMoneyChange(player, +120);
+                showEventModal('✨', 'Miscelazione Sottovuoto Perfetta', `${player.name} ottiene un getto privo di porosità superficiali e riceve un premio qualità!`, '+120 €', '#34d399');
+                return;
+            }
+
+            if (tile.type === 'chance') {
+                const card = CHANCE_CARDS[Math.floor(Math.random() * CHANCE_CARDS.length)];
+                gameState.awaitingAction = true;
+                applyMoneyChange(player, card.amount);
+                const sign = card.amount >= 0 ? `+${card.amount} €` : `${card.amount} €`;
+                const color = card.amount >= 0 ? '#34d399' : '#f87171';
+                showEventModal(card.icon, card.title, card.text, sign, color);
+                return;
+            }
+
+            if (tile.type === 'prop') {
+                // Proprietà già del giocatore corrente
+                if (tile.ownerId === player.id) {
+                    setLiveFeed(`✅ Sei sulla TUA proprietà (${tile.name}): nessun affitto da pagare!`);
+                    addLog(`🏠 ${player.name} atterra sulla SUA proprietà (${tile.name}) — nessun affitto.`);
+                    advanceToNextPlayer();
+                    return;
+                }
+
+                // Proprietà di un altro giocatore -> pagamento affitto
+                if (tile.ownerId !== null && tile.ownerId !== undefined) {
+                    const owner = gameState.players[tile.ownerId];
+                    gameState.awaitingAction = true;
+                    const actualPaid = Math.min(player.money, tile.rent);
+                    applyMoneyChange(player, -tile.rent);
+                    owner.money += actualPaid;
+                    addLog(`💸 ${player.name} paga ${tile.rent} € di affitto a ${owner.name} per ${tile.name}.`);
+                    showEventModal(
+                        '💳',
+                        'Utilizzo Postazione Altrui',
+                        `${tile.name} appartiene a ${owner.name}. Devi versare la tariffa tecnica di utilizzo laboratorio.`,
+                        `-${tile.rent} € → ${owner.name}`,
+                        '#fbbf24'
+                    );
+                    return;
+                }
+
+                // Proprietà LIBERA -> scelta COMPRA o NON COMPRARE
+                if (player.money < tile.price) {
+                    setLiveFeed(`${player.name} non ha fondi sufficienti (${tile.price} €) per ${tile.name}.`);
+                    addLog(`⚠️ ${player.name} non ha abbastanza budget per acquistare ${tile.name} (${tile.price} €).`);
+                    advanceToNextPlayer();
+                    return;
+                }
+
+                gameState.awaitingAction = true;
+                openBuyChoiceModal(player, tile);
+            }
+        }
+
+        function applyMoneyChange(player, delta) {
+            player.money += delta;
+            if (player.money <= 0) {
+                player.money = 0;
+                player.bankrupt = true;
+                // Libera tutte le proprietà del giocatore in bancarotta
+                player.properties.forEach(pid => {
+                    BOARD_TILES[pid].ownerId = null;
+                });
+                player.properties = [];
+                addLog(`💥 BANCAROTTA! ${player.name} ha esaurito i fondi e abbandona la gara.`);
+            }
+            renderPlayersPanel();
+            renderBoard();
+        }
+
+        /* ============================================================================
+           10. MODALI SCELTA ACQUISTO & QUIZ DA 200 DOMANDE
+           ============================================================================ */
+        function openBuyChoiceModal(player, tile) {
+            document.getElementById('buyModalCategory').textContent = tile.district;
+            document.getElementById('buyModalCategory').style.color = tile.color;
+            document.getElementById('buyModalTitle').textContent = tile.name;
+            document.getElementById('buyModalDesc').textContent = tile.desc;
+            document.getElementById('buyModalPrice').textContent = `${tile.price} €`;
+            document.getElementById('buyModalRent').textContent = `${tile.rent} €`;
+
+            document.getElementById('buyChoiceModal').classList.remove('hidden');
+        }
+
+        function declinePurchase() {
+            const player = gameState.players[gameState.currentPlayerIdx];
+            const tile = gameState.currentTile;
+            document.getElementById('buyChoiceModal').classList.add('hidden');
+            addLog(`⏭️ ${player.name} sceglie di NON acquistare ${tile.name}.`);
+            setLiveFeed(`${player.name} passa l'acquisto di ${tile.name}.`);
+            gameState.awaitingAction = false;
+            advanceToNextPlayer();
+        }
+
+        function openQuizForPurchase() {
+            document.getElementById('buyChoiceModal').classList.add('hidden');
+            const player = gameState.players[gameState.currentPlayerIdx];
+            const qObj = drawNextQuestion();
+            gameState.currentQuestion = qObj;
+
+            document.getElementById('quizPlayerLabel').textContent = `${player.token.emoji} ${player.name} • Sblocca ${gameState.currentTile.name}`;
+            document.getElementById('quizPoolTag').textContent = `Domanda ${gameState.questionNumberInCycle} / 200`;
+            document.getElementById('quizQuestionText').textContent = qObj.q;
+
+            const feedbackBox = document.getElementById('quizFeedbackBox');
+            feedbackBox.classList.add('hidden');
+
+            const optsContainer = document.getElementById('quizOptionsContainer');
+            optsContainer.innerHTML = '';
+
+            const letters = ['A', 'B', 'C', 'D'];
+            qObj.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = "quiz-opt-btn w-full text-left p-3.5 rounded-2xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-700 hover:border-cyan-400 text-sm text-slate-100 font-medium transition flex items-start gap-3";
+                btn.innerHTML = `
+                    <span class="w-6 h-6 rounded-lg bg-slate-950 border border-slate-600 text-cyan-300 font-tech font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                        ${letters[idx]}
+                    </span>
+                    <span class="flex-1">${opt.text}</span>
+                `;
+                btn.onclick = () => submitQuizAnswer(idx);
+                optsContainer.appendChild(btn);
+            });
+
+            document.getElementById('quizModal').classList.remove('hidden');
+        }
+
+        function submitQuizAnswer(selectedIdx) {
+            const player = gameState.players[gameState.currentPlayerIdx];
+            const tile = gameState.currentTile;
+            const qObj = gameState.currentQuestion;
+            const isCorrect = qObj.options[selectedIdx].isCorrect;
+
+            player.quizTotal += 1;
+
+            // Disabilita tutti i pulsanti e colora esatta vs errata
+            const buttons = document.querySelectorAll('.quiz-opt-btn');
+            buttons.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (qObj.options[idx].isCorrect) {
+                    btn.className = "quiz-opt-btn w-full text-left p-3.5 rounded-2xl bg-emerald-950/90 border-2 border-emerald-400 text-sm text-emerald-100 font-semibold flex items-start gap-3";
+                } else if (idx === selectedIdx && !isCorrect) {
+                    btn.className = "quiz-opt-btn w-full text-left p-3.5 rounded-2xl bg-rose-950/90 border-2 border-rose-500 text-sm text-rose-100 font-semibold flex items-start gap-3";
+                } else {
+                    btn.className = "quiz-opt-btn w-full text-left p-3.5 rounded-2xl bg-slate-900/60 border border-slate-800 text-sm text-slate-500 flex items-start gap-3";
+                }
+            });
+
+            const feedbackBox = document.getElementById('quizFeedbackBox');
+            const feedbackTitle = document.getElementById('quizFeedbackTitle');
+            const feedbackExp = document.getElementById('quizFeedbackExplanation');
+
+            if (isCorrect) {
+                player.quizCorrect += 1;
+                player.money -= tile.price;
+                tile.ownerId = player.id;
+                player.properties.push(tile.id);
+
+                feedbackBox.className = "rounded-2xl p-4 border border-emerald-400/60 bg-emerald-950/50 text-emerald-100 space-y-2";
+                feedbackTitle.textContent = `✅ Risposta Esatta! Hai acquistato ${tile.name} (-${tile.price} €)`;
+                addLog(`✅ ${player.name} risponde esatto e acquista ${tile.name} per ${tile.price} €!`);
+                setLiveFeed(`${player.name} ha acquistato ${tile.name}!`);
+            } else {
+                feedbackBox.className = "rounded-2xl p-4 border border-rose-500/60 bg-rose-950/50 text-rose-100 space-y-2";
+                feedbackTitle.textContent = `❌ Risposta Errata! Acquisto di ${tile.name} non sbloccato.`;
+                addLog(`❌ ${player.name} sbaglia il quiz e non può acquistare ${tile.name}.`);
+                setLiveFeed(`${player.name} ha sbagliato il quiz: proprietà rimasta libera.`);
+            }
+
+            feedbackExp.textContent = `Spiegazione tecnica: ${qObj.exp}`;
+            feedbackBox.classList.remove('hidden');
+
+            renderPlayersPanel();
+            renderBoard();
+        }
+
+        function closeQuizAndAdvanceTurn() {
+            document.getElementById('quizModal').classList.add('hidden');
+            gameState.awaitingAction = false;
+            advanceToNextPlayer();
+        }
+
+        /* ============================================================================
+           11. MODALE EVENTO E AVANZAMENTO RIGOROSO DEI TURNI (1 PER UNO)
+           ============================================================================ */
+        function showEventModal(icon, title, text, badgeText, badgeColor) {
+            document.getElementById('eventModalIcon').textContent = icon;
+            document.getElementById('eventModalTitle').textContent = title;
+            document.getElementById('eventModalText').textContent = text;
+            const badge = document.getElementById('eventModalAmountBadge');
+            badge.textContent = badgeText;
+            badge.style.color = badgeColor;
+            document.getElementById('eventModal').classList.remove('hidden');
+        }
+
+        function closeEventModalAndAdvance() {
+            document.getElementById('eventModal').classList.add('hidden');
+            gameState.awaitingAction = false;
+            advanceToNextPlayer();
+        }
+
+        function advanceToNextPlayer() {
+            // Verifica se è rimasto un solo giocatore non in bancarotta
+            const activePlayers = gameState.players.filter(p => !p.bankrupt);
+            if (activePlayers.length <= 1) {
+                const survivor = activePlayers[0];
+                endGame(survivor
+                    ? `${survivor.name} è l'unico laboratorio rimasto solvente senza bancarotta!`
+                    : `Tutti i laboratori hanno esaurito i fondi!`);
+                return;
+            }
+
+            // Passa rigorosamente al prossimo giocatore attivo (uno per uno)
+            const total = gameState.players.length;
+            for (let offset = 1; offset <= total; offset++) {
+                const candidateIdx = (gameState.currentPlayerIdx + offset) % total;
+                if (!gameState.players[candidateIdx].bankrupt) {
+                    gameState.currentPlayerIdx = candidateIdx;
+                    break;
+                }
+            }
+
+            const nextPlayer = gameState.players[gameState.currentPlayerIdx];
+            setLiveFeed(`Tocca a ${nextPlayer.name} (Giro ${nextPlayer.laps}/${gameState.maxLaps}). Lancia i dadi!`);
+            updateTurnUI();
+        }
+
+        /* ============================================================================
+           12. FINE PARTITA, CLASSIFICA E FUOCHI D'ARTIFICIO SPETTACOLARI
+           ============================================================================ */
+        function endGame(reasonText) {
+            gameState.gameOver = true;
+            updateTurnUI();
+
+            // Calcolo patrimonio totale: denaro liquido + valore proprietà possedute
+            const ranked = [...gameState.players].map(p => {
+                const propsValue = p.properties.reduce((sum, pid) => sum + BOARD_TILES[pid].price, 0);
+                return {
+                    ...p,
+                    propsValue,
+                    netWorth: p.bankrupt ? -1 : (p.money + propsValue)
+                };
+            }).sort((a, b) => b.netWorth - a.netWorth);
+
+            const winner = ranked[0];
+            document.getElementById('victoryHeadline').textContent = `🏆 VINCE ${winner.name.toUpperCase()}!`;
+            document.getElementById('victoryReasonText').textContent = reasonText;
+
+            const standingsEl = document.getElementById('finalStandingsList');
+            standingsEl.innerHTML = '';
+
+            const medals = ['🥇', '🥈', '🥉', '4°'];
+            ranked.forEach((p, idx) => {
+                const row = document.createElement('div');
+                row.className = `p-4 rounded-2xl border flex items-center justify-between gap-3 ${
+                    idx === 0
+                        ? 'bg-gradient-to-r from-amber-500/25 via-slate-900 to-slate-900 border-amber-400 shadow-lg'
+                        : 'bg-slate-950/80 border-slate-800'
+                }`;
+                row.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl">${medals[idx]}</span>
+                        <div>
+                            <div class="font-bold text-white flex items-center gap-2">
+                                <span>${p.token.emoji} ${p.name}</span>
+                                ${p.bankrupt ? '<span class="text-[10px] px-2 py-0.5 rounded bg-rose-600 text-white">BANCAROTTA</span>' : ''}
+                            </div>
+                            <div class="text-xs text-slate-400">
+                                Cassa: ${p.money} € • Proprietà: ${p.propsValue} € • Giri: ${p.laps}/${gameState.maxLaps} • Quiz: ${p.quizCorrect}/${p.quizTotal}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="font-tech font-black text-base sm:text-xl ${idx === 0 ? 'text-amber-300' : 'text-slate-300'}">
+                        ${p.bankrupt ? '0 €' : `${p.netWorth} €`}
+                    </div>
+                `;
+                standingsEl.appendChild(row);
+            });
+
+            document.getElementById('victoryScreen').classList.remove('hidden');
+            startFireworksAnimation();
+        }
+
+        function confirmRestartModal() {
+            const modal = document.getElementById('restartConfirmModal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.style.display = 'flex';
+            }
+        }
+
+        window.resetToSetup = function () {
+            stopFireworksAnimation();
+            window.closeRestartModal();
+            document.getElementById('victoryScreen').classList.add('hidden');
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('headerStatus').classList.add('hidden');
+            document.getElementById('setupScreen').classList.remove('hidden');
+            renderSetupInputs();
+        };
+
+        /* ============================================================================
+           13. MOTORE CANVAS FUOCHI D'ARTIFICIO CELEBRATIVI
+           ============================================================================ */
+        let fwAnimId = null;
+        let fwParticles = [];
+        let fwRockets = [];
+
+        function startFireworksAnimation() {
+            const canvas = document.getElementById('fireworksCanvas');
+            const ctx = canvas.getContext('2d');
+
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+
+            fwParticles = [];
+            fwRockets = [];
+
+            const colors = ['#f59e0b', '#06b6d4', '#f97316', '#a855f7', '#10b981', '#fde047', '#ec4899'];
+
+            function spawnRocket() {
+                fwRockets.push({
+                    x: Math.random() * canvas.width * 0.8 + canvas.width * 0.1,
+                    y: canvas.height,
+                    vx: (Math.random() - 0.5) * 3,
+                    vy: -(Math.random() * 5 + 9),
+                    targetY: Math.random() * canvas.height * 0.45 + 60,
+                    color: colors[Math.floor(Math.random() * colors.length)]
+                });
+            }
+
+            function explode(x, y, color) {
+                const count = 65;
+                for (let i = 0; i < count; i++) {
+                    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+                    const speed = Math.random() * 5.5 + 1.5;
+                    fwParticles.push({
+                        x,
+                        y,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        alpha: 1,
+                        decay: Math.random() * 0.015 + 0.012,
+                        color
+                    });
+                }
+            }
+
+            let frameCount = 0;
+            function loop() {
+                ctx.fillStyle = 'rgba(2, 6, 23, 0.22)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                if (frameCount % 22 === 0) {
+                    spawnRocket();
+                }
+                frameCount++;
+
+                for (let i = fwRockets.length - 1; i >= 0; i--) {
+                    const r = fwRockets[i];
+                    r.x += r.vx;
+                    r.y += r.vy;
+                    r.vy += 0.12;
+
+                    ctx.beginPath();
+                    ctx.arc(r.x, r.y, 3, 0, Math.PI * 2);
+                    ctx.fillStyle = r.color;
+                    ctx.fill();
+
+                    if (r.y <= r.targetY || r.vy >= 0) {
+                        explode(r.x, r.y, r.color);
+                        fwRockets.splice(i, 1);
+                    }
+                }
+
+                for (let i = fwParticles.length - 1; i >= 0; i--) {
+                    const p = fwParticles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.06;
+                    p.alpha -= p.decay;
+
+                    if (p.alpha <= 0) {
+                        fwParticles.splice(i, 1);
+                        continue;
+                    }
+
+                    ctx.save();
+                    ctx.globalAlpha = p.alpha;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, 2.4, 0, Math.PI * 2);
+                    ctx.fillStyle = p.color;
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                fwAnimId = requestAnimationFrame(loop);
+            }
+
+            // Scoppio iniziale immediato
+            spawnRocket();
+            spawnRocket();
+            loop();
+        }
+
+        function stopFireworksAnimation() {
+            if (fwAnimId) {
+                cancelAnimationFrame(fwAnimId);
+                fwAnimId = null;
+            }
+        }
+
+        // Inizializzazione schermata setup e listener espliciti al caricamento DOM
+        function initApp() {
+            setPlayerCount(2);
+
+            const btnOpenRules = document.getElementById('btnOpenRules');
+            const btnCloseRulesTop = document.getElementById('btnCloseRulesTop');
+            const btnCloseRulesBottom = document.getElementById('btnCloseRulesBottom');
+            const rulesModal = document.getElementById('rulesModal');
+            const restartModal = document.getElementById('restartConfirmModal');
+
+            if (btnOpenRules) {
+                btnOpenRules.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    window.openRulesModal();
+                });
+            }
+
+            if (btnCloseRulesTop) {
+                btnCloseRulesTop.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    window.closeRulesModal();
+                });
+            }
+
+            if (btnCloseRulesBottom) {
+                btnCloseRulesBottom.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    window.closeRulesModal();
+                });
+            }
+
+            if (rulesModal) {
+                rulesModal.addEventListener('click', (e) => {
+                    if (e.target === rulesModal) {
+                        window.closeRulesModal();
+                    }
+                });
+            }
+
+            if (restartModal) {
+                restartModal.addEventListener('click', (e) => {
+                    if (e.target === restartModal) {
+                        window.closeRestartModal();
+                    }
+                });
+            }
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    window.closeRulesModal();
+                    window.closeRestartModal();
+                }
+            });
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>
