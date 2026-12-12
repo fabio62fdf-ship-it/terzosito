@@ -1,0 +1,2147 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CERAMOPOLI – Il Monopoli dei Materiali Ceramici Dentali</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #f0f4f8;
+      --bg-porcelain: #ffffff;
+      --cobalt-dark: #0f2942;
+      --cobalt-mid: #1d4ed8;
+      --cobalt-light: #eff6ff;
+      --slate-700: #334155;
+      --slate-500: #64748b;
+      --slate-200: #e2e8f0;
+      --gold: #d97706;
+      --gold-light: #fef3c7;
+      --green: #059669;
+      --green-light: #d1fae5;
+      --red: #dc2626;
+      --red-light: #fee2e2;
+      --radius: 12px;
+      --shadow: 0 10px 25px -5px rgba(15, 41, 66, 0.12), 0 4px 10px -2px rgba(15, 41, 66, 0.06);
+      --c-marrone: #78350f;
+      --c-azzurro: #0284c7;
+      --c-fucsia: #c026d3;
+      --c-arancione: #ea580c;
+      --c-rosso: #dc2626;
+      --c-giallo: #ca8a04;
+      --c-verde: #16a34a;
+      --c-blu: #1e3a8a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #e2ebf5 0%, #f8fafc 50%, #dbeafe 100%);
+      color: var(--cobalt-dark);
+      min-height: 100vh;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      background: linear-gradient(90deg, var(--cobalt-dark) 0%, #1e3a5f 100%);
+      color: #fff;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: 0 4px 14px rgba(15, 41, 66, 0.25);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      box-shadow: 0 2px 8px rgba(56, 189, 248, 0.4);
+    }
+    .brand h1 { font-size: 1.15rem; font-weight: 900; letter-spacing: 0.4px; }
+    .brand small { display: block; font-size: 0.72rem; color: #bae6fd; font-weight: 500; }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .badge-deck {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #e0f2fe;
+    }
+
+    /* BUTTONS */
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 15px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+    }
+    .btn-primary:hover:not(:disabled) { background: linear-gradient(135deg, #1d4ed8, #1e40af); }
+    .btn-success {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+    .btn-success:hover:not(:disabled) { background: linear-gradient(135deg, #059669, #047857); }
+    .btn-danger {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: #fff;
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+    }
+    .btn-outline {
+      background: #fff;
+      color: var(--cobalt-dark);
+      border: 2px solid var(--slate-200);
+    }
+    .btn-outline:hover:not(:disabled) { border-color: var(--cobalt-mid); background: var(--cobalt-light); }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.22); }
+    .btn-lg { padding: 13px 22px; font-size: 1rem; border-radius: 12px; }
+
+    /* SETUP SCREEN */
+    .setup-wrapper {
+      max-width: 960px;
+      margin: 26px auto;
+      padding: 0 16px 40px;
+    }
+    .setup-card {
+      background: var(--bg-porcelain);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+    .setup-hero {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .setup-hero h2 {
+      font-size: 1.9rem;
+      font-weight: 900;
+      color: var(--cobalt-dark);
+      margin-bottom: 6px;
+    }
+    .setup-hero p { color: var(--slate-500); font-size: 0.98rem; max-width: 680px; margin: 0 auto; }
+    .player-count-bar {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 20px 0 24px;
+      flex-wrap: wrap;
+    }
+    .count-btn {
+      padding: 12px 24px;
+      border-radius: 12px;
+      border: 2px solid var(--slate-200);
+      background: #f8fafc;
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--slate-700);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .count-btn.active {
+      background: var(--cobalt-mid);
+      color: #fff;
+      border-color: var(--cobalt-mid);
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.3);
+    }
+    .players-setup-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .p-setup-box {
+      border: 2px solid var(--slate-200);
+      border-radius: 14px;
+      padding: 14px;
+      background: #f8fafc;
+    }
+    .p-setup-box label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--slate-500);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+    }
+    .p-setup-box input[type="text"] {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 2px solid #cbd5e1;
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    .p-setup-box input[type="text"]:focus { border-color: var(--cobalt-mid); }
+    .token-picker {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .token-opt {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      border: 2px solid var(--slate-200);
+      background: #fff;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .token-opt.selected { border-color: var(--cobalt-mid); background: var(--cobalt-light); transform: scale(1.08); }
+    .color-row { display: flex; gap: 7px; align-items: center; }
+    .color-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 3px solid transparent;
+    }
+    .color-dot.selected { border-color: var(--cobalt-dark); transform: scale(1.15); }
+
+    /* MAIN GAME LAYOUT */
+    .game-container {
+      display: none;
+      max-width: 1460px;
+      margin: 14px auto;
+      padding: 0 12px 24px;
+      gap: 14px;
+      grid-template-columns: 1fr 310px;
+      align-items: start;
+    }
+    .game-container.active { display: grid; }
+
+    /* BOARD 8x8 */
+    .board-shell {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 10px;
+      box-shadow: var(--shadow);
+      border: 2px solid #cbd5e1;
+    }
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      grid-template-rows: repeat(8, minmax(84px, 1fr));
+      gap: 4px;
+      background: #cbd5e1;
+      padding: 4px;
+      border-radius: 12px;
+      position: relative;
+    }
+    .tile {
+      background: #ffffff;
+      border-radius: 7px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 4px;
+      position: relative;
+      overflow: hidden;
+      border: 2px solid transparent;
+      min-height: 84px;
+      transition: box-shadow 0.2s, transform 0.15s;
+    }
+    .tile.active-tile {
+      box-shadow: 0 0 0 3px #f59e0b inset, 0 0 12px rgba(245, 158, 11, 0.45);
+    }
+    .tile-band {
+      height: 11px;
+      margin: -4px -4px 3px -4px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 4px;
+      font-size: 0.62rem;
+      color: #fff;
+      font-weight: 800;
+    }
+    .tile-name {
+      font-size: 0.67rem;
+      font-weight: 800;
+      line-height: 1.15;
+      text-align: center;
+      color: var(--cobalt-dark);
+      word-break: break-word;
+    }
+    .tile-icon {
+      font-size: 1.15rem;
+      text-align: center;
+      line-height: 1.1;
+    }
+    .tile-price {
+      font-size: 0.64rem;
+      font-weight: 700;
+      text-align: center;
+      color: var(--slate-500);
+      background: #f1f5f9;
+      border-radius: 4px;
+      padding: 1px 3px;
+    }
+    .tile-special {
+      background: linear-gradient(180deg, #f8fafc 0%, #e0f2fe 100%);
+    }
+    .tile-corner {
+      background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+    }
+    .tile-tax {
+      background: linear-gradient(180deg, #fff1f2 0%, #ffe4e6 100%);
+    }
+    .tile-chance {
+      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+    }
+    .tile-clinic {
+      background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%);
+    }
+    .owner-pill {
+      position: absolute;
+      top: 13px;
+      left: 3px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8px;
+      color: #fff;
+      font-weight: 900;
+    }
+    .tokens-layer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 2px;
+      min-height: 20px;
+      z-index: 3;
+    }
+    .board-token {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 0.85rem;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.35);
+      animation: popIn 0.22s ease;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.5); }
+      70% { transform: scale(1.2); }
+      100% { transform: scale(1); }
+    }
+
+    /* CENTER HUB (6x6 inside 8x8) */
+    .board-center {
+      grid-column: 2 / 8;
+      grid-row: 2 / 8;
+      background: radial-gradient(circle at top, #ffffff 0%, #f1f5f9 100%);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      border: 1px solid #cbd5e1;
+    }
+    .center-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 8px;
+    }
+    .center-title {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--cobalt-dark);
+      letter-spacing: 0.5px;
+    }
+    .round-pill {
+      background: var(--cobalt-dark);
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.88rem;
+    }
+    .fund-pill {
+      background: var(--gold-light);
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.82rem;
+    }
+
+    .turn-box {
+      background: #fff;
+      border: 2px solid #bfdbfe;
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.08);
+    }
+    .active-player-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .active-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 1.6rem;
+      color: #fff;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+    }
+    .dice-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .die {
+      width: 48px;
+      height: 48px;
+      background: #fff;
+      border: 2px solid var(--cobalt-dark);
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: var(--cobalt-dark);
+      box-shadow: 0 4px 0 #94a3b8;
+    }
+    .die.rolling { animation: shake 0.35s infinite; }
+    @keyframes shake {
+      0% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-12deg) scale(1.08); }
+      50% { transform: rotate(12deg) scale(0.95); }
+      75% { transform: rotate(-8deg) scale(1.05); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+
+    .decks-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .deck-card {
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .deck-imprevisti {
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      border: 2px dashed #d97706;
+      color: #92400e;
+    }
+    .deck-clinici {
+      background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+      border: 2px dashed #059669;
+      color: #065f46;
+    }
+
+    .log-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      height: 145px;
+      overflow-y: auto;
+      font-size: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .log-entry { border-left: 3px solid #38bdf8; padding-left: 8px; }
+    .log-entry.good { border-left-color: #34d399; color: #d1fae5; }
+    .log-entry.bad { border-left-color: #f87171; color: #fee2e2; }
+    .log-entry.warn { border-left-color: #fbbf24; color: #fef3c7; }
+
+    /* SIDEBAR PLAYERS */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .player-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+      border: 2px solid var(--slate-200);
+      transition: transform 0.15s, border-color 0.2s;
+    }
+    .player-card.current {
+      border-color: var(--cobalt-mid);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18), var(--shadow);
+      transform: translateY(-2px);
+    }
+    .player-card.bankrupt {
+      opacity: 0.55;
+      filter: grayscale(0.9);
+      background: #f1f5f9;
+    }
+    .pc-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .pc-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 0.96rem;
+    }
+    .pc-money {
+      font-weight: 900;
+      font-size: 1.05rem;
+      color: var(--green);
+      background: var(--green-light);
+      padding: 3px 9px;
+      border-radius: 8px;
+    }
+    .pc-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--slate-500);
+      margin-bottom: 6px;
+    }
+    .pc-props {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .prop-chip {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: #fff;
+    }
+
+    /* MODALS */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 18px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+      animation: modalIn 0.2s ease;
+    }
+    .modal-wide { max-width: 920px; }
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-header {
+      padding: 16px 20px;
+      background: var(--cobalt-dark);
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+    .modal-header h3 { font-size: 1.1rem; font-weight: 800; }
+    .modal-body { padding: 20px; }
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--slate-200);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* QUIZ OPTIONS */
+    .quiz-tag {
+      display: inline-block;
+      background: var(--cobalt-light);
+      color: var(--cobalt-mid);
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .quiz-question {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--cobalt-dark);
+      margin-bottom: 16px;
+      line-height: 1.4;
+    }
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .quiz-opt-btn {
+      text-align: left;
+      padding: 12px 15px;
+      border-radius: 12px;
+      border: 2px solid var(--slate-200);
+      background: #f8fafc;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--cobalt-dark);
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .quiz-opt-btn:hover:not(:disabled) {
+      border-color: var(--cobalt-mid);
+      background: var(--cobalt-light);
+    }
+    .quiz-opt-btn.correct {
+      border-color: var(--green);
+      background: var(--green-light);
+      color: #065f46;
+    }
+    .quiz-opt-btn.wrong {
+      border-color: var(--red);
+      background: var(--red-light);
+      color: #991b1b;
+    }
+    .feedback-box {
+      margin-top: 14px;
+      padding: 13px 15px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: none;
+    }
+    .feedback-box.ok { display: block; background: var(--green-light); color: #065f46; border: 1px solid #6ee7b7; }
+    .feedback-box.ko { display: block; background: var(--red-light); color: #991b1b; border: 1px solid #fca5a5; }
+
+    /* BANK TABLE */
+    .bank-controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .bank-controls input, .bank-controls select {
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 2px solid var(--slate-200);
+      font-family: inherit;
+      font-size: 0.88rem;
+    }
+    .bank-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 55vh;
+      overflow-y: auto;
+    }
+    .bank-item {
+      border: 1px solid var(--slate-200);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      font-size: 0.84rem;
+    }
+
+    /* RULES */
+    .rules-sec { margin-bottom: 14px; }
+    .rules-sec h4 { color: var(--cobalt-mid); font-size: 0.98rem; margin-bottom: 4px; }
+    .rules-sec p, .rules-sec li { font-size: 0.9rem; color: var(--slate-700); }
+    .rules-sec ul { padding-left: 18px; }
+
+    @media (max-width: 1080px) {
+      .game-container.active { grid-template-columns: 1fr; }
+      .sidebar { flex-direction: row; flex-wrap: wrap; }
+      .player-card { flex: 1 1 220px; }
+    }
+    @media (max-width: 720px) {
+      .board-grid { grid-template-rows: repeat(8, minmax(68px, 1fr)); }
+      .tile-name { font-size: 0.56rem; }
+      .tile-price { font-size: 0.55rem; }
+      .center-title { font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">🦷</div>
+      <div>
+        <h1>CERAMOPOLI</h1>
+        <small>Il Monopoli dei Materiali Ceramici Dentali • Modulo 4</small>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span class="badge-deck" id="deckBadge">Mazzo: 300 domande</span>
+      <button class="btn btn-ghost" onclick="openRules()">📖 Regolamento</button>
+      <button class="btn btn-ghost" onclick="openBank()">📚 Banca Domande (Docente)</button>
+      <button class="btn btn-ghost" id="muteBtn" onclick="toggleMute()">🔊 Audio ON</button>
+    </div>
+  </header>
+
+  <!-- SETUP SCREEN -->
+  <main id="setupScreen" class="setup-wrapper">
+    <div class="setup-card">
+      <div class="setup-hero">
+        <h2>Benvenuti in CERAMOPOLI 🦷💎</h2>
+        <p>Sfida didattica da tavolo per futuri odontotecnici: conquista i materiali ceramici del Modulo 4, rispondi alle 300 domande scientifiche, gestisci imprevisti di laboratorio e vinci al termine dei 30 giri!</p>
+      </div>
+
+      <div class="player-count-bar">
+        <button class="count-btn active" onclick="setPlayerCount(2)">2 Giocatori</button>
+        <button class="count-btn" onclick="setPlayerCount(3)">3 Giocatori</button>
+        <button class="count-btn" onclick="setPlayerCount(4)">4 Giocatori</button>
+      </div>
+
+      <div id="playersSetupGrid" class="players-setup-grid"></div>
+
+      <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+        <button class="btn btn-outline btn-lg" onclick="openRules()">📖 Leggi il Regolamento</button>
+        <button class="btn btn-primary btn-lg" onclick="startGame()">🎲 Inizia la Partita (30 Giri)</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- GAME SCREEN -->
+  <section id="gameScreen" class="game-container">
+    <div class="board-shell">
+      <div id="boardGrid" class="board-grid">
+        <!-- 28 caselle generate via JS + centro -->
+        <div class="board-center">
+          <div class="center-header">
+            <div>
+              <div class="center-title">CERAMOPOLI</div>
+              <div style="font-size:0.75rem; color:var(--slate-500); font-weight:600;">Laboratorio Odontotecnico • Modulo 4</div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <span class="fund-pill" id="fundBadge">Fondo Qualità: 100 €C</span>
+              <span class="round-pill" id="roundBadge">Giro 1 / 30</span>
+            </div>
+          </div>
+
+          <div class="turn-box">
+            <div class="active-player-info">
+              <div class="active-avatar" id="activeAvatar">🦷</div>
+              <div>
+                <div style="font-size:0.74rem; color:var(--slate-500); font-weight:700; text-transform:uppercase;">Turno attivo</div>
+                <div id="activePlayerName" style="font-size:1.1rem; font-weight:900;">Giocatore 1</div>
+                <div id="activePlayerSub" style="font-size:0.78rem; color:var(--slate-500);">Pronto a lanciare i dadi</div>
+              </div>
+            </div>
+            <div class="dice-area">
+              <div class="die" id="die1">1</div>
+              <div class="die" id="die2">1</div>
+              <button class="btn btn-primary btn-lg" id="rollBtn" onclick="rollDice()">🎲 Tira i Dadi</button>
+            </div>
+          </div>
+
+          <div class="decks-row">
+            <div class="deck-card deck-imprevisti">
+              <span style="font-size:1.5rem;">⚠️</span>
+              <div>
+                <div>IMPREVISTI DI LABORATORIO</div>
+                <div style="font-weight:500; font-size:0.74rem;">20 carte (cricche, HF, fatica statica...)</div>
+              </div>
+            </div>
+            <div class="deck-card deck-clinici">
+              <span style="font-size:1.5rem;">🏥</span>
+              <div>
+                <div>CASI CLINICI</div>
+                <div style="font-weight:500; font-size:0.74rem;">16 carte (veneers, Maryland, CAD-CAM...)</div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div style="font-size:0.74rem; font-weight:800; color:var(--slate-500); margin-bottom:4px; text-transform:uppercase;">Registro Eventi di Laboratorio</div>
+            <div class="log-box" id="logBox"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="sidebar" id="playersSidebar"></aside>
+  </section>
+
+  <!-- MODAL QUIZ / ACTION -->
+  <div id="actionModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="actionModalTitle">Domanda di Laboratorio</h3>
+        <span id="actionModalBadge" style="font-size:0.78rem; background:rgba(255,255,255,0.18); padding:4px 10px; border-radius:999px;">Modulo 4</span>
+      </div>
+      <div class="modal-body" id="actionModalBody"></div>
+      <div class="modal-footer" id="actionModalFooter"></div>
+    </div>
+  </div>
+
+  <!-- MODAL REGOLAMENTO -->
+  <div id="rulesModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>📖 Regolamento Completo di CERAMOPOLI</h3>
+        <button class="btn btn-ghost" onclick="closeModal('rulesModal')">✕ Chiudi</button>
+      </div>
+      <div class="modal-body">
+        <div class="rules-sec">
+          <h4>1. Obiettivo del Gioco</h4>
+          <p>CERAMOPOLI è un gioco didattico da 2 a 4 giocatori basato sul Modulo 4 (Materiali Ceramici Dentali). Vince chi possiede <strong>più CeraCrediti (€C) in cassa al termine del 30° giro</strong> oppure l'ultimo giocatore rimasto in gara se gli altri dichiarano bancarotta.</p>
+        </div>
+        <div class="rules-sec">
+          <h4>2. Preparazione e Capitale</h4>
+          <ul>
+            <li>Ogni giocatore parte dalla casella <strong>VIA! Laboratorio Odontotecnico</strong> con <strong>1.500 €C</strong>.</li>
+            <li>Ogni volta che si passa o si atterra sul VIA si incassano <strong>+300 €C</strong>.</li>
+            <li>Un <strong>giro</strong> si completa quando tutti i giocatori ancora in gara hanno terminato il proprio turno (totale 30 giri).</li>
+          </ul>
+        </div>
+        <div class="rules-sec">
+          <h4>3. Caselle di Proprietà e Meccanica Domande</h4>
+          <ul>
+            <li><strong>Proprietà LIBERA:</strong> devi prima rispondere a una domanda estratta dal mazzo di <strong>300 domande</strong>.
+              <ul>
+                <li><strong>Risposta CORRETTA:</strong> ricevi <strong>+50 €C</strong> di bonus competenza e puoi scegliere se <strong>Acquistare</strong> la proprietà (pagandone il prezzo) oppure <strong>Non Acquistare / Passare</strong>.</li>
+                <li><strong>Risposta ERRATA:</strong> paghi <strong>-40 €C</strong> di rifacimento in laboratorio e <strong>perdi il diritto d'acquisto</strong> per questo turno.</li>
+              </ul>
+            </li>
+            <li><strong>Proprietà di un ALTRO GIOCATORE:</strong> devi rispondere a una domanda:
+              <ul>
+                <li><strong>Risposta CORRETTA:</strong> paghi solo il <strong>50% dell'affitto</strong> (sconto competenza tecnica!).</li>
+                <li><strong>Risposta ERRATA:</strong> paghi il <strong>100% dell'affitto</strong> dovuto.</li>
+              </ul>
+            </li>
+            <li><strong>Proprietà TUA:</strong> rispondi a una domanda di aggiornamento tecnico; se corretta guadagni <strong>+60 €C</strong> (premio qualità protesica), se errata 0 €C.</li>
+            <li><strong>Monopolio di Colore (★):</strong> possedere entrambe le proprietà dello stesso colore <strong>raddoppia (2×)</strong> l'affitto base!</li>
+          </ul>
+        </div>
+        <div class="rules-sec">
+          <h4>4. Caselle Speciali</h4>
+          <ul>
+            <li><strong>Imprevisti di Laboratorio &amp; Casi Clinici:</strong> si pesca una carta tematica basata sul Modulo 4 con bonus, malus o spostamenti.</li>
+            <li><strong>Tassa Acido Fluoridrico (-120 €C) e Manutenzione CAD-CAM (-180 €C):</strong> gli importi vanno nel <em>Fondo Controllo Qualità</em>.</li>
+            <li><strong>Controllo Qualità (Casella 14):</strong> incassi l'intero Fondo accumulato (minimo +100 €C se vuoto).</li>
+            <li><strong>Fessura di Griffith! (Casella 21):</strong> vai subito al <strong>Forno di Sinterizzazione (Casella 7)</strong> senza passare dal VIA.</li>
+            <li><strong>Forno di Sinterizzazione (Casella 7):</strong> se ci arrivi con i dadi sei solo in visita. Se ci sei stato inviato, resti bloccato <strong>1 turno</strong> oppure puoi pagare <strong>150 €C</strong> per un ciclo rapido e tirare subito.</li>
+          </ul>
+        </div>
+        <div class="rules-sec">
+          <h4>5. Bancarotta e Classifica Finale</h4>
+          <p>Se dopo un pagamento obbligatorio il saldo scende sotto <strong>0 €C</strong>, il giocatore dichiara <strong>Bancarotta</strong>: viene eliminato e le sue proprietà tornano libere. Alla fine del 30° giro, in caso di parità di contanti €C, vince chi ha il maggior valore totale (contanti + prezzo delle proprietà possedute).</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" onclick="closeModal('rulesModal')">Ho capito!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL BANCA DOMANDE (DOCENTE) -->
+  <div id="bankModal" class="modal-backdrop">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <h3>📚 Banca Domande Docente (<span id="bankCountLabel">300</span> domande)</h3>
+        <button class="btn btn-ghost" onclick="closeModal('bankModal')">✕ Chiudi</button>
+      </div>
+      <div class="modal-body">
+        <div class="bank-controls">
+          <input type="text" id="bankSearch" placeholder="Cerca parola chiave (es. leucite, Griffith, zirconia)..." oninput="renderBank()" style="flex:1; min-width:200px;">
+          <select id="bankCat" onchange="renderBank()"></select>
+          <select id="bankType" onchange="renderBank()">
+            <option value="ALL">Tutti i tipi (MC + V/F)</option>
+            <option value="MC">Solo Risposta Multipla (180)</option>
+            <option value="VF">Solo Vero/Falso (120)</option>
+          </select>
+        </div>
+        <div id="bankSummary" style="font-size:0.82rem; color:var(--slate-500); margin-bottom:8px; font-weight:700;"></div>
+        <div class="bank-list" id="bankList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. DATI DEL TABELLONE (28 CASELLE SU GRIGLIA 8x8)
+       ========================================================================= */
+    const COLOR_MAP = {
+      marrone: '#78350f',
+      azzurro: '#0284c7',
+      fucsia: '#c026d3',
+      arancione: '#ea580c',
+      rosso: '#dc2626',
+      giallo: '#ca8a04',
+      verde: '#16a34a',
+      blu: '#1e3a8a'
+    };
+
+    const BOARD = [
+      { id: 0, type: 'go', name: 'VIA! Laboratorio', icon: '🏁', sub: '+300 €C' },
+      { id: 1, type: 'prop', group: 'marrone', name: 'Tetraedro di Silice (SiO4)', price: 120, rent: 35 },
+      { id: 2, type: 'chance', name: 'IMPREVISTO DI LABORATORIO', icon: '⚠️' },
+      { id: 3, type: 'prop', group: 'marrone', name: 'Quarzo & Cristobalite', price: 140, rent: 40 },
+      { id: 4, type: 'tax', name: 'Tassa Acido Fluoridrico (HF)', icon: '🧪', amount: 120 },
+      { id: 5, type: 'prop', group: 'azzurro', name: 'Caolino & Argille', price: 160, rent: 50 },
+      { id: 6, type: 'prop', group: 'azzurro', name: 'Porcellana 50-25-25', price: 180, rent: 55 },
+      { id: 7, type: 'jail', name: 'Forno di Sinterizzazione', icon: '🔥', sub: 'Visita / 1 turno' },
+      { id: 8, type: 'prop', group: 'fucsia', name: 'Feldspati (Ortoclasio/Albite)', price: 200, rent: 65 },
+      { id: 9, type: 'clinic', name: 'CASO CLINICO', icon: '🏥' },
+      { id: 10, type: 'prop', group: 'fucsia', name: 'Cristalli di Leucite', price: 220, rent: 75 },
+      { id: 11, type: 'chance', name: 'IMPREVISTO DI LABORATORIO', icon: '⚠️' },
+      { id: 12, type: 'prop', group: 'arancione', name: 'Allumina & Corindone', price: 250, rent: 85 },
+      { id: 13, type: 'prop', group: 'arancione', name: 'Spinello (MgAl2O4)', price: 270, rent: 95 },
+      { id: 14, type: 'parking', name: 'Controllo Qualità', icon: '✅', sub: 'Incassa Fondo' },
+      { id: 15, type: 'prop', group: 'rosso', name: 'Vetro di Silice (Tg 1150°C)', price: 300, rent: 110 },
+      { id: 16, type: 'tax', name: 'Manutenzione CAD-CAM', icon: '⚙️', amount: 180 },
+      { id: 17, type: 'prop', group: 'rosso', name: 'Vetri Idrotermici (Tg 450°C)', price: 320, rent: 120 },
+      { id: 18, type: 'chance', name: 'IMPREVISTO DI LABORATORIO', icon: '⚠️' },
+      { id: 19, type: 'prop', group: 'giallo', name: 'Colorazione Ionica & Colloidale', price: 350, rent: 135 },
+      { id: 20, type: 'prop', group: 'giallo', name: 'Tempra Termica & Chimica', price: 370, rent: 145 },
+      { id: 21, type: 'gotojail', name: 'Fessura di Griffith!', icon: '⚡', sub: 'Vai al Forno' },
+      { id: 22, type: 'prop', group: 'verde', name: 'Vetroceramiche Devetrificate', price: 420, rent: 170 },
+      { id: 23, type: 'clinic', name: 'CASO CLINICO', icon: '🏥' },
+      { id: 24, type: 'prop', group: 'verde', name: 'Disilicato di Litio CAD-CAM', price: 460, rent: 190 },
+      { id: 25, type: 'chance', name: 'IMPREVISTO DI LABORATORIO', icon: '⚠️' },
+      { id: 26, type: 'prop', group: 'blu', name: 'Zirconia Stabilizzata (Y2O3)', price: 520, rent: 220 },
+      { id: 27, type: 'prop', group: 'blu', name: 'Protesi & Maryland Bridge', price: 580, rent: 260 }
+    ];
+
+    /* Coordinate (row, col) 1-based su griglia 8x8 in senso orario partendo da basso-destra (8,8) */
+    const TILE_COORDS = [
+      [8,8],[8,7],[8,6],[8,5],[8,4],[8,3],[8,2],[8,1],
+      [7,1],[6,1],[5,1],[4,1],[3,1],[2,1],[1,1],
+      [1,2],[1,3],[1,4],[1,5],[1,6],[1,7],[1,8],
+      [2,8],[3,8],[4,8],[5,8],[6,8],[7,8]
+    ];
+
+    /* =========================================================================
+       2. CARTE IMPREVISTI DI LABORATORIO (20) E CASI CLINICI (16)
+       ========================================================================= */
+    const IMPREVISTI = [
+      { title: 'Fatica Statica da Umidità', text: 'Reazione -Si-O-Si- + H2O → 2 SiOH sul fondo di una fessura di Griffith: corona fratturata! Paghi 120 €C di rifacimento.', effect: 'pay', amount: 120 },
+      { title: 'Contaminazione da Argento Colloidale', text: 'L\'argento è diffuso ionicamente precipitando allo stato colloidale: viraggio giallo-bruno della ceramica! Paghi 90 €C.', effect: 'pay', amount: 90 },
+      { title: 'Rafforzamento per Trasformazione', text: 'Nella zirconia l\'espansione tetragonale→monoclina chiude le cricche superficiali! Incassi un premio qualità di +150 €C.', effect: 'gain', amount: 150 },
+      { title: 'Inversione α/β del Quarzo fuori controllo', text: 'Riscaldamento troppo rapido durante la cottura: arretra di 3 caselle per ripetere il ciclo.', effect: 'moveRel', steps: -3 },
+      { title: 'Eccesso di Fondenti Na2O', text: 'Troppo ossido di sodio ha ridotto la stabilità chimica e la resistenza all\'acqua del vetro: paghi 110 €C.', effect: 'pay', amount: 110 },
+      { title: 'Attacco di Acido Fluoridrico (HF)', text: 'Contatto accidentale con HF, l\'unico acido che intacca i vetri silicatici: paghi 130 €C per ripristino.', effect: 'pay', amount: 130 },
+      { title: 'Sinterizzazione Perfetta in Forno', text: 'Ciclo termico impeccabile senza porosità residue! Avanza subito fino al VIA e incassa +300 €C.', effect: 'gotoGo' },
+      { title: 'Fessura di Griffith da 8 µm sotto Trazione', text: 'Concentrazione di tensioni fatale! Vai subito al Forno di Sinterizzazione (casella 7) senza passare dal VIA.', effect: 'jail' },
+      { title: 'Devetrificazione Accidentale', text: 'Riscaldamento prolungato ha causato cristallizzazione indesiderata della silice amorfa metastabile: paghi 100 €C.', effect: 'pay', amount: 100 },
+      { title: 'Tempra Chimica K+ su Na+ Riuscita', text: 'Sostituzione superficiale con ioni K+ più grossi genera compressione protettiva perfetta: incassi +140 €C!', effect: 'gain', amount: 140 },
+      { title: 'Ponte di 4 Elementi in Disilicato Rifiutato', text: 'Controindicazione clinica assoluta per il disilicato di litio: paghi 160 €C di penale.', effect: 'pay', amount: 160 },
+      { title: 'Bruxismo Non Segnalato', text: 'Paziente bruxista con protesi in disilicato di litio: controindicazione! Paghi 140 €C di rifacimento.', effect: 'pay', amount: 140 },
+      { title: 'Ponte su Molari (1° Molare Pontic)', text: 'Il disilicato è controindicato per sostituire il primo molare in ponte: paghi 130 €C.', effect: 'pay', amount: 130 },
+      { title: 'Aggiunta 0,25% Al2O3 nella Zirconia', text: 'Previene la dispersione di ossido di ittrio Y2O3 migliorando la stabilità nel tempo: incassi +120 €C.', effect: 'gain', amount: 120 },
+      { title: 'Tempra Termica Sopra Tg', text: 'Raffreddamento rapido controllato genera uno strato superficiale compresso super resistente: incassi +130 €C.', effect: 'gain', amount: 130 },
+      { title: 'Bollicine di Gas nel Vetro', text: 'Opacizzazione indesiderata della vetrina trasparente: paghi 80 €C per rilavorazione.', effect: 'pay', amount: 80 },
+      { title: 'Agente Nucleante TiO2 Dosato ad Arte', text: 'Nucleazione uniforme nella vetroceramica: avanza di 2 caselle!', effect: 'moveRel', steps: 2 },
+      { title: 'Scorrimento Viscoso a Caldo', text: 'Deformazione lungo i giunti dei grani ad altissima temperatura: paghi 100 €C.', effect: 'pay', amount: 100 },
+      { title: 'Cristalli di Leucite Bilanciati', text: 'Coefficiente di dilatazione termica perfetto per la metallo-ceramica: incassi +110 €C.', effect: 'gain', amount: 110 },
+      { title: 'Contrazione di Volume in Essiccatoio', text: 'Ritiro eccessivo durante l\'essiccamento della pasta ceramica: paghi 70 €C.', effect: 'pay', amount: 70 }
+    ];
+
+    const CASI_CLINICI = [
+      { title: 'Thin Veneers HT da 0,3 mm Approvate', text: 'Faccette sottili ad alta traslucenza in disilicato di litio: estetica impeccabile! Incassi +180 €C.', effect: 'gain', amount: 180 },
+      { title: 'Maryland Bridge Senza Limatura', text: 'Ponte incollato con alette laterali sulla faccia interna dei denti adiacenti senza modificarli: incassi +160 €C.', effect: 'gain', amount: 160 },
+      { title: 'Ponte 3 Elementi nei Premolari', text: 'Realizzato fino al secondo premolare come pilastro finale in disilicato di litio: indicato e approvato! +140 €C.', effect: 'gain', amount: 140 },
+      { title: 'Protesi in Allumina Bioinerte', text: 'Corindone Al2O3 con bassa densità (4 g/ml) e alta rigidità: paziente soddisfatto! Incassi +130 €C.', effect: 'gain', amount: 130 },
+      { title: 'Vetro Idrotermico a Bassa Tg (450°C)', text: 'Gruppi -OH legati al Si permettono lavorazione a bassa temperatura senza perdere resistenza all\'acqua: +120 €C.', effect: 'gain', amount: 120 },
+      { title: 'Fresatura CAD-CAM su Metasilicato', text: 'Fresatura rapida del blocchetto precristallizzato più morbido senza usura frese, seguita da cottura: +150 €C.', effect: 'gain', amount: 150 },
+      { title: 'Ponte Inlay su Intarsi Contestato', text: 'Controindicazione clinica del disilicato di litio: il dentista richiede il rifacimento (-120 €C).', effect: 'pay', amount: 120 },
+      { title: 'Preparazione Subgengivale Troppo Profonda', text: 'Controindicazione per il disilicato di litio: devi cambiare protocollo e paghi 110 €C.', effect: 'pay', amount: 110 },
+      { title: 'Colorazione Colloidale con Oro (Au)', text: 'Particelle colloidali calibratissime mantengono la trasparenza con tonalità rosa-rosso naturale: +110 €C.', effect: 'gain', amount: 110 },
+      { title: 'Ponte con Elemento a Bandiera', text: 'Controindicato in disilicato di litio! Paghi 130 €C per rifare la struttura.', effect: 'pay', amount: 130 },
+      { title: 'Porcellana 50% Caolino, 25% Quarzo, 25% Feldspato', text: 'Impasto tradizionale da manuale a pasta compatta impermeabile: +100 €C.', effect: 'gain', amount: 100 },
+      { title: 'Corona Singola Settore Anteriore', text: 'Disilicato di litio con resistenza a flessione 350-400 MPa: risultato eccellente! Incassi +140 €C.', effect: 'gain', amount: 140 },
+      { title: 'Dentatura Residua Molto Ridotta', text: 'Controindicazione per il disilicato: necessario rivedere il piano protesico (-100 €C).', effect: 'pay', amount: 100 },
+      { title: 'Composito Ceramico con Allumina', text: 'Piccoli cristalli di Al2O3 ostacolano la propagazione delle fessure di Griffith: +130 €C.', effect: 'gain', amount: 130 },
+      { title: 'Zirconia Parzialmente Stabilizzata (<6% Y2O3)', text: 'Tenacità da trasformazione al top per un ponte posteriore: +170 €C!', effect: 'gain', amount: 170 },
+      { title: 'Rimborso Controllo Qualità', text: 'Il tuo laboratorio supera l\'audit: avanza subito al Controllo Qualità (casella 14)!', effect: 'gotoParking' }
+    ];
+
+    /* =========================================================================
+       3. ARCHIVIO DI ESATTAMENTE 300 DOMANDE ORIGINALI (180 MC + 120 VF)
+       Formato: [tipo ("MC"|"VF"), categoria, domanda, opzioniO_Null, correttoIdxOBool, spiegazione]
+       ========================================================================= */
+    const QUESTIONS = [
+      /* --- BLOCCO 1: DEFINIZIONE, LEGAMI, ELEMENTI E CLASSIFICAZIONE (30: 18 MC + 12 VF) --- */
+      ["MC","1. Definizione e Classificazione","Come vengono definiti in senso generale i materiali ceramici?","Materiali inorganici non metallici caratterizzati da frattura fragile|Materiali organici polimerici ad alta duttilità|Leghe metalliche a basso punto di fusione|Composti organici non metallici a frattura duttile".split("|"),0,"I ceramici sono materiali inorganici non metallici caratterizzati da frattura fragile."],
+      ["MC","1. Definizione e Classificazione","Quali tipi di legami chimici sono presenti nei materiali ceramici?","Legami ionici, covalenti o intermedi tra questi|Esclusivamente legami metallici delocalizzati|Prevalentemente legami a idrogeno e Van der Waals|Solo legami covalenti puri apolari".split("|"),0,"Nei materiali ceramici predominano legami ionici, covalenti o intermedi."],
+      ["MC","1. Definizione e Classificazione","Quali sono i due semimetalli citati tra i costituenti dei materiali ceramici?","Silicio (Si) e Boro (B)|Alluminio (Al) e Titanio (Ti)|Carbonio (C) e Azoto (N)|Magnesio (Mg) e Berillio (Be)".split("|"),0,"I semimetalli tipici dei ceramici sono Silicio (Si) e Boro (B)."],
+      ["MC","1. Definizione e Classificazione","Quali sono i tre non metalli più comuni nei materiali ceramici?","Carbonio (C), Ossigeno (O) e Azoto (N)|Fluoro (F), Cloro (Cl) e Zolfo (S)|Silicio (Si), Boro (B) e Fosforo (P)|Idrogeno (H), Elio (He) e Ossigeno (O)".split("|"),0,"I non metalli principali nei ceramici sono C, O e N."],
+      ["MC","1. Definizione e Classificazione","Quale categoria di composti è la più comune tra i materiali ceramici?","Quelli che contengono ossidi|I boruri puri|I siliciuri metallici|I nitruri covalenti".split("|"),0,"I materiali ceramici più comuni sono quelli contenenti ossidi."],
+      ["MC","1. Definizione e Classificazione","Qual è la materia prima principale dei materiali ceramici ordinari o tradizionali?","I silicati|Gli ossidi puri di zirconio|I carburi di silicio|I nitruri di boro".split("|"),0,"I ceramici ordinari o tradizionali hanno come materia prima principale i silicati."],
+      ["MC","1. Definizione e Classificazione","Quali composti rientrano nei materiali ceramici speciali (o neoceramiche)?","Ossidi puri, carburi, nitruri, boruri e siliciuri|Esclusivamente argille e laterizi|Solo vetri sodico-calcici|Silicati idrati di alluminio grezzi".split("|"),0,"Le ceramiche avanzate comprendono ossidi puri, carburi, nitruri, boruri e siliciuri."],
+      ["MC","1. Definizione e Classificazione","Come vengono definiti i materiali bioceramici?","Materiali destinati a protesi, impianti e dispositivi da inserire nel corpo umano|Ceramici ottenuti esclusivamente da scarti biologici|Polimeri biodegradabili con carica silicea|Ceramiche tradizionali usate per stoviglie alimentari".split("|"),0,"I bioceramici sono impiegati per protesi, impianti e dispositivi nel corpo umano."],
+      ["MC","1. Definizione e Classificazione","Quale tra questi elementi è elencato tra i metalli più comuni nei materiali ceramici?","Berillio (Be)|Boro (B)|Carbonio (C)|Azoto (N)".split("|"),0,"Tra i metalli comuni nei ceramici figurano Al, Mg, Be, Ti, Na, K, Ca e Fe."],
+      ["MC","1. Definizione e Classificazione","Con quale altro nome vengono indicati i materiali ceramici speciali?","Neoceramiche o ceramiche avanzate|Ceramici a pasta porosa|Silicati ordinari|Ceramiche organiche".split("|"),0,"I ceramici speciali sono chiamati anche neoceramiche o ceramiche avanzate."],
+      ["MC","1. Definizione e Classificazione","I materiali ceramici sono costituiti da composti di elementi metallici e semimetallici combinati con:","Non metalli|Gas nobili|Polimeri sintetici|Altri metalli puri".split("|"),0,"Sono composti di elementi metallici e semimetallici con non metalli."],
+      ["MC","1. Definizione e Classificazione","Quale caratteristica di rottura accomuna in modo generale tutti i materiali ceramici?","Frattura fragile|Frattura duttile con strizione|Deformazione elastica infinita|Rottura per snervamento plastico".split("|"),0,"Tutti i materiali ceramici sono caratterizzati da frattura fragile."],
+      ["MC","1. Definizione e Classificazione","Quale coppia contiene solo elementi metallici comuni nei materiali ceramici?","Titanio (Ti) e Calcio (Ca)|Silicio (Si) e Ossigeno (O)|Boro (B) e Carbonio (C)|Azoto (N) e Ferro (Fe)".split("|"),0,"Ti e Ca sono entrambi tra i metalli comuni nei ceramici (Al, Mg, Be, Ti, Na, K, Ca, Fe)."],
+      ["MC","1. Definizione e Classificazione","Quale affermazione distingue i ceramici tradizionali da quelli speciali?","I tradizionali sono di uso comune a base di silicati; gli speciali sono meno comuni a base di ossidi puri, carburi, nitruri, ecc.","I tradizionali sono sempre biocompatibili; gli speciali mai","I tradizionali hanno solo legami metallici; gli speciali ionici","Gli speciali derivano solo dall'argilla; i tradizionali dal quarzo".split("|"),0,"I ceramici tradizionali sono di uso comune (silicati), mentre gli speciali sono meno comuni e più puri."],
+      ["MC","1. Definizione e Classificazione","Quale termine generico viene spesso usato per indicare i materiali ceramici speciali?","Ceramici","Laterizi","Terracotte","Vetrine".split("|"),0,"I ceramici speciali si indicano spesso con il termine più generico di 'ceramici'."],
+      ["MC","1. Definizione e Classificazione","In odontotecnica, una protesi fissa in zirconia o allumina rientra nella categoria dei:","Materiali bioceramici","Ceramici tradizionali a pasta porosa","Leghe metalliche non nobili","Materiali organici compositi".split("|"),0,"Le protesi e gli impianti inseriti nel corpo umano sono realizzati con materiali bioceramici."],
+      ["MC","1. Definizione e Classificazione","Quale di questi NON è un metallo comune nei materiali ceramici secondo il Modulo 4?","Boro (B)|Alluminio (Al)|Magnesio (Mg)|Sodio (Na)".split("|"),0,"Il Boro (B) è un semimetallo, non un metallo."],
+      ["MC","1. Definizione e Classificazione","La natura chimica dei materiali ceramici è definita come:","Inorganica non metallica|Organica non metallica|Inorganica metallica|Organica semimetallica".split("|"),0,"I ceramici sono materiali inorganici non metallici."],
+      ["VF","1. Definizione e Classificazione","I materiali ceramici sono composti esclusivamente da legami covalenti puri, senza alcuna componente ionica.",null,false,"Falso: nei ceramici sono presenti legami ionici, covalenti o intermedi tra questi."],
+      ["VF","1. Definizione e Classificazione","Il Silicio (Si) e il Boro (B) sono classificati come semimetalli nei materiali ceramici.",null,true,"Vero: Si e B sono i semimetalli tipici dei materiali ceramici."],
+      ["VF","1. Definizione e Classificazione","I carburi e i nitruri sono le materie prime principali dei materiali ceramici ordinari o tradizionali.",null,false,"Falso: carburi e nitruri sono ceramici speciali; i tradizionali si basano sui silicati."],
+      ["VF","1. Definizione e Classificazione","I materiali bioceramici sono definiti come materiali destinati a protesi, impianti e dispositivi da inserire nel corpo umano.",null,true,"Vero: è la definizione esatta di materiali bioceramici."],
+      ["VF","1. Definizione e Classificazione","Tra i materiali ceramici, i composti più comuni in assoluto sono i nitruri e i boruri.",null,false,"Falso: i materiali ceramici più comuni sono quelli che contengono ossidi."],
+      ["VF","1. Definizione e Classificazione","Il Berillio (Be) e il Potassio (K) rientrano tra gli elementi metallici comuni nei materiali ceramici.",null,true,"Vero: Al, Mg, Be, Ti, Na, K, Ca, Fe sono i metalli più comuni."],
+      ["VF","1. Definizione e Classificazione","Un materiale inorganico non metallico con frattura duttile può essere classificato come ceramico.",null,false,"Falso: i materiali ceramici sono caratterizzati da frattura fragile."],
+      ["VF","1. Definizione e Classificazione","Le neoceramiche sono sinonimo di materiali ceramici speciali o ceramiche avanzate.",null,true,"Vero: i tre termini indicano la stessa categoria."],
+      ["VF","1. Definizione e Classificazione","L'Ossigeno (O), il Carbonio (C) e l'Azoto (N) sono i non metalli tipici dei materiali ceramici.",null,true,"Vero: C, O e N sono i non metalli principali nei ceramici."],
+      ["VF","1. Definizione e Classificazione","I materiali ceramici speciali sono più comuni e diffusi nella vita quotidiana rispetto ai ceramici tradizionali.",null,false,"Falso: i ceramici speciali sono meno comuni rispetto ai tradizionali."],
+      ["VF","1. Definizione e Classificazione","I siliciuri rientrano nella famiglia dei materiali ceramici avanzati.",null,true,"Vero: ossidi puri, carburi, nitruri, boruri e siliciuri sono ceramici avanzati."],
+      ["VF","1. Definizione e Classificazione","I materiali ceramici tradizionali sono privi di silicati.",null,false,"Falso: i silicati sono la materia prima principale dei ceramici tradizionali."],
+
+      /* --- BLOCCO 2: STRUTTURE, DIAGRAMMI DI STATO, DIFETTI E PROPRIETÀ GENERALI (30: 18 MC + 12 VF) --- */
+      ["MC","2. Strutture e Proprietà","Quali sono le tre categorie strutturali dei materiali ceramici?","Cristallina, mista (vetrosa + microcristallina) e vetrosa amorfa|Monofasica, bifasica e polimerica|Porosa, fibrosa e lamellare|Metallica, ionica e molecolare".split("|"),0,"I ceramici si dividono in struttura cristallina, mista e vetrosa amorfa."],
+      ["MC","2. Strutture e Proprietà","Cosa prevede spesso la preparazione dei materiali ceramici dopo la miscelazione delle materie prime?","Cottura, spesso con pressatura e sinterizzazione a caldo|Fusione a freddo e laminazione plastica|Tempra in olio e trafilatura|Polimerizzazione fotoindotta UV".split("|"),0,"Dopo miscelazione si procede a cottura, spesso con pressatura e sinterizzazione a caldo."],
+      ["MC","2. Strutture e Proprietà","Nei diagrammi di stato dei materiali ceramici, quali sono tipicamente i componenti al posto dei metalli puri?","Gli ossidi|I polimeri|Gli acidi forti|I gas nobili".split("|"),0,"Analogamente alle leghe, i diagrammi di stato ceramici usano ossidi come componenti."],
+      ["MC","2. Strutture e Proprietà","Che tipo di diagramma di stato presenta il sistema Al2O3 / Cr2O3?","Completa solubilità allo stato solido (diagramma a lente)|Insolubilità completa con composti stechiometrici|Parziale solubilità con eutettico semplice|Immiscibilità allo stato liquido".split("|"),0,"Al2O3/Cr2O3 presenta completa solubilità allo stato solido con diagramma a lente."],
+      ["MC","2. Strutture e Proprietà","Il sistema MgO / Al2O3 è un esempio di diagramma di stato con:","Parziale solubilità allo stato solido e soluzioni solide intermedie non stechiometriche|Completa solubilità a tutte le concentrazioni|Assenza totale di fasi solide intermedie|Solo fase vetrosa amorfa".split("|"),0,"MgO/Al2O3 mostra parziale solubilità con soluzioni solide intermedie non stechiometriche."],
+      ["MC","2. Strutture e Proprietà","Perché i materiali ceramici sono fragili e non plastici nonostante possiedano dislocazioni?","Perché le dislocazioni non riescono a scorrere facilmente sotto sollecitazione esterna|Perché non contengono alcun difetto reticolare|Perché fondono a temperatura ambiente|Perché i legami sono troppo deboli".split("|"),0,"Le dislocazioni non scorrono sotto carico, impedendo la deformazione plastica."],
+      ["MC","2. Strutture e Proprietà","Quali difetti sono particolarmente critici nei materiali ceramici oltre a vacanze, dislocazioni, impurezze e giunti dei grani?","Porosità e incrinature|Gemellaggi plastici|Bande di scorrimento duttile|Precipitati metallici".split("|"),0,"Porosità e incrinature sono difetti particolarmente critici nei ceramici."],
+      ["MC","2. Strutture e Proprietà","Perché i materiali ceramici hanno scarsa conducibilità termica ed elettrica e alte temperature di fusione?","Per la prevalenza di legami covalenti e ionici molto forti|Per l'abbondanza di elettroni liberi|Per la loro bassa densità|Per la presenza di acqua interstiziale".split("|"),0,"Legami ionici e covalenti molto forti bloccano gli elettroni e richiedono alta energia per la fusione."],
+      ["MC","2. Strutture e Proprietà","Come si comportano meccanicamente i ceramici rispetto a compressione e trazione?","Alta resistenza a compressione, scarsa resistenza a trazione|Alta resistenza a trazione, scarsa a compressione|Resistenza identica a trazione e compressione|Bassa resistenza sia a trazione che a compressione".split("|"),0,"Hanno alta resistenza a compressione ma scarsa a trazione per la propagazione di cricche."],
+      ["MC","2. Strutture e Proprietà","Qual è la causa principale della scarsa resistenza a trazione dei ceramici?","La propagazione di irregolarità (fessure, cricche) con elevata concentrazione delle tensioni|Lo scorrimento plastico delle dislocazioni|La bassa durezza superficiale|La conducibilità elettrica troppo alta".split("|"),0,"Fessure e cricche concentrano le tensioni e si propagano rapidamente sotto trazione."],
+      ["MC","2. Strutture e Proprietà","Come si presenta la resilienza nei materiali ceramici?","Scarsa|Elevatissima|Superiore a quella degli acciai|Dipendente solo dal colore".split("|"),0,"I ceramici hanno scarsa resilienza (assorbono poca energia prima di fratturarsi)."],
+      ["MC","2. Strutture e Proprietà","In quali materiali ceramici può verificarsi lo scorrimento viscoso?","Talvolta nei materiali vetrosi e misti; scarso nei cristallini (solo molto a caldo lungo i giunti dei grani)|Solo nei cristallini puri a temperatura ambiente|Mai in nessun ceramico|Esclusivamente nei bioceramici".split("|"),0,"Lo scorrimento viscoso è possibile nei vetrosi/misti, mentre nei cristallini avviene solo molto a caldo lungo i giunti dei grani."],
+      ["MC","2. Strutture e Proprietà","Dal punto di vista chimico, i materiali ceramici sono generalmente:","Chimicamente stabili|Molto reattivi con l'acqua|Facilmente ossidabili all'aria|Solubili negli acidi deboli".split("|"),0,"I ceramici possiedono elevata stabilità chimica."],
+      ["MC","2. Strutture e Proprietà","Quali proprietà ottiche possono presentare i materiali ceramici?","Si possono colorare; possono essere opachi, traslucidi o trasparenti|Sono sempre completamente opachi|Sono sempre trasparenti e incolori|Non accettano alcun pigmento".split("|"),0,"I ceramici sono colorabili e possono essere opachi, traslucidi o trasparenti."],
+      ["MC","2. Strutture e Proprietà","Come è descritta la struttura mista di un materiale ceramico?","Fase vetrosa che ingloba fasi microcristalline di composti ben definiti|Alternanza di strati metallici e polimerici|Cristalli puri senza alcuna fase amorfa|Gas intrappolato in una matrice elastica".split("|"),0,"La struttura mista è una matrice vetrosa che ingloba fasi microcristalline."],
+      ["MC","2. Strutture e Proprietà","Come sono durezza e rigidità nei materiali ceramici?","Entrambe elevate|Entrambe basse|Alta durezza ma bassa rigidità|Bassa durezza ma alta rigidità".split("|"),0,"I ceramici combinano elevata durezza ed elevata rigidità."],
+      ["MC","2. Strutture e Proprietà","Che tipo di dilatazione termica caratterizza generalmente i materiali ceramici?","Bassa dilatazione termica|Altissima dilatazione termica|Dilatazione nulla a qualsiasi temperatura|Dilatazione negativa".split("|"),0,"I legami forti conferiscono generalmente bassa dilatazione termica."],
+      ["MC","2. Strutture e Proprietà","Nel terzo tipo di diagramma di stato ceramico (insolubilità completa allo stato solido), cosa è spesso presente?","Composti intermedi stechiometrici|Un diagramma a lente continuo|Soluzioni solide a tutte le concentrazioni|Solo fasi gassose".split("|"),0,"I sistemi con insolubilità completa presentano spesso composti intermedi stechiometrici."],
+      ["VF","2. Strutture e Proprietà","I materiali ceramici sono privi di dislocazioni, ed è per questo che risultano fragili.",null,false,"Falso: le dislocazioni esistono come nei metalli, ma non riescono a scorrere sotto carico."],
+      ["VF","2. Strutture e Proprietà","Il sistema Al2O3/Cr2O3 presenta completa solubilità allo stato solido con diagramma a lente.",null,true,"Vero: è l'esempio classico di completa solubilità allo stato solido."],
+      ["VF","2. Strutture e Proprietà","I materiali ceramici resistono meglio alle sollecitazioni di trazione che a quelle di compressione.",null,false,"Falso: hanno alta resistenza a compressione e scarsa resistenza a trazione."],
+      ["VF","2. Strutture e Proprietà","Nei ceramici cristallini lo scorrimento viscoso è scarso e può avvenire solo molto a caldo lungo i giunti dei grani.",null,true,"Vero: a differenza dei vetrosi e misti, nei cristallini è molto limitato."],
+      ["VF","2. Strutture e Proprietà","I legami ionici e covalenti forti determinano nei ceramici un'elevata conducibilità elettrica.",null,false,"Falso: determinano scarsa conducibilità termica ed elettrica."],
+      ["VF","2. Strutture e Proprietà","I materiali ceramici hanno generalmente elevata durezza, elevata rigidità e scarsa resilienza.",null,true,"Vero: sono le tre proprietà meccaniche tipiche dei ceramici."],
+      ["VF","2. Strutture e Proprietà","Nel sistema MgO/Al2O3 si osserva insolubilità completa allo stato solido senza soluzioni solide intermedie.",null,false,"Falso: MgO/Al2O3 mostra parziale solubilità con soluzioni solide intermedie non stechiometriche."],
+      ["VF","2. Strutture e Proprietà","I materiali ceramici sono tutti intrinsecamente opachi e non possono essere resi traslucidi.",null,false,"Falso: possono essere opachi, traslucidi o trasparenti."],
+      ["VF","2. Strutture e Proprietà","La pressatura e la sinterizzazione a caldo sono processi frequenti nella preparazione dei ceramici.",null,true,"Vero: dopo miscelazione si procede spesso a pressatura e sinterizzazione a caldo."],
+      ["VF","2. Strutture e Proprietà","La concentrazione delle tensioni all'apice di fessure e cricche spiega la scarsa resistenza a trazione dei ceramici.",null,true,"Vero: è il meccanismo chiave della frattura fragile a trazione."],
+      ["VF","2. Strutture e Proprietà","I diagrammi di stato per i materiali ceramici utilizzano come componenti metalli puri anziché ossidi.",null,false,"Falso: nei ceramici i componenti dei diagrammi di stato sono ossidi."],
+      ["VF","2. Strutture e Proprietà","Una struttura vetrosa amorfa rientra a pieno titolo tra le tre categorie strutturali dei materiali ceramici.",null,true,"Vero: le categorie sono cristallina, mista e vetrosa amorfa."],
+
+      /* --- BLOCCO 3: SILICATI, SILICE, FELDSPATI E LEUCITE (30: 18 MC + 12 VF) --- */
+      ["MC","3. Silicati, Feldspati e Leucite","Qual è la formula generica dei silicati (dove M indica un metallo generico)?","MO-SiO2|M2O3-Al2O3|SiO4-H2O|MO-CO2".split("|"),0,"I silicati hanno formula generica MO-SiO2."],
+      ["MC","3. Silicati, Feldspati e Leucite","Qual è l'unità strutturale fondamentale di tutti i silicati?","Il tetraedro SiO4 con il Silicio al centro|L'ottaedro AlO6|Il cubo SiO2|L'anello esagonale Si6O6".split("|"),0,"L'unità base dei silicati è il tetraedro SiO4 con Si al centro."],
+      ["MC","3. Silicati, Feldspati e Leucite","Cosa si ottiene quando ciascun tetraedro SiO4 mette in comune tutti e quattro gli atomi di ossigeno con altri quattro tetraedri?","La silice (SiO2)|La caolinite|Lo spinello|La bauxite".split("|"),0,"Condividendo tutti e 4 gli ossigeni tra tetraedri adiacenti si forma la silice."],
+      ["MC","3. Silicati, Feldspati e Leucite","Quali sono le tre forme polimorfe principali della silice?","Quarzo, tridimite e cristobalite|Ortoclasio, albite e anortite|Rubino, zaffiro e smeriglio|Monoclina, tetragonale e cubica".split("|"),0,"Le forme polimorfe della silice sono quarzo, tridimite e cristobalite (con forme α e β)."],
+      ["MC","3. Silicati, Feldspati e Leucite","Cosa sono chimicamente i feldspati?","Allumino-silicati di potassio, sodio, calcio e più raramente di bario|Ossidi puri di alluminio idrati|Metasilicati di litio puro|Ossidi doppi di magnesio e cromo".split("|"),0,"I feldspati sono allumino-silicati di K, Na, Ca e raramente Ba."],
+      ["MC","3. Silicati, Feldspati e Leucite","Qual è la formula chimica dell'ortoclasio (feldspato potassico)?","KAlSi3O8|NaAlSi3O8|CaAl2Si2O8|KAlSi2O6".split("|"),0,"L'ortoclasio ha formula KAlSi3O8."],
+      ["MC","3. Silicati, Feldspati e Leucite","Qual è la formula chimica dell'albite (feldspato sodico)?","NaAlSi3O8|KAlSi3O8|CaAl2Si2O8|MgAl2O4".split("|"),0,"L'albite ha formula NaAlSi3O8."],
+      ["MC","3. Silicati, Feldspati e Leucite","Qual è la formula chimica dell'anortite (feldspato calcico)?","CaAl2Si2O8|KAlSi3O8|NaAlSi3O8|KAlSi2O6".split("|"),0,"L'anortite ha formula CaAl2Si2O8."],
+      ["MC","3. Silicati, Feldspati e Leucite","Quale funzione svolgono i feldspati durante la cottura ceramica?","Fungono da fondenti formando una fase liquida che poi vetrifica al raffreddamento|Aumentano la temperatura di fusione oltre 2000°C|Impediscono la formazione di fase vetrosa|Agiscono come agenti opacizzanti insolubili".split("|"),0,"I feldspati hanno bassa T di fusione, fungono da fondenti e formano una fase liquida che vetrifica."],
+      ["MC","3. Silicati, Feldspati e Leucite","Di che colore sono i feldspati allo stato puro?","Incolori (assumono colorazioni differenti a seconda delle impurezze)|Sempre rosso rubino|Sempre blu cobalto|Sempre grigio metallizzato".split("|"),0,"I feldspati puri sono incolori e si colorano in presenza di impurezze."],
+      ["MC","3. Silicati, Feldspati e Leucite","Che cos'è chimicamente la leucite?","Un feldspatoide: metasilicato di potassio e alluminio (KAlSi2O6)|Un ossido di zirconio stabilizzato|Un feldspato calcico (CaAl2Si2O8)|Un silicato idrato di magnesio".split("|"),0,"La leucite è un feldspatoide, metasilicato di K e Al di formula KAlSi2O6."],
+      ["MC","3. Silicati, Feldspati e Leucite","A quale temperatura la leucite passa dalla struttura tetragonale a quella cubica?","615 °C|1713 °C|1150 °C|450 °C".split("|"),0,"La leucite ha struttura tetragonale fino a 615°C, poi passa a cubica."],
+      ["MC","3. Silicati, Feldspati e Leucite","Qual è l'intervallo del coefficiente di dilatazione termica (CTE) della leucite?","Tra 20 e 27 × 10^-6 K^-1|Tra 1 e 3 × 10^-6 K^-1|Tra 50 e 70 × 10^-6 K^-1|Inferiore a 0,5 × 10^-6 K^-1".split("|"),0,"La leucite ha un alto CTE tra 20 e 27 × 10^-6 K^-1, crescente con la temperatura."],
+      ["MC","3. Silicati, Feldspati e Leucite","Perché l'alto coefficiente di dilatazione termica della leucite è importante in odontotecnica?","È fondamentale per la metallo-ceramica e per le vetroceramiche rinforzate con cristalli di leucite|Serve per ridurre la dilatazione del vetro di silice|Serve per produrre laterizi porosi|Impedisce l'adesione tra ceramica e metallo".split("|"),0,"L'alto CTE della leucite consente l'accoppiamento metallo-ceramica e aumenta la resistenza."],
+      ["MC","3. Silicati, Feldspati e Leucite","Come si possono formare cristalli di leucite all'interno di alcuni vetri?","Grazie ad idonei riscaldamenti controllati|Per semplice immersione in acqua fredda|Mediante attacco con acido fluoridrico|Per esposizione a raggi UV".split("|"),0,"Idonei riscaldamenti generano cristalli di leucite nel vetro, aumentando CTE e resistenza."],
+      ["MC","3. Silicati, Feldspati e Leucite","In odontotecnica, le forme α e β della silice (quarzo, tridimite, cristobalite) e le loro inversioni sono particolarmente note nei:","Materiali da rivestimento|Cementi provvisori all'ossido di zinco|Resine acriliche a freddo|Leghe d'oro puro".split("|"),0,"Le inversioni α/β della silice sono fondamentali nei materiali da rivestimento."],
+      ["MC","3. Silicati, Feldspati e Leucite","Come varia il coefficiente di dilatazione termica della leucite all'aumentare della temperatura?","Aumenta all'aumentare della temperatura|Diminuisce drasticamente|Rimane perfettamente costante|Diventa negativo sopra 615°C".split("|"),0,"Il CTE della leucite aumenta all'aumentare della temperatura."],
+      ["MC","3. Silicati, Feldspati e Leucite","Quale effetto produce la formazione di cristalli di leucite all'interno di un vetro?","Aumento della dilatazione termica e della resistenza|Diminuzione della dilatazione termica e della durezza|Trasformazione in argilla plastica|Riduzione del punto di fusione a 200°C".split("|"),0,"I cristalli di leucite aumentano sia la dilatazione termica sia la resistenza meccanica."],
+      ["VF","3. Silicati, Feldspati e Leucite","Nel tetraedro SiO4 l'atomo di Ossigeno si trova al centro circondato da quattro atomi di Silicio.",null,false,"Falso: il Silicio (Si) è al centro del tetraedro circondato da 4 atomi di Ossigeno."],
+      ["VF","3. Silicati, Feldspati e Leucite","Se ogni tetraedro SiO4 condivide tutti e 4 i suoi atomi di ossigeno con altri 4 tetraedri, si ottiene la silice.",null,true,"Vero: è la struttura tridimensionale della silice."],
+      ["VF","3. Silicati, Feldspati e Leucite","I feldspati hanno un'altissima temperatura di fusione e servono a impedire la formazione di fase liquida in cottura.",null,false,"Falso: hanno bassa T di fusione e fungono da fondenti formando una fase liquida che vetrifica."],
+      ["VF","3. Silicati, Feldspati e Leucite","La formula chimica della leucite è KAlSi2O6, mentre quella dell'ortoclasio è KAlSi3O8.",null,true,"Vero: la leucite è KAlSi2O6 (feldspatoide) e l'ortoclasio è KAlSi3O8 (feldspato)."],
+      ["VF","3. Silicati, Feldspati e Leucite","La leucite ha struttura cubica a temperatura ambiente e diventa tetragonale sopra i 615 °C.",null,false,"Falso: è l'opposto! È tetragonale fino a 615 °C e diventa cubica sopra tale temperatura."],
+      ["VF","3. Silicati, Feldspati e Leucite","L'albite è un feldspato di sodio di formula NaAlSi3O8.",null,true,"Vero: NaAlSi3O8 è l'albite."],
+      ["VF","3. Silicati, Feldspati e Leucite","La leucite è molto usata in metallo-ceramica perché possiede un bassissimo coefficiente di dilatazione termica.",null,false,"Falso: è usata proprio perché ha un ALTO coefficiente di dilatazione termica (20-27×10^-6 K^-1)."],
+      ["VF","3. Silicati, Feldspati e Leucite","I feldspati sono naturalmente incolori e assumono colori diversi solo per la presenza di impurezze.",null,true,"Vero: le colorazioni dei feldspati dipendono dalle impurezze."],
+      ["VF","3. Silicati, Feldspati e Leucite","Quarzo, tridimite e cristobalite sono forme polimorfe della silice.",null,true,"Vero: tutte e tre sono forme polimorfe della silice."],
+      ["VF","3. Silicati, Feldspati e Leucite","L'anortite è un allumino-silicato di potassio.",null,false,"Falso: l'anortite (CaAl2Si2O8) è un allumino-silicato di calcio."],
+      ["VF","3. Silicati, Feldspati e Leucite","Il coefficiente di dilatazione termica della leucite diminuisce all'aumentare della temperatura.",null,false,"Falso: aumenta all'aumentare della temperatura."],
+      ["VF","3. Silicati, Feldspati e Leucite","I silicati sono minerali ampiamente utilizzati come materia prima per la produzione di ceramiche.",null,true,"Vero: i silicati (MO-SiO2) sono la base delle ceramiche tradizionali."],
+
+      /* --- BLOCCO 4: ALLUMINA, SPINELLI E CERAMICI TRADIZIONALI/PORCELLANA (30: 18 MC + 12 VF) --- */
+      ["MC","4. Allumina, Spinelli e Porcellana","Qual è il nome dell'ossido di alluminio (Al2O3) allo stato anidro?","Corindone|Bauxite|Caolinite|Ortoclasio".split("|"),0,"L'allumina anidra è il corindone; quella idrata è la bauxite."],
+      ["MC","4. Allumina, Spinelli e Porcellana","Quale varietà di corindone è grigiastra e usata come abrasivo?","Smeriglio|Rubino|Zaffiro|Spinello".split("|"),0,"Lo smeriglio è corindone grigiastro usato come abrasivo; rubino (rosso) e zaffiro (blu) sono pietre preziose."],
+      ["MC","4. Allumina, Spinelli e Porcellana","Qual è la densità dell'allumina (Al2O3) e quale il suo comportamento biologico?","Densità bassa (4 g/ml) ed è bioinerte|Densità altissima (19 g/ml) ed è tossica|Densità 1 g/ml ed è bioriassorbibile|Densità 8 g/ml ed è bioattiva".split("|"),0,"L'allumina ha bassa densità (4 g/ml), alta stabilità chimica ed è bioinerte."],
+      ["MC","4. Allumina, Spinelli e Porcellana","Che cosa sono gli spinelli?","Ossidi doppi di metalli bi-trivalenti con struttura cubica di formula XY2O4|Silicati idrati di alluminio a struttura lamellare|Vetri amorfi ricchi di gruppi -OH|Leghe metalliche di magnesio e alluminio".split("|"),0,"Gli spinelli sono ossidi doppi bi-trivalenti cubici XY2O4."],
+      ["MC","4. Allumina, Spinelli e Porcellana","Qual è la formula chimica dello spinello propriamente detto (incolore se puro)?","MgAl2O4|Al2O3|FeCr2O4|KAlSi2O6".split("|"),0,"Lo spinello è MgAl2O4, incolore se puro e colorato in presenza di ioni come Cr e Fe."],
+      ["MC","4. Allumina, Spinelli e Porcellana","Cosa distingue i ceramici tradizionali a pasta porosa da quelli a pasta compatta?","I porosi hanno porosità comunicanti (permeabili); i compatti hanno fase vetrosa che isola le porosità (impermeabili)|I porosi sono sempre trasparenti; i compatti opachi|I porosi contengono solo quarzo; i compatti solo feldspato|I compatti non subiscono cottura".split("|"),0,"Nella pasta compatta la fase vetrosa isola le porosità rendendo il materiale impermeabile."],
+      ["MC","4. Allumina, Spinelli e Porcellana","Quali esempi appartengono rispettivamente ai ceramici a pasta porosa e a pasta compatta?","Porosa: laterizi e terracotte; Compatta: gres e porcellana|Porosa: porcellana e gres; Compatta: laterizi e terracotte|Porosa: zirconia e allumina; Compatta: argilla cruda|Porosa: vetrine; Compatta: smalti".split("|"),0,"Laterizi e terracotte sono a pasta porosa; gres e porcellana sono a pasta compatta."],
+      ["MC","4. Allumina, Spinelli e Porcellana","Qual è la composizione classica della porcellana (il ceramico tradizionale più pregiato)?","50% caolino, 25% quarzo, 25% feldspato|50% quarzo, 25% caolino, 25% feldspato|50% feldspato, 25% caolino, 25% quarzo|70% argilla, 20% allumina, 10% zirconia".split("|"),0,"La porcellana è composta da 50% caolino, 25% quarzo e 25% feldspato."],
+      ["MC","4. Allumina, Spinelli e Porcellana","Che cosa sono le argille e qual è il loro minerale più importante?","Silicati idrati di alluminio; il più importante è la caolinite|Ossidi anidri di silicio; il più importante è la cristobalite|Allumino-silicati di potassio; il più importante è l'ortoclasio|Carbonati di calcio idrati; il più importante è la calcite".split("|"),0,"Le argille sono silicati idrati di alluminio, tra cui spicca la caolinite."],
+      ["MC","4. Allumina, Spinelli e Porcellana","Perché l'impasto di argilla e acqua presenta elevata plasticità?","Perché i cristalli lamellari con cariche debolmente negative formano legami con l'acqua creando una sospensione stabile|Perché l'argilla fonde a contatto con l'acqua|Perché i cristalli sferici positivi respingono l'acqua|Perché il quarzo si scioglie in acqua".split("|"),0,"Cristalli lamellari debolmente negativi interagiscono con l'acqua dando elevata plasticità."],
+      ["MC","4. Allumina, Spinelli e Porcellana","Quali sono i tre stadi della lavorazione dei ceramici tradizionali?","Formatura, essiccamento e cottura|Fusione, colata e tempra|Fresatura, sabbiatura e lucidatura|Nucleazione, accrescimento e ricottura".split("|"),0,"La lavorazione avviene in 3 stadi: formatura, essiccamento e cottura."],
+      ["MC","4. Allumina, Spinelli e Porcellana","Cosa avviene durante lo stadio di essiccamento nei forni essiccatoi?","Si rimuove l'acqua dell'impasto con conseguente contrazione di volume|Avviene la sinterizzazione completa delle particelle|Si fonde il feldspato a 1700°C|Si applica lo smalto opaco".split("|"),0,"L'essiccamento rimuove l'acqua dell'impasto provocando una contrazione di volume."],
+      ["MC","4. Allumina, Spinelli e Porcellana","Cosa avviene durante la cottura dei ceramici tradizionali?","Sinterizzazione delle particelle, eventuale fase liquida vetrificante, diminuzione delle porosità e contrazione di volume|Aumento delle porosità ed espansione di volume|Rimozione dell'ossigeno dal quarzo|Trasformazione in lega metallica".split("|"),0,"In cottura avviene la sinterizzazione con riduzione delle porosità e contrazione di volume."],
+      ["MC","4. Allumina, Spinelli e Porcellana","Qual è la differenza tra smalti e vetrine nei ceramici tradizionali?","Gli smalti sono rivestimenti opachi, le vetrine sono rivestimenti trasparenti|Gli smalti sono trasparenti, le vetrine sono opache|Gli smalti fondono a T più alte della cottura, le vetrine no|Le vetrine non possono essere colorate".split("|"),0,"Smalti = rivestimenti opachi; vetrine = rivestimenti trasparenti."],
+      ["MC","4. Allumina, Spinelli e Porcellana","A quale temperatura rammolliscono le vetrine rispetto alla temperatura di cottura del supporto ceramico?","A temperature più basse di quelle di cottura|A temperature molto più alte di quelle di cottura|Esattamente alla stessa temperatura di fusione del quarzo|A temperatura ambiente".split("|"),0,"Le vetrine sono vetri che rammolliscono a temperature inferiori a quella di cottura."],
+      ["MC","4. Allumina, Spinelli e Porcellana","Come si chiama l'ossido di alluminio allo stato idratato?","Bauxite|Corindone|Caolino|Smeriglio".split("|"),0,"Al2O3 idratato è la bauxite."],
+      ["MC","4. Allumina, Spinelli e Porcellana","Nella formula generale degli spinelli XY2O4, quali elementi possono occupare rispettivamente X e Y?","X = Mg, Mn, Fe; Y = Al, Cr, Fe|X = Si, B; Y = O, N|X = Na, K; Y = Ca, Ba|X = Zr, Y; Y = Ti, Li".split("|"),0,"Negli spinelli XY2O4, X = Mg, Mn, Fe (bivalenti) e Y = Al, Cr, Fe (trivalenti)."],
+      ["MC","4. Allumina, Spinelli e Porcellana","Che cos'è il caolino?","Un'argilla costituita da caolinite pressoché pura|Una miscela di quarzo e zirconia|Un feldspato potassico fuso|Un vetro opaco al biossido di titanio".split("|"),0,"Il caolino è l'argilla costituita da caolinite pressoché pura."],
+      ["VF","4. Allumina, Spinelli e Porcellana","La bauxite è la forma anidra dell'ossido di alluminio, mentre il corindone è la forma idratata.",null,false,"Falso: è il contrario! Corindone = anidro, bauxite = idratato."],
+      ["VF","4. Allumina, Spinelli e Porcellana","L'allumina (Al2O3) è un materiale bioinerte con bassa densità (circa 4 g/ml) ed elevata rigidità.",null,true,"Vero: alta stabilità chimica, bioinerte, densità 4 g/ml ed elevata rigidità."],
+      ["VF","4. Allumina, Spinelli e Porcellana","Rubino (rosso) e zaffiro (blu) sono varietà preziose di corindone (Al2O3).",null,true,"Vero: entrambi sono varietà di corindone anidro."],
+      ["VF","4. Allumina, Spinelli e Porcellana","Lo spinello MgAl2O4 allo stato puro è di colore blu intenso.",null,false,"Falso: è incolore e assume colorazioni diverse solo in presenza di ioni come Cr e Fe."],
+      ["VF","4. Allumina, Spinelli e Porcellana","I materiali ceramici a pasta compatta (gres, porcellana) sono permeabili ai liquidi e ai gas.",null,false,"Falso: sono impermeabili perché la fase vetrosa isola le porosità."],
+      ["VF","4. Allumina, Spinelli e Porcellana","La porcellana è composta dal 50% di quarzo, 25% di caolino e 25% di feldspato.",null,false,"Falso: è 50% caolino, 25% quarzo e 25% feldspato."],
+      ["VF","4. Allumina, Spinelli e Porcellana","Le argille sono costituite da cristalli lamellari portatori di cariche elettriche debolmente negative.",null,true,"Vero: tali cariche interagiscono con l'acqua conferendo plasticità."],
+      ["VF","4. Allumina, Spinelli e Porcellana","Durante la cottura dei ceramici tradizionali si verifica una diminuzione delle porosità e una contrazione di volume.",null,true,"Vero: la sinterizzazione riduce le porosità e contrae il volume."],
+      ["VF","4. Allumina, Spinelli e Porcellana","Gli smalti sono rivestimenti trasparenti mentre le vetrine sono rivestimenti opachi.",null,false,"Falso: è il contrario! Smalti = opachi; vetrine = trasparenti."],
+      ["VF","4. Allumina, Spinelli e Porcellana","Sia nella fase di essiccamento sia in quella di cottura dei ceramici tradizionali si verifica una contrazione di volume.",null,true,"Vero: prima per evaporazione dell'acqua, poi per sinterizzazione."],
+      ["VF","4. Allumina, Spinelli e Porcellana","Gli spinelli possiedono una struttura cristallina esagonale.",null,false,"Falso: gli spinelli hanno struttura cubica."],
+      ["VF","4. Allumina, Spinelli e Porcellana","Smalti e vetrine possono essere colorati mediante polveri ceramiche contenenti opportuni ossidi.",null,true,"Vero: opportuni ossidi conferiscono colorazioni intense."],
+
+      /* --- BLOCCO 5: VETRI INORGANICI, FORMAZIONE, DEVETRIFICAZIONE, MODIFICATORI E Tg (30: 18 MC + 12 VF) --- */
+      ["MC","5. Vetri, Modificatori e Tg","Come viene definito lo stato vetroso?","Stato solido amorfo con disposizione disordinata delle particelle|Stato cristallino perfettamente ordinato|Stato liquido a bassissima viscosità|Stato gassoso compresso".split("|"),0,"Il vetro è un solido amorfo ottenuto per irrigidimento progressivo di un liquido senza cristallizzazione."],
+      ["MC","5. Vetri, Modificatori e Tg","Qual è la sostanza vetrogena (vetrificante) più importante nei vetri inorganici?","La silice (SiO2)|L'ossido di sodio (Na2O)|L'ossido di calcio (CaO)|L'acido fluoridrico (HF)".split("|"),0,"La silice è il principale formatore del reticolo vetroso."],
+      ["MC","5. Vetri, Modificatori e Tg","A quale temperatura fonde la cristobalite β generando silice fusa?","1713 °C|1150 °C|615 °C|450 °C".split("|"),0,"La cristobalite β fonde a 1713 °C distruggendo il reticolo cristallino."],
+      ["MC","5. Vetri, Modificatori e Tg","Perché la silice fusa raffreddandosi non riforma facilmente il reticolo cristallino?","Perché il liquido è molto viscoso e i tetraedri silicatici scorrono molto lentamente|Perché la silice evapora sotto i 1000°C|Perché i tetraedri si respingono magneticamente|Perché manca l'ossigeno".split("|"),0,"L'elevata viscosità impedisce il riordino dei tetraedri, generando il vetro di silice."],
+      ["MC","5. Vetri, Modificatori e Tg","Che cos'è la devetrificazione?","Il ripristino totale o parziale dell'edificio cristallino nella silice amorfa metastabile dopo riscaldamenti prolungati|La fusione istantanea di un vetro a temperatura ambiente|La perdita di colore di un vetro al sole|La dissoluzione del vetro in acqua".split("|"),0,"La silice amorfa è metastabile e con riscaldamenti prolungati può cristallizzare (devetrificazione)."],
+      ["MC","5. Vetri, Modificatori e Tg","In quale classe di materiali la devetrificazione viene provocata intenzionalmente?","Nelle vetroceramiche|Nei vetri di silice pura|Nei laterizi porosi|Nel corindone anidro".split("|"),0,"Le vetroceramiche nascono dalla cristallizzazione (devetrificazione) controllata di vetri."],
+      ["MC","5. Vetri, Modificatori e Tg","Qual è l'intervallo di lavorabilità del vetro di silice pura?","1600 – 1800 °C|1000 – 1200 °C|450 – 600 °C|800 – 900 °C".split("|"),0,"Il vetro di silice pura richiede 1600–1800 °C; con modificatori scende a 1000–1200 °C."],
+      ["MC","5. Vetri, Modificatori e Tg","Quali ossidi fungono da modificatori del reticolo vetroso (o fondenti)?","Na2O, K2O, Li2O, MgO, CaO, ZnO|Esclusivamente SiO2|Solo ZrO2 e Y2O3|Acidi minerali forti".split("|"),0,"Ossidi alcalini e alcalino-terrosi (Na2O, K2O, Li2O, MgO, CaO, ZnO) agiscono da modificatori."],
+      ["MC","5. Vetri, Modificatori e Tg","Quale ruolo svolge l'allumina (Al2O3) nei vetri inorganici?","Ossido intermedio|Unico formatore del reticolo|Agente gassoso opacizzante|Solvente acquoso".split("|"),0,"L'allumina è citata come ossido intermedio accanto ai modificatori."],
+      ["MC","5. Vetri, Modificatori e Tg","Come agisce l'ossido di sodio (Na2O) sulla struttura del vetro di silice?","Interrompe la continuità strutturale (non tutti gli O sono legati a 2 Si), abbassando viscosità e intervallo di rammollimento|Rafforza tutti i ponti Si-O-Si aumentando la viscosità|Aumenta la temperatura di lavorabilità oltre 2000°C|Riduce la dilatazione termica a zero".split("|"),0,"Na2O rompe la continuità del reticolo, riducendo viscosità e T di lavorabilità (1000–1200°C)."],
+      ["MC","5. Vetri, Modificatori e Tg","A quanto scende l'intervallo di lavorabilità del vetro con l'aggiunta di modificatori come Na2O?","1000 – 1200 °C|1600 – 1800 °C|200 – 300 °C|1400 – 1500 °C".split("|"),0,"Con i modificatori la lavorabilità scende da 1600–1800°C a 1000–1200°C."],
+      ["MC","5. Vetri, Modificatori e Tg","Perché non si può eccedere con l'aggiunta di fondenti/modificatori nei vetri?","Per non intaccare la stabilità chimica e la resistenza all'acqua|Perché il vetro diventerebbe troppo duro|Perché la dilatazione termica scenderebbe troppo|Perché il vetro diventerebbe metallico".split("|"),0,"Troppi fondenti compromettono stabilità chimica e resistenza all'acqua."],
+      ["MC","5. Vetri, Modificatori e Tg","Come si comporta il vetro AL DI SOPRA della temperatura di transizione vetrosa (Tg)?","Come un liquido sotto-raffreddato ad elevata viscosità con possibile scorrimento plastico e assenza di tensioni interne|Come un solido puramente elastico che può essere tensionato|Come un cristallo cubico rigido|Come un gas ideale".split("|"),0,"Sopra Tg è un liquido sotto-raffreddato con scorrimento plastico e senza tensioni interne."],
+      ["MC","5. Vetri, Modificatori e Tg","Come si comporta il vetro AL DI SOTTO della temperatura di transizione vetrosa (Tg)?","Comportamento elastico (vetro vero e proprio), dove può essere tensionato|Liquido a bassa viscosità|Incapace di trattenere tensioni interne|Totalmente plastico".split("|"),0,"Sotto Tg è un vetro vero e proprio con comportamento elastico e può trattenere tensioni interne."],
+      ["MC","5. Vetri, Modificatori e Tg","Qual è la temperatura di transizione vetrosa (Tg) del vetro di silice pura?","1150 °C|1713 °C|450 °C|615 °C".split("|"),0,"Per il vetro di silice la Tg è 1150 °C."],
+      ["MC","5. Vetri, Modificatori e Tg","Quale effetto hanno i modificatori del reticolo sulla dilatazione termica del vetro?","Tendono ad aumentare la dilatazione termica|La azzerano completamente|La dimezzano sempre|Non hanno alcun effetto".split("|"),0,"I modificatori aumentano la dilatazione termica del vetro."],
+      ["MC","5. Vetri, Modificatori e Tg","Quali proprietà contraddistinguono il vetro di silice pura?","Ottima resistenza chimica e basso coefficiente di dilatazione termica|Bassa resistenza chimica e altissimo CTE|Lavorabilità a 450 °C|Elevata conducibilità elettrica".split("|"),0,"Il vetro di silice ha ottima resistenza chimica e basso CTE."],
+      ["MC","5. Vetri, Modificatori e Tg","Con quale altro nome è indicata la temperatura di transizione vetrosa (Tg)?","Temperatura di trasformazione|Temperatura di sinterizzazione|Temperatura eutettica|Temperatura di ebollizione".split("|"),0,"Tg è detta temperatura di transizione vetrosa o temperatura di trasformazione."],
+      ["VF","5. Vetri, Modificatori e Tg","Al di sopra della Tg il vetro può accumulare forti tensioni interne permanenti.",null,false,"Falso: sopra la Tg non possono esistere tensioni interne; queste si formano sotto la Tg."],
+      ["VF","5. Vetri, Modificatori e Tg","La silice amorfa è termodinamicamente metastabile e può subire devetrificazione dopo riscaldamenti prolungati.",null,true,"Vero: la metastabilità consente il ripristino parziale o totale del reticolo cristallino."],
+      ["VF","5. Vetri, Modificatori e Tg","L'aggiunta di Na2O al vetro di silice aumenta la viscosità e innalza l'intervallo di lavorabilità.",null,false,"Falso: Na2O riduce la viscosità e abbassa la lavorabilità a 1000–1200°C."],
+      ["VF","5. Vetri, Modificatori e Tg","La cristobalite β fonde a 1713 °C formando silice fusa molto viscosa.",null,true,"Vero: 1713 °C è il punto di fusione della cristobalite β."],
+      ["VF","5. Vetri, Modificatori e Tg","Per il vetro di silice pura la Tg è pari a circa 450 °C.",null,false,"Falso: 450 °C è la Tg dei vetri idrotermici; per il vetro di silice la Tg è 1150 °C."],
+      ["VF","5. Vetri, Modificatori e Tg","Sotto la Tg il vetro presenta comportamento elastico ed è considerato vetro vero e proprio.",null,true,"Vero: sotto Tg il comportamento è elastico."],
+      ["VF","5. Vetri, Modificatori e Tg","Eccedere con i fondenti (modificatori) migliora la resistenza del vetro all'acqua.",null,false,"Falso: eccedere intacca la stabilità chimica e riduce la resistenza all'acqua."],
+      ["VF","5. Vetri, Modificatori e Tg","I modificatori del reticolo interrompono la continuità strutturale dei tetraedri silicatici.",null,true,"Vero: non tutti gli ossigeni restano legati a due atomi di Silicio."],
+      ["VF","5. Vetri, Modificatori e Tg","Lo stato vetroso è esclusivo dei vetri inorganici e non esiste nelle materie plastiche.",null,false,"Falso: esistono vetri inorganici, vetri minerali e anche alcune plastiche allo stato amorfo."],
+      ["VF","5. Vetri, Modificatori e Tg","Sopra la Tg il vetro si comporta come un liquido sotto-raffreddato ad elevata viscosità con possibile scorrimento plastico.",null,true,"Vero: sopra Tg è possibile lo scorrimento plastico."],
+      ["VF","5. Vetri, Modificatori e Tg","La devetrificazione è sempre un difetto indesiderato e non viene mai sfruttata industrialmente.",null,false,"Falso: viene provocata intenzionalmente per produrre le vetroceramiche."],
+      ["VF","5. Vetri, Modificatori e Tg","L'ossido di litio (Li2O) e l'ossido di potassio (K2O) possono agire da modificatori del reticolo vetroso.",null,true,"Vero: rientrano tra i modificatori/fondenti insieme a Na2O, MgO, CaO, ZnO."],
+
+      /* --- BLOCCO 6: COLORAZIONE DEL VETRO, VETRI OPACHI E VETRI IDROTERMICI (30: 18 MC + 12 VF) --- */
+      ["MC","6. Colorazione, Opachi e Idrotermici","Quali sono i tre meccanismi di colorazione del vetro?","Colorazione ionica, colorazione colloidale e colorazione tramite dispersioni cristalline|Colorazione termica, chimica e meccanica|Colorazione superficiale, interna e mista|Colorazione elastica, plastica e viscosa".split("|"),0,"I tre meccanismi sono: ionica, colloidale e tramite dispersioni cristalline."],
+      ["MC","6. Colorazione, Opachi e Idrotermici","Nella colorazione ionica, quale fenomeno causa l'assorbimento nella regione del VISIBILE?","Il passaggio di elettroni da un orbitale a minor contenuto energetico ad uno a maggiore contenuto|Le vibrazioni dell'intero ione (IR)|La sola vibrazione elettronica ad altissima frequenza (UV)|La rottura del reticolo silicatico".split("|"),0,"Vibrazioni ione → IR; vibrazione elettroni → UV; salto tra orbitali → visibile."],
+      ["MC","6. Colorazione, Opachi e Idrotermici","Quali elementi si utilizzano per la colorazione ionica dei vetri?","Ioni di elementi di transizione o terre rare (che hanno orbitali incompleti)|Esclusivamente gas nobili|Solo metalli alcalini (Na, K)|Esclusivamente Silicio e Ossigeno".split("|"),0,"Gli elementi di transizione e le terre rare hanno orbitali incompleti facilmente eccitabili."],
+      ["MC","6. Colorazione, Opachi e Idrotermici","Quali colorazioni possono conferire gli ioni di Cobalto (Co) nella colorazione ionica?","Rosa e blu|Solo giallo brillante|Solo nero opaco|Esclusivamente verde smeraldo".split("|"),0,"Co → rosa, blu; Cr → verde, blu, giallo; Cu → blu chiaro, verde; Fe → blu-verde-gialloverde."],
+      ["MC","6. Colorazione, Opachi e Idrotermici","Quale caratteristica ottica mantiene la colorazione colloidale?","Non annulla la trasparenza del vetro, grazie alle dimensioni piccolissime delle particelle|Rende il vetro completamente opaco|Elimina ogni riflesso superficiale|Trasforma il vetro in metallo".split("|"),0,"Le particelle colloidali (Au, Ag, Cu) sono così piccole da non annullare la trasparenza."],
+      ["MC","6. Colorazione, Opachi e Idrotermici","Quali metalli sono tipicamente usati nella colorazione colloidale del vetro?","Oro (Au), Argento (Ag) e Rame (Cu)|Ferro (Fe), Cromo (Cr) e Cobalto (Co)|Titanio (Ti), Zirconio (Zr) e Calcio (Ca)|Alluminio (Al), Magnesio (Mg) e Sodio (Na)".split("|"),0,"Au, Ag e Cu sono i metalli tipici della colorazione colloidale."],
+      ["MC","6. Colorazione, Opachi e Idrotermici","Come varia il colore conferito dall'Oro (Au) colloidale al crescere del diametro delle particelle?","Rosa, rosso, blu, rosso-bruno|Bianco, trasparente, verde|Giallo, arancione, nero|Sempre e solo dorato".split("|"),0,"Al crescere del diametro delle particelle d'oro si passa da rosa a rosso, blu e rosso-bruno."],
+      ["MC","6. Colorazione, Opachi e Idrotermici","Quale problema può causare l'Argento (Ag) nella ceramica dentale?","Può diffondere in forma ionica e, precipitando allo stato colloidale, altera il colore in giallo-bruno|Scioglie la silice a temperatura ambiente|Impedisce la cottura del feldspato|Rende la ceramica trasparente come acqua".split("|"),0,"L'argento diffonde ionicamente e precipitando allo stato colloidale dà una colorazione giallo-bruna."],
+      ["MC","6. Colorazione, Opachi e Idrotermici","Qual è il principale difetto della colorazione tramite dispersioni cristalline (es. ossido rameoso rosso)?","Riduce la trasparenza del vetro|Scompare dopo 24 ore|Abbassa la Tg a 100 °C|Rende il vetro solubile in acqua".split("|"),0,"La presenza di cristalli dispersi riduce la trasparenza del vetro."],
+      ["MC","6. Colorazione, Opachi e Idrotermici","Quali sono i tre tipi di particelle che possono causare l'opacizzazione (perdita di lucentezza/trasparenza) nei vetri opachi?","Sostanze insolubili immesse come fini dispersioni, piccoli cristalli da nucleazione/accrescimento, piccole bollicine di gas|Solo pigmenti organici, acqua e aria|Solo metalli nobili fusi|Solo feldspati e argille".split("|"),0,"Opacizzazione dovuta a dispersioni insolubili, microcristalli nucleati o bollicine di gas."],
+      ["MC","6. Colorazione, Opachi e Idrotermici","Quali microcristalli sono principalmente responsabili dell'opacizzazione nei vetri opachi?","Diossido di titanio (TiO2), diossido di zirconio (ZrO2) e fluoruro di calcio (CaF2)|Cloruro di sodio e bicarbonato|Ortoclasio e albite|Oro e argento colloidali".split("|"),0,"TiO2, ZrO2 e CaF2 sono i principali opacizzanti."],
+      ["MC","6. Colorazione, Opachi e Idrotermici","Qual è la caratteristica chimica peculiare dei vetri idrotermici?","Possiedono gruppi -OH (ossidrili) legati al silicio|Contengono solo ossido di zirconio|Sono totalmente privi di silicio|Contengono acido fluoridrico libero".split("|"),0,"I vetri idrotermici hanno gruppi -OH legati al silicio."],
+      ["MC","6. Colorazione, Opachi e Idrotermici","Quale valore di Tg caratterizza i vetri idrotermici?","Circa 450 °C|Circa 1150 °C|Circa 1713 °C|Circa 950 °C".split("|"),0,"I gruppi -OH abbassano considerevolmente la Tg a circa 450 °C."],
+      ["MC","6. Colorazione, Opachi e Idrotermici","Che effetto ha la presenza dei gruppi -OH nei vetri idrotermici sulla resistenza all'acqua?","Non comporta una diminuzione della resistenza all'acqua|Rende il vetro immediatamente solubile in saliva|Dimezza la stabilità chimica|Provoca fatica statica istantanea".split("|"),0,"La presenza dell'ossidrile NON diminuisce la resistenza all'acqua, pur abbassando molto la Tg."],
+      ["MC","6. Colorazione, Opachi e Idrotermici","Nella colorazione ionica, a cosa corrispondono rispettivamente le vibrazioni dello ione e le vibrazioni degli elettroni?","Vibrazioni ione → assorbimento IR; vibrazioni elettroni → assorbimento UV|Vibrazioni ione → UV; vibrazioni elettroni → IR|Entrambe causano assorbimento nel visibile|Nessuna delle due assorbe radiazioni".split("|"),0,"Vibrazioni dello ione assorbono IR; vibrazioni degli elettroni assorbono UV."],
+      ["MC","6. Colorazione, Opachi e Idrotermici","Quali colori può dare lo ione Cromo (Cr) nella colorazione ionica del vetro?","Verde, blu, giallo|Solo rosa|Solo rosso-bruno|Solo incolore".split("|"),0,"Il Cromo (Cr) conferisce colorazioni verde, blu e giallo."],
+      ["MC","6. Colorazione, Opachi e Idrotermici","Rispetto ai vetri tradizionali, l'intervallo di lavorabilità dei vetri idrotermici è:","Più basso|Più alto|Identico (1600–1800 °C)|Inesistente".split("|"),0,"I vetri idrotermici hanno un intervallo di lavorabilità più basso dei vetri tradizionali."],
+      ["MC","6. Colorazione, Opachi e Idrotermici","Quale composto è citato come esempio di colorazione tramite dispersioni cristalline?","Ossido rameoso (rosso)|Ossido di ittrio (bianco)|Ossido di sodio (incolore)|Fluoruro di calcio (opaco)".split("|"),0,"L'ossido rameoso rosso è l'esempio di colorazione tramite cristalli."],
+      ["VF","6. Colorazione, Opachi e Idrotermici","La colorazione colloidale annulla completamente la trasparenza del vetro rendendolo opaco.",null,false,"Falso: le particelle colloidali sono piccolissime e NON annullano la trasparenza."],
+      ["VF","6. Colorazione, Opachi e Idrotermici","Nei vetri idrotermici la presenza di gruppi -OH legati al silicio abbassa la Tg a circa 450 °C senza ridurre la resistenza all'acqua.",null,true,"Vero: è il grande vantaggio dei vetri idrotermici."],
+      ["VF","6. Colorazione, Opachi e Idrotermici","Nella colorazione ionica, l'assorbimento nel visibile è dovuto alle vibrazioni dell'intero ione.",null,false,"Falso: le vibrazioni dello ione assorbono IR; il visibile è dovuto al salto di elettroni tra orbitali."],
+      ["VF","6. Colorazione, Opachi e Idrotermici","Al variare del diametro delle particelle colloidali d'oro (Au) varia la colorazione del vetro (rosa, rosso, blu, rosso-bruno).",null,true,"Vero: il colore dell'Au colloidale dipende dalla dimensione delle particelle."],
+      ["VF","6. Colorazione, Opachi e Idrotermici","La colorazione tramite dispersioni cristalline non influisce sulla trasparenza del vetro.",null,false,"Falso: il suo difetto principale è proprio la riduzione della trasparenza."],
+      ["VF","6. Colorazione, Opachi e Idrotermici","L'argento può diffondere ionicamente nella ceramica e, precipitando allo stato colloidale, causare un'alterazione giallo-bruna.",null,true,"Vero: è un fenomeno noto di alterazione cromatica."],
+      ["VF","6. Colorazione, Opachi e Idrotermici","Anche piccole bollicine di gas disperse nel vetro possono provocare opacizzazione.",null,true,"Vero: insieme a particelle insolubili e microcristalli nucleati."],
+      ["VF","6. Colorazione, Opachi e Idrotermici","Il diossido di titanio (TiO2) e il fluoruro di calcio (CaF2) sono usati principalmente per rendere il vetro perfettamente trasparente.",null,false,"Falso: sono i principali microcristalli opacizzanti dei vetri opachi."],
+      ["VF","6. Colorazione, Opachi e Idrotermici","Per la colorazione ionica si usano elementi di transizione o terre rare perché possiedono orbitali incompleti.",null,true,"Vero: gli orbitali incompleti si prestano all'eccitazione elettronica."],
+      ["VF","6. Colorazione, Opachi e Idrotermici","I vetri idrotermici hanno una Tg superiore a quella del vetro di silice pura.",null,false,"Falso: hanno una Tg molto più bassa (~450°C contro 1150°C)."],
+      ["VF","6. Colorazione, Opachi e Idrotermici","Il Rame (Cu) in forma ionica conferisce al vetro tonalità blu chiaro o verde.",null,true,"Vero: Cu ionico dà blu chiaro e verde."],
+      ["VF","6. Colorazione, Opachi e Idrotermici","L'assorbimento di una componente luminosa da parte dello ione non modifica il colore percepito del vetro.",null,false,"Falso: privando la luce di una componente, l'assorbimento selettivo determina il colore."],
+
+      /* --- BLOCCO 7: PROPRIETÀ DEI VETRI, FESSURE DI GRIFFITH E FATICA STATICA (30: 18 MC + 12 VF) --- */
+      ["MC","7. Proprietà Vetri, Griffith e Fatica","Qual è l'intervallo tipico di densità dei vetri inorganici?","Tra 2,2 e 4,4 g/ml|Tra 0,5 e 1,0 g/ml|Tra 8,0 e 12,0 g/ml|Tra 15,0 e 19,0 g/ml".split("|"),0,"La densità dei vetri varia tra 2,2 e 4,4 g/ml."],
+      ["MC","7. Proprietà Vetri, Griffith e Fatica","Qual è l'ordine di grandezza delle fessure di Griffith nei vetri?","Da 0,2 micron a 10 micron|Da 2 millimetri a 10 millimetri|Da 1 centimetro a 5 centimetri|Inferiore a 0,001 nanometri".split("|"),0,"Le fessure di Griffith sono sottilissime microfessure da 0,2 µm a 10 µm."],
+      ["MC","7. Proprietà Vetri, Griffith e Fatica","Come si comportano le fessure di Griffith sotto carico meccanico?","Come punti di concentrazione di tensione e invito a rottura (peggio a trazione che a compressione)|Come rinforzi che bloccano le fratture|Come canali di lubrificazione elastica|Non hanno alcun effetto sulla resistenza".split("|"),0,"Concentrano le tensioni e innescano la rottura, soprattutto sotto trazione."],
+      ["MC","7. Proprietà Vetri, Griffith e Fatica","Come varia la durezza del vetro all'aumentare della concentrazione di modificatori?","Diminuisce|Aumenta esponenzialmente|Rimane invariata|Diventa superiore a quella del diamante".split("|"),0,"La durezza è elevata ma diminuisce all'aumentare dei modificatori."],
+      ["MC","7. Proprietà Vetri, Griffith e Fatica","Qual è l'intervallo del Modulo di Young dei vetri inorganici?","Da 45.000 a 90.000 N/mm²|Da 1.000 a 3.000 N/mm²|Da 200.000 a 400.000 N/mm²|Inferiore a 500 N/mm²".split("|"),0,"Il modulo di Young dei vetri varia tra 45.000 e 90.000 N/mm²."],
+      ["MC","7. Proprietà Vetri, Griffith e Fatica","Quale sostanza chimica è in grado di intaccare i vetri inorganici, altrimenti molto stabili?","L'acido fluoridrico (HF)|L'acqua distillata pura|L'acido citrico|L'etanolo".split("|"),0,"I vetri hanno ottima stabilità chimica e vengono intaccati solo dall'HF."],
+      ["MC","7. Proprietà Vetri, Griffith e Fatica","Che cos'è la fatica statica nei vetri e nelle protesi ceramiche?","Una rottura differita nel tempo sotto una sollecitazione molto inferiore al carico di rottura, dovuta all'umidità ambientale|Una rottura istantanea per urto violento|Un fenomeno che avviene solo nel vuoto spinto|Una deformazione plastica reversibile".split("|"),0,"La fatica statica è una rottura differita causata dall'umidità sotto carichi inferiori a quello di rottura."],
+      ["MC","7. Proprietà Vetri, Griffith e Fatica","Come può essere considerata la fatica statica dal punto di vista chimico-meccanico?","Un fenomeno di corrosione sotto tensione|Una tempra termica spontanea|Una sinterizzazione a freddo|Una devetrificazione istantanea".split("|"),0,"La fatica statica è un fenomeno di corrosione sotto tensione."],
+      ["MC","7. Proprietà Vetri, Griffith e Fatica","Quale reazione chimica avviene sul fondo delle fessure di Griffith durante la fatica statica?","-Si-O-Si- + H2O → 2 SiOH|SiO2 + 4 HF → SiF4 + 2 H2O|Al2O3 + H2O → 2 AlOOH|ZrO2 + O2 → ZrO4".split("|"),0,"L'umidità rompe i legami silossanici: -Si-O-Si- + H2O → 2 SiOH."],
+      ["MC","7. Proprietà Vetri, Griffith e Fatica","Qual è la conseguenza dell'interazione dell'umidità sul fondo delle fessure di Griffith?","Aumenta la profondità delle fessure fino a innescare un'incrinatura che si propaga rapidamente rompendo il vetro|Chiude e sigilla le fessure rendendo il vetro più forte|Aumenta la trasparenza del vetro|Riduce la densità del vetro".split("|"),0,"La fessura si approfondisce progressivamente fino alla propagazione catastrofica."],
+      ["MC","7. Proprietà Vetri, Griffith e Fatica","In odontotecnica, come si manifesta la fatica statica sulle protesi in ceramica?","Con la comparsa di incrinature differite nel tempo|Con l'aumento del volume della corona|Con il cambio di colore verso il blu|Con la fusione della protesi in bocca".split("|"),0,"Nelle protesi ceramiche la fatica statica può provocare la comparsa di incrinature nel tempo."],
+      ["MC","7. Proprietà Vetri, Griffith e Fatica","Quali sono le proprietà elettriche dei vetri inorganici?","Scarsi conduttori elettrici (isolanti)|Ottimi conduttori come il rame|Superconduttori a temperatura ambiente|Semiconduttori metallici".split("|"),0,"I vetri sono scarsi conduttori elettrici."],
+      ["MC","7. Proprietà Vetri, Griffith e Fatica","Da cosa dipendono le proprietà meccaniche dei vetri?","Dalla temperatura a cui si trovano, pur rimanendo un materiale fragile|Esclusivamente dal colore|Solo dalla pressione atmosferica|Non dipendono mai dalla temperatura".split("|"),0,"Le proprietà meccaniche dei vetri dipendono dalla temperatura."],
+      ["MC","7. Proprietà Vetri, Griffith e Fatica","Quale sollecitazione è più pericolosa per un vetro con fessure di Griffith?","La trazione|La compressione|La pressione idrostatica uniforme|Nessuna, sono equivalenti".split("|"),0,"La trazione tende ad aprire le fessure di Griffith, risultando molto peggiore della compressione."],
+      ["MC","7. Proprietà Vetri, Griffith e Fatica","Come sono dilatazione termica e conducibilità termica nei vetri?","Entrambe basse (anche se i modificatori aumentano la dilatazione)|Entrambe altissime|Alta conducibilità e bassa dilatazione|Bassa conducibilità e altissima dilatazione".split("|"),0,"I vetri hanno bassa dilatazione e bassa conducibilità termica."],
+      ["MC","7. Proprietà Vetri, Griffith e Fatica","Perché il cavo orale è un ambiente favorevole alla fatica statica delle ceramiche dentali?","Per la costante presenza di umidità (saliva) combinata ai carichi masticatori ciclici/statici|Per la presenza di acido fluoridrico nella saliva|Per le temperature superiori a 1000 °C|Per l'assenza di ossigeno".split("|"),0,"Umidità + tensioni meccaniche sul fondo delle fessure di Griffith innescano la fatica statica."],
+      ["MC","7. Proprietà Vetri, Griffith e Fatica","Cosa indica il valore di 45.000 – 90.000 N/mm² per i vetri?","Il Modulo di Young (rigidità elastica)|La resistenza a trazione|La temperatura di fusione|La densità relativa".split("|"),0,"45.000–90.000 N/mm² è il Modulo di Young dei vetri."],
+      ["MC","7. Proprietà Vetri, Griffith e Fatica","Quale proprietà ottica è tipica dei vetri inorganici puri?","Trasparenza|Opacità totale|Fluorescenza metallica|Riflessione speculare opaca".split("|"),0,"La trasparenza è la proprietà ottica caratteristica dei vetri."],
+      ["VF","7. Proprietà Vetri, Griffith e Fatica","La fatica statica avviene solo quando il carico applicato supera il carico di rottura del vetro.",null,false,"Falso: avviene sotto una sollecitazione MOLTO INFERIORE al carico di rottura, in modo differito nel tempo."],
+      ["VF","7. Proprietà Vetri, Griffith e Fatica","Le fessure di Griffith hanno dimensioni comprese tra 0,2 micron e 10 micron.",null,true,"Vero: sono microfessure da 0,2 µm a 10 µm."],
+      ["VF","7. Proprietà Vetri, Griffith e Fatica","L'aggiunta di modificatori aumenta la durezza del vetro.",null,false,"Falso: la durezza diminuisce all'aumentare della concentrazione di modificatori."],
+      ["VF","7. Proprietà Vetri, Griffith e Fatica","I vetri inorganici hanno ottima stabilità chimica e vengono intaccati solo dall'acido fluoridrico (HF).",null,true,"Vero: l'HF è l'unico acido che attacca il reticolo silicatico."],
+      ["VF","7. Proprietà Vetri, Griffith e Fatica","La reazione della fatica statica è -Si-O-Si- + H2O → 2 SiOH.",null,true,"Vero: l'acqua idrolizza i legami Si-O-Si sul fondo della fessura."],
+      ["VF","7. Proprietà Vetri, Griffith e Fatica","I vetri resistono meglio alla trazione che alla compressione.",null,false,"Falso: è peggio la trazione della compressione."],
+      ["VF","7. Proprietà Vetri, Griffith e Fatica","La densità dei vetri inorganici è compresa tra 2,2 e 4,4 g/ml.",null,true,"Vero: è l'intervallo di densità dei vetri."],
+      ["VF","7. Proprietà Vetri, Griffith e Fatica","La fatica statica è un fenomeno completamente indipendente dall'umidità ambientale.",null,false,"Falso: è causata proprio dall'interazione dell'umidità con la struttura silicatica."],
+      ["VF","7. Proprietà Vetri, Griffith e Fatica","Il Modulo di Young dei vetri varia da 45.000 a 90.000 N/mm².",null,true,"Vero: indica una discreta rigidità elastica."],
+      ["VF","7. Proprietà Vetri, Griffith e Fatica","La fatica statica non può verificarsi nelle protesi in ceramica.",null,false,"Falso: può succedere nelle protesi di ceramica causando incrinature."],
+      ["VF","7. Proprietà Vetri, Griffith e Fatica","I vetri sono ottimi conduttori termici ma scarsi conduttori elettrici.",null,false,"Falso: sono scarsi conduttori sia termici sia elettrici."],
+      ["VF","7. Proprietà Vetri, Griffith e Fatica","Le fessure di Griffith agiscono come punti di concentrazione delle tensioni.",null,true,"Vero: per questo fungono da invito a rottura."],
+
+      /* --- BLOCCO 8: MIGLIORAMENTO PROPRIETÀ MECCANICHE VETRI E VETROCERAMICHE (30: 18 MC + 12 VF) --- */
+      ["MC","8. Rinforzo Vetri e Vetroceramiche","Qual è il principio fisico della tempra termica del vetro?","Raffreddamento rapido da T > Tg: la superficie irrigidisce prima, poi l'interno si contrae generando compressione superficiale","Riscaldamento lento sotto Tg per eliminare ogni compressione","Immersione in acido fluoridrico per arrotondare gli spigoli|Fusione completa seguita da raffreddamento in 48 ore".split("|"),0,"La contrazione ritardata dell'interno mette in compressione protettiva la superficie."],
+      ["MC","8. Rinforzo Vetri e Vetroceramiche","In cosa consiste la tempra chimica del vetro?","Sostituire ioni superficiali con ioni più grossi (es. K+ al posto di Na+) generando compressione superficiale|Sostituire ioni K+ con ioni Li+ più piccoli|Rivestire il vetro con uno strato di resina|Sciogliere lo strato superficiale in acqua calda".split("|"),0,"Ioni K+ più grossi al posto di Na+ generano uno stato di compressione superficiale."],
+      ["MC","8. Rinforzo Vetri e Vetroceramiche","Nel rinforzo tramite strati con diversi coefficienti di dilatazione termica, dove va posto il vetro con CTE maggiore?","All'interno, così nel raffreddamento si contrae di più generando compressione nello strato esterno|All'esterno, così si contrae di più creando trazione superficiale|È indifferente|Solo sui bordi laterali".split("|"),0,"Il vetro interno con CTE maggiore si contrae di più e comprime lo strato esterno."],
+      ["MC","8. Rinforzo Vetri e Vetroceramiche","Come agisce la formazione di un composito (es. cristalli di allumina nel vetro) sulle proprietà meccaniche?","Aumenta la rigidità e le particelle ostacolano la propagazione delle fessure di Griffith|Aumenta la trasparenza eliminando i cristalli|Riduce il modulo elastico|Favorisce lo scorrimento viscoso a freddo".split("|"),0,"I piccoli cristalli di allumina o altri ceramici ostacolano la propagazione delle cricche."],
+      ["MC","8. Rinforzo Vetri e Vetroceramiche","Che cosa sono le vetroceramiche?","Materiali a struttura essenzialmente cristallina ottenuti per devetrificazione controllata di un vetro","Vetri amorfi completamente privi di cristalli|Ceramici tradizionali a pasta porosa|Leghe metalliche rivestite di plastica".split("|"),0,"Le vetroceramiche nascono dall'accrescimento controllato di numerosi cristalli in un vetro."],
+      ["MC","8. Rinforzo Vetri e Vetroceramiche","Come si presenta la microstruttura finale di una vetroceramica?","Piccolissimi cristalli densamente impaccati collegati a una piccola quantità di fase vetrosa residua|Grandi cristalli isolati in un 90% di vetro|Esclusivamente porosità comunicanti|Fase vetrosa pura al 100%".split("|"),0,"Struttura essenzialmente cristallina con poca fase vetrosa residua tra i cristalli."],
+      ["MC","8. Rinforzo Vetri e Vetroceramiche","Quale composto è citato come esempio di agente nucleante per controllare la cristallizzazione delle vetroceramiche?","Ossido di titanio (TiO2)|Ossido di sodio (Na2O)|Acido fluoridrico (HF)|Cloruro di potassio (KCl)".split("|"),0,"L'ossido di titanio (TiO2) agisce da agente nucleante."],
+      ["MC","8. Rinforzo Vetri e Vetroceramiche","Cosa avviene durante la PRIMA permanenza termica (a T non elevata) nella produzione delle vetroceramiche?","Si formano numerosi germi di cristallizzazione (nucleazione)|I cristalli fondono completamente|Il vetro evapora|Si verifica la tempra chimica".split("|"),0,"La prima permanenza a T non elevata genera numerosi germi di cristallizzazione."],
+      ["MC","8. Rinforzo Vetri e Vetroceramiche","Cosa avviene durante la SECONDA permanenza termica (a T più elevata) nelle vetroceramiche?","L'accrescimento dei cristalli fino a lasciare solo una piccola quantità di fase vetrosa|La distruzione dei germi cristallini|La formazione di bollicine di gas|Il raffreddamento brusco in acqua".split("|"),0,"La seconda permanenza a T più elevata fa accrescere i cristalli."],
+      ["MC","8. Rinforzo Vetri e Vetroceramiche","Perché lo stato di compressione superficiale protegge il vetro dalla rottura?","Perché contrasta le tensioni di trazione che tenderebbero ad aprire le fessure di Griffith|Perché trasforma il vetro in metallo duttile|Perché elimina l'umidità dall'aria|Perché abbassa la densità".split("|"),0,"La compressione superficiale chiude le microfessure e si oppone alla trazione."],
+      ["MC","8. Rinforzo Vetri e Vetroceramiche","Da quale temperatura si parte per eseguire la tempra termica del vetro?","Da una temperatura superiore alla Tg (temperatura di trasformazione)|Da una temperatura inferiore a 100 °C|Dalla temperatura di ebollizione dell'acqua|Sempre sotto la Tg".split("|"),0,"La tempra termica richiede raffreddamento rapido da T > Tg."],
+      ["MC","8. Rinforzo Vetri e Vetroceramiche","Nella tempra chimica, quale ione viene inserito nello strato superficiale al posto del Sodio (Na+)?","Potassio (K+)|Litio (Li+)|Idrogeno (H+)|Silicio (Si4+)".split("|"),0,"K+ (più grosso) sostituisce Na+ (più piccolo) generando compressione."],
+      ["MC","8. Rinforzo Vetri e Vetroceramiche","Quale risultato meccanico si ottiene con la devetrificazione controllata nelle vetroceramiche?","Un aumento delle proprietà meccaniche rispetto al vetro di partenza|Una drastica riduzione della resistenza|La perdita totale di rigidità|Un aumento della porosità aperta".split("|"),0,"La nucleazione di numerosi piccoli cristalli aumenta le proprietà meccaniche."],
+      ["MC","8. Rinforzo Vetri e Vetroceramiche","Quali sono i 4 metodi di miglioramento delle proprietà meccaniche dei vetri descritti nel Modulo 4?","Tempra termica, tempra chimica, strati con diversi CTE, formazione di un composito|Sinterizzazione, essiccamento, smaltatura, lucidatura|Colorazione ionica, colloidale, cristallina, opacizzazione|Fusione, colata, fresatura, incollaggio".split("|"),0,"I 4 metodi sono: tempra termica, tempra chimica, strati con diversi CTE e composito."],
+      ["MC","8. Rinforzo Vetri e Vetroceramiche","Nella formazione di un composito vetroso, quali particelle vengono tipicamente disseminate?","Piccoli cristalli di allumina o altri materiali ceramici|Bollicine di aria compressa|Fibre di cotone organico|Gocce d'acqua".split("|"),0,"Cristalli di allumina o altri ceramici aumentano la rigidità e bloccano le cricche."],
+      ["MC","8. Rinforzo Vetri e Vetroceramiche","Come si controlla la nucleazione nelle vetroceramiche?","Grazie ad agenti nucleanti (es. TiO2) e al controllo del trattamento termico in due stadi|Aumentando la pressione atmosferica|Aggiungendo acido fluoridrico|Esponendo il vetro alla luce solare".split("|"),0,"Agenti nucleanti + trattamento termico controllato guidano nucleazione e accrescimento."],
+      ["MC","8. Rinforzo Vetri e Vetroceramiche","Nella tempra termica, quale parte del vetro si irrigidisce per prima?","La superficie esterna|Il nucleo interno|Entrambe contemporaneamente|Solo gli spigoli inferiori".split("|"),0,"La superficie si raffredda più rapidamente e irrigidisce prima dell'interno."],
+      ["MC","8. Rinforzo Vetri e Vetroceramiche","Nelle vetroceramiche, cosa rimane tra i piccolissimi cristalli al termine del trattamento termico?","Una piccola quantità di fase vetrosa|Solo aria|Un film metallico|Acqua liquida".split("|"),0,"Resta una piccola quantità di fase vetrosa che collega i cristalli."],
+      ["VF","8. Rinforzo Vetri e Vetroceramiche","Nella tempra termica il vetro viene raffreddato rapidamente partendo da una temperatura inferiore alla Tg.",null,false,"Falso: occorre partire da una temperatura SUPERIORE alla Tg."],
+      ["VF","8. Rinforzo Vetri e Vetroceramiche","Nella tempra chimica si sostituiscono ioni superficiali con ioni più piccoli (es. Na+ al posto di K+).",null,false,"Falso: si sostituiscono con ioni PIÙ GROSSI (K+ al posto di Na+) per generare compressione."],
+      ["VF","8. Rinforzo Vetri e Vetroceramiche","Nel rinforzo a strati con diversi CTE, lo strato con coefficiente di dilatazione maggiore va posto all'interno.",null,true,"Vero: contraendosi di più al raffreddamento, mette in compressione lo strato esterno."],
+      ["VF","8. Rinforzo Vetri e Vetroceramiche","La formazione di un composito con cristalli di allumina ostacola la propagazione delle fessure di Griffith.",null,true,"Vero: le particelle ceramiche deviano e bloccano le microfessure."],
+      ["VF","8. Rinforzo Vetri e Vetroceramiche","Nella produzione delle vetroceramiche, la prima permanenza termica avviene a T elevata e la seconda a T più bassa.",null,false,"Falso: prima permanenza a T non elevata (nucleazione), seconda a T più elevata (accrescimento)."],
+      ["VF","8. Rinforzo Vetri e Vetroceramiche","L'ossido di titanio (TiO2) può essere utilizzato come agente nucleante nelle vetroceramiche.",null,true,"Vero: TiO2 favorisce la nucleazione controllata."],
+      ["VF","8. Rinforzo Vetri e Vetroceramiche","Le vetroceramiche hanno una struttura essenzialmente amorfa con pochissimi cristalli isolati.",null,false,"Falso: hanno struttura essenzialmente cristallina con poca fase vetrosa residua."],
+      ["VF","8. Rinforzo Vetri e Vetroceramiche","Sia la tempra termica sia la tempra chimica mirano a creare uno stato di compressione superficiale.",null,true,"Vero: la compressione superficiale protegge il vetro dalle tensioni di trazione."],
+      ["VF","8. Rinforzo Vetri e Vetroceramiche","Nella tempra termica è la parte interna che irrigidisce prima della superficie.",null,false,"Falso: la superficie raffredda più rapidamente e irrigidisce prima."],
+      ["VF","8. Rinforzo Vetri e Vetroceramiche","La devetrificazione controllata nelle vetroceramiche porta a un miglioramento delle proprietà meccaniche.",null,true,"Vero: i cristalli densamente impaccati aumentano la resistenza."],
+      ["VF","8. Rinforzo Vetri e Vetroceramiche","La formazione di un composito ceramico riduce la rigidità del vetro di partenza.",null,false,"Falso: comporta un aumento della rigidità."],
+      ["VF","8. Rinforzo Vetri e Vetroceramiche","Nelle vetroceramiche i cristalli si formano all'interno di un vetro di composizione opportuna mediante trattamento termico.",null,true,"Vero: è la definizione di vetroceramica."],
+
+      /* --- BLOCCO 9: ZIRCONIA (ZrO2) E MECCANISMO DI TRASFORMAZIONE (30: 18 MC + 12 VF) --- */
+      ["MC","9. Zirconia (ZrO2)","Come viene classificata strutturalmente la zirconia (ZrO2)?","Materiale ceramico speciale privo di fasi vetrose, ceramica policristallina monofasica|Vetroceramica ad alto contenuto vetroso|Ceramico tradizionale a pasta porosa|Composito polimero-silice".split("|"),0,"La zirconia è una ceramica speciale policristallina monofasica priva di fasi vetrose."],
+      ["MC","9. Zirconia (ZrO2)","Quale trasformazione cristallina subisce la zirconia durante il RISCALDAMENTO?","Da monoclina a tetragonale, con forte contrazione|Da tetragonale a monoclina, con forte espansione|Da cubica ad amorfa, senza variazione di volume|Da esagonale a vetrosa".split("|"),0,"In riscaldamento: monoclina → tetragonale con forte contrazione."],
+      ["MC","9. Zirconia (ZrO2)","Quale trasformazione cristallina subisce la zirconia durante il RAFFREDDAMENTO?","Da tetragonale a monoclina, con forte espansione|Da monoclina a tetragonale, con forte contrazione|Da amorfa a cubica|Nessuna trasformazione".split("|"),0,"In raffreddamento: tetragonale → monoclina con forte espansione."],
+      ["MC","9. Zirconia (ZrO2)","Come si chiama il meccanismo con cui la zirconia chiude le cricche e resiste meglio alle fratture?","Indurimento / rafforzamento per trasformazione|Tempra chimica ionica|Devetrificazione controllata|Fatica statica inversa".split("|"),0,"L'espansione volumetrica chiude le cricche: indurimento/rafforzamento per trasformazione."],
+      ["MC","9. Zirconia (ZrO2)","Quale ossido viene aggiunto alla zirconia per abbassare la temperatura di trasformazione da monoclina a tetragonale?","Ossido di ittrio (Y2O3)|Ossido di sodio (Na2O)|Ossido rameoso (Cu2O)|Diossido di silicio (SiO2)".split("|"),0,"L'ossido di ittrio (Y2O3) stabilizza la zirconia abbassando la T di trasformazione."],
+      ["MC","9. Zirconia (ZrO2)","Quando l'ossido di zirconio viene definito PARZIALMENTE stabilizzato?","Quando la percentuale di Y2O3 è inferiore al 6%|Quando la percentuale di Y2O3 è superiore al 6%|Quando contiene il 50% di caolino|Quando è completamente privo di Y2O3".split("|"),0,"Y2O3 < 6% → zirconia parzialmente stabilizzata; Y2O3 > 6% → completamente stabilizzata."],
+      ["MC","9. Zirconia (ZrO2)","Quando l'ossido di zirconio viene definito COMPLETAMENTE stabilizzato?","Quando la percentuale di Y2O3 è superiore al 6%|Quando Y2O3 è inferiore al 6%|Quando si aggiunge lo 0,25% di Al2O3|Quando viene raffreddato lentamente".split("|"),0,"Con Y2O3 > 6% si ottiene zirconia completamente stabilizzata."],
+      ["MC","9. Zirconia (ZrO2)","Perché si aggiunge allumina (Al2O3) allo 0,25% nella zirconia stabilizzata con ittrio?","Per prevenire la dispersione di ossido di ittrio (Y2O3)|Per trasformare la zirconia in vetro|Per renderla di colore rosso rubino|Per aumentare la porosità aperta".split("|"),0,"Al2O3 allo 0,25% previene la dispersione di Y2O3."],
+      ["MC","9. Zirconia (ZrO2)","Perché nella zirconia possono formarsi fessure in presenza di raffreddamenti rapidi?","A causa della sua scarsa conducibilità termica|A causa della sua elevata conducibilità elettrica|Perché contiene troppa acqua|Perché è un materiale plastico".split("|"),0,"La scarsa conducibilità termica genera gradienti termici nei raffreddamenti rapidi."],
+      ["MC","9. Zirconia (ZrO2)","Che cosa significa che la zirconia è una sostanza polimorfa?","Può esistere in diverse strutture cristalline (es. monoclina, tetragonale) a seconda della temperatura|Può cambiare colore al buio|È composta da polimeri organici|Fonde a più temperature contemporaneamente".split("|"),0,"Polimorfa significa che assume diverse forme cristalline al variare della temperatura."],
+      ["MC","9. Zirconia (ZrO2)","Qual è la formula chimica della zirconia?","ZrO2|Y2O3|Al2O3|SiO2".split("|"),0,"La zirconia è biossido di zirconio, ZrO2."],
+      ["MC","9. Zirconia (ZrO2)","La zirconia contiene fase vetrosa nella sua microstruttura?","No, è priva di fasi vetrose|Sì, circa il 50%|Sì, circa il 25% da feldspato|Sì, è un vetro amorfo puro".split("|"),0,"La zirconia è una ceramica policristallina monofasica priva di fasi vetrose."],
+      ["MC","9. Zirconia (ZrO2)","In che modo l'espansione durante il raffreddamento migliora la tenacità della zirconia?","Genera un meccanismo di chiusura delle cricche che ostacola la propagazione delle fessure|Aumenta la trasparenza ottica|Riduce la durezza superficiale|Elimina la necessità di ossido di ittrio".split("|"),0,"L'espansione volumetrica comprime l'apice della cricca impedendone la propagazione."],
+      ["MC","9. Zirconia (ZrO2)","Quale percentuale di Al2O3 viene aggiunta nella zirconia per stabilizzare la distribuzione di Y2O3?","0,25%|6%|25%|50%".split("|"),0,"Si aggiunge Al2O3 allo 0,25%."],
+      ["MC","9. Zirconia (ZrO2)","Quale affermazione è corretta riguardo alla resistenza alle fratture della zirconia?","Ha migliore resistenza alle fratture rispetto ai ceramici vetrosi grazie al rafforzamento per trasformazione|È il materiale ceramico più fragile in assoluto|Resiste solo a trazione e non a compressione|Si rompe sempre sotto carico statico per idrolisi della silice".split("|"),0,"Il rafforzamento per trasformazione conferisce alla zirconia un'eccellente resistenza alla frattura."],
+      ["MC","9. Zirconia (ZrO2)","Che effetto ha l'ossido di ittrio (Y2O3) sulla temperatura di trasformazione della zirconia?","Abbassa la temperatura di trasformazione da monoclina a tetragonale|Innalza la temperatura di fusione a 3000 °C|Impedisce la sinterizzazione|Colora la zirconia di verde".split("|"),0,"Y2O3 abbassa la T di trasformazione monoclina↔tetragonale."],
+      ["MC","9. Zirconia (ZrO2)","Quale coppia di fasi cristalline è protagonista del rafforzamento per trasformazione della zirconia?","Tetragonale e monoclina|Quarzo α e cristobalite β|Ortoclasio e leucite|Caolinite e bauxite".split("|"),0,"Il passaggio tetragonale → monoclina con espansione chiude le cricche."],
+      ["MC","9. Zirconia (ZrO2)","Come viene definita la zirconia in termini di numero di fasi cristalline?","Ceramica policristallina monofasica|Ceramica amorfa bifasica|Vetroceramica trifasica|Silicato polifasico".split("|"),0,"È una ceramica policristallina monofasica."],
+      ["VF","9. Zirconia (ZrO2)","La zirconia è una vetroceramica contenente circa il 30% di fase vetrosa silicatica.",null,false,"Falso: la zirconia è un ceramico speciale PRIVO di fasi vetrose."],
+      ["VF","9. Zirconia (ZrO2)","Durante il riscaldamento la zirconia passa da monoclina a tetragonale con una forte espansione.",null,false,"Falso: nel riscaldamento (monoclina→tetragonale) si ha una forte CONTRAZIONE; l'espansione avviene nel raffreddamento."],
+      ["VF","9. Zirconia (ZrO2)","Il meccanismo di chiusura delle cricche nella zirconia è detto indurimento o rafforzamento per trasformazione.",null,true,"Vero: è il meccanismo chiave della sua elevata tenacità."],
+      ["VF","9. Zirconia (ZrO2)","Con una percentuale di Y2O3 inferiore al 6% si ottiene zirconia completamente stabilizzata.",null,false,"Falso: < 6% è parzialmente stabilizzata; > 6% è completamente stabilizzata."],
+      ["VF","9. Zirconia (ZrO2)","L'aggiunta di Al2O3 allo 0,25% nella zirconia serve a prevenire la dispersione di ossido di ittrio (Y2O3).",null,true,"Vero: Al2O3 allo 0,25% stabilizza la presenza di Y2O3."],
+      ["VF","9. Zirconia (ZrO2)","Durante il raffreddamento il passaggio da tetragonale a monoclina della zirconia avviene con forte espansione.",null,true,"Vero: è questa espansione che chiude le cricche."],
+      ["VF","9. Zirconia (ZrO2)","L'ossido di ittrio (Y2O3) innalza la temperatura di trasformazione da monoclino a tetragonale.",null,false,"Falso: l'ossido di ittrio ABBASSA la temperatura di trasformazione."],
+      ["VF","9. Zirconia (ZrO2)","La zirconia è una sostanza polimorfa.",null,true,"Vero: cambia struttura cristallina in funzione della temperatura."],
+      ["VF","9. Zirconia (ZrO2)","La zirconia possiede un'elevatissima conducibilità termica che previene qualsiasi stress in raffreddamento rapido.",null,false,"Falso: ha scarsa conducibilità termica, motivo per cui nei raffreddamenti rapidi possono formarsi fessure."],
+      ["VF","9. Zirconia (ZrO2)","La zirconia è una ceramica policristallina monofasica.",null,true,"Vero: priva di fasi vetrose, policristallina monofasica."],
+      ["VF","9. Zirconia (ZrO2)","Con Y2O3 superiore al 6% la zirconia è detta completamente stabilizzata.",null,true,"Vero: > 6% corrisponde alla stabilizzazione completa."],
+      ["VF","9. Zirconia (ZrO2)","La formula chimica dell'ossido di ittrio è Al2O3.",null,false,"Falso: l'ossido di ittrio è Y2O3; Al2O3 è l'allumina."],
+
+      /* --- BLOCCO 10: DISILICATO DI LITIO, CAD-CAM, INDICAZIONI, CONTROINDICAZIONI E MARYLAND BRIDGE (30: 18 MC + 12 VF) --- */
+      ["MC","10. Disilicato di Litio e Maryland","A quale categoria appartiene il disilicato (bisilicato) di litio?","Vetroceramica lavorabile in CAD-CAM e pressofusione|Ceramica policristallina priva di fase vetrosa|Ceramico tradizionale a pasta porosa|Lega metallica preziosa".split("|"),0,"Il disilicato di litio è una vetroceramica per CAD-CAM (blocchetti) e pressofusione (cilindretti)."],
+      ["MC","10. Disilicato di Litio e Maryland","In quali formati viene fornito il disilicato di litio per le diverse tecniche di lavorazione?","Cilindretti per pressofusione e blocchetti per fresatura CAD-CAM|Polvere sfusa per colata a freddo|Fogli laminati per stampaggio|Filamenti per stampa 3D".split("|"),0,"Cilindretti → pressofusione; blocchetti → fresatura CAD-CAM."],
+      ["MC","10. Disilicato di Litio e Maryland","Come può variare il colore del disilicato di litio in correlazione alla sua composizione?","Dal biancastro al blu-grigio|Dal rosso rubino al verde smeraldo|Esclusivamente nero lucido|Solo giallo oro".split("|"),0,"Il colore varia dal biancastro al blu-grigio secondo la composizione."],
+      ["MC","10. Disilicato di Litio e Maryland","Qual è la resistenza a flessione del disilicato di litio?","350 – 400 MPa|50 – 80 MPa|1200 – 1500 MPa|10 – 20 MPa".split("|"),0,"La resistenza a flessione di 350–400 MPa consente anche ponti di 3 elementi anteriori."],
+      ["MC","10. Disilicato di Litio e Maryland","Per cosa possono essere utilizzati i grezzi HT (alta traslucenza) in disilicato di litio?","Per la realizzazione di veneers (faccette) con spessori sottili fino a 0,3 mm|Per ponti di 6 elementi sui molari|Per impianti endossei|Per ponti Maryland".split("|"),0,"I grezzi HT permettono thin veneers fino a 0,3 mm di spessore."],
+      ["MC","10. Disilicato di Litio e Maryland","In quale fase cristallina si trovano i blocchetti CAD-CAM di disilicato di litio al momento della fresatura?","Fase di metasilicato precristallizzato (più morbido e facilmente fresabile)|Fase di disilicato definitivo ad altissima durezza|Fase di zirconia tetragonale|Fase liquida viscosa".split("|"),0,"Si fresano allo stato di metasilicato precristallizzato (più morbido), poi si cristallizzano in forno."],
+      ["MC","10. Disilicato di Litio e Maryland","Cosa avviene durante la cottura di cristallizzazione successiva alla fresatura CAD-CAM del metasilicato?","Assume la forma definitiva di disilicato di litio|Si trasforma in caolino|Diventa un vetro amorfo privo di cristalli|Perde tutta la resistenza a flessione".split("|"),0,"La cottura di cristallizzazione trasforma il metasilicato nel disilicato di litio definitivo."],
+      ["MC","10. Disilicato di Litio e Maryland","Quale ponte è CORRETTAMENTE INDICATO in disilicato di litio?","Ponte di 3 elementi nei settori anteriori o nei premolari fino al 2° premolare come pilastro finale|Ponte di 4 o più elementi|Ponte su molari per sostituzione del 1° molare|Ponte con elementi a bandiera".split("|"),0,"Sono indicati ponti di 3 elementi anteriori e nei premolari fino al 2° premolare come pilastro finale."],
+      ["MC","10. Disilicato di Litio e Maryland","Quale tra le seguenti è una CONTROINDICAZIONE per il disilicato di litio?","Bruxismo|Faccette sottili (thin veneers)|Corone parziali|Corone singole nei settori anteriori".split("|"),0,"Il bruxismo è una controindicazione clinica del disilicato di litio."],
+      ["MC","10. Disilicato di Litio e Maryland","Quale tra questi tipi di ponte è CONTROINDICATO in disilicato di litio?","Tutti: ponti inlay (su intarsi), ponti a bandiera e ponti Maryland|Solo i ponti di 3 elementi anteriori|Solo le corone singole posteriori|Nessuno di questi".split("|"),0,"Ponti inlay, a bandiera, Maryland, di 4+ elementi e su molari (1° molare pontic) sono controindicati."],
+      ["MC","10. Disilicato di Litio e Maryland","Il disilicato di litio è indicato per corone singole nei settori latero-posteriori?","Sì, è correttamente indicato per corone nei settori anteriori e latero-posteriori|No, solo per incisivi centrali|No, è vietato su qualsiasi dente posteriore|Solo se il paziente è bruxista".split("|"),0,"Le corone singole anteriori e latero-posteriori rientrano nelle indicazioni."],
+      ["MC","10. Disilicato di Litio e Maryland","Quale condizione parodontale/preparativa costituisce una controindicazione per il disilicato di litio?","Preparazioni subgengivali molto profonde|Preparazioni sopragengivali conservative|Faccette vestibolari sottili|Corone parziali".split("|"),0,"Le preparazioni subgengivali molto profonde sono controindicate."],
+      ["MC","10. Disilicato di Litio e Maryland","Che cos'è il Maryland Bridge (o ponte incollato)?","Un dente artificiale con alette laterali incollate alla faccia interna dei denti adiacenti senza doverli modificare","Un ponte di 6 elementi avvitato su impianti|Una corona totale in porcellana su molare|Un intarsio in amalgama d'argento".split("|"),0,"Il Maryland Bridge si incolla con alette laterali sulla faccia interna dei denti adiacenti senza limarli."],
+      ["MC","10. Disilicato di Litio e Maryland","Quando si ricorre tipicamente a un Maryland Bridge?","Quando non si vogliono toccare/modificare i denti adiacenti o non è opportuno per problemi ai denti di sostegno","Sempre in caso di edentulia totale|Solo nei pazienti con grave bruxismo|Quando si vogliono devitalizzare entrambi i denti pilastro".split("|"),0,"Serve per evitare di limare i denti adiacenti a un dente mancante."],
+      ["MC","10. Disilicato di Litio e Maryland","Su quale faccia dei denti adiacenti vengono incollate le alette del Maryland Bridge?","Sulla faccia interna (linguale/palatale)|Sulla faccia esterna (vestibolare)|Sulla superficie occlusale|Sotto la gengiva sulla radice".split("|"),0,"Le alette vengono incollate alla faccia interna dei denti adiacenti."],
+      ["MC","10. Disilicato di Litio e Maryland","Quale condizione della dentatura del paziente controindica l'uso del disilicato di litio?","Pazienti con dentatura residua molto ridotta|Pazienti con un solo dente mancante anteriore|Pazienti che richiedono faccette estetiche|Pazienti con un singolo premolare da ricoprire".split("|"),0,"La dentatura residua molto ridotta è tra le controindicazioni."],
+      ["MC","10. Disilicato di Litio e Maryland","Fino a quale dente pilastro è indicato un ponte di 3 elementi in disilicato di litio nel settore dei premolari?","Fino al secondo premolare come pilastro finale|Fino al terzo molare (dente del giudizio)|Fino al primo molare come elemento intermedio|Solo fino al canino".split("|"),0,"È indicato nei premolari fino al secondo premolare come pilastro finale."],
+      ["MC","10. Disilicato di Litio e Maryland","Oltre alle proprietà meccaniche, quali altre proprietà rendono interessante il disilicato di litio?","Interessanti proprietà ottiche, con diversi gradi di traslucenza ed opacità|Elevata conducibilità elettrica|Capacità di piegarsi plasticamente|Assenza totale di fase cristallina".split("|"),0,"Offre ottime proprietà ottiche con vari gradi di traslucenza ed opacità."],
+      ["VF","10. Disilicato di Litio e Maryland","Il disilicato di litio è indicato per ponti di 4 o più elementi nei settori posteriori.",null,false,"Falso: ponti di 4+ elementi e ponti su molari (1° molare pontic) sono controindicati."],
+      ["VF","10. Disilicato di Litio e Maryland","Nella tecnica CAD-CAM i blocchetti di disilicato vengono fresati allo stato di metasilicato precristallizzato, più morbido.",null,true,"Vero: poi la cottura di cristallizzazione li trasforma in disilicato di litio definitivo."],
+      ["VF","10. Disilicato di Litio e Maryland","I grezzi HT (alta traslucenza) in disilicato di litio possono essere usati per faccette sottili fino a 0,3 mm.",null,true,"Vero: 0,3 mm è lo spessore minimo citato per le thin veneers HT."],
+      ["VF","10. Disilicato di Litio e Maryland","Il disilicato di litio è il materiale d'elezione per realizzare ponti Maryland.",null,false,"Falso: i ponti Maryland rientrano tra le CONTROINDICAZIONI del disilicato di litio."],
+      ["VF","10. Disilicato di Litio e Maryland","La resistenza a flessione del disilicato di litio è compresa tra 350 e 400 MPa.",null,true,"Vero: 350–400 MPa."],
+      ["VF","10. Disilicato di Litio e Maryland","Nel Maryland Bridge i denti adiacenti devono essere pesantemente limati su tutta la circonferenza.",null,false,"Falso: il vantaggio del Maryland Bridge è proprio non dover modificare i denti adiacenti."],
+      ["VF","10. Disilicato di Litio e Maryland","Il bruxismo e i ponti con elementi a bandiera sono controindicazioni per il disilicato di litio.",null,true,"Vero: entrambi sono esplicitamente controindicati."],
+      ["VF","10. Disilicato di Litio e Maryland","Il disilicato di litio viene fornito in cilindretti per CAD-CAM e in blocchetti per pressofusione.",null,false,"Falso: è il contrario! Cilindretti per pressofusione, blocchetti per fresatura CAD-CAM."],
+      ["VF","10. Disilicato di Litio e Maryland","Il disilicato di litio è indicato per corone parziali e corone singole nei settori latero-posteriori.",null,true,"Vero: entrambe rientrano nelle indicazioni corrette."],
+      ["VF","10. Disilicato di Litio e Maryland","I ponti inlay (su intarsi) sono correttamente indicati in disilicato di litio.",null,false,"Falso: i ponti inlay sono controindicati."],
+      ["VF","10. Disilicato di Litio e Maryland","Il Maryland Bridge presenta delle alette laterali che vengono incollate alla faccia interna dei denti adiacenti.",null,true,"Vero: è la caratteristica strutturale del ponte incollato."],
+      ["VF","10. Disilicato di Litio e Maryland","Un ponte di 3 elementi su molari per la sostituzione del primo molare è indicato in disilicato di litio.",null,false,"Falso: è espressamente controindicato."]
+    ];
+
+    /* =========================================================================
+       4. STATO DEL GIOCO & CONFIGURAZIONE
+       ========================================================================= */
+    const TOKENS = ['🦷', '🔬', '🔥', '💎', '⚙️', '🧪'];
+    const PLAYER_COLORS = ['#2563eb', '#dc2626', '#059669', '#d97706', '#9333ea', '#0891b2'];
+
+    let setupCount = 2;
+    let setupConfigs = [
+      { name: 'Giocatore 1', token: '🦷', color: '#2563eb' },
+      { name: 'Giocatore 2', token: '💎', color: '#dc2626' },
+      { name: 'Giocatore 3', token: '🔥', color: '#059669' },
+      { name: 'Giocatore 4', token: '⚙️', color: '#d97706' }
+    ];
+
+    let state = {
+      players: [],
+      owners: {}, // tileId -> playerId
+      currentIdx: 0,
+      round: 1,
+      maxRounds: 30,
+      turnsInRound: 0,
+      fund: 100,
+      deckOrder: [],
+      deckCursor: 0,
+      busy: false,
+      muted: false,
+      gameOver: false
+    };
+
+    /* =========================================================================
+       5. AUDIO WEB AUDIO API DISCRETO
+       ========================================================================= */
+    let audioCtx = null;
+    function playTone(freq, dur = 0.12, type = 'sine', vol = 0.08) {
+      if (state.muted) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.value = vol;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+    function sfxDice() { playTone(320, 0.06, 'triangle'); setTimeout(() => playTone(480, 0.08, 'triangle'), 70); }
+    function sfxStep() { playTone(520, 0.04, 'sine', 0.04); }
+    function sfxGood() { playTone(523, 0.1, 'sine'); setTimeout(() => playTone(659, 0.15, 'sine'), 90); }
+    function sfxBad() { playTone(220, 0.18, 'sawtooth', 0.05); }
+    function toggleMute() {
+      state.muted = !state.muted;
+      document.getElementById('muteBtn').textContent = state.muted ? '🔇 Audio OFF' : '🔊 Audio ON';
+    }
+
+    /* =========================================================================
+       6. SETUP UI
+       ========================================================================= */
+    function setPlayerCount(n) {
+      setupCount = n;
+      document.querySelectorAll('.count-btn').forEach((b, i) => b.classList.toggle('active', i + 2 === n));
+      renderSetupGrid();
+    }
+
+    function renderSetupGrid() {
+      const grid = document.getElementById('playersSetupGrid');
+      grid.innerHTML = '';
+      for (let i = 0; i < setupCount; i++) {
+        const cfg = setupConfigs[i];
+        const box = document.createElement('div');
+        box.className = 'p-setup-box';
+        box.innerHTML = `
+          <label>Nome Giocatore ${i + 1}</label>
+          <input type="text" value="${cfg.name}" maxlength="18" oninput="setupConfigs[${i}].name=this.value || 'Giocatore ${i+1}'">
+          <label>Pedina</label>
+          <div class="token-picker">
+            ${TOKENS.map(t => `<button type="button" class="token-opt ${cfg.token===t?'selected':''}" onclick="setupConfigs[${i}].token='${t}';renderSetupGrid()">${t}</button>`).join('')}
+          </div>
+          <label>Colore</label>
+          <div class="color-row">
+            ${PLAYER_COLORS.map(c => `<div class="color-dot ${cfg.color===c?'selected':''}" style="background:${c}" onclick="setupConfigs[${i}].color='${c}';renderSetupGrid()"></div>`).join('')}
+          </div>
+        `;
+        grid.appendChild(box);
+      }
+    }
+
+    /* =========================================================================
+       7. AVVIO PARTITA & RENDERING TABELLONE
+       ========================================================================= */
+    function shuffleDeck() {
+      state.deckOrder = QUESTIONS.map((_, idx) => idx);
+      for (let i = state.deckOrder.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [state.deckOrder[i], state.deckOrder[j]] = [state.deckOrder[j], state.deckOrder[i]];
+      }
+      state.deckCursor = 0;
+    }
+
+    function drawQuestion() {
+      if (state.deckCursor >= state.deckOrder.length) shuffleDeck();
+      const qIdx = state.deckOrder[state.deckCursor++];
+      return { index: qIdx, data: QUESTIONS[qIdx] };
+    }
+
+    function startGame() {
+      state.players = [];
+      for (let i = 0; i < setupCount; i++) {
+        const cfg = setupConfigs[i];
+        state.players.push({
+          id: i,
+          name: (cfg.name || `Giocatore ${i+1}`).trim(),
+          token: cfg.token,
+          color: cfg.color,
+          money: 1500,
+          pos: 0,
+          jailTurns: 0,
+          bankrupt: false,
+          qRight: 0,
+          qTotal: 0
+        });
+      }
+      state.owners = {};
+      state.currentIdx = 0;
+      state.round = 1;
+      state.turnsInRound = 0;
+      state.fund = 100;
+      state.busy = false;
+      state.gameOver = false;
+      shuffleDeck();
+
+      document.getElementById('setupScreen').style.display = 'none';
+      document.getElementById('gameScreen').classList.add('active');
+      document.getElementById('logBox').innerHTML = '';
+
+      buildBoard();
+      addLog('🏁 Partita iniziata! Capitale iniziale 1.500 €C per giocatore. Obiettivo: 30 giri!', 'good');
+      renderAll();
+    }
+
+    function buildBoard() {
+      const grid = document.getElementById('boardGrid');
+      // Rimuove eventuali vecchie caselle mantenendo .board-center
+      grid.querySelectorAll('.tile').forEach(el => el.remove());
+
+      BOARD.forEach((tile, idx) => {
+        const el = document.createElement('div');
+        el.id = `tile-${idx}`;
+        el.className = 'tile';
+        if (tile.type === 'go' || tile.type === 'jail' || tile.type === 'parking' || tile.type === 'gotojail') el.classList.add('tile-corner');
+        if (tile.type === 'tax') el.classList.add('tile-tax');
+        if (tile.type === 'chance') el.classList.add('tile-chance');
+        if (tile.type === 'clinic') el.classList.add('tile-clinic');
+
+        const [r, c] = TILE_COORDS[idx];
+        el.style.gridRow = r;
+        el.style.gridColumn = c;
+
+        if (tile.type === 'prop') {
+          el.innerHTML = `
+            <div class="tile-band" id="band-${idx}" style="background:${COLOR_MAP[tile.group]}"></div>
+            <div class="tile-name">${tile.name}</div>
+            <div class="tokens-layer" id="tokens-${idx}"></div>
+            <div class="tile-price">${tile.price} €C | Aff. ${tile.rent}</div>
+          `;
+        } else {
+          el.innerHTML = `
+            <div class="tile-icon">${tile.icon || ''}</div>
+            <div class="tile-name">${tile.name}</div>
+            <div class="tokens-layer" id="tokens-${idx}"></div>
+            <div class="tile-price">${tile.amount ? '-' + tile.amount + ' €C' : (tile.sub || '')}</div>
+          `;
+        }
+        grid.appendChild(el);
+      });
+    }
+
+    function hasMonopoly(playerId, group) {
+      const groupTiles = BOARD.filter(t => t.type === 'prop' && t.group === group);
+      return groupTiles.every(t => state.owners[t.id] === playerId);
+    }
+
+    function renderAll() {
+      // Aggiorna caselle (proprietari + pedine)
+      BOARD.forEach((tile, idx) => {
+        const tileEl = document.getElementById(`tile-${idx}`);
+        const tokensEl = document.getElementById(`tokens-${idx}`);
+        if (!tileEl || !tokensEl) return;
+
+        // Evidenzia casella del giocatore attivo
+        const curr = state.players[state.currentIdx];
+        tileEl.classList.toggle('active-tile', curr && !curr.bankrupt && curr.pos === idx);
+
+        // Proprietari
+        const oldPill = tileEl.querySelector('.owner-pill');
+        if (oldPill) oldPill.remove();
+        if (tile.type === 'prop') {
+          const ownerId = state.owners[idx];
+          const band = document.getElementById(`band-${idx}`);
+          if (ownerId !== undefined) {
+            const owner = state.players[ownerId];
+            const mono = hasMonopoly(ownerId, tile.group);
+            tileEl.style.borderColor = owner.color;
+            band.textContent = mono ? '★ 2×' : '';
+            const pill = document.createElement('div');
+            pill.className = 'owner-pill';
+            pill.style.background = owner.color;
+            pill.textContent = owner.name[0].toUpperCase();
+            pill.title = `Proprietà di ${owner.name}`;
+            tileEl.appendChild(pill);
+          } else {
+            tileEl.style.borderColor = 'transparent';
+            band.textContent = '';
+          }
+        }
+
+        // Pedine
+        tokensEl.innerHTML = '';
+        state.players.filter(p => !p.bankrupt && p.pos === idx).forEach(p => {
+          const tk = document.createElement('div');
+          tk.className = 'board-token';
+          tk.style.background = p.color;
+          tk.textContent = p.token;
+          tk.title = p.name;
+          tokensEl.appendChild(tk);
+        });
+      });
+
+      // Centro
+      const active = state.players[state.currentIdx];
+      document.getElementById('roundBadge').textContent = `Giro ${state.round} / ${state.maxRounds}`;
+      document.getElementById('fundBadge').textContent = `Fondo Qualità: ${state.fund} €C`;
+      document.getElementById('deckBadge').textContent = `Mazzo: ${QUESTIONS.length} domande`;
+
+      if (active) {
+        const av = document.getElementById('activeAvatar');
+        av.textContent = active.token;
+        av.style.background = active.color;
+        document.getElementById('activePlayerName').textContent = active.name;
+        document.getElementById('activePlayerSub').textContent = active.jailTurns > 0
+          ? '🔥 Nel Forno di Sinterizzazione (1 turno o 150 €C)'
+          : `Saldo: ${active.money} €C • Casella: ${BOARD[active.pos].name}`;
+        document.getElementById('rollBtn').disabled = state.busy || state.gameOver;
+      }
+
+      // Sidebar giocatori
+      const sb = document.getElementById('playersSidebar');
+      sb.innerHTML = '';
+      state.players.forEach((p, idx) => {
+        const props = BOARD.filter(t => t.type === 'prop' && state.owners[t.id] === p.id);
+        const acc = p.qTotal > 0 ? Math.round((p.qRight / p.qTotal) * 100) : 0;
+        const card = document.createElement('div');
+        card.className = `player-card ${idx === state.currentIdx && !state.gameOver ? 'current' : ''} ${p.bankrupt ? 'bankrupt' : ''}`;
+        card.innerHTML = `
+          <div class="pc-head">
+            <div class="pc-name">
+              <span style="background:${p.color}; color:#fff; width:28px; height:28px; border-radius:8px; display:grid; place-items:center;">${p.token}</span>
+              <span>${p.name} ${p.bankrupt ? '(BANCAROTTA)' : ''}</span>
+            </div>
+            <div class="pc-money">${p.money} €C</div>
+          </div>
+          <div class="pc-meta">
+            <span>Proprietà: <strong>${props.length}</strong></span>
+            <span>Domande: <strong>${p.qRight}/${p.qTotal} (${acc}%)</strong></span>
+          </div>
+          <div class="pc-props">
+            ${props.length ? props.map(pr => `<span class="prop-chip" style="background:${COLOR_MAP[pr.group]}">${pr.name.split(' ')[0]}${hasMonopoly(p.id, pr.group)?' ★':''}</span>`).join('') : '<span style="font-size:0.72rem; color:var(--slate-500);">Nessuna proprietà</span>'}
+          </div>
+        `;
+        sb.appendChild(card);
+      });
+    }
+
+    function addLog(msg, cls = '') {
+      const box = document.getElementById('logBox');
+      const div = document.createElement('div');
+      div.className = `log-entry ${cls}`;
+      div.textContent = msg;
+      box.prepend(div);
+    }
+
+    /* =========================================================================
+       8. LOGICA DI TURNO, DADI E MOVIMENTO
+       ========================================================================= */
+    function rollDice() {
+      if (state.busy || state.gameOver) return;
+      const p = state.players[state.currentIdx];
+
+      // Gestione Forno di Sinterizzazione (bloccato 1 turno)
+      if (p.jailTurns > 0) {
+        openJailChoiceModal(p);
+        return;
+      }
+
+      executeRoll(p);
+    }
+
+    function openJailChoiceModal(p) {
+      state.busy = true;
+      renderAll();
+      const title = document.getElementById('actionModalTitle');
+      const body = document.getElementById('actionModalBody');
+      const footer = document.getElementById('actionModalFooter');
+      title.textContent = '🔥 Forno di Sinterizzazione';
+      document.getElementById('actionModalBadge').textContent = p.name;
+      body.innerHTML = `
+        <p style="font-size:0.98rem; margin-bottom:10px;"><strong>${p.name}</strong> è bloccato nel Forno di Sinterizzazione per questo turno.</p>
+        <p style="color:var(--slate-500); font-size:0.9rem;">Puoi attendere il completamento del ciclo (salti questo turno gratis) oppure pagare <strong>150 €C</strong> per un <em>ciclo rapido</em> e tirare subito i dadi.</p>
+      `;
+      footer.innerHTML = `
+        <button class="btn btn-outline" onclick="waitInJail()">⏳ Attendi 1 turno (Gratis)</button>
+        <button class="btn btn-gold" ${p.money < 150 ? 'disabled' : ''} onclick="payJailFast()">⚡ Ciclo Rapido (-150 €C)</button>
+      `;
+      openModal('actionModal');
+    }
+
+    function waitInJail() {
+      const p = state.players[state.currentIdx];
+      p.jailTurns = 0;
+      closeModal('actionModal');
+      addLog(`🔥 ${p.name} completa il ciclo nel Forno di Sinterizzazione e salta il turno.`, 'warn');
+      endTurn();
+    }
+
+    function payJailFast() {
+      const p = state.players[state.currentIdx];
+      p.money -= 150;
+      state.fund += 150;
+      p.jailTurns = 0;
+      closeModal('actionModal');
+      addLog(`⚡ ${p.name} paga 150 €C per il ciclo rapido nel Forno e tira i dadi!`, 'warn');
+      executeRoll(p);
+    }
+
+    function executeRoll(p) {
+      state.busy = true;
+      renderAll();
+      sfxDice();
+      const d1El = document.getElementById('die1');
+      const d2El = document.getElementById('die2');
+      d1El.classList.add('rolling');
+      d2El.classList.add('rolling');
+
+      let ticks = 0;
+      const anim = setInterval(() => {
+        d1El.textContent = Math.floor(Math.random() * 6) + 1;
+        d2El.textContent = Math.floor(Math.random() * 6) + 1;
+        if (++ticks >= 8) {
+          clearInterval(anim);
+          d1El.classList.remove('rolling');
+          d2El.classList.remove('rolling');
+          const d1 = Math.floor(Math.random() * 6) + 1;
+          const d2 = Math.floor(Math.random() * 6) + 1;
+          d1El.textContent = d1;
+          d2El.textContent = d2;
+          const total = d1 + d2;
+          addLog(`🎲 ${p.name} tira ${d1} + ${d2} = ${total}.`);
+          movePlayerSteps(p, total);
+        }
+      }, 65);
+    }
+
+    function movePlayerSteps(p, steps) {
+      let remaining = Math.abs(steps);
+      const dir = steps >= 0 ? 1 : -1;
+
+      const stepTimer = setInterval(() => {
+        const prev = p.pos;
+        p.pos = (p.pos + dir + BOARD.length) % BOARD.length;
+        sfxStep();
+        if (dir > 0 && p.pos === 0) {
+          p.money += 300;
+          sfxGood();
+          addLog(`🏁 ${p.name} passa dal VIA! Incassa +300 €C.`, 'good');
+        }
+        renderAll();
+        if (--remaining <= 0) {
+          clearInterval(stepTimer);
+          setTimeout(() => handleLanding(p), 220);
+        }
+      }, 150);
+    }
+
+    /* =========================================================================
+       9. GESTIONE ATTERRAGGIO CASELLE & DOMANDE
+       ========================================================================= */
+    function handleLanding(p) {
+      const tile = BOARD[p.pos];
+
+      if (tile.type === 'go') {
+        addLog(`🏁 ${p.name} si ferma sul VIA! Laboratorio Odontotecnico.`);
+        endTurn();
+      } else if (tile.type === 'jail') {
+        addLog(`🔥 ${p.name} è solo in visita al Forno di Sinterizzazione.`);
+        endTurn();
+      } else if (tile.type === 'parking') {
+        const prize = Math.max(100, state.fund);
+        p.money += prize;
+        state.fund = 0;
+        sfxGood();
+        showInfoModal('✅ Controllo Qualità Superato!', `${p.name} incassa il Fondo Controllo Qualità: <strong>+${prize} €C</strong>!`, 'good', endTurn);
+      } else if (tile.type === 'tax') {
+        p.money -= tile.amount;
+        state.fund += tile.amount;
+        sfxBad();
+        addLog(`💸 ${p.name} paga ${tile.amount} €C per ${tile.name}.`, 'bad');
+        showInfoModal(`💸 ${tile.name}`, `${p.name} versa <strong>${tile.amount} €C</strong> nel Fondo Controllo Qualità.`, 'bad', () => {
+          checkBankruptcy(p);
+          endTurn();
+        });
+      } else if (tile.type === 'gotojail') {
+        sfxBad();
+        p.pos = 7;
+        p.jailTurns = 1;
+        renderAll();
+        addLog(`⚡ Fessura di Griffith! ${p.name} va subito al Forno di Sinterizzazione!`, 'bad');
+        showInfoModal('⚡ FESSURA DI GRIFFITH!', `${p.name} finisce subito al <strong>Forno di Sinterizzazione (Casella 7)</strong> senza passare dal VIA! Al prossimo turno resterà bloccato 1 turno (o pagherà 150 €C per ciclo rapido).`, 'bad', endTurn);
+      } else if (tile.type === 'chance') {
+        const card = IMPREVISTI[Math.floor(Math.random() * IMPREVISTI.length)];
+        applyCard(p, '⚠️ IMPREVISTO DI LABORATORIO', card);
+      } else if (tile.type === 'clinic') {
+        const card = CASI_CLINICI[Math.floor(Math.random() * CASI_CLINICI.length)];
+        applyCard(p, '🏥 CASO CLINICO', card);
+      } else if (tile.type === 'prop') {
+        handlePropertyLanding(p, tile);
+      }
+    }
+
+    function applyCard(p, headerTitle, card) {
+      const isGood = card.effect === 'gain' || card.effect === 'gotoGo' || card.effect === 'gotoParking' || (card.effect === 'moveRel' && card.steps > 0);
+      if (isGood) sfxGood(); else sfxBad();
+
+      showInfoModal(`${headerTitle}: ${card.title}`, card.text, isGood ? 'good' : 'bad', () => {
+        if (card.effect === 'gain') {
+          p.money += card.amount;
+          addLog(`✨ ${p.name}: ${card.title} (+${card.amount} €C).`, 'good');
+          endTurn();
+        } else if (card.effect === 'pay') {
+          p.money -= card.amount;
+          state.fund += card.amount;
+          addLog(`⚠️ ${p.name}: ${card.title} (-${card.amount} €C).`, 'bad');
+          checkBankruptcy(p);
+          endTurn();
+        } else if (card.effect === 'jail') {
+          p.pos = 7;
+          p.jailTurns = 1;
+          addLog(`🔥 ${p.name} inviato al Forno di Sinterizzazione!`, 'bad');
+          endTurn();
+        } else if (card.effect === 'gotoGo') {
+          p.pos = 0;
+          p.money += 300;
+          addLog(`🏁 ${p.name} avanza al VIA e incassa +300 €C!`, 'good');
+          endTurn();
+        } else if (card.effect === 'gotoParking') {
+          p.pos = 14;
+          const prize = Math.max(100, state.fund);
+          p.money += prize;
+          state.fund = 0;
+          addLog(`✅ ${p.name} va al Controllo Qualità e incassa +${prize} €C!`, 'good');
+          endTurn();
+        } else if (card.effect === 'moveRel') {
+          addLog(`🔄 ${p.name} si sposta di ${card.steps > 0 ? '+' : ''}${card.steps} caselle.`, 'warn');
+          movePlayerSteps(p, card.steps);
+        }
+      });
+    }
+
+    function handlePropertyLanding(p, tile) {
+      const ownerId = state.owners[tile.id];
+      const qObj = drawQuestion();
+      const [qType, qCat, qText, qOpts, qCorrect, qExp] = qObj.data;
+
+      const mode = ownerId === undefined ? 'free' : (ownerId === p.id ? 'self' : 'other');
+      const owner = ownerId !== undefined ? state.players[ownerId] : null;
+      const mono = owner ? hasMonopoly(owner.id, tile.group) : false;
+      const fullRent = mono ? tile.rent * 2 : tile.rent;
+
+      const titleEl = document.getElementById('actionModalTitle');
+      const badgeEl = document.getElementById('actionModalBadge');
+      const bodyEl = document.getElementById('actionModalBody');
+      const footerEl = document.getElementById('actionModalFooter');
+
+      titleEl.textContent = tile.name;
+      badgeEl.textContent = mode === 'free'
+        ? `Proprietà Libera • Prezzo ${tile.price} €C`
+        : (mode === 'self' ? 'Tua Proprietà • Bonus +60 €C' : `Di ${owner.name} • Affitto ${fullRent} €C${mono ? ' (★ 2×)' : ''}`);
+
+      let contextBanner = '';
+      if (mode === 'free') {
+        contextBanner = `Rispondi correttamente per ottenere <strong>+50 €C</strong> e il diritto di <strong>acquistare</strong> questa proprietà (${tile.price} €C). Se sbagli paghi <strong>-40 €C</strong> e perdi il diritto d'acquisto.`;
+      } else if (mode === 'other') {
+        contextBanner = `Sei sulla proprietà di <strong>${owner.name}</strong>! Rispondi bene per pagare solo il <strong>50% dell'affitto (${Math.round(fullRent/2)} €C)</strong> invece di ${fullRent} €C!`;
+      } else {
+        contextBanner = `Sei sulla tua proprietà! Rispondi correttamente alla domanda di aggiornamento per guadagnare <strong>+60 €C</strong>.`;
+      }
+
+      const optionsHtml = qType === 'MC'
+        ? qOpts.map((opt, idx) => `<button class="quiz-opt-btn" onclick="submitAnswer(${idx})"><strong>${String.fromCharCode(65+idx)}.</strong> ${opt}</button>`).join('')
+        : `<button class="quiz-opt-btn" onclick="submitAnswer(true)"><strong>V.</strong> VERO</button>
+           <button class="quiz-opt-btn" onclick="submitAnswer(false)"><strong>F.</strong> FALSO</button>`;
+
+      bodyEl.innerHTML = `
+        <div style="background:#f1f5f9; padding:10px 12px; border-radius:10px; font-size:0.86rem; margin-bottom:12px; border-left:4px solid ${COLOR_MAP[tile.group]};">
+          ${contextBanner}
+        </div>
+        <span class="quiz-tag">${qType === 'MC' ? 'Risposta Multipla' : 'Vero / Falso'} • ${qCat}</span>
+        <div class="quiz-question">${qText}</div>
+        <div class="quiz-options" id="quizOptionsWrap">${optionsHtml}</div>
+        <div class="feedback-box" id="quizFeedback"></div>
+      `;
+      footerEl.innerHTML = '';
+
+      // Salva contesto temporaneo per la risposta
+      window._currentQuiz = { p, tile, mode, owner, fullRent, qType, qCorrect, qExp, answered: false };
+      openModal('actionModal');
+    }
+
+    function submitAnswer(choice) {
+      const ctx = window._currentQuiz;
+      if (!ctx || ctx.answered) return;
+      ctx.answered = true;
+
+      const isRight = choice === ctx.qCorrect;
+      ctx.p.qTotal++;
+      if (isRight) ctx.p.qRight++;
+
+      // Evidenzia bottoni
+      const btns = document.querySelectorAll('#quizOptionsWrap .quiz-opt-btn');
+      btns.forEach((btn, idx) => {
+        btn.disabled = true;
+        const val = ctx.qType === 'MC' ? idx : (idx === 0);
+        if (val === ctx.qCorrect) btn.classList.add('correct');
+        else if (val === choice && !isRight) btn.classList.add('wrong');
+      });
+
+      const fb = document.getElementById('quizFeedback');
+      const footer = document.getElementById('actionModalFooter');
+
+      if (isRight) {
+        sfxGood();
+        fb.className = 'feedback-box ok';
+        if (ctx.mode === 'free') {
+          ctx.p.money += 50;
+          fb.innerHTML = `✅ <strong>Risposta Corretta! (+50 €C)</strong><br>${ctx.qExp}`;
+          addLog(`✅ ${ctx.p.name} risponde bene su ${ctx.tile.name} (+50 €C).`, 'good');
+          const canBuy = ctx.p.money >= ctx.tile.price;
+          footer.innerHTML = `
+            <button class="btn btn-outline" onclick="closeModal('actionModal'); endTurn();">Non Acquistare / Passa</button>
+            <button class="btn btn-success" ${canBuy ? '' : 'disabled'} onclick="buyCurrentProperty()">
+              ${canBuy ? `🏠 Acquista Proprietà (-${ctx.tile.price} €C)` : `Fondi insufficienti (${ctx.tile.price} €C)`}
+            </button>
+          `;
+        } else if (ctx.mode === 'other') {
+          const reduced = Math.round(ctx.fullRent / 2);
+          ctx.p.money -= reduced;
+          ctx.owner.money += reduced;
+          fb.innerHTML = `✅ <strong>Risposta Corretta! Sconto 50%!</strong> Paghi solo <strong>${reduced} €C</strong> a ${ctx.owner.name}.<br>${ctx.qExp}`;
+          addLog(`✅ ${ctx.p.name} risponde bene e paga metà affitto (${reduced} €C) a ${ctx.owner.name}.`, 'good');
+          footer.innerHTML = `<button class="btn btn-primary" onclick="closeModal('actionModal'); checkBankruptcy(window._currentQuiz.p); endTurn();">Continua</button>`;
+        } else {
+          ctx.p.money += 60;
+          fb.innerHTML = `✅ <strong>Aggiornamento Tecnico Superato! (+60 €C)</strong><br>${ctx.qExp}`;
+          addLog(`🌟 ${ctx.p.name} guadagna +60 €C sulla propria casella ${ctx.tile.name}.`, 'good');
+          footer.innerHTML = `<button class="btn btn-primary" onclick="closeModal('actionModal'); endTurn();">Continua</button>`;
+        }
+      } else {
+        sfxBad();
+        fb.className = 'feedback-box ko';
+        if (ctx.mode === 'free') {
+          ctx.p.money -= 40;
+          state.fund += 40;
+          fb.innerHTML = `❌ <strong>Risposta Errata! (-40 €C e perdi il diritto d'acquisto)</strong><br>${ctx.qExp}`;
+          addLog(`❌ ${ctx.p.name} sbaglia su ${ctx.tile.name} (-40 €C, nessun acquisto).`, 'bad');
+          footer.innerHTML = `<button class="btn btn-primary" onclick="closeModal('actionModal'); checkBankruptcy(window._currentQuiz.p); endTurn();">Continua</button>`;
+        } else if (ctx.mode === 'other') {
+          ctx.p.money -= ctx.fullRent;
+          ctx.owner.money += ctx.fullRent;
+          fb.innerHTML = `❌ <strong>Risposta Errata!</strong> Paghi il 100% dell'affitto (<strong>${ctx.fullRent} €C</strong>) a ${ctx.owner.name}.<br>${ctx.qExp}`;
+          addLog(`❌ ${ctx.p.name} sbaglia e paga ${ctx.fullRent} €C di affitto a ${ctx.owner.name}.`, 'bad');
+          footer.innerHTML = `<button class="btn btn-primary" onclick="closeModal('actionModal'); checkBankruptcy(window._currentQuiz.p); endTurn();">Continua</button>`;
+        } else {
+          fb.innerHTML = `❌ <strong>Risposta Errata!</strong> Nessun bonus qualità (0 €C).<br>${ctx.qExp}`;
+          addLog(`❌ ${ctx.p.name} sbaglia l'aggiornamento su ${ctx.tile.name}.`, 'warn');
+          footer.innerHTML = `<button class="btn btn-primary" onclick="closeModal('actionModal'); endTurn();">Continua</button>`;
+        }
+      }
+      renderAll();
+    }
+
+    function buyCurrentProperty() {
+      const ctx = window._currentQuiz;
+      if (!ctx || ctx.p.money < ctx.tile.price) return;
+      ctx.p.money -= ctx.tile.price;
+      state.owners[ctx.tile.id] = ctx.p.id;
+      sfxGood();
+      const mono = hasMonopoly(ctx.p.id, ctx.tile.group);
+      addLog(`🏠 ${ctx.p.name} acquista ${ctx.tile.name} per ${ctx.tile.price} €C!${mono ? ' ★ MONOPOLIO COMPLETATO (Affitto 2×)!' : ''}`, 'good');
+      closeModal('actionModal');
+      endTurn();
+    }
+
+    /* =========================================================================
+       10. BANCAROTTA, FINE TURNO E VITTORIA (30 GIRI)
+       ========================================================================= */
+    function checkBankruptcy(p) {
+      if (p.money < 0 && !p.bankrupt) {
+        p.bankrupt = true;
+        // Libera tutte le proprietà
+        Object.keys(state.owners).forEach(k => {
+          if (state.owners[k] === p.id) delete state.owners[k];
+        });
+        addLog(`💀 BANCAROTTA! ${p.name} è eliminato e le sue proprietà tornano libere.`, 'bad');
+      }
+    }
+
+    function endTurn() {
+      const alive = state.players.filter(p => !p.bankrupt);
+      if (alive.length <= 1) {
+        finishGame('Sopravvivenza (Bancarotta avversari)');
+        return;
+      }
+
+      // Avanza al prossimo giocatore vivo
+      state.turnsInRound++;
+      if (state.turnsInRound >= alive.length) {
+        state.turnsInRound = 0;
+        state.round++;
+        if (state.round > state.maxRounds) {
+          finishGame('Completamento dei 30 Giri');
+          return;
+        }
+        addLog(`🔄 Inizio Giro ${state.round} / ${state.maxRounds}!`, 'warn');
+      }
+
+      let next = (state.currentIdx + 1) % state.players.length;
+      while (state.players[next].bankrupt) {
+        next = (next + 1) % state.players.length;
+      }
+      state.currentIdx = next;
+      state.busy = false;
+      renderAll();
+    }
+
+    function finishGame(reason) {
+      state.gameOver = true;
+      state.busy = true;
+      renderAll();
+      sfxGood();
+
+      const ranked = [...state.players].map(p => {
+        const propVal = BOARD.filter(t => t.type === 'prop' && state.owners[t.id] === p.id).reduce((s, t) => s + t.price, 0);
+        return { ...p, propVal, totalVal: p.money + propVal };
+      }).sort((a, b) => {
+        if (a.bankrupt !== b.bankrupt) return a.bankrupt ? 1 : -1;
+        if (b.money !== a.money) return b.money - a.money;
+        return b.totalVal - a.totalVal;
+      });
+
+      const winner = ranked[0];
+      const titleEl = document.getElementById('actionModalTitle');
+      const badgeEl = document.getElementById('actionModalBadge');
+      const bodyEl = document.getElementById('actionModalBody');
+      const footerEl = document.getElementById('actionModalFooter');
+
+      titleEl.textContent = '🏆 PARTITA CONCLUSA – CLASSIFICA FINALE';
+      badgeEl.textContent = reason;
+      bodyEl.innerHTML = `
+        <div style="text-align:center; padding:14px; background:linear-gradient(135deg,#fef3c7,#fde68a); border-radius:14px; margin-bottom:16px;">
+          <div style="font-size:2.4rem;">🏆 ${winner.token}</div>
+          <div style="font-size:1.35rem; font-weight:900; color:#92400e;">Vince ${winner.name}!</div>
+          <div style="font-size:0.95rem; font-weight:700; color:#78350f;">Saldo finale: ${winner.money} €C (Patrimonio totale: ${winner.totalVal} €C)</div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          ${ranked.map((p, i) => {
+            const acc = p.qTotal > 0 ? Math.round((p.qRight / p.qTotal) * 100) : 0;
+            return `
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px; border-radius:10px; background:#f8fafc; border:1px solid #e2e8f0;">
+                <div>
+                  <strong>#${i+1} ${p.token} ${p.name}</strong> ${p.bankrupt ? '<span style="color:#dc2626;font-size:0.78rem;">(Bancarotta)</span>' : ''}
+                  <div style="font-size:0.78rem; color:var(--slate-500);">Risposte corrette: ${p.qRight}/${p.qTotal} (${acc}%) • Proprietà: ${p.propVal} €C</div>
+                </div>
+                <div style="font-weight:900; font-size:1.05rem; color:var(--cobalt-dark);">${p.money} €C</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+      footerEl.innerHTML = `<button class="btn btn-primary btn-lg" onclick="closeModal('actionModal'); location.reload();">🔄 Nuova Partita</button>`;
+      openModal('actionModal');
+    }
+
+    /* =========================================================================
+       11. MODALI UTILITÀ & BANCA DOMANDE DOCENTE
+       ========================================================================= */
+    function showInfoModal(title, htmlText, tone, onContinue) {
+      document.getElementById('actionModalTitle').textContent = title;
+      document.getElementById('actionModalBadge').textContent = 'Evento di Laboratorio';
+      const bg = tone === 'good' ? 'var(--green-light)' : (tone === 'bad' ? 'var(--red-light)' : '#f1f5f9');
+      const col = tone === 'good' ? '#065f46' : (tone === 'bad' ? '#991b1b' : 'var(--cobalt-dark)');
+      document.getElementById('actionModalBody').innerHTML = `
+        <div style="background:${bg}; color:${col}; padding:16px; border-radius:12px; font-size:0.98rem; font-weight:600;">
+          ${htmlText}
+        </div>
+      `;
+      window._infoContinue = onContinue;
+      document.getElementById('actionModalFooter').innerHTML = `
+        <button class="btn btn-primary" onclick="closeModal('actionModal'); if(window._infoContinue) window._infoContinue();">Continua</button>
+      `;
+      openModal('actionModal');
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function openRules() { openModal('rulesModal'); }
+
+    function openBank() {
+      const catSel = document.getElementById('bankCat');
+      if (catSel.options.length === 0) {
+        const cats = [...new Set(QUESTIONS.map(q => q[1]))];
+        catSel.innerHTML = `<option value="ALL">Tutti i 10 nuclei (${QUESTIONS.length})</option>` +
+          cats.map(c => `<option value="${c}">${c}</option>`).join('');
+      }
+      document.getElementById('bankCountLabel').textContent = QUESTIONS.length;
+      renderBank();
+      openModal('bankModal');
+    }
+
+    function renderBank() {
+      const q = (document.getElementById('bankSearch').value || '').toLowerCase();
+      const cat = document.getElementById('bankCat').value;
+      const typ = document.getElementById('bankType').value;
+
+      const filtered = QUESTIONS.map((item, idx) => ({ item, idx })).filter(({ item }) => {
+        if (cat !== 'ALL' && item[1] !== cat) return false;
+        if (typ !== 'ALL' && item[0] !== typ) return false;
+        if (q && !(item[2].toLowerCase().includes(q) || item[5].toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      document.getElementById('bankSummary').textContent = `Visualizzate ${filtered.length} domande su ${QUESTIONS.length} totali.`;
+      const list = document.getElementById('bankList');
+      list.innerHTML = filtered.map(({ item, idx }) => {
+        const [t, c, text, opts, corr, exp] = item;
+        const ansText = t === 'MC' ? opts[corr] : (corr ? 'VERO' : 'FALSO');
+        return `
+          <div class="bank-item">
+            <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:4px;">
+              <strong style="color:var(--cobalt-mid);">#${idx+1} • ${c}</strong>
+              <span style="font-size:0.72rem; font-weight:800; background:#e2e8f0; padding:2px 7px; border-radius:999px;">${t === 'MC' ? 'Multipla' : 'Vero/Falso'}</span>
+            </div>
+            <div style="font-weight:700; margin-bottom:4px;">${text}</div>
+            <div style="color:#065f46; font-weight:700;">✔ Risposta corretta: ${ansText}</div>
+            <div style="color:var(--slate-500); font-size:0.78rem; margin-top:2px;">${exp}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* =========================================================================
+       12. INIZIALIZZAZIONE
+       ========================================================================= */
+    window.onload = function () {
+      document.getElementById('deckBadge').textContent = `Mazzo: ${QUESTIONS.length} domande`;
+      renderSetupGrid();
+    };
+  </script>
+</body>
+</html>
