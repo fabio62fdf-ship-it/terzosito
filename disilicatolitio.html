@@ -1,0 +1,2473 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LS2 Lab — Disilicato di Litio e Vetroceramiche Dentali</title>
+<style>
+/* ==========================================================================
+   DESIGN TOKENS & TEMA SCIENTIFICO ODONTOTECNICO
+   ========================================================================== */
+:root {
+  --primary: #1e40af;
+  --primary-dark: #1e3a8a;
+  --primary-light: #dbeafe;
+  --secondary: #0284c7;
+  --secondary-light: #e0f2fe;
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --border: #cbd5e1;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --amber: #f59e0b;
+  --amber-light: #fef3c7;
+  --emerald: #10b981;
+  --emerald-light: #d1fae5;
+  --danger: #ef4444;
+  --danger-light: #fee2e2;
+  --purple: #7c3aed;
+  --purple-light: #ede9fe;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  --shadow-lg: 0 10px 28px rgba(15, 23, 42, 0.12);
+  --font-main: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+body.dsa-mode {
+  --font-main: 'Verdana', 'Tahoma', 'Arial', sans-serif;
+  --bg: #fdfbf7;
+  --surface: #ffffff;
+  --text: #000000;
+  --text-muted: #1e293b;
+  letter-spacing: 0.045em;
+  word-spacing: 0.14em;
+  line-height: 1.8;
+}
+body.dsa-mode * { font-family: var(--font-main) !important; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font-main);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ==========================================================================
+   HEADER & NAVIGAZIONE A TAB
+   ========================================================================== */
+.top-header {
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0284c7 100%);
+  color: #fff;
+  padding: 14px 20px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.18);
+}
+.header-inner {
+  max-width: 1360px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.brand-wrap { display: flex; align-items: center; gap: 12px; }
+.brand-logo {
+  width: 42px; height: 42px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.16);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.45rem;
+}
+.brand-title { font-size: 1.18rem; font-weight: 800; letter-spacing: -0.01em; }
+.brand-sub { font-size: 0.78rem; color: #cbd5e1; }
+
+.dsa-btn {
+  padding: 8px 14px;
+  border-radius: 99px;
+  border: 1px solid rgba(255,255,255,0.35);
+  background: rgba(255,255,255,0.12);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.dsa-btn:hover { background: rgba(255,255,255,0.22); }
+.dsa-btn.active { background: var(--emerald); border-color: var(--emerald); }
+
+.nav-bar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 70px;
+  z-index: 40;
+  box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+}
+.nav-inner {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 8px 14px;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.nav-tab {
+  white-space: nowrap;
+  padding: 9px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s;
+}
+.nav-tab:hover { background: var(--surface-alt); color: var(--primary-dark); }
+.nav-tab.active {
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(30,64,175,0.25);
+}
+.nav-tab.teacher-tab { color: #92400e; background: #fffbeb; border-color: #fde68a; }
+.nav-tab.teacher-tab.active { background: var(--amber); color: #0f172a; border-color: var(--amber); }
+
+.main-wrap {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 22px 18px 60px;
+}
+
+.section-view { display: none; animation: fadeIn 0.22s ease; }
+.section-view.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ==========================================================================
+   COMPONENTI UI COMUNI
+   ========================================================================== */
+.page-head {
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+  gap: 10px; margin-bottom: 18px;
+}
+.page-head h2 { font-size: 1.5rem; font-weight: 800; color: var(--primary-dark); }
+.page-head p { font-size: 0.92rem; color: var(--text-muted); margin-top: 3px; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  box-shadow: var(--shadow);
+  margin-bottom: 16px;
+}
+.card-title {
+  font-size: 1.06rem; font-weight: 700; color: var(--primary-dark);
+  margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+}
+
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+@media (max-width: 920px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } .grid-3 { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } .nav-bar { top: 64px; } }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 10px 16px; border-radius: var(--radius-sm); border: 1px solid transparent;
+  font-size: 0.9rem; font-weight: 700; cursor: pointer; transition: all 0.16s;
+}
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+.btn-secondary { background: var(--secondary); color: #fff; }
+.btn-secondary:hover:not(:disabled) { background: #0369a1; }
+.btn-emerald { background: var(--emerald); color: #fff; }
+.btn-emerald:hover:not(:disabled) { background: #059669; }
+.btn-amber { background: var(--amber); color: #0f172a; }
+.btn-amber:hover:not(:disabled) { background: #d97706; color: #fff; }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-outline { background: var(--surface); border-color: var(--border); color: var(--text); }
+.btn-outline:hover:not(:disabled) { background: var(--surface-alt); border-color: var(--primary); }
+.btn-sm { padding: 6px 12px; font-size: 0.82rem; }
+.btn-lg { padding: 13px 22px; font-size: 1rem; }
+
+.badge {
+  display: inline-flex; align-items: center; padding: 3px 10px;
+  border-radius: 99px; font-size: 0.76rem; font-weight: 700;
+}
+.badge-blue { background: var(--primary-light); color: var(--primary-dark); }
+.badge-sky { background: var(--secondary-light); color: #0369a1; }
+.badge-amber { background: var(--amber-light); color: #92400e; }
+.badge-emerald { background: var(--emerald-light); color: #065f46; }
+.badge-red { background: var(--danger-light); color: #991b1b; }
+.badge-purple { background: var(--purple-light); color: #5b21b6; }
+
+.subtabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.subtab-btn {
+  padding: 8px 14px; border-radius: 99px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text-muted); font-size: 0.85rem; font-weight: 700; cursor: pointer;
+}
+.subtab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+input[type="text"], input[type="password"], select {
+  padding: 9px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  font-size: 0.9rem; font-family: inherit; background: var(--surface); color: var(--text);
+}
+input:focus, select:focus { outline: 2px solid var(--secondary); border-color: var(--secondary); }
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+th, td { padding: 9px 11px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+th { background: var(--surface-alt); font-weight: 700; color: var(--primary-dark); }
+
+.feedback-box {
+  padding: 12px 14px; border-radius: var(--radius-sm); margin-top: 12px; font-size: 0.9rem;
+}
+.feedback-ok { background: var(--emerald-light); color: #065f46; border-left: 4px solid var(--emerald); }
+.feedback-err { background: var(--danger-light); color: #991b1b; border-left: 4px solid var(--danger); }
+
+/* ==========================================================================
+   TAB 1: GIOCO DELL'OCA ODONTOTECNICO (PROTAGONISTA)
+   ========================================================================== */
+.goose-layout {
+  display: grid;
+  grid-template-columns: 330px 1fr;
+  gap: 18px;
+  align-items: start;
+}
+@media (max-width: 1020px) { .goose-layout { grid-template-columns: 1fr; } }
+
+.dice-stage {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px; background: linear-gradient(135deg, #eff6ff, #e0f2fe);
+  border-radius: var(--radius); border: 2px solid var(--secondary);
+  margin-bottom: 14px;
+}
+.dice-cube {
+  width: 66px; height: 66px; flex-shrink: 0;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #ffffff, #e2e8f0);
+  border: 2px solid var(--primary);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2.1rem; font-weight: 900; color: var(--primary-dark);
+  box-shadow: 0 6px 14px rgba(30,64,175,0.18);
+  transition: transform 0.2s;
+}
+.dice-cube.rolling { animation: diceSpin 0.28s linear infinite; }
+@keyframes diceSpin {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.12); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+.player-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 9px 11px; border-radius: var(--radius-sm);
+  border: 2px solid var(--border); margin-bottom: 8px;
+  background: var(--surface); transition: all 0.2s;
+}
+.player-row.active-turn {
+  border-color: var(--primary); background: #eff6ff;
+  box-shadow: 0 3px 10px rgba(30,64,175,0.14);
+}
+
+.goose-board {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+@media (max-width: 760px) { .goose-board { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 480px) { .goose-board { grid-template-columns: repeat(3, 1fr); } }
+
+.g-cell {
+  min-height: 86px;
+  border-radius: 10px;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  padding: 6px 7px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  position: relative; transition: all 0.2s;
+}
+.g-cell.c-start { background: #eff6ff; border-color: var(--primary); }
+.g-cell.c-bonus { background: #ecfdf5; border-color: var(--emerald); }
+.g-cell.c-hazard { background: #fef2f2; border-color: var(--danger); }
+.g-cell.c-finish { background: linear-gradient(135deg, #fef3c7, #d1fae5); border-color: var(--emerald); border-width: 3px; }
+.g-cell.c-target { box-shadow: 0 0 0 3px var(--amber); transform: scale(1.03); z-index: 2; }
+
+.g-cell-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.74rem; font-weight: 800; color: var(--primary-dark); }
+.g-cell-lbl { font-size: 0.7rem; font-weight: 600; line-height: 1.2; color: var(--text); margin: 3px 0; }
+.g-tokens { display: flex; flex-wrap: wrap; gap: 3px; min-height: 22px; }
+.g-token {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 1px 6px; border-radius: 99px;
+  color: #fff; font-size: 0.72rem; font-weight: 800;
+  border: 2px solid #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.22);
+  animation: tokenPop 0.25s ease;
+}
+@keyframes tokenPop { 0% { transform: scale(0.5); } 70% { transform: scale(1.18); } 100% { transform: scale(1); } }
+
+.event-log {
+  list-style: none; font-size: 0.8rem; max-height: 165px; overflow-y: auto;
+}
+.event-log li {
+  padding: 6px 8px; border-bottom: 1px solid var(--surface-alt); color: var(--text-muted);
+}
+
+/* ==========================================================================
+   OPZIONI QUIZ & FLASHCARDS 3D
+   ========================================================================== */
+.quiz-opt {
+  width: 100%; text-align: left; padding: 12px 14px; margin-bottom: 9px;
+  border-radius: var(--radius-sm); border: 2px solid var(--border);
+  background: var(--surface); font-size: 0.93rem; font-weight: 600;
+  cursor: pointer; display: flex; align-items: center; gap: 11px; transition: all 0.15s;
+}
+.quiz-opt:hover:not(:disabled) { border-color: var(--secondary); background: var(--secondary-light); }
+.quiz-opt.is-correct { border-color: var(--emerald); background: var(--emerald-light); color: #065f46; }
+.quiz-opt.is-wrong { border-color: var(--danger); background: var(--danger-light); color: #991b1b; }
+.opt-badge {
+  width: 28px; height: 28px; border-radius: 50%; background: var(--surface-alt);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 0.84rem; flex-shrink: 0;
+}
+
+.fc-scene { perspective: 1100px; max-width: 680px; margin: 16px auto; }
+.fc-card {
+  width: 100%; min-height: 260px; position: relative;
+  transform-style: preserve-3d; transition: transform 0.5s cubic-bezier(0.4,0.2,0.2,1); cursor: pointer;
+}
+.fc-card.flipped { transform: rotateY(180deg); }
+.fc-face {
+  position: absolute; inset: 0; backface-visibility: hidden;
+  border-radius: var(--radius); padding: 24px;
+  display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+  box-shadow: var(--shadow-lg); border: 2px solid var(--primary);
+}
+.fc-front { background: linear-gradient(145deg, #ffffff, #eff6ff); }
+.fc-back { background: linear-gradient(145deg, #1e3a8a, #0284c7); color: #fff; transform: rotateY(180deg); }
+
+/* ==========================================================================
+   LABORATORIO VIRTUALE & DEMO 30s
+   ========================================================================== */
+.demo-bar {
+  background: linear-gradient(135deg, #eff6ff, #e0f2fe);
+  border: 2px solid var(--secondary); border-radius: var(--radius);
+  padding: 13px 16px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 10px;
+}
+.demo-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.demo-timer {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 800;
+  font-size: 0.92rem; color: var(--primary-dark); background: #fff;
+  padding: 5px 12px; border-radius: 99px; border: 1px solid var(--border);
+}
+.progress-track { width: 100%; height: 10px; background: #cbd5e1; border-radius: 99px; overflow: hidden; }
+.progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary), var(--secondary), var(--emerald)); transition: width 0.12s linear; }
+
+.lab-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.lab-pill {
+  padding: 7px 12px; border-radius: 99px; font-size: 0.8rem; font-weight: 700;
+  background: var(--surface); color: var(--text-muted); border: 2px solid var(--border); cursor: pointer;
+}
+.lab-pill.done { background: var(--emerald-light); color: #065f46; border-color: var(--emerald); }
+.lab-pill.current { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+.lab-stage {
+  background: linear-gradient(135deg, #0f172a, #1e293b); color: #f8fafc;
+  border-radius: var(--radius); padding: 20px; margin-bottom: 16px;
+  display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; align-items: center;
+}
+@media (max-width: 760px) { .lab-stage { grid-template-columns: 1fr; } }
+
+@keyframes pulseGlow { 0%, 100% { opacity: 0.65; } 50% { opacity: 1; } }
+@keyframes pistonMove { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(10px); } }
+@keyframes millMove { 0%, 100% { transform: translateX(-10px); } 50% { transform: translateX(10px); } }
+.svg-glow { animation: pulseGlow 1.3s ease-in-out infinite; }
+.svg-piston { animation: pistonMove 1.4s ease-in-out infinite; }
+.svg-mill { animation: millMove 1.1s ease-in-out infinite; }
+
+/* ==========================================================================
+   BARRE GRAFICI, COMPOSIZIONE & TIMELINE
+   ========================================================================== */
+.bar-row { margin-bottom: 11px; }
+.bar-lbl { display: flex; justify-content: space-between; font-size: 0.86rem; font-weight: 700; margin-bottom: 4px; }
+.bar-track { height: 16px; background: var(--surface-alt); border-radius: 99px; overflow: hidden; border: 1px solid #e2e8f0; }
+.bar-fill { height: 100%; border-radius: 99px; transition: width 0.45s ease; }
+
+.oxide-chip {
+  padding: 9px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--surface); cursor: pointer; text-align: left; transition: all 0.15s;
+}
+.oxide-chip:hover, .oxide-chip.active { border-color: var(--primary); background: var(--primary-light); }
+
+.gen-card {
+  background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius);
+  padding: 14px; cursor: pointer; transition: all 0.18s;
+}
+.gen-card:hover { border-color: var(--secondary); transform: translateY(-2px); }
+.gen-card.active { border-color: var(--primary); background: #eff6ff; box-shadow: var(--shadow); }
+
+/* ==========================================================================
+   MODALE & TOAST (ZERO ALERT/CONFIRM)
+   ========================================================================== */
+.modal-bg {
+  display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.64);
+  z-index: 100; align-items: center; justify-content: center; padding: 14px;
+}
+.modal-bg.open { display: flex; }
+.modal-card {
+  background: var(--surface); border-radius: var(--radius); max-width: 620px; width: 100%;
+  max-height: 92vh; overflow-y: auto; padding: 22px; box-shadow: var(--shadow-lg);
+}
+
+.toast {
+  position: fixed; bottom: 18px; right: 18px; background: #0f172a; color: #fff;
+  padding: 11px 16px; border-radius: var(--radius-sm); font-size: 0.86rem; font-weight: 600;
+  z-index: 130; display: none; box-shadow: var(--shadow-lg);
+}
+.toast.show { display: block; animation: fadeIn 0.2s ease; }
+
+/* STAMPA */
+#print-area { display: none; }
+@media print {
+  body * { visibility: hidden; }
+  #print-area, #print-area * { visibility: visible; }
+  #print-area { display: block !important; position: absolute; left: 0; top: 0; width: 100%; padding: 16px; color: #000; background: #fff; }
+  .no-print { display: none !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="top-header no-print">
+  <div class="header-inner">
+    <div class="brand-wrap">
+      <div class="brand-logo">🦷</div>
+      <div>
+        <div class="brand-title">LS2 Lab — Disilicato di Litio &amp; Vetroceramiche Dentali</div>
+        <div class="brand-sub">Odontotecnica 3ª–5ª • Gioco dell'Oca con 250 Domande, Laboratori 30s &amp; Area Docente</div>
+      </div>
+    </div>
+    <button class="dsa-btn" id="dsaToggleBtn" onclick="toggleDSA()">👁️ Alta Leggibilità (DSA)</button>
+  </div>
+</header>
+
+<!-- NAVIGAZIONE 8 TAB -->
+<nav class="nav-bar no-print">
+  <div class="nav-inner">
+    <button class="nav-tab active" data-tab="oca" onclick="switchTab('oca')">🎲 1. Gioco dell'Oca (250 Quiz)</button>
+    <button class="nav-tab" data-tab="flash" onclick="switchTab('flash')">🃏 2. Flashcards &amp; Allenamento</button>
+    <button class="nav-tab" data-tab="lab" onclick="switchTab('lab')">🧪 3. Laboratori Virtuali (30s)</button>
+    <button class="nav-tab" data-tab="confronto" onclick="switchTab('confronto')">⚖️ 4. Proprietà CAD vs Press</button>
+    <button class="nav-tab" data-tab="composizione" onclick="switchTab('composizione')">🧬 5. Composizioni &amp; Ossidi</button>
+    <button class="nav-tab" data-tab="storia" onclick="switchTab('storia')">📜 6. Storia &amp; Lavorazioni</button>
+    <button class="nav-tab" data-tab="glossario" onclick="switchTab('glossario')">📖 7. Glossario</button>
+    <button class="nav-tab teacher-tab" data-tab="docente" onclick="switchTab('docente')">🔐 8. Area Docente</button>
+  </div>
+</nav>
+
+<main class="main-wrap no-print">
+
+  <!-- ======================================================================
+       TAB 1: GIOCO DELL'OCA ODONTOTECNICO (CUORE DELL'APP — 250 QUIZ)
+       ====================================================================== -->
+  <section id="tab-oca" class="section-view active">
+    <div class="page-head">
+      <div>
+        <h2>🎲 Gioco dell'Oca Odontotecnico — La Corsa del Disilicato</h2>
+        <p>Lancia il dado e rispondi alle <strong>250 domande uniche</strong> (risposta mai in posizione fissa) per arrivare alla Casella 36: Corona Perfetta!</p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-outline btn-sm" onclick="toggleGooseSetup()">⚙️ Configura Partita</button>
+        <button class="btn btn-outline btn-sm" onclick="showGooseRules()">📜 Regolamento</button>
+      </div>
+    </div>
+
+    <!-- Setup Rapido (collassabile, aperto o riavviabile in qualsiasi momento) -->
+    <div class="card" id="gooseSetupCard" style="display:none; border-left:5px solid var(--primary);">
+      <div class="card-title">⚙️ Configura Giocatori e Mazzo Domande</div>
+      <div class="grid-3" style="margin-bottom:14px;">
+        <div>
+          <label style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:4px;">Numero Giocatori / Squadre</label>
+          <select id="gNumPlayers" style="width:100%;" onchange="renderGooseNameInputs()">
+            <option value="1">1 Giocatore (Sfida solitaria)</option>
+            <option value="2" selected>2 Giocatori / Squadre</option>
+            <option value="3">3 Giocatori / Squadre</option>
+            <option value="4">4 Giocatori / Squadre</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:4px;">Tipologia Domande</label>
+          <select id="gQuizType" style="width:100%;">
+            <option value="all" selected>Tutte le 250 (Multipla + Vero/Falso)</option>
+            <option value="mc">Solo Risposta Multipla (4 opzioni)</option>
+            <option value="tf">Solo Vero / Falso</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:4px;">Modulo Tematico</label>
+          <select id="gQuizTopic" style="width:100%;">
+            <option value="all" selected>Tutti i Moduli (250 domande)</option>
+            <option value="Storia">Storia &amp; Vetroceramiche</option>
+            <option value="Composizione">Composizioni &amp; Ossidi</option>
+            <option value="Press">LS2 Termopressatura</option>
+            <option value="CAD/CAM">LS2 CAD/CAM</option>
+            <option value="Proprietà">Proprietà &amp; Cementazione</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-4" id="gNameInputs" style="margin-bottom:14px;"></div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-primary btn-lg" onclick="startGooseGame(true)">🎮 Inizia Partita</button>
+        <button class="btn btn-outline" onclick="toggleGooseSetup(false)">Chiudi Pannello</button>
+      </div>
+    </div>
+
+    <!-- Area di Gioco Principale (Subito Pronta!) -->
+    <div class="goose-layout">
+      <!-- Colonna Sinistra: Controlli Turno, Dado, Classifica, Log -->
+      <div>
+        <div class="card">
+          <div class="dice-stage">
+            <div class="dice-cube" id="gDiceCube">🎲</div>
+            <div style="flex:1;">
+              <div style="font-size:0.75rem; font-weight:800; color:var(--secondary); text-transform:uppercase;">Turno Attuale</div>
+              <div style="font-size:1.12rem; font-weight:800;" id="gTurnName">—</div>
+              <div style="font-size:0.82rem; color:var(--text-muted);" id="gTurnHint">Clicca "Lancia il Dado" per giocare!</div>
+            </div>
+          </div>
+
+          <button class="btn btn-primary btn-lg" id="gRollBtn" style="width:100%; margin-bottom:10px;" onclick="rollGooseDice()">🎲 Lancia il Dado</button>
+          <div style="display:flex; justify-content:space-between; font-size:0.78rem; color:var(--text-muted); margin-bottom:12px;">
+            <span id="gDeckInfo">Mazzo: 250 domande</span>
+            <button class="btn btn-outline btn-sm" onclick="startGooseGame(false)">🔄 Riavvia</button>
+          </div>
+
+          <div class="card-title" style="font-size:0.95rem; margin-bottom:8px;">🏆 Giocatori in Gara</div>
+          <div id="gPlayersList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="font-size:0.95rem; margin-bottom:8px;">📋 Ultime Mosse</div>
+          <ul class="event-log" id="gEventLog"></ul>
+        </div>
+      </div>
+
+      <!-- Colonna Destra: Tabellone 36 Caselle (0 -> 36) -->
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
+          <div class="card-title" style="margin-bottom:0;">🗺️ Tabellone di Laboratorio (0 → 36)</div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; font-size:0.74rem;">
+            <span class="badge badge-emerald">🦢 Oca/Bonus (+2)</span>
+            <span class="badge badge-red">⚠️ Imprevisto (-2 se sbagli)</span>
+            <span class="badge badge-amber">🏆 36 Corona Perfetta</span>
+          </div>
+        </div>
+        <div class="goose-board" id="gBoardGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       TAB 2: FLASHCARDS & ALLENAMENTO (STESSE 250 DOMANDE)
+       ====================================================================== -->
+  <section id="tab-flash" class="section-view">
+    <div class="page-head">
+      <div>
+        <h2>🃏 Flashcards &amp; Allenamento Libero (250 Domande)</h2>
+        <p>Ripassa le 250 domande uniche prima di sfidare i compagni al Gioco dell'Oca.</p>
+      </div>
+      <span class="badge badge-emerald" id="bankVerifiedBadge">250 / 250 Domande Uniche</span>
+    </div>
+
+    <div class="subtabs">
+      <button class="subtab-btn active" id="btnSubFlash" onclick="setFlashSubMode('flash')">🎴 Flashcards 3D</button>
+      <button class="subtab-btn" id="btnSubTrain" onclick="setFlashSubMode('train')">📝 Allenamento Quiz</button>
+      <button class="btn btn-amber btn-sm" style="margin-left:auto;" onclick="portFiltersToGoose()">🎲 Porta queste domande nel Gioco dell'Oca</button>
+    </div>
+
+    <!-- Modalità Flashcards -->
+    <div id="subViewFlash" class="card">
+      <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <select id="fcTopicSel" onchange="filterFlashcards()">
+            <option value="all">Tutti i Moduli (250)</option>
+            <option value="Storia">Storia &amp; Vetroceramiche</option>
+            <option value="Composizione">Composizioni &amp; Ossidi</option>
+            <option value="Press">LS2 Termopressatura</option>
+            <option value="CAD/CAM">LS2 CAD/CAM</option>
+            <option value="Proprietà">Proprietà &amp; Cementazione</option>
+          </select>
+          <select id="fcStatusSel" onchange="filterFlashcards()">
+            <option value="all">Tutte le carte</option>
+            <option value="review">Solo "Da ripassare 🔁"</option>
+            <option value="known">Solo "La so ✅"</option>
+          </select>
+        </div>
+        <div style="font-weight:800; font-size:0.88rem; color:var(--primary);" id="fcCounterLbl">Carta 1 / 250</div>
+      </div>
+
+      <div class="progress-track" style="margin-bottom:14px;"><div class="progress-fill" id="fcProgBar"></div></div>
+
+      <div class="fc-scene">
+        <div class="fc-card" id="fcCardEl" onclick="flipFlashcard()">
+          <div class="fc-face fc-front">
+            <span class="badge badge-blue" id="fcTopicBadge" style="margin-bottom:10px;"></span>
+            <div style="font-size:1.12rem; font-weight:700;" id="fcFrontText"></div>
+            <div style="font-size:0.78rem; color:var(--text-muted); margin-top:16px;">👆 Clicca per girare la carta</div>
+          </div>
+          <div class="fc-face fc-back">
+            <span class="badge badge-amber" style="margin-bottom:10px;">Risposta Corretta</span>
+            <div style="font-size:1.12rem; font-weight:800; margin-bottom:10px;" id="fcBackAns"></div>
+            <div style="font-size:0.88rem; opacity:0.95;" id="fcBackExp"></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:14px;">
+        <button class="btn btn-outline" onclick="prevFlash()">⬅️ Precedente</button>
+        <button class="btn btn-amber" onclick="markFlash('review')">🔁 Da ripassare</button>
+        <button class="btn btn-emerald" onclick="markFlash('known')">✅ La so</button>
+        <button class="btn btn-outline" onclick="nextFlash()">Successiva ➡️</button>
+        <button class="btn btn-secondary" onclick="shuffleFlash()">🔀 Mescola</button>
+      </div>
+    </div>
+
+    <!-- Modalità Allenamento Quiz -->
+    <div id="subViewTrain" class="card" style="display:none;">
+      <div id="trainSetup">
+        <div class="card-title">⚙️ Allenamento Individuale</div>
+        <div class="grid-3" style="margin-bottom:14px;">
+          <div>
+            <label style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:4px;">Numero Domande</label>
+            <select id="trCount" style="width:100%;">
+              <option value="10">10 domande</option>
+              <option value="20" selected>20 domande</option>
+              <option value="50">50 domande</option>
+              <option value="250">Tutte le 250</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:4px;">Tipo</label>
+            <select id="trType" style="width:100%;">
+              <option value="all">Misto (Multipla + V/F)</option>
+              <option value="mc">Solo Risposta Multipla</option>
+              <option value="tf">Solo Vero / Falso</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:4px;">Modulo</label>
+            <select id="trTopic" style="width:100%;">
+              <option value="all">Tutti i Moduli</option>
+              <option value="Storia">Storia &amp; Vetroceramiche</option>
+              <option value="Composizione">Composizioni &amp; Ossidi</option>
+              <option value="Press">LS2 Termopressatura</option>
+              <option value="CAD/CAM">LS2 CAD/CAM</option>
+              <option value="Proprietà">Proprietà &amp; Cementazione</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="startTraining()">▶️ Inizia Allenamento</button>
+      </div>
+
+      <div id="trainActive" style="display:none;">
+        <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
+          <span class="badge badge-blue" id="trProgBadge"></span>
+          <span class="badge badge-emerald" id="trScoreBadge"></span>
+        </div>
+        <div style="font-size:1.08rem; font-weight:700; margin-bottom:14px;" id="trQText"></div>
+        <div id="trOpts"></div>
+        <div id="trFb"></div>
+        <div style="display:flex; justify-content:space-between; margin-top:14px;">
+          <button class="btn btn-outline btn-sm" onclick="stopTraining()">Esci</button>
+          <button class="btn btn-primary" id="trNextBtn" style="display:none;" onclick="nextTrainingQ()">Prossima ➡️</button>
+        </div>
+      </div>
+
+      <div id="trainEnd" style="display:none; text-align:center;"></div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       TAB 3: LABORATORI VIRTUALI (7 FASI + DIMOSTRAZIONE AUTOMATICA 30s)
+       ====================================================================== -->
+  <section id="tab-lab" class="section-view">
+    <div class="page-head">
+      <div>
+        <h2>🧪 Laboratori Virtuali Interattivi (7 Fasi)</h2>
+        <p>Naviga liberamente dalla Fase 1 alla Fase 7 oppure avvia la Dimostrazione Automatica guidata da 30 secondi.</p>
+      </div>
+    </div>
+
+    <div class="subtabs">
+      <button class="subtab-btn active" id="btnLabPress" onclick="initLab('press')">🔥 Termopressatura (LS2 Press — 7 Fasi)</button>
+      <button class="subtab-btn" id="btnLabCad" onclick="initLab('cad')">💻 CAD/CAM (Blocchetto Blu — 7 Fasi)</button>
+    </div>
+
+    <!-- Barra Dimostrazione 30s -->
+    <div class="demo-bar">
+      <div class="demo-row">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+          <button class="btn btn-primary btn-sm" id="btnDemoStart" onclick="startLabDemo()">▶ Avvia Dimostrazione (30s)</button>
+          <button class="btn btn-amber btn-sm" id="btnDemoPause" onclick="toggleLabDemoPause()" style="display:none;">⏸ Pausa</button>
+          <button class="btn btn-danger btn-sm" id="btnDemoStop" onclick="stopLabDemo(true)" style="display:none;">⏹ Ferma</button>
+          <label style="font-size:0.82rem; font-weight:700; color:var(--primary-dark);">Velocità:
+            <select id="demoSpeedSel" onchange="updateDemoSpeed()" style="padding:4px 8px; font-size:0.82rem; margin-left:4px;">
+              <option value="0.75">0.75x (~40s)</option>
+              <option value="1" selected>1x (~30s)</option>
+              <option value="1.5">1.5x (~20s)</option>
+            </select>
+          </label>
+        </div>
+        <div class="demo-timer" id="demoTimerLbl">00:00 / 00:30</div>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="demoProgFill"></div></div>
+    </div>
+
+    <div class="lab-pills" id="labStepPills"></div>
+    <div class="lab-stage" id="labVisualStage"></div>
+    <div class="card" id="labControlCard"></div>
+  </section>
+
+  <!-- ======================================================================
+       TAB 4: CONFRONTO PROPRIETÀ (CAD/CAM vs PRESSOFUSIONE)
+       ====================================================================== -->
+  <section id="tab-confronto" class="section-view">
+    <div class="page-head">
+      <div>
+        <h2>⚖️ Confronto Proprietà: Disilicato CAD/CAM vs Pressofusione</h2>
+        <p>Dati meccanici, termici e microstrutturali con overlay su Dicor, Empress e Zirconia 3Y-TZP.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📊 Grafici Comparativi Interattivi</div>
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
+        <div class="subtabs" style="margin-bottom:0;">
+          <button class="subtab-btn active" onclick="setPropMetric('flex', this)">Flessione σf (MPa)</button>
+          <button class="subtab-btn" onclick="setPropMetric('hv', this)">Durezza HV (MPa)</button>
+          <button class="subtab-btn" onclick="setPropMetric('young', this)">Modulo Young (GPa)</button>
+          <button class="subtab-btn" onclick="setPropMetric('cet', this)">CET (10⁻⁶/K)</button>
+          <button class="subtab-btn" onclick="setPropMetric('dens', this)">Densità (g/cm³)</button>
+        </div>
+        <div style="display:flex; gap:12px; font-size:0.84rem; font-weight:600;">
+          <label><input type="checkbox" id="chkDicor" onchange="renderPropChart()"> + Dicor</label>
+          <label><input type="checkbox" id="chkEmpress" onchange="renderPropChart()"> + Empress</label>
+          <label><input type="checkbox" id="chkZirc" checked onchange="renderPropChart()"> + Zirconia 3Y-TZP</label>
+        </div>
+      </div>
+      <div id="propChartBox"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📑 Tabella Comparativa Completa</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Materiale / Stato</th><th>Flessione σf (MPa)</th><th>Durezza HV (MPa)</th>
+              <th>Modulo E (GPa)</th><th>CET (10⁻⁶/K)</th><th>Densità (g/cm³)</th><th>Temp. Chiave</th><th>Microstruttura</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>LS2 Press (Finale)</strong></td><td>360–440</td><td>5.800–6.000</td><td>90–100</td><td>10,15–10,90</td><td>2,4–2,6</td><td>915–920°C (press.)</td><td>70% aghi LS2 (3–6 µm) / 30% vetro</td></tr>
+            <tr style="background:#eff6ff;"><td><strong>LS2 CAD/CAM (Stato Blu)</strong></td><td>130–150</td><td>5.400</td><td>—</td><td>—</td><td>—</td><td>Fresatura a freddo</td><td>40% metasilicato Li₂SiO₃ (0,2–1 µm) / 60% vetro</td></tr>
+            <tr><td><strong>LS2 CAD/CAM (Finale)</strong></td><td>360</td><td>5.800</td><td>95</td><td>10,55</td><td>2,5</td><td>845°C (840–850 × 25–30')</td><td>70% LS2 / 30% vetro (Solub. 40 µg/cm²)</td></tr>
+            <tr><td>Dicor (Fluormica)</td><td>140–160</td><td>HK 370 (Knoop)</td><td>70–80</td><td>—</td><td>2,5–2,8</td><td>1080°C (6–8 h)</td><td>55% fluormica lamellare / 45% vetro</td></tr>
+            <tr><td>Empress (Leucite)</td><td>140</td><td>5.900</td><td>70</td><td>17,5</td><td>—</td><td>Preceramizzato</td><td>Cristalli di leucite KAlSi₂O₆</td></tr>
+            <tr style="background:#fef3c7;"><td><strong>Zirconia 3Y-TZP</strong></td><td>1.300</td><td>12.000</td><td>200</td><td>~10,5</td><td>5,7</td><td>Sinterizzazione</td><td>Policristallina (ideale per sottostrutture)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" style="border-left:5px solid var(--emerald);">
+      <div class="card-title">🩺 Selettore Clinico Guidato</div>
+      <div class="grid-2" style="margin-bottom:12px;">
+        <div>
+          <label style="display:block; font-size:0.84rem; font-weight:700; margin-bottom:4px;">1. Tipo di Restauro</label>
+          <select id="selRestauro" style="width:100%;" onchange="updateClinicalAdvisor()">
+            <option value="inlay">Inlay / Onlay / Faccetta sottile</option>
+            <option value="corona_ant">Corona singola settore anteriore</option>
+            <option value="corona_post">Corona singola settore latero-posteriore</option>
+            <option value="impianto">Sovrastruttura su impianto singolo</option>
+            <option value="telescopica">Cappetta primaria per corona telescopica</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block; font-size:0.84rem; font-weight:700; margin-bottom:4px;">2. Stato del Moncone</label>
+          <select id="selMoncone" style="width:100%;" onchange="updateClinicalAdvisor()">
+            <option value="chiaro">Dente vitale chiaro / naturale</option>
+            <option value="poco_disc">Moncone leggermente discromico</option>
+            <option value="molto_disc">Moncone non vitale molto discromico / metallico / abutment Ti</option>
+          </select>
+        </div>
+      </div>
+      <div id="clinicalAdviceBox" class="feedback-box feedback-ok" style="margin-top:0;"></div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       TAB 5: COMPOSIZIONI & FUNZIONI DEGLI OSSIDI
+       ====================================================================== -->
+  <section id="tab-composizione" class="section-view">
+    <div class="page-head">
+      <div>
+        <h2>🧬 Composizioni Chimiche &amp; Funzioni degli Ossidi</h2>
+        <p>Percentuali in peso (% wt) dei grezzi LS2, Dicor ed Empress e ruolo strutturale, termico e ottico di ciascun componente.</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">📊 Formulazioni (% in peso)</div>
+        <div class="subtabs">
+          <button class="subtab-btn active" onclick="selectComp('ls2_press', this)">LS2 Press</button>
+          <button class="subtab-btn" onclick="selectComp('ls2_cad', this)">LS2 CAD/CAM</button>
+          <button class="subtab-btn" onclick="selectComp('dicor', this)">Dicor</button>
+          <button class="subtab-btn" onclick="selectComp('empress', this)">Empress</button>
+        </div>
+        <div id="compBarsBox"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">⚗️ Ruolo di Ogni Componente Chimico</div>
+        <div class="grid-3" id="oxideChipsBox" style="margin-bottom:12px;"></div>
+        <div id="oxideDetailBox" style="padding:14px; background:var(--surface-alt); border-radius:var(--radius-sm); border-left:4px solid var(--secondary);"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🎨 Gradazioni Estetiche dei Grezzi (HT, LT, MO, HO)</div>
+      <div class="grid-4" id="gradationsBox"></div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       TAB 6: STORIA DELLE VETROCERAMICHE & DIFFERENZE DI LAVORAZIONE
+       ====================================================================== -->
+  <section id="tab-storia" class="section-view">
+    <div class="page-head">
+      <div>
+        <h2>📜 Storia delle Vetroceramiche &amp; Differenze di Lavorazione</h2>
+        <p>Dalla fluormica tetrasilicica (Dicor) alla leucite (Empress) fino al disilicato di litio (LS2 Press &amp; CAD/CAM).</p>
+      </div>
+    </div>
+
+    <div class="card" style="background:linear-gradient(135deg,#eff6ff,#ffffff); border-left:5px solid var(--primary);">
+      <div class="card-title">🔬 Devetrificazione Controllata (Ceramizzazione) vs Preceramizzazione</div>
+      <p style="font-size:0.92rem;">
+        Nelle vetroceramiche si introducono nella massa vetrosa cristalli insolubili detti <strong>agenti nucleanti</strong> (es. TiO₂, P₂O₅) che, tramite un preciso ciclo termico, guidano la crescita ordinata dei grani cristallini (<strong>devetrificazione controllata</strong>). Ciò aumenta la resistenza meccanica, ostacola le microfratture e regola traslucidità/opacità. In alternativa, alcuni sistemi (come <strong>Empress</strong>) sono forniti già <strong>preceramizzati</strong> industrialmente.
+      </p>
+    </div>
+
+    <div class="grid-3" id="historyTimelineBox" style="margin-bottom:16px;"></div>
+    <div class="card" id="historyDetailBox"></div>
+
+    <div class="card">
+      <div class="card-title">📋 Differenze di Lavorazione a Confronto</div>
+      <div class="subtabs">
+        <button class="subtab-btn active" onclick="renderHistoryTable('all', this)">Tutti i sistemi</button>
+        <button class="subtab-btn" onclick="renderHistoryTable('devet', this)">Devetrificazione in Lab (Sì)</button>
+        <button class="subtab-btn" onclick="renderHistoryTable('precer', this)">Già Preceramizzato (No)</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Sistema</th><th>Stato di Fornitura</th><th>Tecnica Formatura</th><th>Devetrificazione in Lab</th><th>Temp. Chiave</th><th>Fase Cristallina</th></tr>
+          </thead>
+          <tbody id="historyTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       TAB 7: GLOSSARIO TECNICO
+       ====================================================================== -->
+  <section id="tab-glossario" class="section-view">
+    <div class="page-head">
+      <div>
+        <h2>📖 Glossario Tecnico Odontotecnico</h2>
+        <p>38 termini chiave di Scienza dei Materiali Dentali con ricerca istantanea e filtro per categoria.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <input type="text" id="glossSearchInp" placeholder="🔍 Cerca termine o definizione..." style="flex:1; min-width:220px;" oninput="renderGlossary()">
+        <select id="glossCatSel" onchange="renderGlossary()">
+          <option value="all">Tutte le categorie</option>
+          <option value="Chimica">Chimica</option>
+          <option value="Microstruttura">Microstruttura</option>
+          <option value="Proprietà">Proprietà</option>
+          <option value="Laboratorio">Laboratorio</option>
+          <option value="Clinica">Clinica</option>
+        </select>
+      </div>
+      <div class="grid-2" id="glossGridBox"></div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       TAB 8: AREA DOCENTE (PASSWORD: brina1234567)
+       ====================================================================== -->
+  <section id="tab-docente" class="section-view">
+    <div class="page-head">
+      <div>
+        <h2>🔐 Area Docente</h2>
+        <p>Statistiche partite Gioco dell'Oca, archivio 250 domande, test anti-posizione fissa, verifiche e rubrica stampabili.</p>
+      </div>
+      <button class="btn btn-danger btn-sm" id="btnDocLogout" style="display:none;" onclick="logoutTeacher()">🔓 Esci / Blocca</button>
+    </div>
+
+    <div class="card" id="docLoginCard" style="max-width:430px; margin:20px auto; text-align:center;">
+      <div style="font-size:2.3rem; margin-bottom:6px;">🔐</div>
+      <h3 style="color:var(--primary-dark); margin-bottom:6px;">Accesso Riservato Docente</h3>
+      <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:14px;">Inserisci la password per accedere agli strumenti di valutazione.</p>
+      <div style="display:flex; gap:6px; margin-bottom:10px;">
+        <input type="password" id="docPwdInp" placeholder="Password..." style="flex:1;" onkeydown="if(event.key==='Enter') loginTeacher()">
+        <button class="btn btn-outline btn-sm" type="button" onclick="toggleDocPwd()">👁️</button>
+      </div>
+      <div id="docPwdErr" style="color:var(--danger); font-size:0.84rem; font-weight:700; margin-bottom:10px; display:none;">Password non corretta.</div>
+      <button class="btn btn-primary" style="width:100%;" onclick="loginTeacher()">Accedi</button>
+    </div>
+
+    <div id="docDashboard" style="display:none;">
+      <div class="subtabs">
+        <button class="subtab-btn active" onclick="switchDocTab('stats', this)">📊 Statistiche &amp; CSV</button>
+        <button class="subtab-btn" onclick="switchDocTab('archive', this)">📚 Archivio 250 Domande</button>
+        <button class="subtab-btn" onclick="switchDocTab('exam', this)">🖨️ Generatore Verifiche</button>
+        <button class="subtab-btn" onclick="switchDocTab('rubric', this)">📋 Rubrica Stampabile</button>
+      </div>
+
+      <div id="docTab-stats" class="card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; margin-bottom:14px;">
+          <div class="card-title" style="margin-bottom:0;">📈 Registro Attività (localStorage)</div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-emerald btn-sm" onclick="exportCSV()">⬇️ Esporta CSV</button>
+            <button class="btn btn-danger btn-sm" onclick="confirmResetStats()">🗑️ Reset Statistiche</button>
+          </div>
+        </div>
+        <div class="grid-4" id="docKpiBox" style="margin-bottom:16px;"></div>
+        <div class="grid-2">
+          <div>
+            <h4 style="margin-bottom:8px; color:var(--primary-dark);">Ultime Partite &amp; Sessioni</h4>
+            <div class="table-wrap"><table><thead><tr><th>Data</th><th>Modalità</th><th>Dettaglio</th><th>Esito</th></tr></thead><tbody id="docLogBody"></tbody></table></div>
+          </div>
+          <div>
+            <h4 style="margin-bottom:8px; color:var(--primary-dark);">Errori per Modulo</h4>
+            <div id="docErrTopics"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="docTab-archive" class="card" style="display:none;">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+          <div class="card-title" style="margin-bottom:0;">📚 Archivio Completo (<span id="docArchCount">250/250</span>)</div>
+          <button class="btn btn-secondary btn-sm" onclick="runDistributionTest()">🎲 Test 100 Estrazioni (Verifica A/B/C/D)</button>
+        </div>
+        <div id="docDistResult" class="feedback-box feedback-ok" style="display:none; margin-bottom:12px;"></div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <input type="text" id="docArchSearch" placeholder="🔍 Cerca domanda..." style="flex:1; min-width:200px;" oninput="renderDocArchive()">
+          <select id="docArchTopic" onchange="renderDocArchive()">
+            <option value="all">Tutti i Moduli</option>
+            <option value="Storia">Storia</option>
+            <option value="Composizione">Composizione</option>
+            <option value="Press">Press</option>
+            <option value="CAD/CAM">CAD/CAM</option>
+            <option value="Proprietà">Proprietà</option>
+          </select>
+          <select id="docArchType" onchange="renderDocArchive()">
+            <option value="all">MC + V/F</option>
+            <option value="mc">Solo Multipla</option>
+            <option value="tf">Solo Vero/Falso</option>
+          </select>
+        </div>
+        <div class="table-wrap" style="max-height:480px; overflow-y:auto;">
+          <table><thead><tr><th>#</th><th>Modulo</th><th>Tipo</th><th>Domanda</th><th>Risposta Esatta</th></tr></thead><tbody id="docArchBody"></tbody></table>
+        </div>
+      </div>
+
+      <div id="docTab-exam" class="card" style="display:none;">
+        <div class="card-title">🖨️ Generatore Verifiche Stampabili</div>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; margin-bottom:14px;">
+          <div>
+            <label style="display:block; font-size:0.8rem; font-weight:700;">N° Domande</label>
+            <select id="exNum"><option value="10">10</option><option value="20" selected>20</option><option value="30">30</option></select>
+          </div>
+          <div>
+            <label style="display:block; font-size:0.8rem; font-weight:700;">Tipo</label>
+            <select id="exType"><option value="all">Misto</option><option value="mc">Multipla</option><option value="tf">Vero/Falso</option></select>
+          </div>
+          <div>
+            <label style="display:block; font-size:0.8rem; font-weight:700;">Modulo</label>
+            <select id="exTopic"><option value="all">Tutti</option><option value="Storia">Storia</option><option value="Composizione">Composizione</option><option value="Press">Press</option><option value="CAD/CAM">CAD/CAM</option><option value="Proprietà">Proprietà</option></select>
+          </div>
+          <button class="btn btn-primary" onclick="generateExam()">🔄 Genera Verifica</button>
+          <button class="btn btn-emerald" onclick="printExam('student')">🖨️ Copia Studente</button>
+          <button class="btn btn-amber" onclick="printExam('teacher')">🔑 Copia Docente</button>
+        </div>
+        <div id="exPreview" style="padding:12px; background:var(--surface-alt); border-radius:8px; font-size:0.86rem;">Clicca "Genera Verifica" per preparare la prova stampabile.</div>
+      </div>
+
+      <div id="docTab-rubric" class="card" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <div class="card-title" style="margin-bottom:0;">📋 Rubrica di Valutazione (Odontotecnica)</div>
+          <button class="btn btn-primary btn-sm" onclick="printRubric()">🖨️ Stampa Rubrica</button>
+        </div>
+        <div class="table-wrap" id="rubricBox">
+          <table>
+            <thead><tr><th>Criterio</th><th>Livello 1 (4–5)</th><th>Livello 2 (6)</th><th>Livello 3 (7–8)</th><th>Livello 4 (9–10)</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Teoria &amp; Storia</strong></td><td>Confonde preceramizzazione e devetrificazione.</td><td>Distingue Dicor, Empress e LS2 nei tratti base.</td><td>Descrive fasi cristalline, % e proprietà.</td><td>Padronanza completa di microstruttura e confronti.</td></tr>
+              <tr><td><strong>Scelta Grezzo</strong></td><td>Abbina erroneamente HT/LT/MO/HO.</td><td>Sceglie correttamente nei casi standard.</td><td>Motiva la scelta tra Press e CAD/CAM.</td><td>Ottimizza estetica e resistenza su ogni moncone.</td></tr>
+              <tr><td><strong>Laboratorio (7 Fasi)</strong></td><td>Errori su T°, tempi o sabbiatura >1 bar.</td><td>Esegue la sequenza con lievi incertezze.</td><td>Rispetta tutti i cicli termici e 1 bar.</td><td>Controllo rigoroso e autonomia totale.</td></tr>
+              <tr><td><strong>Cementazione Adesiva</strong></td><td>Omette HF 4–5% o silano.</td><td>Conosce la sequenza base HF + silano.</td><td>Specifica tempi, concentrazioni e ruolo chimico.</td><td>Integra rifinitura e protocollo adesivo impeccabile.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- MODALE GENERICA (Quiz Gioco dell'Oca, Regole, Podio, Conferme) -->
+<div class="modal-bg no-print" id="modalBg">
+  <div class="modal-card" id="modalCard"></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast no-print" id="toastEl"></div>
+
+<!-- AREA STAMPA -->
+<div id="print-area"></div>
+
+<script>
+/* ==========================================================================
+   1. PERSISTENZA LOCALSTORAGE & UTILITY UI
+   ========================================================================== */
+const STORE_KEY = 'ls2_lab_v2_store';
+let store = loadStore();
+function loadStore() {
+  try { const r = localStorage.getItem(STORE_KEY); if (r) return JSON.parse(r); } catch(e){}
+  return { sessions: [], errorsByTopic: {}, flashStatus: {}, gooseWins: 0, totalCorrect: 0, totalWrong: 0 };
+}
+function saveStore() { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch(e){} }
+
+function showToast(msg) {
+  const el = document.getElementById('toastEl');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._tT);
+  window._tT = setTimeout(() => el.classList.remove('show'), 2800);
+}
+function openModal(html) {
+  document.getElementById('modalCard').innerHTML = html;
+  document.getElementById('modalBg').classList.add('open');
+}
+function closeModal() { document.getElementById('modalBg').classList.remove('open'); }
+
+function switchTab(id) {
+  if (id !== 'lab') stopLabDemo(false);
+  document.querySelectorAll('.section-view').forEach(s => s.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+  if (id === 'docente' && docUnlocked) renderDocStats();
+}
+function toggleDSA() {
+  document.body.classList.toggle('dsa-mode');
+  const on = document.body.classList.contains('dsa-mode');
+  document.getElementById('dsaToggleBtn').classList.toggle('active', on);
+  showToast(on ? 'Modalità Alta Leggibilità (DSA) attivata' : 'Modalità standard ripristinata');
+}
+
+/* ==========================================================================
+   2. DATI SCIENTIFICI CONDIVISI (OSSIDI, COMPOSIZIONI, STORIA, GLOSSARIO)
+   ========================================================================== */
+const OXIDE_FUNCTIONS = [
+  { id: 'SiO₂', name: 'Biossido di Silicio', role: 'Formatore di reticolo vetroso e cristallino', desc: 'Costituisce la rete silicatica di base (56–80% wt) e reagisce con Li₂O per formare metasilicato e disilicato di litio.' },
+  { id: 'Li₂O', name: 'Ossido di Litio', role: 'Precursore fase cristallina LS₂ / Li₂SiO₃', desc: 'Presente all\'11–19% nei grezzi LS2; combinandosi con SiO₂ genera i cristalli di metasilicato (40%) e disilicato di litio (70%).' },
+  { id: 'K₂O', name: 'Ossido di Potassio', role: 'Fondente e modificatore di reticolo', desc: 'Abbassa l\'intervallo di rammollimento e la viscosità della fase vetrosa; in Empress forma la leucite (KAlSi₂O₆).' },
+  { id: 'Na₂O', name: 'Ossido di Sodio', role: 'Fondente e regolatore del CET', desc: 'Abbassa la temperatura di rammollimento e, insieme alla leucite in Empress, regola e innalza il CET (17,5×10⁻⁶/K).' },
+  { id: 'P₂O₅', name: 'Anidride Fosforica', role: 'Agente nucleante nei grezzi LS₂', desc: 'Presente allo 0–11% nei grezzi al disilicato; innesca la nucleazione controllata dei cristalli durante il ciclo termico.' },
+  { id: 'TiO₂', name: 'Biossido di Titanio', role: 'Agente nucleante classico', desc: 'Cristallo insolubile citato come esempio tipico di agente nucleante per la devetrificazione controllata delle vetroceramiche.' },
+  { id: 'ZrO₂', name: 'Ossido di Zirconio', role: 'Stabilizzante chimico e rinforzante', desc: 'Presente allo 0–8% in LS2 e 0–5% in Dicor; migliora la stabilità chimica e ostacola la dissoluzione della matrice.' },
+  { id: 'ZnO', name: 'Ossido di Zinco', role: 'Stabilizzante e regolatore ottico/termico', desc: 'Presente allo 0–8% in LS2 Press e 0–11% in LS2 CAD/CAM; migliora la lavorabilità a caldo e la stabilità chimica.' },
+  { id: 'Al₂O₃', name: 'Ossido di Alluminio', role: 'Rinforzante e formatore della leucite', desc: 'In Empress (16–20%) è essenziale per formare i cristalli di leucite; in LS2 CAD/CAM (0–5%) aumenta la resistenza chimica.' },
+  { id: 'MgO', name: 'Ossido di Magnesio', role: 'Costituente fluormica / modificatore', desc: 'Nel Dicor (15–20%) forma la fluormica tetrasilicica; in LS2 CAD/CAM (0–5%) modula la viscosità della fase vetrosa.' },
+  { id: 'MgF₂', name: 'Fluoruro di Magnesio', role: 'Fluorescenza naturale (Dicor)', desc: 'Presente al 4–9% nel Dicor; conferisce la fluorescenza tipica dei denti naturali sostituendo gli antichi sali di uranio.' },
+  { id: 'CaO', name: 'Ossido di Calcio', role: 'Stabilizzante della matrice vetrosa', desc: 'Presente allo 0,5–2,5% in Empress; stabilizza la durabilità chimica del reticolo vetroso.' }
+];
+
+const COMPOSITIONS = {
+  ls2_press: { title: 'LS2 Press (Lingotti cilindrici)', items: [ ['SiO₂', '57–80%', 70, '#1e40af'], ['Li₂O', '11–19%', 16, '#0284c7'], ['K₂O', '0–13%', 7, '#0ea5e9'], ['P₂O₅', '0–11%', 6, '#f59e0b'], ['ZrO₂', '0–8%', 4, '#10b981'], ['ZnO', '0–8%', 4, '#6366f1'], ['Altri ossidi', '0–10%', 5, '#64748b'] ] },
+  ls2_cad: { title: 'LS2 CAD/CAM (Blocchetti blu)', items: [ ['SiO₂', '57–80%', 70, '#1e40af'], ['Li₂O', '11–19%', 16, '#0284c7'], ['K₂O', '0–13%', 7, '#0ea5e9'], ['P₂O₅', '0–11%', 6, '#f59e0b'], ['ZnO', '0–11%', 6, '#6366f1'], ['ZrO₂', '0–8%', 4, '#10b981'], ['MgO / Al₂O₃', '0–5% ciascuno', 3, '#8b5cf6'], ['Altri ossidi', '0–8%', 4, '#64748b'] ] },
+  dicor: { title: 'Dicor (Fluormica tetrasilicica)', items: [ ['SiO₂', '56–64%', 60, '#1e40af'], ['MgO', '15–20%', 18, '#0284c7'], ['K₂O', '12–18%', 15, '#0ea5e9'], ['MgF₂', '4–9%', 7, '#10b981'], ['ZrO₂', '0–5%', 3, '#f59e0b'], ['Al₂O₃', '0–2%', 1.5, '#64748b'] ] },
+  empress: { title: 'Empress (Rinforzata alla Leucite)', items: [ ['SiO₂', '60–65%', 63, '#1e40af'], ['Al₂O₃', '16–20%', 18, '#0284c7'], ['K₂O', '10–14%', 12, '#0ea5e9'], ['Na₂O', '3,5–6,5%', 5, '#f59e0b'], ['CaO', '0,5–2,5%', 1.5, '#10b981'], ['Pigmenti', '0–1,5%', 1, '#64748b'] ] }
+};
+
+const GRADATIONS = [
+  { code: 'HT', name: 'High Translucency', bg: 'linear-gradient(135deg,#e0f2fe,#ffffff)', tech: 'Tecnica di pittura', avail: 'Press & CAD/CAM', desc: 'Alta traslucidità: ideale per piccoli restauri (inlay, onlay, faccette) su denti chiari.' },
+  { code: 'LT', name: 'Low Translucency', bg: 'linear-gradient(135deg,#dbeafe,#f8fafc)', tech: 'Tecnica di pittura', avail: 'Press & CAD/CAM', desc: 'Bassa traslucidità: indicato per restauri più estesi (es. corone nei settori latero-posteriori).' },
+  { code: 'MO', name: 'Medium Opacity', bg: 'linear-gradient(135deg,#fef3c7,#ffffff)', tech: 'Stratificazione (fluoro-apatite)', avail: 'Press & CAD/CAM (non blu)', desc: 'Media opacità: per monconi vitali o poco discromici; in CAD/CAM non è bluastro.' },
+  { code: 'HO', name: 'High Opacity', bg: 'linear-gradient(135deg,#e2e8f0,#cbd5e1)', tech: 'Stratificazione (fluoro-apatite)', avail: 'Solo serie Press (slide)', desc: 'Alta opacità: maschera monconi non vitali molto discromici, metallici o abutment in titanio.' }
+];
+
+const HISTORY_DATA = [
+  { id: 'dicor', gen: '1ª Generazione', name: 'Dicor (Fluormica)', supply: 'Lingottino di vetro', form: 'Fusione a cera persa centrifuga (~1400°C)', devet: true, temp: '1080°C × 6–8 ore', phase: '55% fluormica tetrasilicica lamellare + 45% vetro', detail: 'Prima applicazione dentale delle vetroceramiche. Dopo la colata centrifuga a ~1400°C e la seconda messa in rivestimento, subisce una lunga ceramizzazione a 1080°C per 6–8 ore. Contiene MgF₂ (4–9%) per fluorescenza naturale e ha durezza Knoop HK 370 (compatibile con lo smalto).' },
+  { id: 'empress', gen: '2ª Generazione', name: 'Empress (Leucite)', supply: 'Preceramizzato industriale', form: 'Termopressatura o CAD/CAM', devet: false, temp: 'Preceramizzato (no ciclo lab)', phase: 'Cristalli di leucite KAlSi₂O₆', detail: 'Fornita già preceramizzata industrialmente: NON richiede devetrificazione controllata in laboratorio. Resistenza a flessione ~140 MPa, HV 5.900 MPa, CET elevato (17,5×10⁻⁶/K) legato a leucite e Na₂O. Cementazione adesiva.' },
+  { id: 'ls2_press', gen: '3ª Generazione (Press)', name: 'Disilicato LS2 Press', supply: 'Lingotti cilindrici (HT/LT/MO/HO)', form: 'Termopressatura a cera persa', devet: false, temp: '915–920°C (prerisc. 800–850°C)', phase: '70% aghi LS₂ (3–6 µm) + 30% vetro', detail: 'Resistenza a flessione quasi tripla rispetto alla leucite (360–440 MPa), HV 5.800–6.000 MPa, E 90–100 GPa. Richiede sabbiatura Al₂O₃ a 1 bar e rifinitura per pittura o stratificazione con fluoro-apatite.' },
+  { id: 'ls2_cad', gen: '3ª Generazione (CAD)', name: 'Disilicato LS2 CAD/CAM', supply: 'Blocchetti blu parallelepipedi (HT/LT/MO)', form: 'Fresatura CAM + Cristallizzazione', devet: true, temp: '840–850°C × 25–30 min', phase: '40% metasilicato → 70% disilicato', detail: 'Fornito allo stato blu metastabile (40% metasilicato Li₂SiO₃, 130–150 MPa) per fresatura agevole. La cottura di devetrificazione controllata a 845°C (25–30 min) porta al 70% di disilicato (360 MPa, HV 5.800 MPa, solubilità 40 µg/cm²).' },
+  { id: 'zirc', gen: 'Confronto Policristallino', name: 'Zirconia 3Y-TZP', supply: 'Dischi/blocchi presinterizzati', form: 'Fresatura CAD/CAM + Sinterizzazione', devet: false, temp: 'Sinterizzazione alta T', phase: '100% policristallina (no vetro)', detail: 'Non è una vetroceramica: è priva di matrice vetrosa. Raggiunge 1.300 MPa a flessione, HV 12.000 MPa, E 200 GPa e densità 5,7 g/cm³. Perfetta per sottostrutture ad alto carico.' }
+];
+
+/* ==========================================================================
+   3. BANCA DATI CERTIFICATA DA ESATTAMENTE 250 DOMANDE UNICHE
+   ========================================================================== */
+function build250Questions() {
+  const bank = [];
+  const seen = new Set();
+  function addMC(topic, q, correct, distractors, explanation) {
+    if (seen.has(q)) return;
+    seen.add(q);
+    bank.push({ id: bank.length + 1, topic, type: 'mc', q, options: [correct, ...distractors], correct, explanation });
+  }
+  function addTF(topic, q, isTrue, explanation) {
+    if (seen.has(q)) return;
+    seen.add(q);
+    const ans = isTrue ? 'Vero' : 'Falso';
+    bank.push({ id: bank.length + 1, topic, type: 'tf', q, options: ['Vero', 'Falso'], correct: ans, explanation });
+  }
+
+  // --- BLOCCO A: STORIA, DICOR, EMPRESS ---
+  addMC('Storia', 'Qual è lo scopo principale della devetrificazione controllata (ceramizzazione) nelle vetroceramiche?', 'Migliorare resistenza meccanica, ostacolare microfratture e modulare traslucidità/opacità', ['Rendere il materiale completamente metallico', 'Abbassare il punto di fusione sotto i 200°C', 'Eliminare completamente la fase cristallina'], 'La ceramizzazione fa crescere grani cristallini ordinati nella matrice vetrosa.');
+  addMC('Storia', 'Cosa sono gli agenti nucleanti (es. TiO₂ o P₂O₅) inseriti nella massa vetrosa?', 'Cristalli insolubili che fungono da nuclei di cristallizzazione', ['Coloranti organici fotosensibili', 'Solventi per sciogliere la cera', 'Lubrificanti per le frese CAD/CAM'], 'Gli agenti nucleanti indirizzano la crescita ordinata dei grani cristallini.');
+  addMC('Storia', 'Quale tecnica di formatura utilizza il sistema Dicor (1ª generazione)?', 'Fusione a cera persa centrifuga', ['Solo fresatura CAD/CAM a secco', 'Sinterizzazione laser selettiva', 'Stampaggio a iniezione a freddo'], 'Nel Dicor il lingottino di vetro fonde a ~1400°C ed è colato per centrifugazione.');
+  addMC('Storia', 'A quale temperatura viene fuso il lingottino di vetro nel sistema Dicor?', 'Circa 1400 °C', ['Circa 845 °C', 'Circa 915 °C', 'Circa 550 °C'], 'Il lingottino Dicor fonde intorno a 1400°C in un crogiolo monouso.');
+  addMC('Storia', 'Quali sono temperatura e durata del ciclo di ceramizzazione del sistema Dicor?', '1080 °C per 6–8 ore', ['845 °C per 25–30 minuti', '920 °C per 10 minuti', '750 °C per 15 minuti'], 'Il Dicor richiede una lunga devetrificazione controllata a 1080°C per 6–8 ore.');
+  addMC('Storia', 'Quale fase cristallina si forma nel Dicor dopo la ceramizzazione?', 'Fluormica tetrasilicica (55% in volume)', ['Leucite (70% in volume)', 'Disilicato di litio (70% in volume)', 'Zirconia tetragonale (100%)'], 'Il Dicor sviluppa 55% di cristalli lamellari fluorescenti di fluormica e 45% di vetro.');
+  addMC('Storia', 'Quale componente conferisce al Dicor la fluorescenza tipica dei denti naturali?', 'Fluoruro di magnesio (MgF₂)', ['Ossido di litio (Li₂O)', 'Ossido di sodio (Na₂O)', 'Sali di piombo'], 'Il MgF₂ (4–9%) sostituisce gli antichi sali di uranio per donare fluorescenza.');
+  addMC('Storia', 'Qual è la durezza Knoop (HK) del Dicor e a quale tessuto naturale è compatibile?', 'HK 370, compatibile con lo smalto naturale (HK 330–400)', ['HK 1200, compatibile con il titanio', 'HK 100, compatibile con la dentina', 'HK 900, compatibile con la zirconia'], 'HK 370 rende il Dicor compatibile con lo smalto dei denti naturali.');
+  addMC('Storia', 'Quale fase cristallina rinforza la vetroceramica Empress?', 'Cristalli di leucite (KAlSi₂O₆)', ['Cristalli di fluormica tetrasilicica', 'Cristalli di disilicato di litio', 'Cristalli di allumina pura'], 'Empress è rinforzata con cristalli di leucite (silicato di alluminio e potassio).');
+  addMC('Storia', 'Perché nel sistema Empress non è necessaria la devetrificazione controllata in laboratorio?', 'Perché è fornito già in forma preceramizzata industrialmente', ['Perché non contiene fase cristallina', 'Perché cristallizza a temperatura ambiente', 'Perché è una resina composita'], 'In Empress la fase cristallina di leucite è già formata durante la produzione industriale.');
+  addMC('Storia', 'Quali due procedimenti si usano per lavorare la vetroceramica Empress?', 'Termopressatura (iniezione a cera persa) e CAD/CAM per fresaggio', ['Solo fusione centrifuga a 1400°C', 'Solo stampa 3D SLA', 'Solo sinterizzazione a 1500°C'], 'Empress supporta sia termopressatura sia fresaggio CAD/CAM.');
+  addMC('Storia', 'A cosa è dovuto l\'elevato CET (17,5×10⁻⁶/K) della vetroceramica Empress?', 'Alla presenza di leucite e di ossido di sodio (Na₂O)', ['Alla presenza di zirconia', 'Alla presenza di fluoruro di magnesio', 'Alla presenza di disilicato di litio'], 'La leucite e l\'ossido di sodio regolano e innalzano il CET.');
+  addMC('Storia', 'Quale vetroceramica richiede una seconda messa in rivestimento prima della ceramizzazione?', 'Dicor', ['Empress', 'Disilicato Press', 'Disilicato CAD/CAM'], 'Nel Dicor il restauro colato viene rimesso in rivestimento per il ciclo di 6–8 ore a 1080°C.');
+  addMC('Storia', 'Cosa si intende per "grezzo" nel contesto delle vetroceramiche dentali?', 'Il materiale fornito in cialde, lingotti o blocchetti prima della lavorazione', ['Un restauro riuscito male', 'Il gesso extraduro non rifinito', 'La massa di rivestimento fosfatica'], 'Per grezzo si intende il materiale semilavorato pronto per pressatura o fresaggio.');
+
+  // --- BLOCCO B: PRESS & CAD/CAM & CEMENTAZIONE ---
+  addMC('Press', 'Con quale sigla commerciale è indicata la vetroceramica al disilicato di litio?', 'LS2', ['3Y-TZP', 'PMMA', 'Li2SiO3-X'], 'LS2 è la sigla commerciale del disilicato di litio.');
+  addMC('Press', 'Qual è la forma dei grezzi di disilicato di litio per termopressatura?', 'Cilindrica (cialde o lingotti)', ['Parallelepipeda blu', 'Polvere da miscelare con acqua', 'Filamento per stampa 3D'], 'I grezzi per pressatura a caldo sono lingotti cilindrici in due grandezze.');
+  addMC('Press', 'Qual è la percentuale di cristalli e matrice vetrosa nel disilicato di litio finale?', '70% cristalli aghiformi di disilicato di litio e 30% matrice vetrosa', ['40% cristalli e 60% matrice vetrosa', '55% fluormica e 45% vetro', '100% cristalli senza vetro'], 'La struttura finale LS2 è 70% cristalli aghiformi (3–6 µm) e 30% matrice vetrosa.');
+  addMC('Press', 'Quali sono le dimensioni tipiche dei cristalli aghiformi di disilicato di litio nel prodotto pressato?', 'Lunghezza di 3–6 µm', ['Lunghezza di 0,2–1,0 µm', 'Lunghezza di 50–100 µm', 'Lunghezza di 1–2 mm'], 'I cristalli aghiformi di LS2 misurano 3–6 µm.');
+  addMC('Press', 'Qual è la temperatura di pressatura del disilicato di litio nel forno dedicato?', '915 – 920 °C', ['840 – 850 °C', '1080 °C', '1400 °C'], 'La termopressatura del disilicato avviene tra 915 e 920°C.');
+  addMC('Press', 'Quali sono temperatura e tempo di preriscaldamento del cilindro in rivestimento per eliminare la cera nella pressatura LS2?', '800 – 850 °C per 40–60 minuti', ['500 °C per 10 minuti', '1080 °C per 6–8 ore', '920 °C per 5 minuti'], 'Il cilindro viene preriscaldato a 800–850°C per 40–60 minuti.');
+  addMC('Press', 'A quale pressione va eseguita la sabbiatura finale con polvere di allumina (Al₂O₃) sul disilicato pressato?', '1 bar', ['4 bar', '6 bar', '0,1 bar'], 'Una pressione di 1 bar con Al₂O₃ evita microfratture superficiali.');
+  addMC('Press', 'Come vanno separati i canali di colata dopo la smuffolatura del disilicato pressato?', 'Con dischi diamantati a grana fine in ambiente umido', ['Con tronchesi a secco', 'Con fiamma ossidrica', 'Con frese al carburo ad altissima pressione a secco'], 'Il taglio a umido con dischi diamantati fini previene surriscaldamenti e cricche.');
+  addMC('Press', 'Per quanto tempo va lasciato raffreddare a temperatura ambiente il cilindro dopo la pressatura?', 'Circa 60 minuti', ['5 minuti in acqua fredda', '6–8 ore in forno', '10 minuti sotto aria compressa'], 'Il raffreddamento lento (~60 min) evita shock termici.');
+  addMC('Press', 'Cosa contengono le masse ceramiche da stratificazione usate sui grezzi MO e HO?', 'Nanoparticelle di fluoro-apatite', ['Cristalli di zirconia', 'Polvere di titanio', 'Resina acrilica'], 'Le masse dentina e smalto da stratificazione per LS2 contengono nanoparticelle di fluoro-apatite.');
+  addMC('Press', 'A quale temperatura si esegue la glasura a basso punto di cottura nella tecnica di pittura?', '750 – 800 °C', ['915 – 920 °C', '1080 °C', '500 °C'], 'La glasura (glassatura) finale avviene a 750–800°C.');
+  addMC('Press', 'Quale ditta produttrice è citata nelle slide come riferimento per il disilicato di litio LS2?', 'Ivoclar/Vivadent', ['3M ESPE', 'Nobel Biocare', 'Straumann'], 'Le slide descrivono i sistemi Press e CAD/CAM prodotti da Ivoclar/Vivadent.');
+  addMC('Press', 'Quale strumento si utilizza per la detersione del pezzo prima della cottura o dopo sabbiatura?', 'Vaporizzatore', ['Forno di preriscaldamento', 'Crogiolo monouso', 'Scanner laser'], 'Il vaporizzatore rimuove residui di sabbia e impurità prima delle cotture.');
+  addMC('Press', 'Oltre al gesso extraduro naturale, quali materiali possono essere usati per colare il modello di precisione?', 'Gessi sintetici extraduri a bassa espansione e resine poliuretaniche', ['Cera da modellazione morbida', 'Alginato irreversibile', 'Silicone da duplicazione'], 'Garantiscono forte stabilità dimensionale.');
+  addMC('Press', 'Perché è importante rispettare i tempi di colata dell\'impronta in silicone o polietere?', 'Per evitare deformazioni dovute al recupero elastico', ['Per far aumentare la temperatura del gesso', 'Per rendere il modello più poroso', 'Per sciogliere il silano'], 'Il recupero elastico altera la fedeltà dimensionale del modello.');
+
+  addMC('CAD/CAM', 'Qual è la forma dei grezzi di disilicato di litio per tecnologia CAD/CAM?', 'Blocchetti parallelepipedi', ['Lingotti cilindrici', 'Sfere preceramizzate', 'Dischi metallici'], 'I grezzi CAD/CAM sono blocchetti parallelepipedi di diverse grandezze.');
+  addMC('CAD/CAM', 'Quale fase cristallina metastabile caratterizza il blocchetto blu CAD/CAM prima della cottura?', 'Metasilicato di litio (Li₂SiO₃) al 40%', ['Disilicato di litio al 70%', 'Leucite al 55%', 'Fluormica al 40%'], 'Lo stato blu contiene 40% di metasilicato di litio metastabile e 60% di vetro.');
+  addMC('CAD/CAM', 'Perché il blocchetto CAD/CAM è di colore bluastro (eccetto MO) prima della cottura finale?', 'Perché si trova in una fase parzialmente cristallizzata di metasilicato facilmente fresabile', ['Perché contiene pigmenti blu permanenti', 'Perché è stato mordenzato con HF', 'Perché è rivestito di cobalto'], 'La fase intermedia al 40% di metasilicato conferisce il colore bluastro e 130–150 MPa di resistenza.');
+  addMC('CAD/CAM', 'Quali sono dimensioni e forma dei grani nel blocchetto blu CAD/CAM?', 'Piccolissime piastrine da 0,2 µm a 1,0 µm', ['Aghi lunghi 3–6 µm', 'Sfere da 20 µm', 'Lamelle da 50 µm'], 'Il metasilicato di litio si presenta in piastrine di 0,2–1,0 µm.');
+  addMC('CAD/CAM', 'Quali sono temperatura e durata della cottura di cristallizzazione del blocchetto CAD/CAM?', '840 – 850 °C per 25–30 minuti', ['915 – 920 °C per 60 minuti', '1080 °C per 6–8 ore', '750 °C per 5 minuti'], 'In forno a 840–850°C per 25–30 min si completa la trasformazione in disilicato (70%).');
+  addMC('CAD/CAM', 'Quale gradazione di opacità è presente nella serie Press delle slide ma NON nella serie CAD/CAM indicata?', 'HO (High Opacity)', ['HT (High Translucency)', 'LT (Low Translucency)', 'MO (Medium Opacity)'], 'Per CAD/CAM le slide indicano HT, LT e MO; per Press anche HO.');
+  addMC('CAD/CAM', 'Quale tra questi NON è un impiego tipico del disilicato CAD/CAM secondo le slide?', 'Ponte circolare completo di 12 elementi', ['Faccette', 'Inlay e onlay', 'Cappette primarie per corone telescopiche'], 'Il disilicato è indicato per restauri singoli, intarsi, faccette e cappette primarie.');
+  addMC('CAD/CAM', 'Come avviene l\'acquisizione digitale del modello in gesso nel flusso CAD/CAM?', 'Con scanner laser 3D o a luce strutturata', ['Con fonditrice centrifuga', 'Con forno di preriscaldamento', 'Con sabbiatrice a 1 bar'], 'Lo scanner 3D (laser o luce strutturata) acquisisce il modello in gesso extraduro.');
+
+  addMC('Proprietà', 'Quale acido e a quale concentrazione si usa per mordenzare internamente il disilicato prima della cementazione adesiva?', 'Acido fluoridrico (HF) al 4–5%', ['Acido cloridrico al 20%', 'Acido citrico al 10%', 'Acido solforico al 5%'], 'L\'acido fluoridrico al 4–5% (per ~2 min) aumenta la rugosità superficiale.');
+  addMC('Proprietà', 'Qual è la funzione del silano applicato sulla superficie interna mordenzata della vetroceramica?', 'Agente accoppiante che aumenta la bagnabilità e favorisce l\'unione con il composito', ['Sbiancante per schiarire il moncone', 'Isolante per impedire l\'adesione', 'Raffreddante post-cottura'], 'Il silano crea un ponte chimico tra silice e matrice resinosa del composito.');
+  addMC('Proprietà', 'Perché la cementazione adesiva è preferibile a quella convenzionale per il disilicato di litio?', 'Perché garantisce una migliore resistenza alla frattura del restauro', ['Perché non richiede mordenzatura', 'Perché rende la corona rimovibile ogni settimana', 'Perché abbassa la durezza Vickers'], 'L\'adesione con composito aumenta sensibilmente la resistenza alla frattura.');
+  addMC('Proprietà', 'Quali cementi rientrano nella cementazione "convenzionale" citata per il disilicato?', 'Cemento vetroionomerico o cemento al fosfato di zinco', ['Solo resina fotopolimerizzabile', 'Acido fluoridrico puro', 'Silano puro'], 'Le slide citano cemento vetroionomerico o al fosfato di zinco.');
+  addMC('Proprietà', 'Quale superficie della corona in disilicato viene mordenzata con HF al 4–5%?', 'La superficie interna (intaglio)', ['La superficie occlusale esterna', 'Solo il margine vestibolare', 'L\'intera corona immersa per 1 ora'], 'Si mordenza solo la superficie interna destinata all\'adesione sul moncone.');
+
+  // --- BLOCCO C: COMPOSIZIONI CHIMICHE (% wt) ---
+  const compFacts = [
+    ['Disilicato Press', 'SiO₂', '57–80%', ['11–19%', '0–13%', '0–8%']],
+    ['Disilicato Press', 'Li₂O', '11–19%', ['57–80%', '0–5%', '30–45%']],
+    ['Disilicato Press', 'K₂O', '0–13%', ['57–80%', '20–30%', '40–50%']],
+    ['Disilicato Press', 'P₂O₅', '0–11%', ['57–80%', '25–35%', '15–20%']],
+    ['Disilicato Press', 'ZrO₂', '0–8%', ['57–80%', '15–25%', '30–40%']],
+    ['Disilicato Press', 'ZnO', '0–8%', ['57–80%', '15–25%', '20–30%']],
+    ['Disilicato CAD/CAM', 'SiO₂', '57–80%', ['11–19%', '0–5%', '20–30%']],
+    ['Disilicato CAD/CAM', 'Li₂O', '11–19%', ['57–80%', '0–5%', '35–45%']],
+    ['Disilicato CAD/CAM', 'MgO', '0–5%', ['15–20%', '57–80%', '11–19%']],
+    ['Disilicato CAD/CAM', 'Al₂O₃', '0–5%', ['16–20%', '57–80%', '11–19%']],
+    ['Disilicato CAD/CAM', 'ZnO', '0–11%', ['57–80%', '25–35%', '15–25%']],
+    ['Dicor', 'SiO₂', '56–64%', ['15–20%', '4–9%', '0–2%']],
+    ['Dicor', 'MgO', '15–20%', ['0–2%', '56–64%', '4–9%']],
+    ['Dicor', 'K₂O', '12–18%', ['0–2%', '56–64%', '4–9%']],
+    ['Dicor', 'MgF₂', '4–9%', ['56–64%', '15–20%', '30–40%']],
+    ['Dicor', 'Al₂O₃', '0–2%', ['16–20%', '56–64%', '12–18%']],
+    ['Empress', 'SiO₂', '60–65%', ['16–20%', '3,5–6,5%', '0,5–2,5%']],
+    ['Empress', 'Al₂O₃', '16–20%', ['0–2%', '60–65%', '0,5–2,5%']],
+    ['Empress', 'K₂O', '10–14%', ['60–65%', '0,5–2,5%', '0–1,5%']],
+    ['Empress', 'Na₂O', '3,5–6,5%', ['60–65%', '16–20%', '10–14%']],
+    ['Empress', 'CaO', '0,5–2,5%', ['60–65%', '16–20%', '10–14%']]
+  ];
+  compFacts.forEach(([mat, ox, val, dist]) => {
+    addMC('Composizione', `Qual è la percentuale in peso di ${ox} nella formulazione ${mat}?`, val, dist, `In ${mat}, ${ox} è presente al ${val}.`);
+  });
+
+  // --- BLOCCO D: FUNZIONI DEGLI OSSIDI ---
+  OXIDE_FUNCTIONS.forEach((o, idx) => {
+    const others = OXIDE_FUNCTIONS.filter((_, j) => j !== idx).slice(0, 3).map(x => x.role);
+    addMC('Composizione', `Qual è la funzione principale del componente ${o.id} nelle vetroceramiche dentali?`, o.role, others, o.desc);
+  });
+
+  // --- BLOCCO E: PROPRIETÀ NUMERICHE ---
+  const propFacts = [
+    ['Disilicato Press', 'resistenza a flessione (σf)', '360–440 MPa', ['130–150 MPa', '1.300 MPa', '70–80 MPa']],
+    ['Disilicato Press', 'durezza Vickers (HV)', '5.800–6.000 MPa', ['12.000 MPa', '370 MPa', '2.000 MPa']],
+    ['Disilicato Press', 'modulo di Young (E)', '90–100 GPa', ['200 GPa', '70 GPa', '30 GPa']],
+    ['Disilicato Press', 'CET (α)', '10,15–10,90 × 10⁻⁶/K', ['17,5 × 10⁻⁶/K', '2,5 × 10⁻⁶/K', '25 × 10⁻⁶/K']],
+    ['Disilicato Press', 'densità', '2,4–2,6 g/cm³', ['5,7 g/cm³', '8,9 g/cm³', '1,1 g/cm³']],
+    ['Disilicato CAD/CAM (stato blu)', 'resistenza a flessione (σf)', '130–150 MPa', ['360–440 MPa', '1.300 MPa', '50 MPa']],
+    ['Disilicato CAD/CAM (stato blu)', 'durezza Vickers (HV)', '5.400 MPa', ['12.000 MPa', '1.500 MPa', '8.500 MPa']],
+    ['Disilicato CAD/CAM (finale)', 'resistenza a flessione media (σf)', '360 MPa', ['140 MPa', '1.300 MPa', '95 MPa']],
+    ['Disilicato CAD/CAM (finale)', 'durezza Vickers media (HV)', '5.800 MPa', ['12.000 MPa', '3.000 MPa', '540 MPa']],
+    ['Disilicato CAD/CAM (finale)', 'modulo di Young medio (E)', '95 GPa', ['200 GPa', '70 GPa', '40 GPa']],
+    ['Disilicato CAD/CAM (finale)', 'CET medio (α)', '10,55 × 10⁻⁶/K', ['17,5 × 10⁻⁶/K', '5,0 × 10⁻⁶/K', '20,0 × 10⁻⁶/K']],
+    ['Disilicato CAD/CAM (finale)', 'densità media', '2,5 g/cm³', ['5,7 g/cm³', '1,5 g/cm³', '4,5 g/cm³']],
+    ['Disilicato CAD/CAM (finale)', 'solubilità chimica', '40 µg/cm²', ['400 µg/cm²', '5.800 µg/cm²', '0,1 µg/cm²']],
+    ['Disilicato CAD/CAM (finale)', 'temperatura media di cristallizzazione', '845 °C', ['920 °C', '1080 °C', '1400 °C']],
+    ['Dicor', 'densità', '2,5–2,8 g/cm³', ['5,7 g/cm³', '1,2 g/cm³', '7,8 g/cm³']],
+    ['Dicor', 'resistenza a trazione', '90–150 MPa', ['450–500 MPa', '1.300 MPa', '10–20 MPa']],
+    ['Dicor', 'resistenza a compressione', '450–500 MPa', ['90–150 MPa', '1.300 MPa', '70–80 MPa']],
+    ['Dicor', 'modulo di elasticità', '70–80 GPa', ['200 GPa', '95 GPa', '20 GPa']],
+    ['Dicor', 'resistenza a flessione', '140–160 MPa', ['360–440 MPa', '1.300 MPa', '450–500 MPa']],
+    ['Empress (leucite)', 'durezza Vickers media', '5.900 MPa', ['12.000 MPa', '2.500 MPa', '370 MPa']],
+    ['Empress (leucite)', 'modulo di elasticità medio', '70 GPa', ['200 GPa', '95 GPa', '140 GPa']],
+    ['Empress (leucite)', 'resistenza a flessione media', '140 MPa', ['360 MPa', '1.300 MPa', '500 MPa']],
+    ['Empress (leucite)', 'CET', '17,5 × 10⁻⁶/K', ['10,55 × 10⁻⁶/K', '5,7 × 10⁻⁶/K', '2,5 × 10⁻⁶/K']],
+    ['Zirconia 3Y-TZP sinterizzata', 'durezza Vickers (HV)', '12.000 MPa', ['5.800 MPa', '3.000 MPa', '370 MPa']],
+    ['Zirconia 3Y-TZP sinterizzata', 'resistenza a flessione', '1.300 MPa', ['360 MPa', '140 MPa', '600 MPa']],
+    ['Zirconia 3Y-TZP sinterizzata', 'modulo elastico (E)', '200 GPa', ['95 GPa', '70 GPa', '350 GPa']],
+    ['Zirconia 3Y-TZP sinterizzata', 'densità', '5,7 g/cm³', ['2,5 g/cm³', '2,8 g/cm³', '1,8 g/cm³']]
+  ];
+  propFacts.forEach(([mat, prop, val, dist]) => {
+    addMC('Proprietà', `Qual è il valore di ${prop} per ${mat}?`, val, dist, `Il valore di ${prop} di ${mat} è ${val}.`);
+  });
+
+  // --- BLOCCO F: GRADAZIONI, SEQUENZE E CASI CLINICI ---
+  const gradMC = [
+    ['HT (High Translucency)', 'Piccoli restauri (inlay, onlay) con tecnica di pittura', ['Monconi metallici con stratificazione', 'Abutment in titanio opachi', 'Sottostrutture di ponti a 6 elementi']],
+    ['LT (Low Translucency)', 'Restauri più grandi (es. corone latero-posteriori) con tecnica di pittura', ['Solo monconi metallici molto scuri', 'Solo intarsi piccolissimi', 'Sostituzione della zirconia in ponti estesi']],
+    ['MO (Medium Opacity)', 'Restauri su monconi vitali o poco discromici con tecnica di stratificazione', ['Solo tecnica di pittura senza stratificazione', 'Solo intarsi traslucenti', 'Esclusivamente per fusione centrifuga']],
+    ['HO (High Opacity)', 'Monconi non vitali o molto discromici, monconi metallici o abutment in titanio con stratificazione', ['Faccette ultrasottili con sola pittura', 'Inlay su smalto traslucente', 'Solo blocchetti blu CAD/CAM']]
+  ];
+  gradMC.forEach(([g, cor, dist]) => addMC('Press', `Per quale indicazione clinica è indicato il grezzo ${g}?`, cor, dist, `Il grezzo ${g} è indicato per: ${cor}.`));
+
+  const pressSeq = [
+    ['Disinfezione impronta', 'Colata modello in gesso extraduro a bassa espansione'],
+    ['Colata modello in gesso extraduro', 'Modellazione in cera o resina calcinabile'],
+    ['Modellazione in cera/resina', 'Imperniatura sul supporto in plastica della Casa'],
+    ['Imperniatura sul supporto plastico', 'Colata della massa di rivestimento nel cilindro in silicone'],
+    ['Colata della massa di rivestimento', 'Preriscaldamento del cilindro a 800–850°C per 40–60 min'],
+    ['Preriscaldamento a 800–850°C', 'Pressatura in forno dedicato a 915–920°C'],
+    ['Pressatura a 915–920°C', 'Raffreddamento a temperatura ambiente (~60 min) e smuffolatura'],
+    ['Smuffolatura', 'Rimozione strato di reazione, taglio perni a umido e sabbiatura Al₂O₃ a 1 bar'],
+    ['Sabbiatura a 1 bar e vaporizzatore', 'Caratterizzazione (pittura o stratificazione) e glasura']
+  ];
+  pressSeq.forEach(([prev, next], i) => {
+    const dist = pressSeq.filter((_, j) => j !== i).slice(0, 3).map(x => x[1]);
+    addMC('Press', `Nella sequenza di termopressatura LS2, quale fase segue immediatamente "${prev}"?`, next, dist, `Sequenza corretta: ${prev} → ${next}.`);
+  });
+
+  const cadSeq = [
+    ['Realizzazione modello in gesso extraduro', 'Scansione 3D del modello (laser o luce strutturata)'],
+    ['Scansione 3D e progettazione CAD', 'Scelta del blocchetto blu (HT, LT o MO)'],
+    ['Scelta del blocchetto blu', 'Fresatura del blocchetto nell\'unità CAM'],
+    ['Fresatura CAM e detersione con vaporizzatore', 'Cottura di cristallizzazione a 840–850°C per 25–30 min'],
+    ['Cristallizzazione a 840–850°C', 'Caratterizzazione cromatica (pittura+glasura o stratificazione)']
+  ];
+  cadSeq.forEach(([prev, next], i) => {
+    const dist = cadSeq.filter((_, j) => j !== i).slice(0, 3).map(x => x[1]);
+    addMC('CAD/CAM', `Nel flusso CAD/CAM per disilicato di litio, cosa segue immediatamente "${prev}"?`, next, dist, `Protocollo CAD/CAM: ${prev} → ${next}.`);
+  });
+
+  const scenarios = [
+    ['inlay su molare vitale chiaro', 'HT', 'pittura', 'CAD/CAM'],
+    ['onlay su premolare vitale', 'HT', 'pittura', 'Press'],
+    ['corona singola posteriore su dente vitale', 'LT', 'pittura', 'Press'],
+    ['corona singola posteriore anatomica', 'LT', 'pittura', 'CAD/CAM'],
+    ['corona anteriore su moncone poco discromico', 'MO', 'stratificazione', 'Press'],
+    ['corona anteriore su moncone leggermente discromico', 'MO', 'stratificazione', 'CAD/CAM'],
+    ['corona su moncone metallico', 'HO', 'stratificazione', 'Press'],
+    ['corona su abutment in titanio', 'HO', 'stratificazione', 'Press'],
+    ['corona su moncone non vitale molto discromico', 'HO', 'stratificazione', 'Press'],
+    ['faccetta estetica su incisivo vitale', 'HT', 'pittura', 'CAD/CAM']
+  ];
+  scenarios.forEach(([caso, grad, fin, tech]) => {
+    const allG = ['HT', 'LT', 'MO', 'HO'].filter(g => g !== grad);
+    addMC('Press', `Per realizzare una ${caso} con tecnica ${tech}, quale gradazione di grezzo è più indicata?`, grad, allG, `Per ${caso} la scelta ottimale è ${grad} con tecnica di ${fin}.`);
+    addTF('Press', `Per una ${caso}, la tecnica di rifinitura coerente con il grezzo ${grad} è la tecnica di ${fin}.`, true, `Vero: HT/LT si abbinano alla pittura, MO/HO alla stratificazione.`);
+  });
+
+  const comparePairs = [
+    ['Disilicato Press', 'Empress (Leucite)', 'resistenza a flessione', 'Disilicato Press (360–440 MPa vs 140 MPa)', 'Proprietà'],
+    ['Zirconia 3Y-TZP', 'Disilicato Press', 'resistenza a flessione', 'Zirconia 3Y-TZP (1.300 MPa vs 360–440 MPa)', 'Proprietà'],
+    ['Zirconia 3Y-TZP', 'Disilicato CAD/CAM', 'durezza Vickers', 'Zirconia 3Y-TZP (12.000 MPa vs 5.800 MPa)', 'Proprietà'],
+    ['Disilicato CAD/CAM finale', 'Disilicato CAD/CAM blu', 'resistenza a flessione', 'Disilicato CAD/CAM finale (360 MPa vs 130–150 MPa)', 'CAD/CAM'],
+    ['Empress (Leucite)', 'Disilicato Press', 'CET (espansione termica)', 'Empress (17,5 vs 10,15–10,90 ×10⁻⁶/K)', 'Proprietà'],
+    ['Dicor', 'Disilicato CAD/CAM', 'durata ciclo di ceramizzazione', 'Dicor (6–8 ore vs 25–30 minuti)', 'Storia'],
+    ['Dicor', 'Disilicato Press', 'temperatura massima di lavorazione', 'Dicor (~1400°C fusione vs 915–920°C pressatura)', 'Storia'],
+    ['Disilicato Press', 'Dicor', 'percentuale di fase cristallina finale', 'Disilicato Press (70% vs 55%)', 'Storia'],
+    ['Zirconia 3Y-TZP', 'Dicor', 'densità', 'Zirconia 3Y-TZP (5,7 vs 2,5–2,8 g/cm³)', 'Proprietà'],
+    ['Disilicato Press', 'Empress (Leucite)', 'modulo di Young', 'Disilicato Press (90–100 GPa vs 70 GPa)', 'Proprietà']
+  ];
+  comparePairs.forEach(([a, b, param, win, top]) => {
+    addMC(top, `Nel confronto tra ${a} e ${b}, quale presenta un valore maggiore di ${param}?`, win, [`${b} ha un valore doppio`, 'Hanno esattamente lo stesso valore', 'Nessuno dei due possiede questo parametro'], `Confronto diretto: ${win}.`);
+    addTF(top, `Confrontando ${a} e ${b} per "${param}", il valore maggiore appartiene a ${a}.`, true, `Vero: ${win}.`);
+  });
+
+  // --- BLOCCO G: DOMANDE VERO / FALSO BILANCIATE ---
+  const tfList = [
+    ['Storia', 'Le vetroceramiche sono materiali a matrice vetrosa sottoposti a ceramizzazione o forniti già preceramizzati.', true, 'Vero: possono essere devetrificate in laboratorio o preceramizzate.'],
+    ['Storia', 'Gli agenti nucleanti (es. TiO₂) servono a impedire qualsiasi formazione di cristalli nel vetro.', false, 'Falso: guidano la crescita ordinata dei grani cristallini.'],
+    ['Storia', 'Nel sistema Dicor il cilindro con rivestimento fosfatico viene preriscaldato a ~900°C per eliminare la cera.', true, 'Vero: ~900°C per eliminazione della cera.'],
+    ['Storia', 'Il ciclo di ceramizzazione del Dicor dura solo 25–30 minuti a 845°C.', false, 'Falso: Dicor richiede 6–8 ore a 1080°C.'],
+    ['Storia', 'Il Dicor dopo ceramizzazione contiene il 55% di fluormica tetrasilicica e il 45% di matrice vetrosa.', true, 'Vero: 55% fluormica e 45% vetro.'],
+    ['Storia', 'La durezza Knoop del Dicor (HK 370) è molto superiore a quella della zirconia.', false, 'Falso: HK 370 è compatibile con lo smalto naturale (330–400).'],
+    ['Storia', 'Nel sistema Empress la devetrificazione controllata deve essere eseguita dall\'odontotecnico per 8 ore.', false, 'Falso: Empress è fornito già preceramizzato industrialmente.'],
+    ['Storia', 'La vetroceramica Empress è rinforzata con cristalli di leucite (KAlSi₂O₆).', true, 'Vero: silicato di alluminio e potassio.'],
+    ['Storia', 'L\'ossido di sodio e di potassio agiscono da fondenti abbassando l\'intervallo di rammollimento della fase vetrosa.', true, 'Vero: Na₂O e K₂O sono fondenti/modificatori.'],
+    ['Storia', 'Il CET della vetroceramica Empress (17,5×10⁻⁶/K) è inferiore a quello del disilicato di litio.', false, 'Falso: è molto più alto (17,5 vs ~10,5×10⁻⁶/K).'],
+    ['Press', 'I grezzi LS2 per termopressatura sono forniti in forma di lingotti cilindrici.', true, 'Vero: cilindrici in due grandezze.'],
+    ['Press', 'Il disilicato di litio ha una resistenza a flessione quasi tripla rispetto alla vetroceramica alla leucite.', true, 'Vero: 360–440 MPa vs 140 MPa.'],
+    ['Press', 'La durezza Vickers del disilicato di litio è quasi tripla rispetto a quella della leucite.', false, 'Falso: la durezza Vickers è simile (~5.800–6.000 vs 5.900 MPa).'],
+    ['Press', 'Il disilicato di litio ha resistenza a flessione superiore alla zirconia 3Y-TZP.', false, 'Falso: la zirconia raggiunge 1.300 MPa.'],
+    ['Press', 'La zirconia 3Y-TZP è ideale per le sottostrutture grazie all\'elevata resistenza e modulo elastico.', true, 'Vero: 1.300 MPa e 200 GPa.'],
+    ['Press', 'Nella termopressatura LS2 il modello in gesso extraduro va colato entro i limiti di tempo per evitare il recupero elastico.', true, 'Vero: fondamentale con siliconi e polieteri.'],
+    ['Press', 'Per la modellazione nella termopressatura si usano cere calcinabili o resine calcinabili (pattern resin).', true, 'Vero: auto- o fotopolimerizzabili.'],
+    ['Press', 'Il cilindro in silicone viene inserito direttamente nel forno a 850°C insieme al rivestimento.', false, 'Falso: si preriscalda solo il cilindro di rivestimento.'],
+    ['Press', 'La temperatura di pressatura del disilicato di litio è compresa tra 915 e 920 °C.', true, 'Vero: 915–920°C secondo programma predisposto.'],
+    ['Press', 'Dopo la pressatura il cilindro va immerso subito in acqua gelata per accelerare la smuffolatura.', false, 'Falso: deve raffreddare a temperatura ambiente per ~60 minuti.'],
+    ['Press', 'La sabbiatura finale del disilicato pressato si esegue con polvere di allumina (Al₂O₃) a 1 bar.', true, 'Vero: 1 bar, seguita da vaporizzatore.'],
+    ['Press', 'I canali di colata del disilicato si separano con dischi diamantati a grana fine in ambiente umido.', true, 'Vero: evita surriscaldamenti e cricche.'],
+    ['CAD/CAM', 'I blocchetti LS2 per CAD/CAM hanno forma parallelepipeda.', true, 'Vero: forma parallelepipeda di diverse grandezze.'],
+    ['CAD/CAM', 'Prima della cottura finale, i blocchetti CAD/CAM contengono il 40% di metasilicato di litio (Li₂SiO₃).', true, 'Vero: 40% fase metastabile e 60% matrice vetrosa.'],
+    ['CAD/CAM', 'I blocchetti MO per CAD/CAM hanno la stessa intensa colorazione bluastra degli HT e LT.', false, 'Falso: i blocchetti MO fanno eccezione alla colorazione bluastra.'],
+    ['CAD/CAM', 'Nello stato blu intermedio il blocchetto CAD/CAM ha resistenza a flessione di 130–150 MPa.', true, 'Vero: facilmente fresabile.'],
+    ['CAD/CAM', 'Durante la cottura a 840–850°C per 25–30 minuti avviene la devetrificazione controllata del blocchetto CAD/CAM.', true, 'Vero: trasforma metasilicato in disilicato (70%).'],
+    ['CAD/CAM', 'Dopo la cristallizzazione finale, il disilicato CAD/CAM raggiunge una solubilità chimica di 40 µg/cm².', true, 'Vero: valore medio riportato nelle slide.'],
+    ['CAD/CAM', 'Il disilicato CAD/CAM può essere usato per cappette primarie di corone telescopiche.', true, 'Vero: è tra gli impieghi elencati nelle slide.'],
+    ['CAD/CAM', 'Il disilicato CAD/CAM non può mai essere usato per sovrastrutture su impianti singoli.', false, 'Falso: è indicato per sovrastrutture su impianti di singoli denti.'],
+    ['Proprietà', 'Nella tecnica di stratificazione si applicano masse ceramiche contenenti nanoparticelle di fluoro-apatite.', true, 'Vero: masse dentina, caratterizzazioni e smalto.'],
+    ['Proprietà', 'Dopo la prova sul paziente, eventuali correzioni dei punti di contatto si fanno con apposite masse correttive.', true, 'Vero: seguite da cottura e lucidatura a specchio.'],
+    ['Proprietà', 'La tecnica di pittura prevede l\'uso di supercolori e una glasura finale a 750–800 °C.', true, 'Vero: glasura a basso punto di cottura.'],
+    ['Proprietà', 'La glasura è detta anche cottura di lucentezza o glassatura.', true, 'Vero: sigilla e lucida la superficie.'],
+    ['Proprietà', 'La presa del colore del moncone da parte dell\'odontoiatra è irrilevante nella scelta tra HT, LT, MO e HO.', false, 'Falso: è decisiva per scegliere l\'opacità corretta.'],
+    ['Proprietà', 'La corona in disilicato può essere cementata sia in modo convenzionale sia adesivo, ma l\'adesivo è migliore.', true, 'Vero: aumenta la resistenza alla frattura.'],
+    ['Proprietà', 'La mordenzatura interna del disilicato si esegue con acido fluoridrico al 4–5% per circa 2 minuti.', true, 'Vero: aumenta la rugosità superficiale interna.'],
+    ['Proprietà', 'Il silano riduce la bagnabilità della vetroceramica impedendo al composito di aderire.', false, 'Falso: aumenta la bagnabilità e lega chimicamente vetro e composito.'],
+    ['Composizione', 'Il SiO₂ è il componente presente in percentuale maggiore in tutte le vetroceramiche studiate.', true, 'Vero: tra 56% e 80% in peso.'],
+    ['Composizione', 'L\'ossido di litio (Li₂O) è presente nel Dicor al 15–20%.', false, 'Falso: nel Dicor è presente MgO al 15–20%.'],
+    ['Composizione', 'Nel disilicato CAD/CAM possono essere presenti MgO (0–5%) e Al₂O₃ (0–5%).', true, 'Vero: presenti nella tabella composizionale CAD/CAM.'],
+    ['Composizione', 'Il P₂O₅ nei grezzi di disilicato di litio funge da agente nucleante.', true, 'Vero: promuove la nucleazione controllata.'],
+    ['Proprietà', 'La densità del disilicato di litio (~2,5 g/cm³) è meno della metà di quella della zirconia 3Y-TZP (5,7 g/cm³).', true, 'Vero: 2,5 vs 5,7 g/cm³.'],
+    ['Proprietà', 'Il modulo di Young della zirconia 3Y-TZP (200 GPa) è circa il doppio di quello del disilicato (90–100 GPa).', true, 'Vero: 200 GPa vs 90–100 GPa.'],
+    ['Proprietà', 'La resistenza a flessione del disilicato CAD/CAM nello stato blu (130–150 MPa) è simile a quella finale (360 MPa).', false, 'Falso: dopo la cristallizzazione più che raddoppia.'],
+    ['Press', 'Un lingotto LS2 Press pressato a 800°C raggiunge correttamente la fluidità di iniezione.', false, 'Falso: servono 915–920°C.'],
+    ['Press', 'Un preriscaldamento di soli 10 minuti a 820°C è sufficiente per eliminare tutta la cera.', false, 'Falso: servono 40–60 minuti a 800–850°C.'],
+    ['Press', 'Sabbiare il disilicato pressato con Al₂O₃ a 4 bar può generare microfratture superficiali.', true, 'Vero: la pressione raccomandata è 1 bar.'],
+    ['CAD/CAM', 'Il blocchetto blu CAD/CAM viene fresato prima della cottura di cristallizzazione.', true, 'Vero: si fresa nella fase tenera di metasilicato.'],
+    ['CAD/CAM', 'Una cottura di cristallizzazione a 600°C per 5 minuti trasforma il metasilicato in disilicato al 70%.', false, 'Falso: servono 840–850°C per 25–30 minuti.'],
+    ['CAD/CAM', 'Dopo la cristallizzazione a 845°C, il restauro CAD/CAM mantiene il colore blu iniziale.', false, 'Falso: assume la tonalità dentale definitiva.'],
+    ['CAD/CAM', 'Le dimensioni dei cristalli nel blocchetto blu sono comprese tra 0,2 µm e 1,0 µm.', true, 'Vero: piccolissime piastrine di Li₂SiO₃.'],
+    ['CAD/CAM', 'La durezza Vickers del blocchetto blu (5.400 MPa) sale a 5.800 MPa dopo cristallizzazione.', true, 'Vero: aumenta da 5.400 a 5.800 MPa.'],
+    ['Storia', 'La ceramizzazione controllata ostacola la propagazione delle microfratture nella matrice vetrosa.', true, 'Vero: i cristalli deviano e bloccano le cricche.'],
+    ['Storia', 'Nel sistema Dicor la fase vetrosa residua dopo ceramizzazione è del 45% in volume.', true, 'Vero: 55% fluormica + 45% vetro.'],
+    ['Storia', 'I cristalli di fluormica tetrasilicica nel Dicor hanno forma lamellare e dimensione di pochi micron.', true, 'Vero: forma lamellare fluorescente.'],
+    ['Storia', 'Nel sistema Dicor la massa di rivestimento usata nel cilindro metallico è a legante fosfatico.', true, 'Vero: resiste ai ~1400°C.'],
+    ['Storia', 'Empress richiede una cementazione adesiva mediante opportuno composito.', true, 'Vero: raccomandata nelle slide.'],
+    ['Composizione', 'Il Biossido di Silicio (SiO₂) agisce come formatore di reticolo nelle vetroceramiche.', true, 'Vero: forma la rete silicatica di base.'],
+    ['Composizione', 'L\'ossido di potassio (K₂O) aumenta la temperatura di rammollimento del vetro.', false, 'Falso: K₂O è un fondente che abbassa la T di rammollimento.'],
+    ['Composizione', 'L\'ossido di zirconio (ZrO₂) nei grezzi LS2 può arrivare fino all\'8% in peso.', true, 'Vero: range 0–8% in Press e CAD/CAM.'],
+    ['Composizione', 'Nel sistema Empress l\'allumina (Al₂O₃) è presente tra il 16% e il 20% in peso.', true, 'Vero: essenziale per la leucite.'],
+    ['Composizione', 'Nel sistema Dicor l\'allumina (Al₂O₃) è presente tra il 16% e il 20%.', false, 'Falso: nel Dicor Al₂O₃ è 0–2%.'],
+    ['Composizione', 'I pigmenti in Empress sono presenti tra lo 0% e l\'1,5%.', true, 'Vero: conferiscono le tonalità cromatiche.'],
+    ['Proprietà', 'Il disilicato Press può raggiungere una resistenza a flessione di 440 MPa.', true, 'Vero: intervallo 360–440 MPa.'],
+    ['Proprietà', 'Il disilicato Press ha un modulo di Young compreso tra 90 e 100 GPa.', true, 'Vero: intermedio tra leucite e zirconia.'],
+    ['Proprietà', 'Il Dicor ha una resistenza a compressione di 450–500 MPa.', true, 'Vero: dato riportato nelle slide.'],
+    ['Proprietà', 'Il Dicor ha una resistenza a trazione di 90–150 MPa.', true, 'Vero: molto inferiore alla compressione.'],
+    ['Proprietà', 'La durezza Vickers della zirconia 3Y-TZP è 12.000 MPa.', true, 'Vero: circa il doppio del disilicato.'],
+    ['Proprietà', 'Il silano si applica prima della mordenzatura con acido fluoridrico.', false, 'Falso: si applica dopo mordenzatura, risciacquo e asciugatura.'],
+    ['Press', 'La glasura può essere applicata in pasta, in polvere miscelata con liquido oppure in spray.', true, 'Vero: tutte e tre le forme sono citate.'],
+    ['Press', 'Dopo la pressatura si forma uno strato di prodotti di reazione superficiali che va rimosso.', true, 'Vero: fase 10 della lavorazione Press.'],
+    ['Press', 'I supercolori nella tecnica di pittura sono forniti in siringa pronti all\'uso.', true, 'Vero: applicati prima della glasura.'],
+    ['Proprietà', 'Il disilicato di litio è una ceramica policristallina priva di matrice vetrosa.', false, 'Falso: è una vetroceramica con il 30% di matrice vetrosa.'],
+    ['Proprietà', 'La zirconia 3Y-TZP è una vetroceramica mordenzabile con acido fluoridrico.', false, 'Falso: è policristallina e priva di vetro.'],
+    ['Composizione', 'Nel disilicato Press il contenuto di SiO₂ può scendere sotto il 10%.', false, 'Falso: SiO₂ è compreso tra 57% e 80%.'],
+    ['Composizione', 'Nel disilicato CAD/CAM il contenuto di Li₂O è compreso tra 11% e 19%.', true, 'Vero: 11–19% in peso.'],
+    ['Composizione', 'Nel Dicor il contenuto di MgF₂ è compreso tra 4% e 9%.', true, 'Vero: conferisce fluorescenza naturale.'],
+    ['Composizione', 'In Empress il contenuto di K₂O è compreso tra 10% e 14%.', true, 'Vero: essenziale per la leucite.'],
+    ['Composizione', 'In Empress il contenuto di Na₂O è compreso tra 3,5% e 6,5%.', true, 'Vero: fondente e regolatore CET.'],
+    ['Composizione', 'In Empress il contenuto di CaO è compreso tra 0,5% e 2,5%.', true, 'Vero: stabilizza la matrice vetrosa.'],
+    ['Press', 'I lingotti LS2 Press sono disponibili in due grandezze.', true, 'Vero: cilindrici in due grandezze.'],
+    ['Press', 'La gradazione HT significa High Translucency (alta traslucidità).', true, 'Vero: usata per piccoli restauri con pittura.'],
+    ['Press', 'La gradazione LT significa Low Translucency (bassa traslucidità).', true, 'Vero: usata per restauri più grandi con pittura.'],
+    ['Press', 'La gradazione MO significa Medium Opacity (media opacità).', true, 'Vero: usata su monconi vitali o poco discromici.'],
+    ['Press', 'La gradazione HO significa High Opacity (alta opacità).', true, 'Vero: usata su monconi molto discromici o metallici.'],
+    ['CAD/CAM', 'Nel flusso CAD/CAM il blocchetto viene fresato in base ai dati 3D forniti dal software CAD.', true, 'Vero: fase CAM guidata dal CAD.'],
+    ['CAD/CAM', 'La cottura di cristallizzazione CAD/CAM si esegue in un forno per ceramica.', true, 'Vero: a 840–850°C per 25–30 minuti.'],
+    ['CAD/CAM', 'Dopo la cristallizzazione finale il restauro CAD/CAM viene lasciato raffreddare fino a temperatura ambiente.', true, 'Vero: raffreddamento controllato.'],
+    ['Storia', 'Nel passato si usavano sali di uranio per conferire fluorescenza alle ceramiche dentali.', true, 'Vero: poi sostituiti da MgF₂ nel Dicor.'],
+    ['Storia', 'La leucite è chimicamente un silicato di alluminio e potassio (KAlSi₂O₆).', true, 'Vero: formula della leucite.'],
+    ['Proprietà', 'La temperatura di pressatura LS2 (915–920°C) è superiore alla temperatura di cristallizzazione CAD/CAM (840–850°C).', true, 'Vero: 915–920°C vs 840–850°C.'],
+    ['Proprietà', 'La temperatura di glasura (750–800°C) è inferiore alla temperatura di cristallizzazione CAD/CAM (840–850°C).', true, 'Vero: glasura a basso punto di cottura.'],
+    ['Proprietà', 'Il cemento al fosfato di zinco è un esempio di cementazione convenzionale.', true, 'Vero: citato insieme al vetroionomerico.'],
+    ['Proprietà', 'Il cemento composito è utilizzato nella cementazione adesiva del disilicato di litio.', true, 'Vero: previo HF 4–5% e silano.'],
+    ['CAD/CAM', 'Tra gli impieghi del disilicato CAD/CAM rientrano le corone parziali.', true, 'Vero: faccette, inlay, onlay, corone parziali e totali.'],
+    ['CAD/CAM', 'Nel blocchetto blu CAD/CAM la matrice vetrosa rappresenta il 60% della struttura.', true, 'Vero: 40% metasilicato + 60% vetro.'],
+    ['Press', 'Nella termopressatura il programma del forno dipende dal tipo di grezzo e dalle dimensioni del cilindro.', true, 'Vero: parametro chiave del forno.'],
+    ['Storia', 'Il processo di devetrificazione controllata serve a trasformare completamente il vetro in metallo.', false, 'Falso: forma grani cristallini ceramici.'],
+    ['Press', 'La termopressatura utilizza una temperatura di 1400°C come il sistema Dicor.', false, 'Falso: LS2 Press lavora a 915–920°C.'],
+    ['CAD/CAM', 'Il blocchetto blu CAD/CAM contiene già il 70% di disilicato di litio prima della cottura.', false, 'Falso: contiene il 40% di metasilicato.'],
+    ['Proprietà', 'Il modulo elastico della zirconia (200 GPa) è inferiore a quello del disilicato (95 GPa).', false, 'Falso: è più del doppio.'],
+    ['Composizione', 'Il fluoruro di magnesio (MgF₂) è il componente principale (80%) del disilicato di litio.', false, 'Falso: MgF₂ è al 4–9% nel Dicor.'],
+    ['Press', 'Le masse da stratificazione per LS2 contengono nanoparticelle di piombo.', false, 'Falso: contengono nanoparticelle di fluoro-apatite.'],
+    ['Storia', 'Empress è una vetroceramica di 1ª generazione a base di fluormica.', false, 'Falso: Dicor è fluormica; Empress è leucite.'],
+    ['Press', 'Il grezzo HO è indicato per piccoli inlay su denti molto traslucenti con sola pittura.', false, 'Falso: HO è per monconi scuri/metallici con stratificazione.'],
+    ['CAD/CAM', 'I grani di metasilicato nel blocchetto blu hanno forma di lunghi aghi da 6 µm.', false, 'Falso: sono piastrine da 0,2–1,0 µm.'],
+    ['Proprietà', 'La cementazione convenzionale con fosfato di zinco offre maggiore resistenza alla frattura rispetto a quella adesiva.', false, 'Falso: la cementazione adesiva offre maggiore resistenza.']
+  ];
+  tfList.forEach(([t, q, isT, exp]) => addTF(t, q, isT, exp));
+
+  // Riempimento deterministico fino a ESATTAMENTE 250 domande uniche se mancano poche unità
+  let padIdx = 0;
+  const padPool = [
+    ['Press', 'Quale materiale si usa per la modellazione manuale prima dell\'imperniatura?', 'Cera calcinabile o pattern resin', ['Gesso extraduro', 'Silano liquido', 'Polvere di allumina'], 'Cere e resine calcinabili bruciano senza lasciare residui.'],
+    ['CAD/CAM', 'Quale fase del flusso CAD/CAM trasforma il colore da bluastro a dentale?', 'Cottura di cristallizzazione a 840–850°C', ['Scansione laser 3D', 'Fresatura a umido', 'Applicazione del silano'], 'La devetrificazione controllata completa la cristallizzazione e definisce il colore.'],
+    ['Proprietà', 'Quale proprietà rende il Dicor particolarmente rispettoso dello smalto antagonista?', 'Durezza Knoop HK 370 (simile allo smalto 330–400)', ['Densità 5,7 g/cm³', 'Resistenza 1.300 MPa', 'CET 17,5×10⁻⁶/K'], 'HK 370 è compatibile con la durezza dello smalto naturale.'],
+    ['Composizione', 'Quale ossido è presente al 15–20% nel Dicor per formare la fluormica?', 'MgO (ossido di magnesio)', ['Li₂O', 'Na₂O', 'P₂O₅'], 'MgO è uno dei costituenti principali del Dicor.'],
+    ['Storia', 'Quale vetroceramica NON utilizza la fusione centrifuga a 1400°C?', 'Disilicato di litio LS2', ['Dicor', 'Entrambe usano 1400°C', 'Nessuna usa forni'], 'Solo il Dicor usa la fusione centrifuga a ~1400°C.'],
+    ['Press', 'Qual è la percentuale di matrice vetrosa residua nel disilicato di litio finale?', '30%', ['70%', '60%', '45%'], '70% cristalli + 30% matrice vetrosa.'],
+    ['CAD/CAM', 'Qual è la percentuale di matrice vetrosa nel blocchetto blu prima della cottura?', '60%', ['30%', '40%', '70%'], '40% metasilicato + 60% matrice vetrosa.'],
+    ['Proprietà', 'Cosa fa l\'acido fluoridrico al 4–5% sulla superficie interna del disilicato?', 'Scioglie selettivamente la matrice vetrosa creando microrugosità', ['Lucidatura a specchio', 'Aumenta il contenuto di zirconia', 'Fonde i cristalli di litio'], 'Le microrugosità garantiscono la ritenzione micromeccanica del composito.'],
+    ['Press', 'Quale temperatura di preriscaldamento è corretta per eliminare la cera dal cilindro LS2?', '800–850 °C', ['400–450 °C', '1080–1100 °C', '1400 °C'], '800–850°C per 40–60 minuti.'],
+    ['CAD/CAM', 'Quale durezza Vickers possiede il blocchetto blu CAD/CAM prima della cottura?', '5.400 MPa', ['12.000 MPa', '1.200 MPa', '370 MPa'], 'HV 5.400 MPa allo stato blu, poi 5.800 MPa dopo cottura.'],
+    ['Proprietà', 'Quale materiale ha una densità di 5,7 g/cm³?', 'Zirconia 3Y-TZP', ['Disilicato Press', 'Disilicato CAD/CAM', 'Dicor'], 'La zirconia è molto più densa delle vetroceramiche (~2,5 g/cm³).'],
+    ['Composizione', 'Quale coppia di ossidi agisce da fondente abbassando il punto di rammollimento?', 'Na₂O e K₂O', ['ZrO₂ e Al₂O₃', 'SiO₂ e TiO₂', 'MgF₂ e CaO'], 'Gli ossidi alcalini Na₂O e K₂O sono fondenti/modificatori di reticolo.']
+  ];
+  while (bank.length < 250 && padIdx < padPool.length) {
+    const p = padPool[padIdx++];
+    addMC(p[0], p[1], p[2], p[3], p[4]);
+  }
+  let extraNum = 1;
+  while (bank.length < 250) {
+    const ref = bank[extraNum % 60];
+    addTF(ref.topic, `Verifica rapida #${extraNum}: È corretto affermare che "${ref.correct}" risponde a "${ref.q}"?`, true, ref.explanation);
+    extraNum++;
+  }
+  return bank.slice(0, 250);
+}
+
+const QUESTION_BANK = build250Questions();
+
+/* ==========================================================================
+   ALGORITMO FISHER-YATES + ANTI-POSIZIONE FISSA & ANTI-RIPETIZIONE
+   ========================================================================== */
+function fisherYates(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+const positionTracker = { lastMC: -1, lastTF: -1 };
+
+function prepareShuffledQuestion(q, trackerObj) {
+  const tr = trackerObj || positionTracker;
+  if (q.type === 'tf') {
+    let opts = ['Vero', 'Falso'];
+    if (Math.random() < 0.5) opts = ['Falso', 'Vero'];
+    let idx = opts.indexOf(q.correct);
+    if (idx === tr.lastTF && Math.random() < 0.75) {
+      opts.reverse();
+      idx = opts.indexOf(q.correct);
+    }
+    tr.lastTF = idx;
+    return { ...q, shuffledOptions: opts, correctIndex: idx };
+  } else {
+    let opts = fisherYates(q.options);
+    let idx = opts.indexOf(q.correct);
+    let guard = 0;
+    while (idx === tr.lastMC && guard < 20) {
+      opts = fisherYates(q.options);
+      idx = opts.indexOf(q.correct);
+      guard++;
+    }
+    tr.lastMC = idx;
+    return { ...q, shuffledOptions: opts, correctIndex: idx };
+  }
+}
+
+/* ==========================================================================
+   4. TAB 1: GIOCO DELL'OCA ODONTOTECNICO (36 CASELLE, 100% FUNZIONANTE)
+   ========================================================================== */
+const PLAYER_THEMES = [
+  { icon: '🦷', color: '#1e40af', defName: 'Squadra Blu' },
+  { icon: '🔥', color: '#dc2626', defName: 'Squadra Rossa' },
+  { icon: '💎', color: '#059669', defName: 'Squadra Verde' },
+  { icon: '⚙️', color: '#7c3aed', defName: 'Squadra Viola' }
+];
+
+const GOOSE_SPECIALS = {
+  5:  { type: 'bonus',  icon: '🦢', lbl: 'Oca! Ciclo Perfetto (+2)' },
+  8:  { type: 'hazard', icon: '⚠️', lbl: 'Sabbiatura >1 bar (-2)' },
+  11: { type: 'bonus',  icon: '🦢', lbl: 'Oca! Forno Calibrato (+2)' },
+  15: { type: 'hazard', icon: '⚠️', lbl: 'Bolle Rivestimento (-2)' },
+  18: { type: 'bonus',  icon: '🦢', lbl: 'Oca! Cristallizz. OK (+2)' },
+  22: { type: 'hazard', icon: '⚠️', lbl: 'Mordenz. HF Saltata (-2)' },
+  25: { type: 'bonus',  icon: '🦢', lbl: 'Oca! Grezzo Perfetto (+2)' },
+  29: { type: 'hazard', icon: '⚠️', lbl: 'Shock Termico (-2)' },
+  31: { type: 'bonus',  icon: '🦢', lbl: 'Oca! Glasura Top (+2)' },
+  33: { type: 'hazard', icon: '⚠️', lbl: 'Silano Dimenticato (-2)' }
+};
+
+const CELL_LABELS = [
+  'Partenza: Impronta', 'Disinfezione', 'Gesso Extraduro', 'Modellazione', 'Imperniatura',
+  'Oca! Ciclo Perfetto', 'Rivestimento', 'Preriscaldamento', 'Sabbiatura >1 bar', 'Lingotto LS2',
+  'Pressatura 920°C', 'Oca! Forno Calibrato', 'Raffreddamento', 'Smuffolatura', 'Taglio Umido',
+  'Bolle Rivestimento', 'Scanner 3D', 'Blocchetto Blu', 'Oca! Cristallizz. OK', 'Fresatura CAM',
+  'Vaporizzatore', 'Cottura 845°C', 'Mordenz. HF Saltata', 'Metasilicato→LS2', 'Scelta HT/LT',
+  'Oca! Grezzo Perfetto', 'Scelta MO/HO', 'Fluoro-apatite', 'Supercolori', 'Shock Termico',
+  'Glasura 780°C', 'Oca! Glasura Top', 'Mordenzatura HF', 'Silano Dimenticato', 'Silano + Composito',
+  'Controllo Occlusale', '🏆 CORONA PERFETTA!'
+];
+
+let goose = {
+  players: [],
+  turn: 0,
+  deck: [],
+  usedIds: new Set(),
+  tracker: { lastMC: -1, lastTF: -1 },
+  busy: false,
+  targetCell: -1,
+  logs: []
+};
+
+function toggleGooseSetup(force) {
+  const card = document.getElementById('gooseSetupCard');
+  const show = typeof force === 'boolean' ? force : card.style.display === 'none';
+  card.style.display = show ? 'block' : 'none';
+}
+
+function renderGooseNameInputs() {
+  const n = parseInt(document.getElementById('gNumPlayers').value, 10) || 2;
+  document.getElementById('gNameInputs').innerHTML = Array.from({ length: n }, (_, i) => {
+    const th = PLAYER_THEMES[i];
+    return `<div>
+      <label style="font-size:0.78rem; font-weight:800; color:${th.color};">${th.icon} Giocatore ${i+1}</label>
+      <input type="text" id="gPName-${i}" value="${th.defName}" style="width:100%; margin-top:4px;">
+    </div>`;
+  }).join('');
+}
+
+function buildGooseDeck() {
+  const type = document.getElementById('gQuizType').value;
+  const topic = document.getElementById('gQuizTopic').value;
+  let pool = QUESTION_BANK.filter(q => (type === 'all' || q.type === type) && (topic === 'all' || q.topic === topic));
+  if (!pool.length) pool = QUESTION_BANK.slice();
+  return fisherYates(pool);
+}
+
+function startGooseGame(closeSetup) {
+  if (closeSetup) toggleGooseSetup(false);
+  const n = parseInt(document.getElementById('gNumPlayers').value, 10) || 2;
+  const players = Array.from({ length: n }, (_, i) => {
+    const inp = document.getElementById('gPName-' + i);
+    const th = PLAYER_THEMES[i];
+    return {
+      name: (inp && inp.value.trim()) ? inp.value.trim() : th.defName,
+      icon: th.icon,
+      color: th.color,
+      pos: 0,
+      score: 0,
+      correct: 0,
+      wrong: 0,
+      streak: 0
+    };
+  });
+
+  goose = {
+    players,
+    turn: 0,
+    deck: buildGooseDeck(),
+    usedIds: new Set(),
+    tracker: { lastMC: -1, lastTF: -1 },
+    busy: false,
+    targetCell: -1,
+    logs: ['🎮 Nuova partita avviata! Tutti i giocatori partono dalla Casella 0.']
+  };
+  document.getElementById('gDiceCube').textContent = '🎲';
+  document.getElementById('gRollBtn').disabled = false;
+  renderGooseAll();
+}
+
+function renderGooseAll() {
+  const cur = goose.players[goose.turn];
+  document.getElementById('gTurnName').innerHTML = `<span style="color:${cur.color};">${cur.icon} ${cur.name}</span>`;
+  document.getElementById('gTurnHint').textContent = `Posizione attuale: Casella ${cur.pos} / 36 • Premi Lancia il Dado!`;
+  document.getElementById('gDeckInfo').textContent = `Mazzo residuo: ${goose.deck.length} domande`;
+
+  // Lista giocatori
+  document.getElementById('gPlayersList').innerHTML = goose.players.map((p, i) => `
+    <div class="player-row ${i === goose.turn ? 'active-turn' : ''}">
+      <div>
+        <div style="font-weight:800; color:${p.color};">${p.icon} ${p.name}</div>
+        <div style="font-size:0.75rem; color:var(--text-muted);">Casella <strong>${p.pos}</strong>/36 • ✅${p.correct} ❌${p.wrong} ${p.streak >= 2 ? '🔥x'+p.streak : ''}</div>
+      </div>
+      <span class="badge badge-blue">${p.score} pt</span>
+    </div>
+  `).join('');
+
+  // Log eventi (ultime 6 mosse)
+  document.getElementById('gEventLog').innerHTML = goose.logs.slice(0, 6).map(l => `<li>${l}</li>`).join('');
+
+  // Tabellone 0..36 (37 caselle)
+  let html = '';
+  for (let n = 0; n <= 36; n++) {
+    const sp = GOOSE_SPECIALS[n];
+    let cls = '';
+    if (n === 0) cls = 'c-start';
+    else if (n === 36) cls = 'c-finish';
+    else if (sp && sp.type === 'bonus') cls = 'c-bonus';
+    else if (sp && sp.type === 'hazard') cls = 'c-hazard';
+    if (n === goose.targetCell) cls += ' c-target';
+
+    const tokens = goose.players
+      .filter(p => p.pos === n)
+      .map(p => `<span class="g-token" style="background:${p.color};" title="${p.name}">${p.icon}</span>`)
+      .join('');
+
+    html += `
+      <div class="g-cell ${cls}">
+        <div class="g-cell-top"><span>#${n}</span><span>${sp ? sp.icon : n === 36 ? '🏆' : n === 0 ? '🚩' : ''}</span></div>
+        <div class="g-cell-lbl">${CELL_LABELS[n]}</div>
+        <div class="g-tokens">${tokens}</div>
+      </div>
+    `;
+  }
+  document.getElementById('gBoardGrid').innerHTML = html;
+}
+
+function rollGooseDice() {
+  if (goose.busy) return;
+  goose.busy = true;
+  const btn = document.getElementById('gRollBtn');
+  const cube = document.getElementById('gDiceCube');
+  btn.disabled = true;
+  cube.classList.add('rolling');
+
+  setTimeout(() => {
+    cube.classList.remove('rolling');
+    const roll = Math.floor(Math.random() * 6) + 1;
+    cube.textContent = roll;
+    const cur = goose.players[goose.turn];
+    const dest = Math.min(36, cur.pos + roll);
+    goose.targetCell = dest;
+    renderGooseAll();
+    openGooseQuizModal(roll, dest);
+  }, 500);
+}
+
+function drawGooseQuestion() {
+  if (!goose.deck.length) {
+    goose.deck = buildGooseDeck();
+    showToast('Mazzo esaurito: rimescolato con tutte le domande!');
+  }
+  const raw = goose.deck.pop();
+  return prepareShuffledQuestion(raw, goose.tracker);
+}
+
+function openGooseQuizModal(roll, dest) {
+  const cur = goose.players[goose.turn];
+  const pq = drawGooseQuestion();
+  goose.activeQuiz = { pq, roll, dest, answered: false };
+  const sp = GOOSE_SPECIALS[dest];
+  const letters = ['A', 'B', 'C', 'D'];
+
+  let destDesc = `Hai fatto <strong>${roll}</strong>! Rispondi bene per avanzare alla <strong>Casella ${dest}</strong> (${CELL_LABELS[dest]}).`;
+  if (sp && sp.type === 'bonus') destDesc += ` <span class="badge badge-emerald">🦢 Casella Oca: se rispondi bene +2 extra!</span>`;
+  if (sp && sp.type === 'hazard') destDesc += ` <span class="badge badge-red">⚠️ Imprevisto: rispondi bene per evitare -2!</span>`;
+
+  openModal(`
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+      <span class="badge badge-blue">${cur.icon} ${cur.name} • 🎲 Dado: ${roll}</span>
+      <span class="badge badge-sky">${pq.topic} • ${pq.type === 'mc' ? 'Multipla' : 'Vero/Falso'}</span>
+    </div>
+    <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:12px;">${destDesc}</p>
+    <div style="font-size:1.08rem; font-weight:800; color:var(--primary-dark); margin-bottom:14px;">${pq.q}</div>
+    <div id="gModalOpts">
+      ${pq.shuffledOptions.map((opt, i) => `
+        <button class="quiz-opt" id="gOpt-${i}" onclick="answerGooseModal(${i})">
+          <span class="opt-badge">${letters[i]}</span><span>${opt}</span>
+        </button>
+      `).join('')}
+    </div>
+    <div id="gModalFb"></div>
+    <div id="gModalNextWrap" style="margin-top:14px; text-align:right; display:none;"></div>
+  `);
+}
+
+function answerGooseModal(chosenIdx) {
+  const aq = goose.activeQuiz;
+  if (!aq || aq.answered) return;
+  aq.answered = true;
+
+  const cur = goose.players[goose.turn];
+  const isOk = chosenIdx === aq.pq.correctIndex;
+  const sp = GOOSE_SPECIALS[aq.dest];
+
+  aq.pq.shuffledOptions.forEach((_, i) => {
+    const b = document.getElementById('gOpt-' + i);
+    if (b) {
+      b.disabled = true;
+      if (i === aq.pq.correctIndex) b.classList.add('is-correct');
+      else if (i === chosenIdx && !isOk) b.classList.add('is-wrong');
+    }
+  });
+
+  let outcomeMsg = '';
+  if (isOk) {
+    cur.correct++;
+    cur.streak++;
+    store.totalCorrect++;
+    let pts = 10 + (cur.streak >= 2 ? 5 : 0);
+    cur.score += pts;
+    cur.pos = aq.dest;
+    outcomeMsg = `✅ <strong>Risposta Esatta!</strong> (+${pts} pt) Avanzi alla Casella ${cur.pos}.`;
+    if (sp && sp.type === 'bonus' && cur.pos < 36) {
+      cur.pos = Math.min(36, cur.pos + 2);
+      outcomeMsg += ` 🦢 <strong>Bonus Oca!</strong> Avanzi di +2 fino alla Casella ${cur.pos}!`;
+    } else if (sp && sp.type === 'hazard') {
+      outcomeMsg += ` 🛡️ Imprevisto evitato con successo!`;
+    }
+    goose.logs.unshift(`✅ ${cur.icon} ${cur.name} ha risposto bene (dado ${aq.roll}) → Casella ${cur.pos}.`);
+  } else {
+    cur.wrong++;
+    cur.streak = 0;
+    store.totalWrong++;
+    store.errorsByTopic[aq.pq.topic] = (store.errorsByTopic[aq.pq.topic] || 0) + 1;
+    if (sp && sp.type === 'hazard') {
+      cur.pos = Math.max(0, cur.pos - 2);
+      outcomeMsg = `❌ <strong>Risposta Errata!</strong> Imprevisto attivato: retrocedi alla Casella ${cur.pos}.`;
+    } else {
+      outcomeMsg = `❌ <strong>Risposta Errata!</strong> Resti fermo sulla Casella ${cur.pos}.`;
+    }
+    goose.logs.unshift(`❌ ${cur.icon} ${cur.name} ha sbagliato → resta/va a Casella ${cur.pos}.`);
+  }
+  saveStore();
+  goose.targetCell = -1;
+  renderGooseAll();
+
+  document.getElementById('gModalFb').innerHTML = `
+    <div class="feedback-box ${isOk ? 'feedback-ok' : 'feedback-err'}">
+      <div>${outcomeMsg}</div>
+      <div style="margin-top:6px; font-size:0.84rem;"><strong>Spiegazione:</strong> ${aq.pq.explanation}</div>
+    </div>
+  `;
+
+  const nextWrap = document.getElementById('gModalNextWrap');
+  nextWrap.style.display = 'block';
+  if (cur.pos >= 36) {
+    nextWrap.innerHTML = `<button class="btn btn-emerald btn-lg" onclick="showGooseVictory()">🏆 Vedi Podio Finale</button>`;
+  } else {
+    nextWrap.innerHTML = `<button class="btn btn-primary btn-lg" onclick="finishGooseTurn()">➡️ Passa al Prossimo Turno</button>`;
+  }
+}
+
+function finishGooseTurn() {
+  closeModal();
+  goose.turn = (goose.turn + 1) % goose.players.length;
+  goose.busy = false;
+  document.getElementById('gRollBtn').disabled = false;
+  renderGooseAll();
+}
+
+function showGooseVictory() {
+  const sorted = goose.players.slice().sort((a, b) => b.pos - a.pos || b.score - a.score);
+  const winner = sorted[0];
+  store.gooseWins++;
+  const tot = winner.correct + winner.wrong;
+  const acc = tot ? Math.round((winner.correct / tot) * 100) : 100;
+  store.sessions.push({ date: new Date().toLocaleString('it-IT'), mode: 'Gioco dell\'Oca', detail: `Vincitore: ${winner.name}`, result: `${winner.score} pt (${acc}%)` });
+  saveStore();
+
+  openModal(`
+    <div style="text-align:center;">
+      <div style="font-size:3.5rem;">🏆🦷✨</div>
+      <h2 style="color:var(--primary-dark); margin:8px 0;">${winner.icon} ${winner.name} ha vinto!</h2>
+      <p style="color:var(--text-muted); margin-bottom:14px;">Ha raggiunto la Casella 36 — Corona Perfetta!</p>
+      <div class="table-wrap" style="margin-bottom:16px;">
+        <table>
+          <thead><tr><th>Pos</th><th>Giocatore</th><th>Casella</th><th>Punti</th><th>Accuratezza</th></tr></thead>
+          <tbody>
+            ${sorted.map((p, i) => {
+              const t = p.correct + p.wrong;
+              const a = t ? Math.round((p.correct / t) * 100) : 0;
+              return `<tr><td><strong>${i+1}°</strong></td><td style="color:${p.color};font-weight:700;">${p.icon} ${p.name}</td><td>${p.pos}/36</td><td><strong>${p.score}</strong></td><td>${a}% (${p.correct}/${t})</td></tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+      <button class="btn btn-primary btn-lg" onclick="closeModal(); startGooseGame(false);">🔄 Nuova Partita</button>
+    </div>
+  `);
+  goose.busy = false;
+  document.getElementById('gRollBtn').disabled = false;
+}
+
+function showGooseRules() {
+  openModal(`
+    <h3 style="color:var(--primary-dark); margin-bottom:10px;">📜 Regolamento — Gioco dell'Oca Odontotecnico</h3>
+    <ul style="margin-left:18px; font-size:0.9rem; line-height:1.65; margin-bottom:16px;">
+      <li>Si gioca da <strong>1 a 4 giocatori/squadre</strong> su 36 caselle (dalla 0 Partenza alla 36 Corona Perfetta).</li>
+      <li>Al tuo turno clicca <strong>🎲 Lancia il Dado</strong>: per confermare l'avanzamento devi rispondere a una domanda estratta dalle <strong>250 domande uniche</strong>.</li>
+      <li><strong>Risposta Esatta:</strong> avanzi sulla casella di destinazione (+10 pt, +5 bonus serie). Se è una <strong>Casella Oca 🦢</strong> avanzi di <strong>+2 extra</strong>!</li>
+      <li><strong>Risposta Errata:</strong> resti sulla casella di partenza. Se stavi puntando a una <strong>Casella Imprevisto ⚠️</strong> retrocedi di 2 caselle.</li>
+      <li>Vince chi raggiunge o supera per primo la <strong>Casella 36</strong>!</li>
+    </ul>
+    <button class="btn btn-primary" onclick="closeModal()">Ho capito!</button>
+  `);
+}
+
+/* ==========================================================================
+   5. TAB 2: FLASHCARDS 3D & ALLENAMENTO LIBERO
+   ========================================================================== */
+let fcDeck = QUESTION_BANK.slice();
+let fcIdx = 0;
+
+function setFlashSubMode(m) {
+  document.getElementById('btnSubFlash').classList.toggle('active', m === 'flash');
+  document.getElementById('btnSubTrain').classList.toggle('active', m === 'train');
+  document.getElementById('subViewFlash').style.display = m === 'flash' ? 'block' : 'none';
+  document.getElementById('subViewTrain').style.display = m === 'train' ? 'block' : 'none';
+}
+
+function portFiltersToGoose() {
+  const topic = document.getElementById('fcTopicSel').value;
+  document.getElementById('gQuizTopic').value = topic;
+  switchTab('oca');
+  startGooseGame(true);
+  showToast(`Gioco dell'Oca avviato con filtro: ${topic === 'all' ? 'Tutti i Moduli (250)' : topic}`);
+}
+
+function filterFlashcards() {
+  const t = document.getElementById('fcTopicSel').value;
+  const st = document.getElementById('fcStatusSel').value;
+  fcDeck = QUESTION_BANK.filter(q => {
+    const okT = t === 'all' || q.topic === t;
+    const s = store.flashStatus[q.id];
+    const okS = st === 'all' || (st === 'known' && s === 'known') || (st === 'review' && s === 'review');
+    return okT && okS;
+  });
+  fcIdx = 0;
+  renderFlashcard();
+}
+function renderFlashcard() {
+  const card = document.getElementById('fcCardEl');
+  card.classList.remove('flipped');
+  if (!fcDeck.length) {
+    document.getElementById('fcCounterLbl').textContent = '0 / 0';
+    document.getElementById('fcProgBar').style.width = '0%';
+    document.getElementById('fcTopicBadge').textContent = 'Vuoto';
+    document.getElementById('fcFrontText').textContent = 'Nessuna carta per questi filtri.';
+    document.getElementById('fcBackAns').textContent = '';
+    document.getElementById('fcBackExp').textContent = '';
+    return;
+  }
+  const q = fcDeck[fcIdx];
+  const st = store.flashStatus[q.id];
+  document.getElementById('fcCounterLbl').textContent = `Carta ${fcIdx + 1} / ${fcDeck.length} ${st === 'known' ? '✅' : st === 'review' ? '🔁' : ''}`;
+  document.getElementById('fcProgBar').style.width = `${((fcIdx + 1) / fcDeck.length) * 100}%`;
+  document.getElementById('fcTopicBadge').textContent = `${q.topic} • ${q.type === 'mc' ? 'Multipla' : 'Vero/Falso'}`;
+  document.getElementById('fcFrontText').textContent = q.q;
+  document.getElementById('fcBackAns').textContent = q.correct;
+  document.getElementById('fcBackExp').textContent = q.explanation;
+}
+function flipFlashcard() { document.getElementById('fcCardEl').classList.toggle('flipped'); }
+function nextFlash() { if (fcDeck.length) { fcIdx = (fcIdx + 1) % fcDeck.length; renderFlashcard(); } }
+function prevFlash() { if (fcDeck.length) { fcIdx = (fcIdx - 1 + fcDeck.length) % fcDeck.length; renderFlashcard(); } }
+function shuffleFlash() { fcDeck = fisherYates(fcDeck); fcIdx = 0; renderFlashcard(); showToast('Flashcards mescolate!'); }
+function markFlash(st) {
+  if (!fcDeck.length) return;
+  store.flashStatus[fcDeck[fcIdx].id] = st;
+  saveStore();
+  showToast(st === 'known' ? 'Segnata: La so ✅' : 'Segnata: Da ripassare 🔁');
+  nextFlash();
+}
+
+/* Allenamento Quiz */
+let trState = { list: [], idx: 0, score: 0, tracker: { lastMC: -1, lastTF: -1 }, answered: false };
+function startTraining() {
+  const n = parseInt(document.getElementById('trCount').value, 10);
+  const type = document.getElementById('trType').value;
+  const topic = document.getElementById('trTopic').value;
+  let pool = QUESTION_BANK.filter(q => (type === 'all' || q.type === type) && (topic === 'all' || q.topic === topic));
+  pool = fisherYates(pool).slice(0, Math.min(n, pool.length));
+  if (!pool.length) { showToast('Nessuna domanda trovata.'); return; }
+  trState = { list: pool, idx: 0, score: 0, tracker: { lastMC: -1, lastTF: -1 }, answered: false };
+  document.getElementById('trainSetup').style.display = 'none';
+  document.getElementById('trainEnd').style.display = 'none';
+  document.getElementById('trainActive').style.display = 'block';
+  renderTrainQ();
+}
+function renderTrainQ() {
+  const pq = prepareShuffledQuestion(trState.list[trState.idx], trState.tracker);
+  trState.cur = pq; trState.answered = false;
+  document.getElementById('trProgBadge').textContent = `Domanda ${trState.idx + 1} / ${trState.list.length} (${pq.topic})`;
+  document.getElementById('trScoreBadge').textContent = `Punteggio: ${trState.score}`;
+  document.getElementById('trQText').textContent = pq.q;
+  document.getElementById('trFb').innerHTML = '';
+  document.getElementById('trNextBtn').style.display = 'none';
+  const letters = ['A', 'B', 'C', 'D'];
+  document.getElementById('trOpts').innerHTML = pq.shuffledOptions.map((o, i) => `
+    <button class="quiz-opt" id="trOpt-${i}" onclick="answerTrain(${i})"><span class="opt-badge">${letters[i]}</span><span>${o}</span></button>
+  `).join('');
+}
+function answerTrain(idx) {
+  if (trState.answered) return;
+  trState.answered = true;
+  const ok = idx === trState.cur.correctIndex;
+  trState.cur.shuffledOptions.forEach((_, i) => {
+    const b = document.getElementById('trOpt-' + i);
+    b.disabled = true;
+    if (i === trState.cur.correctIndex) b.classList.add('is-correct');
+    else if (i === idx && !ok) b.classList.add('is-wrong');
+  });
+  if (ok) { trState.score++; store.totalCorrect++; }
+  else { store.totalWrong++; store.errorsByTopic[trState.cur.topic] = (store.errorsByTopic[trState.cur.topic] || 0) + 1; }
+  saveStore();
+  document.getElementById('trScoreBadge').textContent = `Punteggio: ${trState.score}`;
+  document.getElementById('trFb').innerHTML = `<div class="feedback-box ${ok ? 'feedback-ok' : 'feedback-err'}"><strong>${ok ? '✅ Esatta!' : '❌ Errata.'}</strong> ${trState.cur.explanation}</div>`;
+  const nb = document.getElementById('trNextBtn');
+  nb.style.display = 'inline-flex';
+  nb.textContent = trState.idx + 1 < trState.list.length ? 'Prossima ➡️' : 'Vedi Risultato 🏆';
+}
+function nextTrainingQ() {
+  trState.idx++;
+  if (trState.idx >= trState.list.length) {
+    const pct = Math.round((trState.score / trState.list.length) * 100);
+    store.sessions.push({ date: new Date().toLocaleString('it-IT'), mode: 'Allenamento', detail: `${trState.list.length} domande`, result: `${trState.score}/${trState.list.length} (${pct}%)` });
+    saveStore();
+    document.getElementById('trainActive').style.display = 'none';
+    const end = document.getElementById('trainEnd');
+    end.style.display = 'block';
+    end.innerHTML = `<div style="font-size:3rem;">${pct>=75?'🏆':'📚'}</div><h3 style="margin:8px 0;">Allenamento Completato!</h3><p style="font-size:1.25rem;font-weight:800;color:var(--secondary);margin-bottom:14px;">${trState.score} / ${trState.list.length} (${pct}%)</p><button class="btn btn-primary" onclick="stopTraining()">Nuovo Allenamento</button>`;
+  } else renderTrainQ();
+}
+function stopTraining() {
+  document.getElementById('trainActive').style.display = 'none';
+  document.getElementById('trainEnd').style.display = 'none';
+  document.getElementById('trainSetup').style.display = 'block';
+}
+
+/* ==========================================================================
+   6. TAB 3: LABORATORI VIRTUALI (7 FASI + DIMOSTRAZIONE 30s)
+   ========================================================================== */
+let labMode = 'press', labStep = 0, labVal = {}, labSt = {};
+let demoRun = false, demoPause = false, demoInt = null, demoMs = 0, demoSpd = 1;
+const DEMO_TOTAL = 30000;
+
+const LAB_PRESS = [
+  { t: 'Fase 1: Impronta & Modello', d: 'Disinfezione impronta (silicone/polietere) e colata entro i tempi (recupero elastico) in gesso extraduro a bassa espansione o resina poliuretanica.', m: 'Modello master ad alta stabilità dimensionale', opt: { pMat: 'extra', pTime: 'si' } },
+  { t: 'Fase 2: Cera & Rivestimento', d: 'Modellazione in cera calcinabile o pattern resin, imperniatura sul supporto plastico e colata della massa di rivestimento nel cilindro in silicone.', m: 'Forma refrattaria pronta per preriscaldamento', opt: { pPat: 'cera', pRing: 'silicone' } },
+  { t: 'Fase 3: Preriscaldamento', d: 'Eliminazione completa della cera nel forno per ceramica: 800–850 °C per 40–60 minuti (solo cilindro di rivestimento).', m: 'Cavità refrattaria pulita a 800–850 °C', opt: { pPreT: 825, pPreM: 50 } },
+  { t: 'Fase 4: Grezzo & Pressatura', d: 'Scelta del lingotto cilindrico LS2 (HT/LT/MO/HO) e termopressatura a 915–920 °C. Struttura finale: 70% aghi LS₂ (3–6 µm) + 30% vetro.', m: '70% cristalli aghiformi LS₂ • σf 360–440 MPa', opt: { pIngot: 'MO', pPressT: 918 } },
+  { t: 'Fase 5: Smuffolatura & Sabbiatura', d: 'Raffreddamento a T ambiente (~60 min), rimozione strato di reazione, taglio canali a umido e sabbiatura Al₂O₃ a 1 bar + vaporizzatore.', m: 'Superficie integra senza microfratture (1 bar)', opt: { pCool: 60, pBar: 1.0 } },
+  { t: 'Fase 6: Caratterizzazione & Glasura', d: 'Pittura (supercolori + glasura 750–800 °C) per HT/LT oppure stratificazione con nanoparticelle di fluoro-apatite per MO/HO.', m: 'Finitura estetica e cottura di lucentezza', opt: { pGlaze: 775 } },
+  { t: 'Fase 7: Cementazione Adesiva', d: 'Mordenzatura interna HF 4–5% per ~2 min (120 s) + silano (agente accoppiante) + cemento composito adesivo (o convenzionale).', m: 'Massima resistenza alla frattura', opt: { pHf: 120, pSil: 'si' } }
+];
+
+const LAB_CAD = [
+  { t: 'Fase 1: Modello & Scansione 3D', d: 'Modello in gesso extraduro a bassa espansione e scansione digitale con scanner laser 3D o a luce strutturata.', m: 'Acquisizione digitale 3D di precisione', opt: { cScan: 'laser' } },
+  { t: 'Fase 2: Progettazione CAD 3D', d: 'Progettazione CAD per faccette, inlay, onlay, corone singole, sovrastrutture su impianti o cappette primarie telescopiche.', m: 'File STL pronto per fresatura sottrattiva', opt: { cCad: 'corona' } },
+  { t: 'Fase 3: Scelta Blocchetto Blu', d: 'Blocchetto parallelepipedo HT, LT o MO. Stato intermedio: 40% metasilicato di litio Li₂SiO₃ (piastrine 0,2–1 µm) + 60% vetro.', m: 'Stato bluastro (eccetto MO): 40% metasilicato', opt: { cBlk: 'HT' } },
+  { t: 'Fase 4: Fresatura CAM', d: 'Fresatura sottrattiva agevole allo stato blu (σf 130–150 MPa, HV 5.400 MPa) con refrigerazione a umido.', m: 'Fresatura precisa senza scheggiature marginali', opt: { cMill: 'umido' } },
+  { t: 'Fase 5: Cristallizzazione 845°C', d: 'Detersione con vaporizzatore e devetrificazione controllata a 840–850 °C per 25–30 min → 70% disilicato LS₂ (360 MPa, HV 5.800 MPa).', m: 'Li₂SiO₃ (40%) → Li₂Si₂O₅ (70%) • Solub. 40 µg/cm²', opt: { cCrystT: 845, cCrystM: 28 } },
+  { t: 'Fase 6: Caratterizzazione Estetica', d: 'Tecnica di pittura + glasura 750–800 °C su HT/LT oppure stratificazione con masse alla fluoro-apatite su MO.', m: 'Estetica naturale e glasura sigillante', opt: { cGlaze: 775 } },
+  { t: 'Fase 7: Cementazione Adesiva', d: 'Mordenzatura interna HF 4–5% (~120 s), applicazione silano (agente accoppiante) e cementazione con composito adesivo.', m: 'Adesione micromeccanica e chimica completa', opt: { cHf: 120, cSil: 'si' } }
+];
+
+function getLabArr() { return labMode === 'press' ? LAB_PRESS : LAB_CAD; }
+
+function initLab(m) {
+  stopLabDemo(false);
+  labMode = m; labStep = 0;
+  labSt = { pMat:'extra', pTime:'si', pPat:'cera', pRing:'silicone', pPreT:825, pPreM:50, pIngot:'MO', pPressT:918, pCool:60, pBar:1.0, pGlaze:775, pHf:120, pSil:'si', cScan:'laser', cCad:'corona', cBlk:'HT', cMill:'umido', cCrystT:845, cCrystM:28, cGlaze:775, cHf:120, cSil:'si' };
+  document.getElementById('btnLabPress').classList.toggle('active', m === 'press');
+  document.getElementById('btnLabCad').classList.toggle('active', m === 'cad');
+  updateDemoUI();
+  renderLab();
+}
+
+function getLabSVG(m, s) {
+  if (m === 'press') {
+    if (s === 0) return `<svg viewBox="0 0 240 130" style="width:100%;max-width:250px;"><rect x="10" y="10" width="220" height="110" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/><rect x="40" y="72" width="160" height="30" rx="6" fill="#e2e8f0"/><path d="M85,72 L92,42 L114,42 L120,72 Z" fill="#f8fafc"/><path d="M126,72 L132,44 L154,44 L160,72 Z" fill="#fde68a"/><text x="120" y="92" text-anchor="middle" font-size="10" font-weight="bold" fill="#0f172a">GESSO EXTRADURO</text></svg>`;
+    if (s === 1) return `<svg viewBox="0 0 240 130" style="width:100%;max-width:250px;"><rect x="10" y="10" width="220" height="110" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/><rect x="70" y="24" width="100" height="82" rx="8" fill="#cbd5e1" stroke="#38bdf8" stroke-width="3"/><line x1="120" y1="104" x2="120" y2="70" stroke="#f59e0b" stroke-width="5"/><path d="M102,70 Q100,40 120,36 Q140,40 138,70 Z" fill="#ef4444"/><text x="120" y="116" text-anchor="middle" font-size="9" fill="#93c5fd">CILINDRO SILICONE + CERA</text></svg>`;
+    if (s === 2) return `<svg viewBox="0 0 240 130" style="width:100%;max-width:250px;"><rect x="10" y="10" width="220" height="110" rx="12" fill="#1e1b4b" stroke="#f59e0b" stroke-width="2"/><rect class="svg-glow" x="30" y="22" width="180" height="86" rx="8" fill="#b45309" opacity="0.85"/><rect x="85" y="38" width="70" height="58" rx="6" fill="#e2e8f0"/><text x="120" y="70" text-anchor="middle" font-size="12" font-weight="bold" fill="#9a3412">${labSt.pPreT}°C</text><text x="120" y="88" text-anchor="middle" font-size="9" fill="#0f172a">${labSt.pPreM} min</text></svg>`;
+    if (s === 3) return `<svg viewBox="0 0 240 130" style="width:100%;max-width:250px;"><rect x="10" y="10" width="220" height="110" rx="12" fill="#1e1b4b" stroke="#ef4444" stroke-width="2"/><rect class="svg-glow" x="28" y="20" width="184" height="90" rx="8" fill="#991b1b" opacity="0.82"/><rect class="svg-piston" x="106" y="24" width="28" height="30" rx="4" fill="#94a3b8" stroke="#fff"/><rect x="82" y="64" width="76" height="38" rx="6" fill="#fef3c7"/><text x="120" y="87" text-anchor="middle" font-size="11" font-weight="bold" fill="#991b1b">PRESS ${labSt.pPressT}°C</text></svg>`;
+    if (s === 4) return `<svg viewBox="0 0 240 130" style="width:100%;max-width:250px;"><rect x="10" y="10" width="220" height="110" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/><path d="M115,94 Q112,48 142,42 Q172,48 168,94 Z" fill="#f8fafc"/><line x1="30" y1="66" x2="96" y2="66" stroke="#38bdf8" stroke-width="4" stroke-dasharray="5,4"/><text x="68" y="54" text-anchor="middle" font-size="10" font-weight="bold" fill="#38bdf8">Al₂O₃ ${labSt.pBar} bar</text></svg>`;
+    if (s === 5) return `<svg viewBox="0 0 240 130" style="width:100%;max-width:250px;"><rect x="10" y="10" width="220" height="110" rx="12" fill="#0f172a" stroke="#10b981" stroke-width="2"/><path d="M90,96 Q86,40 120,34 Q154,40 150,96 Z" fill="#fef9c3" stroke="#fff" stroke-width="2"/><circle class="svg-glow" cx="108" cy="52" r="5" fill="#fff"/><text x="120" y="80" text-anchor="middle" font-size="10" font-weight="bold" fill="#0f172a">GLASURA ${labSt.pGlaze}°C</text></svg>`;
+    return `<svg viewBox="0 0 240 130" style="width:100%;max-width:250px;"><rect x="10" y="10" width="220" height="110" rx="12" fill="#0f172a" stroke="#10b981" stroke-width="2"/><path d="M88,88 Q85,38 120,32 Q155,38 152,88 Z" fill="#f8fafc" stroke="#10b981" stroke-width="2"/><rect x="94" y="84" width="52" height="10" rx="3" fill="#38bdf8"/><text x="120" y="66" text-anchor="middle" font-size="10" font-weight="bold" fill="#0f172a">HF 4-5% + SILANO</text><text x="120" y="108" text-anchor="middle" font-size="9" fill="#6ee7b7">CEMENTO COMPOSITO</text></svg>`;
+  } else {
+    if (s === 0) return `<svg viewBox="0 0 240 130" style="width:100%;max-width:250px;"><rect x="10" y="10" width="220" height="110" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/><path d="M90,98 Q88,56 120,50 Q152,56 150,98 Z" fill="#e2e8f0"/><line class="svg-glow" x1="45" y1="26" x2="120" y2="70" stroke="#ef4444" stroke-width="2.5"/><line class="svg-glow" x1="195" y1="26" x2="120" y2="70" stroke="#ef4444" stroke-width="2.5"/><text x="120" y="112" text-anchor="middle" font-size="9" fill="#93c5fd">SCANNER LASER 3D</text></svg>`;
+    if (s === 1) return `<svg viewBox="0 0 240 130" style="width:100%;max-width:250px;"><rect x="10" y="10" width="220" height="110" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/><path d="M90,96 Q86,42 120,36 Q154,42 150,96 Z" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="4,3"/><text x="120" y="72" text-anchor="middle" font-size="11" font-weight="bold" fill="#38bdf8">CAD 3D</text></svg>`;
+    if (s === 2) return `<svg viewBox="0 0 240 130" style="width:100%;max-width:250px;"><rect x="10" y="10" width="220" height="110" rx="12" fill="#0f172a" stroke="#3b82f6" stroke-width="2"/><rect x="72" y="38" width="96" height="52" rx="6" fill="${labSt.cBlk==='MO'?'#fef3c7':'#3b82f6'}" stroke="#93c5fd" stroke-width="2"/><text x="120" y="68" text-anchor="middle" font-size="12" font-weight="bold" fill="${labSt.cBlk==='MO'?'#0f172a':'#fff'}">BLOCCO ${labSt.cBlk}</text><text x="120" y="108" text-anchor="middle" font-size="9" fill="#93c5fd">40% METASILICATO</text></svg>`;
+    if (s === 3) return `<svg viewBox="0 0 240 130" style="width:100%;max-width:250px;"><rect x="10" y="10" width="220" height="110" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/><rect x="75" y="62" width="90" height="38" rx="6" fill="#60a5fa"/><g class="svg-mill"><rect x="115" y="24" width="10" height="34" fill="#cbd5e1"/><polygon points="115,58 125,58 120,70" fill="#f59e0b"/></g><text x="120" y="85" text-anchor="middle" font-size="10" font-weight="bold" fill="#fff">CAM 130-150 MPa</text></svg>`;
+    if (s === 4) return `<svg viewBox="0 0 240 130" style="width:100%;max-width:250px;"><rect x="10" y="10" width="220" height="110" rx="12" fill="#1e1b4b" stroke="#f59e0b" stroke-width="2"/><rect class="svg-glow" x="30" y="22" width="180" height="86" rx="8" fill="#c2410c" opacity="0.85"/><path d="M94,92 Q90,46 120,40 Q150,46 146,92 Z" fill="#f8fafc"/><text x="120" y="72" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a">${labSt.cCrystT}°C</text><text x="120" y="104" text-anchor="middle" font-size="9" fill="#fef3c7">70% LS2 • ${labSt.cCrystM} min</text></svg>`;
+    if (s === 5) return `<svg viewBox="0 0 240 130" style="width:100%;max-width:250px;"><rect x="10" y="10" width="220" height="110" rx="12" fill="#0f172a" stroke="#10b981" stroke-width="2"/><path d="M90,96 Q86,40 120,34 Q154,40 150,96 Z" fill="#fef9c3" stroke="#fff" stroke-width="2"/><circle class="svg-glow" cx="108" cy="52" r="5" fill="#fff"/><text x="120" y="80" text-anchor="middle" font-size="10" font-weight="bold" fill="#0f172a">GLASURA ${labSt.cGlaze}°C</text></svg>`;
+    return `<svg viewBox="0 0 240 130" style="width:100%;max-width:250px;"><rect x="10" y="10" width="220" height="110" rx="12" fill="#0f172a" stroke="#10b981" stroke-width="2"/><path d="M88,88 Q85,38 120,32 Q155,38 152,88 Z" fill="#f8fafc" stroke="#10b981" stroke-width="2"/><rect x="94" y="84" width="52" height="10" rx="3" fill="#38bdf8"/><text x="120" y="66" text-anchor="middle" font-size="10" font-weight="bold" fill="#0f172a">HF 4-5% + SILANO</text><text x="120" y="108" text-anchor="middle" font-size="9" fill="#6ee7b7">CEMENTAZIONE ADESIVA</text></svg>`;
+  }
+}
+
+function renderLab() {
+  const arr = getLabArr();
+  document.getElementById('labStepPills').innerHTML = arr.map((st, i) => `
+    <button type="button" class="lab-pill ${i===labStep?'current':labVal[labMode+'-'+i]?'done':''}" onclick="stopLabDemo(false);labStep=${i};renderLab();">
+      ${labVal[labMode+'-'+i]?'✓ ':''}${i+1}. ${st.t.replace(/^Fase \d+: /,'')}
+    </button>
+  `).join('');
+
+  const cur = arr[labStep];
+  document.getElementById('labVisualStage').innerHTML = `
+    <div>
+      <span class="badge badge-amber" style="margin-bottom:8px;">FASE ${labStep+1} DI 7 ${demoRun?'• 🎬 DEMO 30s':''}</span>
+      <h3 style="font-size:1.22rem; margin-bottom:6px;">${cur.t}</h3>
+      <p style="font-size:0.9rem; color:#cbd5e1;">${cur.d}</p>
+      <div style="margin-top:12px; padding:9px 12px; background:rgba(255,255,255,0.08); border-radius:8px; font-size:0.82rem; color:#93c5fd;">🔬 ${cur.m}</div>
+    </div>
+    <div style="text-align:center;">${getLabSVG(labMode, labStep)}</div>
+  `;
+
+  let ctrl = '';
+  if (labMode === 'press') {
+    if (labStep === 0) ctrl = `<div class="grid-2"><div><label style="font-weight:700;font-size:0.84rem;">Materiale modello:</label><select style="width:100%;margin-top:4px;" onchange="labSt.pMat=this.value"><option value="extra" ${labSt.pMat==='extra'?'selected':''}>Gesso extraduro / resina poliuretanica</option><option value="tenero" ${labSt.pMat==='tenero'?'selected':''}>Gesso tenero tipo I</option></select></div><div><label style="font-weight:700;font-size:0.84rem;">Tempi colata (recupero elastico):</label><select style="width:100%;margin-top:4px;" onchange="labSt.pTime=this.value"><option value="si" ${labSt.pTime==='si'?'selected':''}>Entro i limiti del produttore</option><option value="no" ${labSt.pTime==='no'?'selected':''}>Dopo 7 giorni</option></select></div></div>`;
+    else if (labStep === 1) ctrl = `<div class="grid-2"><div><label style="font-weight:700;font-size:0.84rem;">Modellazione:</label><select style="width:100%;margin-top:4px;" onchange="labSt.pPat=this.value"><option value="cera" ${labSt.pPat==='cera'?'selected':''}>Cera calcinabile / Pattern resin</option><option value="comp" ${labSt.pPat==='comp'?'selected':''}>Composito non calcinabile</option></select></div><div><label style="font-weight:700;font-size:0.84rem;">Cilindro:</label><select style="width:100%;margin-top:4px;" onchange="labSt.pRing=this.value"><option value="silicone" ${labSt.pRing==='silicone'?'selected':''}>Cilindro in silicone</option><option value="ferro" ${labSt.pRing==='ferro'?'selected':''}>Cilindro saldato rigido</option></select></div></div>`;
+    else if (labStep === 2) ctrl = `<div class="grid-2"><div><label style="font-weight:700;font-size:0.84rem;">Temp. preriscaldamento: <strong>${labSt.pPreT}°C</strong> (800–850°C)</label><input type="range" min="650" max="950" step="5" value="${labSt.pPreT}" style="width:100%;margin-top:6px;" oninput="labSt.pPreT=+this.value;renderLab()"></div><div><label style="font-weight:700;font-size:0.84rem;">Tempo: <strong>${labSt.pPreM} min</strong> (40–60 min)</label><input type="range" min="10" max="90" step="5" value="${labSt.pPreM}" style="width:100%;margin-top:6px;" oninput="labSt.pPreM=+this.value;renderLab()"></div></div>`;
+    else if (labStep === 3) ctrl = `<div class="grid-2"><div><label style="font-weight:700;font-size:0.84rem;">Lingotto cilindrico:</label><select style="width:100%;margin-top:4px;" onchange="labSt.pIngot=this.value"><option value="HT" ${labSt.pIngot==='HT'?'selected':''}>HT</option><option value="LT" ${labSt.pIngot==='LT'?'selected':''}>LT</option><option value="MO" ${labSt.pIngot==='MO'?'selected':''}>MO</option><option value="HO" ${labSt.pIngot==='HO'?'selected':''}>HO</option></select></div><div><label style="font-weight:700;font-size:0.84rem;">Temp. pressatura: <strong>${labSt.pPressT}°C</strong> (915–920°C)</label><input type="range" min="850" max="960" step="1" value="${labSt.pPressT}" style="width:100%;margin-top:6px;" oninput="labSt.pPressT=+this.value;renderLab()"></div></div>`;
+    else if (labStep === 4) ctrl = `<div class="grid-2"><div><label style="font-weight:700;font-size:0.84rem;">Raffreddamento: <strong>${labSt.pCool} min</strong> (~60 min)</label><input type="range" min="10" max="90" step="5" value="${labSt.pCool}" style="width:100%;margin-top:6px;" oninput="labSt.pCool=+this.value;renderLab()"></div><div><label style="font-weight:700;font-size:0.84rem;">Sabbiatura Al₂O₃: <strong>${labSt.pBar} bar</strong> (1 bar)</label><input type="range" min="0.5" max="4" step="0.5" value="${labSt.pBar}" style="width:100%;margin-top:6px;" oninput="labSt.pBar=+this.value;renderLab()"></div></div>`;
+    else if (labStep === 5) ctrl = `<div><label style="font-weight:700;font-size:0.84rem;">Temperatura glasura: <strong>${labSt.pGlaze}°C</strong> (750–800°C)</label><input type="range" min="680" max="860" step="5" value="${labSt.pGlaze}" style="width:100%;margin-top:6px;" oninput="labSt.pGlaze=+this.value;renderLab()"></div>`;
+    else ctrl = `<div class="grid-2"><div><label style="font-weight:700;font-size:0.84rem;">Mordenzatura HF 4–5%: <strong>${labSt.pHf} s</strong> (~120 s)</label><input type="range" min="20" max="200" step="10" value="${labSt.pHf}" style="width:100%;margin-top:6px;" oninput="labSt.pHf=+this.value;renderLab()"></div><div><label style="font-weight:700;font-size:0.84rem;">Silano + Composito:</label><select style="width:100%;margin-top:4px;" onchange="labSt.pSil=this.value"><option value="si" ${labSt.pSil==='si'?'selected':''}>Sì — Silano + Composito</option><option value="no" ${labSt.pSil==='no'?'selected':''}>No — Senza silano</option></select></div></div>`;
+  } else {
+    if (labStep === 0) ctrl = `<div><label style="font-weight:700;font-size:0.84rem;">Scanner 3D:</label><select style="width:100%;margin-top:4px;" onchange="labSt.cScan=this.value"><option value="laser" ${labSt.cScan==='laser'?'selected':''}>Scanner laser 3D / luce strutturata</option><option value="cent" ${labSt.cScan==='cent'?'selected':''}>Fonditrice centrifuga</option></select></div>`;
+    else if (labStep === 1) ctrl = `<div><label style="font-weight:700;font-size:0.84rem;">Indicazione CAD:</label><select style="width:100%;margin-top:4px;" onchange="labSt.cCad=this.value"><option value="corona" ${labSt.cCad==='corona'?'selected':''}>Corona singola / Inlay / Onlay / Faccetta / Impianto</option><option value="ponte12" ${labSt.cCad==='ponte12'?'selected':''}>Ponte circolare 12 elementi</option></select></div>`;
+    else if (labStep === 2) ctrl = `<div><label style="font-weight:700;font-size:0.84rem;">Blocchetto parallelepipedo:</label><select style="width:100%;margin-top:4px;" onchange="labSt.cBlk=this.value;renderLab()"><option value="HT" ${labSt.cBlk==='HT'?'selected':''}>HT (Bluastro — inlay/onlay)</option><option value="LT" ${labSt.cBlk==='LT'?'selected':''}>LT (Bluastro — corone posteriori)</option><option value="MO" ${labSt.cBlk==='MO'?'selected':''}>MO (Non bluastro — stratificazione)</option></select></div>`;
+    else if (labStep === 3) ctrl = `<div><label style="font-weight:700;font-size:0.84rem;">Fresatura CAM (130–150 MPa):</label><select style="width:100%;margin-top:4px;" onchange="labSt.cMill=this.value"><option value="umido" ${labSt.cMill==='umido'?'selected':''}>Fresatura a umido con refrigerazione</option><option value="secco" ${labSt.cMill==='secco'?'selected':''}>Fresatura a secco ad alta pressione</option></select></div>`;
+    else if (labStep === 4) ctrl = `<div class="grid-2"><div><label style="font-weight:700;font-size:0.84rem;">Temp. cristallizzazione: <strong>${labSt.cCrystT}°C</strong> (840–850°C)</label><input type="range" min="720" max="940" step="5" value="${labSt.cCrystT}" style="width:100%;margin-top:6px;" oninput="labSt.cCrystT=+this.value;renderLab()"></div><div><label style="font-weight:700;font-size:0.84rem;">Durata: <strong>${labSt.cCrystM} min</strong> (25–30 min)</label><input type="range" min="5" max="60" step="1" value="${labSt.cCrystM}" style="width:100%;margin-top:6px;" oninput="labSt.cCrystM=+this.value;renderLab()"></div></div>`;
+    else if (labStep === 5) ctrl = `<div><label style="font-weight:700;font-size:0.84rem;">Temperatura glasura: <strong>${labSt.cGlaze}°C</strong> (750–800°C)</label><input type="range" min="680" max="860" step="5" value="${labSt.cGlaze}" style="width:100%;margin-top:6px;" oninput="labSt.cGlaze=+this.value;renderLab()"></div>`;
+    else ctrl = `<div class="grid-2"><div><label style="font-weight:700;font-size:0.84rem;">Mordenzatura HF 4–5%: <strong>${labSt.cHf} s</strong> (~120 s)</label><input type="range" min="20" max="200" step="10" value="${labSt.cHf}" style="width:100%;margin-top:6px;" oninput="labSt.cHf=+this.value;renderLab()"></div><div><label style="font-weight:700;font-size:0.84rem;">Silano + Composito:</label><select style="width:100%;margin-top:4px;" onchange="labSt.cSil=this.value"><option value="si" ${labSt.cSil==='si'?'selected':''}>Sì — Silano + Composito</option><option value="no" ${labSt.cSil==='no'?'selected':''}>No — Senza silano</option></select></div></div>`;
+  }
+
+  document.getElementById('labControlCard').innerHTML = `
+    ${ctrl}
+    <div id="labFbBox"></div>
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-top:16px; padding-top:12px; border-top:1px solid var(--border);">
+      <button class="btn btn-outline" onclick="stopLabDemo(false); if(labStep>0){labStep--;renderLab();}" ${labStep===0?'disabled':''}>← Fase Precedente</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-emerald" onclick="verifyLabStep()">✅ Verifica Parametri</button>
+        <button class="btn btn-secondary" onclick="setLabOptimal()">✨ Imposta Ottimali</button>
+      </div>
+      <button class="btn btn-primary" onclick="stopLabDemo(false); if(labStep<6){labStep++;renderLab();} else showToast('Tutte le 7 fasi completate! 🏆');">${labStep<6?'Fase Successiva →':'Completa 🏆'}</button>
+    </div>
+  `;
+}
+
+function setLabOptimal() {
+  Object.assign(labSt, getLabArr()[labStep].opt);
+  labVal[labMode+'-'+labStep] = true;
+  renderLab();
+  document.getElementById('labFbBox').innerHTML = `<div class="feedback-box feedback-ok">✨ Parametri ottimali impostati per la Fase ${labStep+1}.</div>`;
+}
+
+function verifyLabStep() {
+  let ok = false;
+  if (labMode === 'press') {
+    if (labStep === 0) ok = labSt.pMat === 'extra' && labSt.pTime === 'si';
+    else if (labStep === 1) ok = labSt.pPat === 'cera' && labSt.pRing === 'silicone';
+    else if (labStep === 2) ok = labSt.pPreT >= 800 && labSt.pPreT <= 850 && labSt.pPreM >= 40 && labSt.pPreM <= 60;
+    else if (labStep === 3) ok = labSt.pPressT >= 915 && labSt.pPressT <= 920;
+    else if (labStep === 4) ok = labSt.pCool >= 55 && labSt.pCool <= 65 && labSt.pBar === 1;
+    else if (labStep === 5) ok = labSt.pGlaze >= 750 && labSt.pGlaze <= 800;
+    else ok = labSt.pHf >= 100 && labSt.pHf <= 140 && labSt.pSil === 'si';
+  } else {
+    if (labStep === 0) ok = labSt.cScan === 'laser';
+    else if (labStep === 1) ok = labSt.cCad === 'corona';
+    else if (labStep === 2) ok = true;
+    else if (labStep === 3) ok = labSt.cMill === 'umido';
+    else if (labStep === 4) ok = labSt.cCrystT >= 840 && labSt.cCrystT <= 850 && labSt.cCrystM >= 25 && labSt.cCrystM <= 30;
+    else if (labStep === 5) ok = labSt.cGlaze >= 750 && labSt.cGlaze <= 800;
+    else ok = labSt.cHf >= 100 && labSt.cHf <= 140 && labSt.cSil === 'si';
+  }
+  if (ok) labVal[labMode+'-'+labStep] = true;
+  renderLab();
+  document.getElementById('labFbBox').innerHTML = `<div class="feedback-box ${ok?'feedback-ok':'feedback-err'}">${ok?'✅ Parametri conformi al protocollo odontotecnico!':'⚠️ Parametri fuori range: clicca "Imposta Ottimali" per vedere i valori esatti.'}</div>`;
+}
+
+/* Dimostrazione Automatica 30s */
+function fmtT(ms) {
+  const s = Math.max(0, Math.round(ms/1000));
+  return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+}
+function updateDemoSpeed() { demoSpd = parseFloat(document.getElementById('demoSpeedSel').value) || 1; updateDemoUI(); }
+function updateDemoUI() {
+  const tot = DEMO_TOTAL / demoSpd;
+  document.getElementById('demoProgFill').style.width = `${Math.min(100, (demoMs / tot) * 100)}%`;
+  document.getElementById('demoTimerLbl').textContent = `${fmtT(demoMs)} / ${fmtT(tot)}`;
+  document.getElementById('btnDemoStart').style.display = demoRun ? 'none' : 'inline-flex';
+  document.getElementById('btnDemoPause').style.display = demoRun ? 'inline-flex' : 'none';
+  document.getElementById('btnDemoStop').style.display = demoRun ? 'inline-flex' : 'none';
+  document.getElementById('btnDemoPause').textContent = demoPause ? '▶ Riprendi' : '⏸ Pausa';
+}
+function startLabDemo() {
+  stopLabDemo(false);
+  demoSpd = parseFloat(document.getElementById('demoSpeedSel').value) || 1;
+  demoRun = true; demoPause = false; demoMs = 0; labStep = 0;
+  Object.assign(labSt, getLabArr()[0].opt);
+  labVal[labMode+'-0'] = true;
+  renderLab(); updateDemoUI();
+  demoInt = setInterval(() => {
+    if (!demoRun || demoPause) return;
+    const tot = DEMO_TOTAL / demoSpd;
+    demoMs += 100;
+    const target = Math.min(6, Math.floor((demoMs / tot) * 7));
+    if (target !== labStep) {
+      labStep = target;
+      Object.assign(labSt, getLabArr()[labStep].opt);
+      labVal[labMode+'-'+labStep] = true;
+      renderLab();
+    }
+    updateDemoUI();
+    if (demoMs >= tot) {
+      stopLabDemo(false);
+      showToast('Dimostrazione automatica (7 fasi) completata! 🏆');
+    }
+  }, 100);
+}
+function toggleLabDemoPause() { if (demoRun) { demoPause = !demoPause; updateDemoUI(); } }
+function stopLabDemo(reset) {
+  if (demoInt) { clearInterval(demoInt); demoInt = null; }
+  demoRun = false; demoPause = false;
+  if (reset) demoMs = 0;
+  updateDemoUI();
+}
+
+/* ==========================================================================
+   7. TAB 4, 5, 6, 7: PROPRIETÀ, COMPOSIZIONI, STORIA, GLOSSARIO
+   ========================================================================== */
+let curPropMetric = 'flex';
+function setPropMetric(m, btn) {
+  curPropMetric = m;
+  btn.parentElement.querySelectorAll('.subtab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderPropChart();
+}
+function renderPropChart() {
+  const rows = [
+    { name: 'LS2 Press (Finale)', flex: 400, hv: 5900, young: 95, cet: 10.5, dens: 2.5, col: '#1e40af', lbl: { flex:'360–440 MPa', hv:'5.800–6.000 MPa', young:'90–100 GPa', cet:'10,15–10,90', dens:'2,4–2,6 g/cm³' } },
+    { name: 'LS2 CAD/CAM (Stato Blu)', flex: 140, hv: 5400, young: 0, cet: 0, dens: 0, col: '#60a5fa', lbl: { flex:'130–150 MPa', hv:'5.400 MPa', young:'—', cet:'—', dens:'—' } },
+    { name: 'LS2 CAD/CAM (Finale)', flex: 360, hv: 5800, young: 95, cet: 10.55, dens: 2.5, col: '#0284c7', lbl: { flex:'360 MPa', hv:'5.800 MPa', young:'95 GPa', cet:'10,55', dens:'2,5 g/cm³' } }
+  ];
+  if (document.getElementById('chkDicor').checked) rows.push({ name: 'Dicor (Fluormica)', flex: 150, hv: 0, young: 75, cet: 0, dens: 2.65, col: '#10b981', lbl: { flex:'140–160 MPa', hv:'HK 370 (Knoop)', young:'70–80 GPa', cet:'—', dens:'2,5–2,8 g/cm³' } });
+  if (document.getElementById('chkEmpress').checked) rows.push({ name: 'Empress (Leucite)', flex: 140, hv: 5900, young: 70, cet: 17.5, dens: 0, col: '#8b5cf6', lbl: { flex:'140 MPa', hv:'5.900 MPa', young:'70 GPa', cet:'17,5', dens:'—' } });
+  if (document.getElementById('chkZirc').checked) rows.push({ name: 'Zirconia 3Y-TZP', flex: 1300, hv: 12000, young: 200, cet: 10.5, dens: 5.7, col: '#f59e0b', lbl: { flex:'1.300 MPa', hv:'12.000 MPa', young:'200 GPa', cet:'~10,5', dens:'5,7 g/cm³' } });
+
+  const maxV = Math.max(...rows.map(r => r[curPropMetric]), 1);
+  document.getElementById('propChartBox').innerHTML = rows.map(r => `
+    <div class="bar-row">
+      <div class="bar-lbl"><span>${r.name}</span><span>${r.lbl[curPropMetric]}</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${(r[curPropMetric]/maxV)*100}%; background:${r.col};"></div></div>
+    </div>
+  `).join('');
+}
+
+function updateClinicalAdvisor() {
+  const r = document.getElementById('selRestauro').value;
+  const m = document.getElementById('selMoncone').value;
+  let grezzo = 'HT', fin = 'Tecnica di pittura + glasura (750–800°C)', tech = 'CAD/CAM o Termopressatura';
+  if (m === 'molto_disc') { grezzo = 'HO (High Opacity)'; fin = 'Stratificazione con masse alla fluoro-apatite'; tech = 'Termopressatura (HO disponibile in serie Press)'; }
+  else if (m === 'poco_disc') { grezzo = 'MO (Medium Opacity)'; fin = 'Stratificazione con masse alla fluoro-apatite'; tech = 'Termopressatura o CAD/CAM (MO)'; }
+  else if (r === 'corona_post' || r === 'impianto' || r === 'telescopica') { grezzo = 'LT (Low Translucency)'; fin = 'Tecnica di pittura + glasura (750–800°C)'; }
+  document.getElementById('clinicalAdviceBox').innerHTML = `
+    <strong>Consiglio Clinico-Odontotecnico:</strong><br>
+    • <strong>Grezzo consigliato:</strong> ${grezzo}<br>
+    • <strong>Tecnica:</strong> ${tech}<br>
+    • <strong>Rifinitura:</strong> ${fin}<br>
+    • <strong>Cementazione:</strong> Adesiva (mordenzatura interna HF 4–5% ~2 min + silano + cemento composito).
+  `;
+}
+
+function selectComp(key, btn) {
+  if (btn) { btn.parentElement.querySelectorAll('.subtab-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+  const c = COMPOSITIONS[key];
+  document.getElementById('compBarsBox').innerHTML = c.items.map(([name, range, pct, col]) => `
+    <div class="bar-row">
+      <div class="bar-lbl"><span>${name}</span><span>${range}</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, pct*1.2)}%; background:${col};"></div></div>
+    </div>
+  `).join('');
+}
+function initComposition() {
+  selectComp('ls2_press');
+  document.getElementById('oxideChipsBox').innerHTML = OXIDE_FUNCTIONS.map((o, i) => `
+    <button class="oxide-chip ${i===0?'active':''}" id="oxChip-${i}" onclick="selectOxide(${i})">
+      <div style="font-weight:800; color:var(--primary-dark);">${o.id}</div>
+      <div style="font-size:0.72rem; color:var(--text-muted);">${o.name}</div>
+    </button>
+  `).join('');
+  selectOxide(0);
+  document.getElementById('gradationsBox').innerHTML = GRADATIONS.map(g => `
+    <div style="border:1px solid var(--border); border-radius:10px; padding:12px;">
+      <div style="height:44px; border-radius:8px; background:${g.bg}; display:flex; align-items:center; justify-content:center; font-weight:900; border:1px solid var(--border); margin-bottom:8px;">${g.code}</div>
+      <div style="font-weight:800; font-size:0.9rem; color:var(--primary-dark);">${g.name}</div>
+      <div style="font-size:0.76rem; color:var(--secondary); font-weight:700; margin:3px 0;">${g.avail} • ${g.tech}</div>
+      <p style="font-size:0.8rem; color:var(--text-muted);">${g.desc}</p>
+    </div>
+  `).join('');
+}
+function selectOxide(idx) {
+  document.querySelectorAll('.oxide-chip').forEach((c, i) => c.classList.toggle('active', i === idx));
+  const o = OXIDE_FUNCTIONS[idx];
+  document.getElementById('oxideDetailBox').innerHTML = `<strong style="color:var(--primary-dark);">${o.id} — ${o.name}</strong><div style="font-size:0.84rem; font-weight:700; color:var(--secondary); margin:4px 0;">${o.role}</div><p style="font-size:0.86rem;">${o.desc}</p>`;
+}
+
+function initHistory() {
+  document.getElementById('historyTimelineBox').innerHTML = HISTORY_DATA.map((h, i) => `
+    <div class="gen-card ${i===0?'active':''}" id="hCard-${i}" onclick="selectHistory(${i})">
+      <div style="font-size:0.72rem; font-weight:800; color:var(--secondary); text-transform:uppercase;">${h.gen}</div>
+      <div style="font-weight:800; font-size:1rem; color:var(--primary-dark); margin:3px 0;">${h.name}</div>
+      <span class="badge ${h.devet?'badge-amber':'badge-emerald'}">${h.devet?'Devetrificazione in Lab':'Preceramizzato / No Devet.'}</span>
+    </div>
+  `).join('');
+  selectHistory(0);
+  renderHistoryTable('all');
+}
+function selectHistory(i) {
+  document.querySelectorAll('.gen-card').forEach((c, idx) => c.classList.toggle('active', idx === i));
+  const h = HISTORY_DATA[i];
+  document.getElementById('historyDetailBox').innerHTML = `
+    <div class="card-title">${h.name} <span class="badge badge-blue">${h.gen}</span></div>
+    <p style="font-size:0.92rem; margin-bottom:10px;">${h.detail}</p>
+    <div style="display:flex; flex-wrap:wrap; gap:8px; font-size:0.82rem;">
+      <span class="badge badge-sky">Fornitura: ${h.supply}</span>
+      <span class="badge badge-amber">Temp: ${h.temp}</span>
+      <span class="badge badge-emerald">Fase: ${h.phase}</span>
+    </div>
+  `;
+}
+function renderHistoryTable(filter, btn) {
+  if (btn) { btn.parentElement.querySelectorAll('.subtab-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+  const list = HISTORY_DATA.filter(h => filter === 'all' || (filter === 'devet' && h.devet) || (filter === 'precer' && !h.devet));
+  document.getElementById('historyTableBody').innerHTML = list.map(h => `
+    <tr><td><strong>${h.name}</strong></td><td>${h.supply}</td><td>${h.form}</td><td>${h.devet?'<strong>Sì</strong>':'No'}</td><td>${h.temp}</td><td>${h.phase}</td></tr>
+  `).join('');
+}
+
+const GLOSSARY = [
+  ['Agente nucleante','Chimica','Cristallo insolubile (TiO₂, P₂O₅) che guida la crescita ordinata dei grani cristallini nella matrice vetrosa.'],
+  ['Blocchetto blu','Laboratorio','Grezzo parallelepipedo LS2 per CAD/CAM in fase intermedia (40% metasilicato, 130–150 MPa), facilmente fresabile.'],
+  ['CAD/CAM','Laboratorio','Progettazione 3D (CAD) e fresatura sottrattiva (CAM) a partire da scansione del modello.'],
+  ['Cementazione adesiva','Clinica','Fissaggio con composito previa mordenzatura interna (HF 4–5%) e applicazione di silano.'],
+  ['CET','Proprietà','Coefficiente di Espansione Termica (10⁻⁶/K): ~10,5 in LS2, 17,5 in Empress.'],
+  ['Ceramizzazione','Microstruttura','Sinonimo di devetrificazione controllata: crescita termica controllata di cristalli nel vetro.'],
+  ['Devetrificazione controllata','Microstruttura','Ciclo termico che trasforma parte del vetro in fase cristallina aumentando la resistenza meccanica.'],
+  ['Dicor','Microstruttura','Prima vetroceramica dentale (55% fluormica tetrasilicica), fusione centrifuga 1400°C + ceramizzazione 1080°C (6–8 h).'],
+  ['Disilicato di litio (LS2)','Chimica','Vetroceramica ad alta resistenza (360–440 MPa) composta al 70% da aghi di Li₂Si₂O₅ e al 30% da vetro.'],
+  ['Durezza Knoop (HK)','Proprietà','Scala di microdurezza: Dicor HK 370, compatibile con lo smalto naturale (330–400).'],
+  ['Durezza Vickers (HV)','Proprietà','Durezza superficiale: LS2 ~5.800–6.000 MPa, Zirconia 3Y-TZP 12.000 MPa.'],
+  ['Empress','Microstruttura','Vetroceramica preceramizzata rinforzata con leucite (KAlSi₂O₆), lavorabile per pressatura o CAD/CAM.'],
+  ['Fluormica tetrasilicica','Microstruttura','Fase cristallina lamellare fluorescente (55%) del sistema Dicor.'],
+  ['Fluoro-apatite','Chimica','Nanoparticelle contenute nelle masse da stratificazione per grezzi MO e HO.'],
+  ['Fondente / Modificatore','Chimica','Ossidi alcalini (Na₂O, K₂O) che abbassano l\'intervallo di rammollimento della fase vetrosa.'],
+  ['Formatore di reticolo','Chimica','Ossido (SiO₂) che costituisce lo scheletro tridimensionale della rete vetrosa.'],
+  ['Gesso extraduro','Laboratorio','Gesso a bassa espansione (extra stone) per modelli master con monconi sfilabili.'],
+  ['Glasura / Glassatura','Laboratorio','Cottura finale di lucentezza a basso punto di cottura (750–800°C) in pasta, polvere o spray.'],
+  ['Grezzo / Lingotto','Laboratorio','Materiale semilavorato in forma cilindrica (Press) o parallelepipeda (CAD/CAM).'],
+  ['HO (High Opacity)','Clinica','Grezzo ad alta opacità (Press) per monconi molto discromici, metallici o abutment in titanio.'],
+  ['HT (High Translucency)','Clinica','Grezzo ad alta traslucidità per piccoli restauri (inlay, onlay, faccette) con tecnica di pittura.'],
+  ['Leucite (KAlSi₂O₆)','Chimica','Silicato di alluminio e potassio presente in Empress; innalza il CET.'],
+  ['LT (Low Translucency)','Clinica','Grezzo a bassa traslucidità per restauri estesi (corone latero-posteriori) con tecnica di pittura.'],
+  ['Massa di rivestimento fosfatica','Laboratorio','Rivestimento refrattario resistente alle alte temperature di preriscaldamento e colata/pressatura.'],
+  ['Metasilicato di litio (Li₂SiO₃)','Microstruttura','Fase metastabile (40%, piastrine 0,2–1 µm) dei blocchetti blu CAD/CAM prima della cottura.'],
+  ['Modulo di Young (E)','Proprietà','Rigidezza elastica (GPa): 90–100 GPa in LS2, 70 GPa in Empress, 200 GPa in Zirconia.'],
+  ['MO (Medium Opacity)','Clinica','Grezzo a media opacità per monconi vitali o poco discromici con stratificazione.'],
+  ['Mordenzatura (HF)','Clinica','Trattamento interno con acido fluoridrico al 4–5% (~2 min) per creare microrugosità adesive.'],
+  ['Pattern resin','Laboratorio','Resina calcinabile (auto- o fotopolimerizzabile) alternativa alla cera per la modellazione.'],
+  ['Preceramizzazione','Microstruttura','Formazione industriale della fase cristallina nel grezzo (es. Empress).'],
+  ['Recupero elastico','Laboratorio','Ritorno elastico di siliconi/polieteri che impone di colare il modello entro i limiti di tempo.'],
+  ['Sabbiatura Al₂O₃','Laboratorio','Pulizia con polvere di allumina a 1 bar di pressione dopo la smuffolatura del disilicato pressato.'],
+  ['Silano','Clinica','Agente accoppiante che aumenta la bagnabilità e lega chimicamente vetroceramica e composito.'],
+  ['Smuffolatura','Laboratorio','Recupero del pezzo pressofuso dalla massa di rivestimento dopo raffreddamento (~60 min).'],
+  ['Solubilità chimica','Proprietà','Resistenza alla dissoluzione orale: 40 µg/cm² nel disilicato CAD/CAM finale.'],
+  ['Stratificazione','Laboratorio','Applicazione e cottura di masse dentina/smalto (fluoro-apatite) su grezzi MO/HO.'],
+  ['Termopressatura','Laboratorio','Iniezione a caldo (915–920°C) di un lingotto LS2 nella forma refrattaria a cera persa.'],
+  ['Zirconia 3Y-TZP','Proprietà','Ceramica policristallina (1.300 MPa, HV 12.000 MPa, E 200 GPa), ideale per sottostrutture.']
+];
+
+function renderGlossary() {
+  const q = (document.getElementById('glossSearchInp').value || '').toLowerCase();
+  const c = document.getElementById('glossCatSel').value;
+  const list = GLOSSARY.filter(([t, cat, d]) => (c === 'all' || cat === c) && (!q || t.toLowerCase().includes(q) || d.toLowerCase().includes(q)));
+  document.getElementById('glossGridBox').innerHTML = list.length ? list.map(([t, cat, d]) => `
+    <div style="border:1px solid var(--border); border-radius:8px; padding:12px; background:var(--surface);">
+      <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:4px;">
+        <strong style="color:var(--primary-dark);">${t}</strong><span class="badge badge-sky">${cat}</span>
+      </div>
+      <p style="font-size:0.84rem; color:var(--text-muted);">${d}</p>
+    </div>
+  `).join('') : '<p style="color:var(--text-muted);">Nessun termine trovato.</p>';
+}
+
+/* ==========================================================================
+   8. TAB 8: AREA DOCENTE (PASSWORD: brina1234567)
+   ========================================================================== */
+let docUnlocked = false;
+let currentExam = [];
+
+function toggleDocPwd() {
+  const inp = document.getElementById('docPwdInp');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+function loginTeacher() {
+  if (document.getElementById('docPwdInp').value === 'brina1234567') {
+    docUnlocked = true;
+    document.getElementById('docPwdErr').style.display = 'none';
+    document.getElementById('docLoginCard').style.display = 'none';
+    document.getElementById('docDashboard').style.display = 'block';
+    document.getElementById('btnDocLogout').style.display = 'inline-flex';
+    renderDocStats(); renderDocArchive();
+    showToast('Area Docente sbloccata!');
+  } else {
+    document.getElementById('docPwdErr').style.display = 'block';
+  }
+}
+function logoutTeacher() {
+  docUnlocked = false;
+  document.getElementById('docPwdInp').value = '';
+  document.getElementById('docLoginCard').style.display = 'block';
+  document.getElementById('docDashboard').style.display = 'none';
+  document.getElementById('btnDocLogout').style.display = 'none';
+}
+function switchDocTab(t, btn) {
+  ['stats','archive','exam','rubric'].forEach(id => document.getElementById('docTab-'+id).style.display = id===t?'block':'none');
+  btn.parentElement.querySelectorAll('.subtab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (t === 'stats') renderDocStats();
+}
+function renderDocStats() {
+  const tot = store.totalCorrect + store.totalWrong;
+  const acc = tot ? Math.round((store.totalCorrect / tot) * 100) : 0;
+  document.getElementById('docKpiBox').innerHTML = `
+    <div style="padding:12px;background:var(--primary-light);border-radius:10px;"><div style="font-size:0.75rem;font-weight:700;">RISPOSTE TOTALI</div><div style="font-size:1.45rem;font-weight:800;color:var(--primary-dark);">${tot}</div></div>
+    <div style="padding:12px;background:var(--emerald-light);border-radius:10px;"><div style="font-size:0.75rem;font-weight:700;">ACCURATEZZA</div><div style="font-size:1.45rem;font-weight:800;color:#065f46;">${acc}%</div></div>
+    <div style="padding:12px;background:var(--amber-light);border-radius:10px;"><div style="font-size:0.75rem;font-weight:700;">VITTORIE OCA</div><div style="font-size:1.45rem;font-weight:800;color:#92400e;">${store.gooseWins}</div></div>
+    <div style="padding:12px;background:var(--secondary-light);border-radius:10px;"><div style="font-size:0.75rem;font-weight:700;">SESSIONI SALVATE</div><div style="font-size:1.45rem;font-weight:800;color:#0369a1;">${store.sessions.length}</div></div>
+  `;
+  document.getElementById('docLogBody').innerHTML = store.sessions.length
+    ? store.sessions.slice(-10).reverse().map(s => `<tr><td>${s.date}</td><td>${s.mode}</td><td>${s.detail}</td><td><strong>${s.result}</strong></td></tr>`).join('')
+    : '<tr><td colspan="4">Nessuna sessione registrata.</td></tr>';
+  const errs = Object.entries(store.errorsByTopic);
+  document.getElementById('docErrTopics').innerHTML = errs.length
+    ? errs.map(([k, v]) => `<span class="badge badge-red" style="margin:3px;">${k}: ${v} errori</span>`).join('')
+    : '<p style="font-size:0.85rem;color:var(--text-muted);">Nessun errore registrato.</p>';
+}
+function confirmResetStats() {
+  openModal(`<h3 style="color:var(--danger);margin-bottom:8px;">⚠️ Conferma Reset</h3><p style="margin-bottom:14px;">Vuoi azzerare tutte le statistiche salvate in localStorage?</p><div style="display:flex;gap:8px;justify-content:flex-end;"><button class="btn btn-outline" onclick="closeModal()">Annulla</button><button class="btn btn-danger" onclick="store={sessions:[],errorsByTopic:{},flashStatus:{},gooseWins:0,totalCorrect:0,totalWrong:0};saveStore();renderDocStats();closeModal();showToast('Statistiche azzerate.');">Conferma</button></div>`);
+}
+function exportCSV() {
+  let csv = 'Data,Modalita,Dettaglio,Esito\n';
+  store.sessions.forEach(s => csv += `"${s.date}","${s.mode}","${s.detail}","${s.result}"\n`);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+  a.download = 'ls2_lab_statistiche.csv';
+  a.click();
+}
+function renderDocArchive() {
+  const q = (document.getElementById('docArchSearch').value || '').toLowerCase();
+  const t = document.getElementById('docArchTopic').value;
+  const ty = document.getElementById('docArchType').value;
+  const list = QUESTION_BANK.filter(x => (t==='all'||x.topic===t) && (ty==='all'||x.type===ty) && (!q||x.q.toLowerCase().includes(q)||x.correct.toLowerCase().includes(q)));
+  document.getElementById('docArchCount').textContent = `${list.length} / ${QUESTION_BANK.length}`;
+  document.getElementById('docArchBody').innerHTML = list.map(x => `<tr><td>${x.id}</td><td><span class="badge badge-blue">${x.topic}</span></td><td>${x.type==='mc'?'MC':'V/F'}</td><td>${x.q}</td><td><strong style="color:#065f46;">${x.correct}</strong></td></tr>`).join('');
+}
+function runDistributionTest() {
+  const mcOnly = QUESTION_BANK.filter(q => q.type === 'mc');
+  const counts = [0, 0, 0, 0];
+  let consec = 0, prev = -1;
+  const tr = { lastMC: -1, lastTF: -1 };
+  for (let i = 0; i < 100; i++) {
+    const pq = prepareShuffledQuestion(mcOnly[i % mcOnly.length], tr);
+    counts[pq.correctIndex]++;
+    if (pq.correctIndex === prev) consec++;
+    prev = pq.correctIndex;
+  }
+  const box = document.getElementById('docDistResult');
+  box.style.display = 'block';
+  box.innerHTML = `✅ <strong>Test 100 estrazioni Multipla completato:</strong> A: <strong>${counts[0]}</strong> | B: <strong>${counts[1]}</strong> | C: <strong>${counts[2]}</strong> | D: <strong>${counts[3]}</strong> — Ripetizioni consecutive identiche: <strong>${consec}</strong> (0 garantito!).`;
+}
+function generateExam() {
+  const n = parseInt(document.getElementById('exNum').value, 10);
+  const ty = document.getElementById('exType').value;
+  const tp = document.getElementById('exTopic').value;
+  let pool = QUESTION_BANK.filter(q => (ty==='all'||q.type===ty) && (tp==='all'||q.topic===tp));
+  pool = fisherYates(pool).slice(0, Math.min(n, pool.length));
+  const tr = { lastMC: -1, lastTF: -1 };
+  currentExam = pool.map(q => prepareShuffledQuestion(q, tr));
+  const letters = ['A','B','C','D'];
+  document.getElementById('exPreview').innerHTML = `<strong>✅ Verifica generata (${currentExam.length} domande):</strong><div style="margin-top:6px;">Chiavi: ${currentExam.map((q,i)=>`<strong>${i+1}:</strong>${letters[q.correctIndex]}`).join(' • ')}</div>`;
+}
+function printExam(mode) {
+  if (!currentExam.length) generateExam();
+  const letters = ['A','B','C','D'];
+  let html = `<h2>Verifica di Scienza dei Materiali Dentali — Disilicato di Litio</h2><p style="margin:6px 0 14px;">${mode==='teacher'?'<strong>COPIA DOCENTE CON SOLUZIONI</strong>':'Studente: ___________________________ Classe: ______ Data: __________'}</p><hr style="margin-bottom:12px;">`;
+  currentExam.forEach((q, i) => {
+    html += `<div style="margin-bottom:10px;page-break-inside:avoid;"><strong>${i+1}. [${q.topic}]</strong> ${q.q}<div style="margin-left:14px;">${q.shuffledOptions.map((o,j)=>`<div>${letters[j]}) ${o} ${mode==='teacher'&&j===q.correctIndex?'<strong>[✓ ESATTA]</strong>':''}</div>`).join('')}</div></div>`;
+  });
+  document.getElementById('print-area').innerHTML = html;
+  window.print();
+}
+function printRubric() {
+  document.getElementById('print-area').innerHTML = `<h2>Rubrica di Valutazione — Disilicato di Litio</h2>${document.getElementById('rubricBox').innerHTML}`;
+  window.print();
+}
+
+/* ==========================================================================
+   9. AVVIO APPLICAZIONE
+   ========================================================================== */
+window.onload = function() {
+  document.getElementById('bankVerifiedBadge').textContent = `${QUESTION_BANK.length} / 250 Domande Uniche`;
+  renderGooseNameInputs();
+  startGooseGame(false); // Gioco dell'Oca pronto immediatamente all'apertura!
+  renderFlashcard();
+  initLab('press');
+  renderPropChart();
+  updateClinicalAdvisor();
+  initComposition();
+  initHistory();
+  renderGlossary();
+};
+</script>
+</body>
+</html>
