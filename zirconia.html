@@ -1,0 +1,2144 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZirconiaLab — Laboratorio Virtuale di Scienza dei Materiali Dentali</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & RESET
+       ========================================================================= */
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --blue: #1d4ed8;
+      --blue-light: #eff6ff;
+      --teal: #0d9488;
+      --teal-light: #f0fdfa;
+      --amber: #d97706;
+      --amber-light: #fffbeb;
+      --red: #dc2626;
+      --red-light: #fef2f2;
+      --green: #059669;
+      --green-light: #ecfdf5;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body.dsa-mode {
+      letter-spacing: 0.03em;
+      word-spacing: 0.14em;
+      line-height: 1.85;
+      font-size: 1.05rem;
+    }
+
+    /* =========================================================================
+       LAYOUT PRINCIPALE (SIDEBAR + MAIN)
+       ========================================================================= */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    /* Header Mobile */
+    .mobile-topbar {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--blue), var(--teal));
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title { font-weight: 800; font-size: 16px; line-height: 1.2; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); }
+
+    /* Sidebar */
+    .sidebar {
+      width: 280px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 40;
+    }
+
+    .sidebar-header {
+      padding: 18px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .dsa-bar {
+      padding: 10px 16px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .nav-list {
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .nav-group-label {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+      padding: 10px 10px 4px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .nav-btn:hover {
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .nav-btn.active {
+      background: var(--blue-light);
+      color: var(--blue);
+      border-color: #bfdbfe;
+      font-weight: 700;
+    }
+
+    .sidebar-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Main Content */
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .top-indicator {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .top-indicator-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--blue);
+    }
+
+    .content-wrap {
+      padding: 24px;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* PAGINE (REQUISITO CRITICO) */
+    .page {
+      display: none;
+    }
+    .page.active {
+      display: block;
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================================================
+       COMPONENTI RIUTILIZZABILI
+       ========================================================================= */
+    .page-head {
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .badge-blue { background: var(--blue-light); color: var(--blue); }
+    .badge-teal { background: var(--teal-light); color: var(--teal); }
+    .badge-amber { background: var(--amber-light); color: var(--amber); }
+    .badge-red { background: var(--red-light); color: var(--red); }
+    .badge-green { background: var(--green-light); color: var(--green); }
+
+    h1, h2 { color: var(--text); font-weight: 800; line-height: 1.25; }
+    h2 { font-size: 24px; margin-bottom: 6px; }
+    h3 { font-size: 17px; font-weight: 700; margin-bottom: 10px; color: var(--text); }
+    p.lead { font-size: 14.5px; color: var(--text-muted); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+    .grid-lab { display: grid; grid-template-columns: 2fr 1fr; gap: 18px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn:hover { background: var(--bg); }
+    .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn-primary:hover { background: #1e40af; }
+    .btn-teal { background: var(--teal); border-color: var(--teal); color: #fff; }
+    .btn-teal:hover { background: #0f766e; }
+    .btn-amber { background: var(--amber); border-color: var(--amber); color: #fff; }
+    .btn-amber:hover { background: #b45309; }
+    .btn-red { background: var(--red); border-color: var(--red); color: #fff; }
+    .btn-green { background: var(--green); border-color: var(--green); color: #fff; }
+    .btn-sm { padding: 6px 11px; font-size: 12.5px; }
+
+    .alert {
+      padding: 13px 15px;
+      border-radius: 11px;
+      font-size: 13.5px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+    .alert-blue { background: var(--blue-light); border-color: #bfdbfe; color: #1e3a8a; }
+    .alert-green { background: var(--green-light); border-color: #a7f3d0; color: #065f46; }
+    .alert-amber { background: var(--amber-light); border-color: #fde68a; color: #92400e; }
+    .alert-red { background: var(--red-light); border-color: #fecaca; color: #991b1b; }
+
+    .canvas-box {
+      width: 100%;
+      background: #0f172a;
+      border-radius: 12px;
+      border: 2px solid #334155;
+      overflow: hidden;
+      position: relative;
+    }
+    .canvas-box canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .metric-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .metric-label { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+    .metric-val { font-size: 16px; font-weight: 800; color: var(--text); margin-top: 2px; }
+
+    select, input[type="text"], input[type="password"] {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13.5px;
+      font-family: inherit;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--blue); cursor: pointer; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: var(--surface-alt); font-weight: 700; }
+
+    .table-wrap { overflow-x: auto; }
+
+    /* Barra navigazione fondo pagina */
+    .page-footer-nav {
+      margin-top: 26px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Phase buttons Lab 1 */
+    .phase-btn {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .phase-btn.active {
+      border: 2px solid var(--blue);
+      background: var(--blue-light);
+      color: var(--blue);
+      font-weight: 800;
+    }
+    .phase-btn.done {
+      border-color: #6ee7b7;
+      background: var(--green-light);
+      color: #065f46;
+    }
+
+    /* Tabs Lab 2 */
+    .tab-bar {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 8px 16px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--blue);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    /* Palette Lab 2 */
+    .swatch-btn {
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .swatch-btn.selected {
+      border: 2px solid var(--blue);
+      background: var(--blue-light);
+    }
+    .swatch-color {
+      display: block;
+      height: 16px;
+      border-radius: 5px;
+      margin-bottom: 5px;
+      border: 1px solid rgba(0,0,0,0.12);
+    }
+
+    /* Multilayer Disc */
+    .ml-layer {
+      width: 100%;
+      padding: 13px 16px;
+      border: 1px solid var(--border-strong);
+      text-align: left;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .ml-layer:first-child { border-radius: 14px 14px 0 0; }
+    .ml-layer:last-child { border-radius: 0 0 14px 14px; }
+    .ml-layer.active { outline: 3px solid var(--blue); position: relative; z-index: 2; }
+
+    /* Caccia al Tesoro */
+    .map-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .map-node {
+      padding: 14px 12px;
+      border-radius: 12px;
+      border: 2px solid var(--border-strong);
+      background: var(--surface-alt);
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s;
+    }
+    .map-node:hover { transform: translateY(-2px); border-color: var(--blue); }
+    .map-node.solved { background: var(--green-light); border-color: var(--green); }
+    .map-node.locked { opacity: 0.65; }
+
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+    .opt-btn:hover { background: var(--blue-light); border-color: var(--blue); }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .mobile-topbar { display: flex; }
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        transform: translateX(-100%);
+        transition: transform 0.2s ease;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .grid-lab, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .grid-4, .map-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .content-wrap { padding: 16px; }
+    }
+
+    @media print {
+      .sidebar, .mobile-topbar, .top-indicator, .page-footer-nav, .no-print { display: none !important; }
+      .page { display: none !important; }
+      #page-docente { display: block !important; }
+      body { background: #fff; }
+      .card { box-shadow: none; border: 1px solid #cbd5e1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BARRA MOBILE -->
+  <header class="mobile-topbar">
+    <div class="brand">
+      <div class="brand-logo">ZrO₂</div>
+      <div>
+        <div class="brand-title">ZirconiaLab</div>
+        <div class="brand-sub">Scienza dei Materiali Dentali</div>
+      </div>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <select id="mobile-page-select" aria-label="Vai alla pagina" style="max-width:155px; padding:6px 8px; font-size:12px; font-weight:700;">
+        <option value="page-lab1">1. Lab Tenacizzazione</option>
+        <option value="page-lab2">2. Lab Infiltrazione</option>
+        <option value="page-piedini">3. Piedini & Creep</option>
+        <option value="page-sinterizzazione">4. Sinterizzazione</option>
+        <option value="page-stabilizzazione">5. Stabilizzazione</option>
+        <option value="page-cubica">6. Cubica & Multilayer</option>
+        <option value="page-glossario">7. Glossario</option>
+        <option value="page-caccia">8. Caccia al Tesoro</option>
+        <option value="page-docente">9. Area Docente</option>
+      </select>
+      <button type="button" class="btn btn-sm" id="btn-mobile-menu">☰ Menu</button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-logo">ZrO₂</div>
+          <div>
+            <div class="brand-title">ZirconiaLab</div>
+            <div class="brand-sub">Odontotecnico 3ª • 4ª • 5ª</div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-sm" id="btn-close-sidebar" style="display:none;">✕</button>
+      </div>
+
+      <div class="dsa-bar">
+        <span>👁️ Alta Leggibilità (DSA)</span>
+        <button type="button" class="btn btn-sm" id="btn-toggle-dsa">OFF</button>
+      </div>
+
+      <nav class="nav-list" id="sidebar-nav">
+        <div class="nav-group-label">Laboratori Virtuali</div>
+        <button type="button" class="nav-btn active" data-page="page-lab1">🛡️ 1. Tenacizzazione (Lab 1)</button>
+        <button type="button" class="nav-btn" data-page="page-lab2">🎨 2. Infiltrazione Colori (Lab 2)</button>
+        <button type="button" class="nav-btn" data-page="page-piedini">🏗️ 3. Piedini & Creep</button>
+        <button type="button" class="nav-btn" data-page="page-sinterizzazione">🔥 4. Sinterizzazione a Gradiente</button>
+
+        <div class="nav-group-label">Scienza dei Materiali</div>
+        <button type="button" class="nav-btn" data-page="page-stabilizzazione">💎 5. Confronto Stabilizzazione</button>
+        <button type="button" class="nav-btn" data-page="page-cubica">✨ 6. Zirconia Cubica & Multilayer</button>
+        <button type="button" class="nav-btn" data-page="page-glossario">📖 7. Glossario Tecnico</button>
+
+        <div class="nav-group-label">Verifica & Didattica</div>
+        <button type="button" class="nav-btn" data-page="page-caccia">🗺️ 8. Caccia al Tesoro</button>
+        <button type="button" class="nav-btn" data-page="page-docente">🔒 9. Area Docente</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <strong>ZirconiaLab</strong> • App Didattica Offline<br />
+        Istituto Professionale Odontotecnico
+      </div>
+    </aside>
+
+    <!-- CONTENUTO PRINCIPALE -->
+    <div class="main-area">
+      <div class="top-indicator">
+        <div class="top-indicator-title" id="active-section-label">Sezione 1/9 — Lab 1: Tenacizzazione per Trasformazione di Fase</div>
+        <div style="font-size:12px; color:var(--text-muted); font-weight:600;">Usa la barra a sinistra o i pulsanti a fondo pagina</div>
+      </div>
+
+      <div class="content-wrap">
+
+        <!-- ===================================================================
+             PAGINA 1: LAB 1 — TENACIZZAZIONE PER TRASFORMAZIONE DI FASE
+             =================================================================== -->
+        <section class="page active" id="page-lab1">
+          <div class="page-head">
+            <span class="badge badge-blue">Laboratorio Virtuale 1</span>
+            <h2>Tenacizzazione per Trasformazione di Fase</h2>
+            <p class="lead">Osserva come i grani tetragonali (<strong>t</strong>) della zirconia 3Y-TZP si trasformano in monoclini (<strong>m</strong>), crescono di volume (+4–5%) e <strong>chiudono fisicamente la cricca</strong>.</p>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin-bottom:14px;">
+              <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                <label for="lab1-mat" style="font-size:12px; font-weight:800; color:var(--text-muted);">MATERIALE:</label>
+                <select id="lab1-mat">
+                  <option value="3ytzp">3Y-TZP (Parzialmente Stabilizzata — Effetto Airbag)</option>
+                  <option value="8yfsz">8Y-FSZ / Vetroceramica (Senza Trasformazione)</option>
+                </select>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                <button type="button" class="btn btn-primary" id="lab1-play">▶ Avvia Simulazione</button>
+                <button type="button" class="btn btn-amber" id="lab1-pause">⏸ Pausa</button>
+                <button type="button" class="btn" id="lab1-reset">↺ Reset</button>
+              </div>
+            </div>
+
+            <!-- Barra 5 fasi cliccabili -->
+            <div class="grid-5" style="margin-bottom:14px;">
+              <button type="button" class="phase-btn active" data-l1phase="1"><small>Fase 1</small><br>Reticolo t</button>
+              <button type="button" class="phase-btn" data-l1phase="2"><small>Fase 2</small><br>Apertura Cricca</button>
+              <button type="button" class="phase-btn" data-l1phase="3"><small>Fase 3</small><br>Stress Apice</button>
+              <button type="button" class="phase-btn" data-l1phase="4"><small>Fase 4</small><br>Trasf. t→m (+Vol)</button>
+              <button type="button" class="phase-btn" data-l1phase="5"><small>Fase 5</small><br>Chiusura / Esito</button>
+            </div>
+
+            <div class="grid-lab">
+              <div>
+                <div class="canvas-box" style="height:360px;">
+                  <canvas id="canvas-lab1"></canvas>
+                </div>
+                <div id="lab1-caption" class="alert alert-blue" style="margin-top:12px;">
+                  <strong>Fase 1 — Reticolo tetragonale metastabile (t):</strong> grani ordinati e compatti. Premi <strong>▶ Avvia Simulazione</strong> per applicare lo sforzo di trazione.
+                </div>
+              </div>
+
+              <div style="display:flex; flex-direction:column; gap:10px;">
+                <div class="metric-box">
+                  <div class="metric-label">Fase Attiva</div>
+                  <div class="metric-val" id="l1-m-phase">1 / 5 — Integra</div>
+                </div>
+                <div class="metric-box">
+                  <div class="metric-label">Grani Trasformati (t → m)</div>
+                  <div class="metric-val" id="l1-m-pct" style="color:var(--amber);">0%</div>
+                </div>
+                <div class="metric-box">
+                  <div class="metric-label">Stato Cricca</div>
+                  <div class="metric-val" id="l1-m-crack">Assente (0 μm)</div>
+                </div>
+                <div class="metric-box">
+                  <div class="metric-label">Tenacità alla Frattura K<sub>Ic</sub></div>
+                  <div class="metric-val" id="l1-m-kic" style="color:var(--teal);">~10 MPa·m<sup>½</sup></div>
+                </div>
+                <div class="alert alert-amber" style="font-size:12.5px;">
+                  <strong>Legenda Grani:</strong><br />
+                  🟦 <strong>t</strong> = Tetragonale metastabile<br />
+                  🟧 <strong>m</strong> = Monoclino espanso (+4–5% Vol.)<br />
+                  🟢 Frecce interne = Compressione che chiude la cricca
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="page-footer-nav">
+            <span></span>
+            <button type="button" class="btn btn-primary" onclick="showPage('page-lab2')">Pagina Successiva: Lab Infiltrazione →</button>
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             PAGINA 2: LAB 2 — STRATIFICAZIONE COLORI PER INFILTRAZIONE
+             =================================================================== -->
+        <section class="page" id="page-lab2">
+          <div class="page-head">
+            <span class="badge badge-teal">Laboratorio Virtuale 2</span>
+            <h2>Stratificazione dei Colori per Infiltrazione</h2>
+            <p class="lead">Osserva la <strong>Demo Guidata di 1 minuto</strong> per imparare il protocollo, poi mettiti alla prova sul pezzo allo stato bianco.</p>
+          </div>
+
+          <div class="tab-bar">
+            <button type="button" class="tab-btn active" id="tab-demo-btn">🎬 Demo Guidata (1:00)</button>
+            <button type="button" class="tab-btn" id="tab-prac-btn">🧪 Laboratorio Pratico</button>
+          </div>
+
+          <!-- SOTTOSCHEDA A: DEMO GUIDATA 60 SECONDI -->
+          <div id="lab2-demo-panel" class="card">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-teal" id="demo-play">▶ Avvia Demo</button>
+                <button type="button" class="btn btn-amber" id="demo-pause">⏸ Pausa</button>
+                <button type="button" class="btn" id="demo-reset">↺ Riavvia</button>
+              </div>
+              <div style="background:#0f172a; color:#fff; padding:7px 14px; border-radius:10px; font-family:monospace; font-size:15px; font-weight:800;">
+                ⏱️ <span id="demo-clock">00:00</span> / 01:00
+              </div>
+            </div>
+
+            <!-- Barra progresso + 6 tappe -->
+            <div style="height:10px; background:#e2e8f0; border-radius:999px; overflow:hidden; margin-bottom:10px;">
+              <div id="demo-bar" style="height:100%; width:0%; background:linear-gradient(90deg, var(--blue), var(--teal)); transition:width 0.1s;"></div>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(110px, 1fr)); gap:6px; margin-bottom:16px;">
+              <button type="button" class="btn btn-sm demo-tick" data-sec="0">00s Stato Bianco</button>
+              <button type="button" class="btn btn-sm demo-tick" data-sec="10">10s Cervicale</button>
+              <button type="button" class="btn btn-sm demo-tick" data-sec="22">22s Dentina</button>
+              <button type="button" class="btn btn-sm demo-tick" data-sec="34">34s Incisale</button>
+              <button type="button" class="btn btn-sm demo-tick" data-sec="44">44s Lampada IR</button>
+              <button type="button" class="btn btn-sm demo-tick" data-sec="52">52s Forno 1450°C</button>
+            </div>
+
+            <div class="grid-2" style="align-items:center;">
+              <div style="background:#0f172a; border-radius:12px; padding:16px; text-align:center; position:relative;">
+                <div id="demo-badge" style="position:absolute; top:10px; left:10px; background:rgba(255,255,255,0.14); color:#fff; font-size:11px; font-weight:700; padding:4px 10px; border-radius:999px;">
+                  Stato Bianco (+20% Vol.)
+                </div>
+                <svg viewBox="0 0 300 250" style="width:100%; max-width:290px; height:240px;">
+                  <rect id="d-furnace" x="8" y="8" width="284" height="234" rx="14" fill="#ea580c" opacity="0" />
+                  <g id="d-ir" opacity="0">
+                    <rect x="95" y="6" width="110" height="20" rx="6" fill="#dc2626" />
+                    <text x="150" y="20" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">LAMPADA IR 140°C</text>
+                    <path d="M120 30 L120 55 M150 30 L150 55 M180 30 L180 55" stroke="#fca5a5" stroke-width="2.5" stroke-dasharray="4 3" />
+                  </g>
+                  <g id="d-crown" style="transform-origin:150px 145px; transition:transform 0.5s ease;">
+                    <ellipse cx="150" cy="228" rx="60" ry="8" fill="#000" opacity="0.35" />
+                    <path id="d-cerv" d="M98 205 Q150 220 202 205 L208 165 Q150 176 92 165 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="2" />
+                    <path id="d-corpo" d="M92 165 Q150 176 208 165 L212 96 Q150 108 88 96 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="2" />
+                    <path id="d-inc" d="M88 96 Q150 108 212 96 C214 55, 190 30, 150 38 C110 30, 86 55, 88 96 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="2" />
+                    <path id="d-solchi" d="M118 56 Q150 74 182 56 Q150 86 118 56 Z" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5" />
+                    <path id="d-gloss" d="M106 64 Q116 98 112 146" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity="0" />
+                  </g>
+                  <g id="d-brush" opacity="0" transform="translate(150,185)">
+                    <line x1="0" y1="0" x2="50" y2="-32" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round" />
+                    <polygon points="0,0 13,-3 8,-13" id="d-brush-tip" fill="#d97706" />
+                  </g>
+                </svg>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:12px;">
+                <div class="alert alert-blue">
+                  <div id="demo-sub-title" style="font-weight:800; margin-bottom:4px;">00:00–00:10 • Pezzo presinterizzato bianco</div>
+                  <div id="demo-sub-text">La corona fresata allo stato bianco è porosa, gessosa e maggiorata del ~20%. I pori assorbono per capillarità le soluzioni agli ossidi metallici.</div>
+                </div>
+                <div id="demo-finish-cta" style="display:none;" class="alert alert-green">
+                  <div style="font-weight:800; margin-bottom:8px;">✅ Demo completata! Hai visto l'intero protocollo.</div>
+                  <button type="button" class="btn btn-green" id="btn-go-practice" style="width:100%;">🎯 Ora Mettiti alla Prova! →</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SOTTOSCHEDA B: LABORATORIO PRATICO -->
+          <div id="lab2-prac-panel" style="display:none;">
+            <div class="card">
+              <div class="grid-2" style="align-items:start;">
+                <!-- Corona SVG Interattiva -->
+                <div style="text-align:center;">
+                  <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:12px; font-weight:700;">
+                    <span id="p2-state" class="badge badge-blue">Stato Bianco (+20% Vol.)</span>
+                    <button type="button" class="btn btn-sm" id="p2-reset">↺ Nuova Corona</button>
+                  </div>
+                  <div style="background:var(--surface-alt); border:1px solid var(--border); border-radius:12px; padding:16px; position:relative;">
+                    <svg id="p2-svg" viewBox="0 0 240 250" style="width:220px; height:235px; transition:transform 0.9s ease;">
+                      <ellipse cx="120" cy="235" rx="64" ry="9" fill="#cbd5e1" opacity="0.6" />
+                      <path id="p2-cervicale" data-zone="cervicale" d="M66 208 Q120 224 174 208 L180 166 Q120 178 60 166 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="2" style="cursor:pointer;" />
+                      <path id="p2-corpo" data-zone="corpo" d="M60 166 Q120 178 180 166 L184 96 Q120 108 56 96 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="2" style="cursor:pointer;" />
+                      <path id="p2-incisale" data-zone="incisale" d="M56 96 Q120 108 184 96 C186 54, 162 28, 120 36 C78 28, 54 54, 56 96 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="2" style="cursor:pointer;" />
+                      <path id="p2-solchi" data-zone="solchi" d="M86 55 Q120 74 154 55 Q120 86 86 55 Z" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5" style="cursor:pointer;" />
+                      <path id="p2-gloss" d="M74 62 Q84 96 80 144" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity="0" />
+                    </svg>
+                    <div id="p2-crack-msg" style="display:none; position:absolute; inset:0; background:rgba(153,27,27,0.85); color:#fff; border-radius:12px; padding:20px; flex-direction:column; justify-content:center; align-items:center; font-weight:800;">
+                      💥 FRATTURA DA VAPORE!<br /><small style="font-weight:500; margin-top:6px;">Hai saltato l'essiccazione con Lampada IR prima del forno a 1450°C.</small>
+                    </div>
+                  </div>
+                  <p style="font-size:12px; color:var(--text-muted); margin-top:8px;">Clicca sulle 4 zone della corona: <strong>Cervicale</strong>, <strong>Corpo</strong>, <strong>Incisale</strong>, <strong>Solchi</strong>.</p>
+                </div>
+
+                <!-- Controlli Pratica -->
+                <div style="display:flex; flex-direction:column; gap:12px;">
+                  <div>
+                    <div style="font-size:12px; font-weight:800; color:var(--text-muted); margin-bottom:6px;">1. MODALITÀ DI APPLICAZIONE</div>
+                    <div style="display:flex; gap:8px;">
+                      <button type="button" class="btn btn-primary btn-sm" id="p2-mode-brush">🖌️ Pennello per Zone</button>
+                      <button type="button" class="btn btn-sm" id="p2-mode-dip">🧪 Immersione (Dipping)</button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div style="font-size:12px; font-weight:800; color:var(--text-muted); margin-bottom:6px;">2. PALETTE LIQUIDI AGLI OSSIDI METALLICI</div>
+                    <div class="grid-2" style="gap:8px;" id="p2-palette">
+                      <button type="button" class="swatch-btn selected" data-cat="cervicale" data-raw="#d99b52" data-fin="#c27a2c">
+                        <span class="swatch-color" style="background:#d99b52;"></span>Cervicale (Fe₂O₃ / MnO)
+                      </button>
+                      <button type="button" class="swatch-btn" data-cat="dentina" data-raw="#ead9b7" data-fin="#dec28e">
+                        <span class="swatch-color" style="background:#ead9b7;"></span>Dentina A2 (Fe / Mn)
+                      </button>
+                      <button type="button" class="swatch-btn" data-cat="incisale" data-raw="#cbd5e1" data-fin="#94a3b8">
+                        <span class="swatch-color" style="background:#cbd5e1;"></span>Incisale Blu-Grigio (Mn/Cr)
+                      </button>
+                      <button type="button" class="swatch-btn" data-cat="solchi" data-raw="#925c33" data-fin="#75411c">
+                        <span class="swatch-color" style="background:#925c33;"></span>Solchi Occlusali (Cr₂O₃/Fe)
+                      </button>
+                    </div>
+                    <button type="button" class="btn btn-amber btn-sm" id="p2-apply-dip" style="display:none; width:100%; margin-top:8px;">🧪 Immergi l'intera corona</button>
+                  </div>
+
+                  <div>
+                    <div style="font-size:12px; font-weight:800; color:var(--text-muted); margin-bottom:6px;">3. ESSICCAZIONE & SINTERIZZAZIONE</div>
+                    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                      <button type="button" class="btn btn-teal" id="p2-btn-dry">☀️ Lampada IR 140°C (Essicca)</button>
+                      <button type="button" class="btn btn-amber" id="p2-btn-sinter">🔥 Sinterizza a 1450°C</button>
+                    </div>
+                  </div>
+
+                  <div id="p2-feedback" class="alert alert-blue">
+                    Applica i liquidi sulle zone, esegui l'essiccazione con Lampada IR e poi sinterizza a 1450°C.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabella Comparativa -->
+          <div class="card">
+            <h3>📊 Confronto: Infiltrazione in Laboratorio vs Metodi Industriali</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Metodo</th><th>Vantaggi</th><th>Svantaggi</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Infiltrazione Stato Bianco (Lab)</strong></td>
+                    <td>Massima personalizzazione estetica per zone e grande flessibilità cromatica.</td>
+                    <td>Rischio disomogeneità, sovrasaturazione pigmenti, fratture se l'essiccazione IR viene saltata.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Macinatura con pigmenti (Ind.)</strong></td>
+                    <td>Colore omogeneo, proprietà certificate, nessuna essiccazione in laboratorio.</td>
+                    <td>Economico solo su grandi lotti; possibili punti pigmentati se macinatura imperfetta.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Essiccazione a spruzzo (Ind.)</strong></td>
+                    <td>Massima omogeneità cromatica tramite soluzioni controllate.</td>
+                    <td>Richiede controllo industriale rigoroso e grandi volumi produttivi.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Coating polvere (Ind.)</strong></td>
+                    <td>Buona omogeneità e maggiore flessibilità rispetto alla macinatura.</td>
+                    <td>Processo complesso per garantire distribuzione uniforme dei pigmenti.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="page-footer-nav">
+            <button type="button" class="btn" onclick="showPage('page-lab1')">← Pagina Precedente: Lab Tenacizzazione</button>
+            <button type="button" class="btn btn-primary" onclick="showPage('page-piedini')">Pagina Successiva: Piedini & Creep →</button>
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             PAGINA 3: PIEDINI DI SINTERIZZAZIONE & SCORRIMENTO VISCOSO (CREEP)
+             =================================================================== -->
+        <section class="page" id="page-piedini">
+          <div class="page-head">
+            <span class="badge badge-amber">Meccanica ad Alta Temperatura</span>
+            <h2>Piedini di Sinterizzazione & Scorrimento Viscoso (Creep)</h2>
+            <p class="lead">La zirconia ha una densità molto elevata per una ceramica (<strong>~6,05 g/cm³</strong>). A 1450°C il peso proprio causa <strong>scorrimento viscoso (creep)</strong> sui ponti estesi.</p>
+          </div>
+
+          <div class="grid-3" style="margin-bottom:16px;">
+            <div class="card" style="margin-bottom:0;">
+              <div style="font-size:22px; font-weight:800; color:var(--blue);">~6,05 g/cm³</div>
+              <div style="font-size:12px; font-weight:700; color:var(--text-muted);">Densità elevata</div>
+              <p style="font-size:13px; margin-top:6px;">Più del doppio rispetto alle vetroceramiche (~2,4 g/cm³). Un ponte esteso pesa molto durante la cottura.</p>
+            </div>
+            <div class="card" style="margin-bottom:0;">
+              <div style="font-size:22px; font-weight:800; color:var(--amber);">Creep (1450°C)</div>
+              <div style="font-size:12px; font-weight:700; color:var(--text-muted);">Scorrimento Viscoso</div>
+              <p style="font-size:13px; margin-top:6px;">I bordi di grano scorrono lentamente sotto la gravità: i pontic sospesi si flettono causando imbarcamento.</p>
+            </div>
+            <div class="card" style="margin-bottom:0;">
+              <div style="font-size:22px; font-weight:800; color:var(--teal);">Contrazione ~20%</div>
+              <div style="font-size:12px; font-weight:700; color:var(--text-muted);">Perle Refrattarie</div>
+              <p style="font-size:13px; margin-top:6px;">Le perle in zirconia agiscono da cuscinetti a sfera, riducendo l'attrito mentre il ponte si contrae.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+              <h3 style="margin:0;">Simulatore: Ponte a 5 Elementi in Forno a 1450°C</h3>
+              <div style="display:flex; gap:8px;">
+                <button type="button" class="btn btn-amber" id="creep-run">🔥 Avvia Cottura</button>
+                <button type="button" class="btn" id="creep-reset">↺ Reset</button>
+              </div>
+            </div>
+
+            <div class="grid-3" style="background:var(--surface-alt); padding:12px; border-radius:10px; border:1px solid var(--border); margin-bottom:14px;">
+              <label style="display:flex; align-items:center; gap:8px; font-size:13.5px; font-weight:700; cursor:pointer;">
+                <input type="checkbox" id="c-piedini" /> 🦶 Piedini di sinterizzazione
+              </label>
+              <label style="display:flex; align-items:center; gap:8px; font-size:13.5px; font-weight:700; cursor:pointer;">
+                <input type="checkbox" id="c-barra" /> ➖ Barra di stabilizzazione
+              </label>
+              <label style="display:flex; align-items:center; gap:8px; font-size:13.5px; font-weight:700; cursor:pointer;">
+                <input type="checkbox" id="c-perle" /> ⚪ Letto di perle refrattarie
+              </label>
+            </div>
+
+            <div style="background:#0f172a; border-radius:12px; padding:14px; margin-bottom:12px;">
+              <svg viewBox="0 0 600 215" style="width:100%; height:220px;">
+                <rect x="40" y="182" width="520" height="16" rx="4" fill="#475569" />
+                <g id="svg-c-perle" opacity="0">
+                  <circle cx="80" cy="177" r="5" fill="#e2e8f0"/><circle cx="110" cy="177" r="5" fill="#e2e8f0"/>
+                  <circle cx="140" cy="177" r="5" fill="#e2e8f0"/><circle cx="170" cy="177" r="5" fill="#e2e8f0"/>
+                  <circle cx="200" cy="177" r="5" fill="#e2e8f0"/><circle cx="230" cy="177" r="5" fill="#e2e8f0"/>
+                  <circle cx="260" cy="177" r="5" fill="#e2e8f0"/><circle cx="290" cy="177" r="5" fill="#e2e8f0"/>
+                  <circle cx="320" cy="177" r="5" fill="#e2e8f0"/><circle cx="350" cy="177" r="5" fill="#e2e8f0"/>
+                  <circle cx="380" cy="177" r="5" fill="#e2e8f0"/><circle cx="410" cy="177" r="5" fill="#e2e8f0"/>
+                  <circle cx="440" cy="177" r="5" fill="#e2e8f0"/><circle cx="470" cy="177" r="5" fill="#e2e8f0"/>
+                  <circle cx="500" cy="177" r="5" fill="#e2e8f0"/>
+                </g>
+                <g id="svg-c-bridge" style="transform-origin:300px 140px; transition:transform 1.2s ease;">
+                  <g id="svg-c-piedini" opacity="0">
+                    <rect x="210" y="132" width="14" height="40" rx="2" fill="#94a3b8"/>
+                    <rect x="293" y="132" width="14" height="40" rx="2" fill="#94a3b8"/>
+                    <rect x="376" y="132" width="14" height="40" rx="2" fill="#94a3b8"/>
+                  </g>
+                  <rect id="svg-c-barra" x="118" y="146" width="364" height="10" rx="4" fill="#38bdf8" opacity="0"/>
+                  <path id="svg-c-path" d="M90 172 L90 95 Q115 70 140 95 L155 110 Q195 75 235 110 Q275 75 315 110 Q355 75 395 110 L455 95 Q480 70 505 95 L505 172 L465 172 L465 128 Q300 130 130 128 L130 172 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+                </g>
+                <text x="300" y="28" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="bold">⬇ Forza di Gravità su Ponte Esteso (6,05 g/cm³)</text>
+              </svg>
+            </div>
+
+            <div id="creep-status" class="alert">Attiva o disattiva i supporti e premi <strong>🔥 Avvia Cottura</strong> per valutare la precisione marginale.</div>
+          </div>
+
+          <div class="page-footer-nav">
+            <button type="button" class="btn" onclick="showPage('page-lab2')">← Pagina Precedente: Lab Infiltrazione</button>
+            <button type="button" class="btn btn-primary" onclick="showPage('page-sinterizzazione')">Pagina Successiva: Sinterizzazione →</button>
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             PAGINA 4: SINTERIZZAZIONE LENTA & SIMULATORE A GRADIENTE
+             =================================================================== -->
+        <section class="page" id="page-sinterizzazione">
+          <div class="page-head">
+            <span class="badge badge-red">Termodinamica & Forno</span>
+            <h2>Sinterizzazione Lenta & Simulatore a Gradiente</h2>
+            <p class="lead">La zirconia ha una <strong>bassa conducibilità termica (~2,5 W/m·K</strong> contro 15 W/m·K delle leghe non nobili): cicli troppo rapidi creano un forte <strong>ΔT</strong> tra superficie e cuore provocando <strong>shock termico</strong>.</p>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; margin-bottom:14px;">
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-green btn-sm" id="s-preset-slow">✅ Ciclo Lento Standard (7–8h)</button>
+                <button type="button" class="btn btn-red btn-sm" id="s-preset-fast">⚠️ Ciclo Rapido Estremo</button>
+              </div>
+              <button type="button" class="btn btn-primary" id="s-run">▶ Simula Ciclo Forno</button>
+            </div>
+
+            <div class="grid-2" style="background:var(--surface-alt); padding:12px; border-radius:10px; border:1px solid var(--border); margin-bottom:14px;">
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:12.5px; font-weight:700;">
+                  <span>Velocità Salita (Rampa)</span><span id="s-lbl-heat">5 °C/min</span>
+                </div>
+                <input type="range" id="s-sl-heat" min="2" max="30" value="5" />
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:12.5px; font-weight:700;">
+                  <span>Velocità Raffreddamento</span><span id="s-lbl-cool">5 °C/min</span>
+                </div>
+                <input type="range" id="s-sl-cool" min="2" max="30" value="5" />
+              </div>
+            </div>
+
+            <div class="grid-lab">
+              <div class="canvas-box" style="height:260px;">
+                <canvas id="canvas-sinter"></canvas>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:10px;">
+                <div style="text-align:center; background:var(--surface-alt); padding:12px; border-radius:10px; border:1px solid var(--border);">
+                  <div style="font-size:11px; font-weight:700; color:var(--text-muted); margin-bottom:8px;">SEZIONE TERMICA (SUPERFICIE vs CUORE)</div>
+                  <div id="s-outer" style="width:96px; height:96px; margin:0 auto; border-radius:50%; background:#cbd5e1; display:flex; align-items:center; justify-content:center; border:2px solid #94a3b8;">
+                    <div id="s-inner" style="width:48px; height:48px; border-radius:50%; background:#e2e8f0; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; border:1px solid #64748b;">Cuore</div>
+                  </div>
+                </div>
+                <div class="grid-2" style="gap:8px;">
+                  <div class="metric-box"><div class="metric-label">ΔT Sup–Cuore</div><div class="metric-val" id="s-dt">0 °C</div></div>
+                  <div class="metric-box"><div class="metric-label">Contrazione</div><div class="metric-val" id="s-shrink" style="color:var(--blue);">0.0%</div></div>
+                </div>
+                <div class="metric-box"><div class="metric-label">Densità</div><div class="metric-val" id="s-dens" style="color:var(--teal);">3.10 g/cm³</div></div>
+                <div id="s-status" class="alert" style="text-align:center; font-weight:700;">Pronto per la simulazione</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="page-footer-nav">
+            <button type="button" class="btn" onclick="showPage('page-piedini')">← Pagina Precedente: Piedini & Creep</button>
+            <button type="button" class="btn btn-primary" onclick="showPage('page-stabilizzazione')">Pagina Successiva: Stabilizzazione →</button>
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             PAGINA 5: CONFRONTO STABILIZZAZIONE
+             =================================================================== -->
+        <section class="page" id="page-stabilizzazione">
+          <div class="page-head">
+            <span class="badge badge-blue">Cristallografia & Polimorfismo</span>
+            <h2>Non Stabilizzata vs Y-PSZ / 3Y-TZP vs Y-FSZ</h2>
+            <p class="lead">Scopri come cambia la zirconia al variare della temperatura e del tenore di ossido di ittrio (<strong>Y₂O₃</strong>).</p>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h3 style="margin:0;">🌡️ Slider Polimorfismo Zirconia Pura (0% Y₂O₃)</h3>
+              <span id="poly-badge" class="badge badge-amber" style="font-size:13px;">25 °C — Fase Monoclina</span>
+            </div>
+            <input type="range" id="poly-slider" min="25" max="2700" step="5" value="25" />
+            <div style="display:flex; justify-content:space-between; font-size:11.5px; color:var(--text-muted); font-weight:700; margin:6px 0 12px;">
+              <span>25°C (Monoclina)</span><span>1170°C (m ↔ t)</span><span>2370°C (t ↔ c)</span><span>2680°C (Fusione)</span>
+            </div>
+            <div id="poly-text" class="alert alert-amber">
+              Sotto i 1170 °C la zirconia pura è in <strong>fase Monoclina</strong>. Nel raffreddamento da 1450 °C il passaggio Tetragonale → Monoclina genera un aumento di volume del 4–5% che distrugge il manufatto.
+            </div>
+          </div>
+
+          <div class="grid-3" style="margin-bottom:18px;">
+            <div class="card" style="border-top:4px solid var(--red); margin-bottom:0;">
+              <h3>1. Non Stabilizzata</h3>
+              <span class="badge badge-red">0% Y₂O₃</span>
+              <p style="font-size:13.5px; margin-top:8px;">Subisce la trasformazione t → m a ~1170°C con salto volumetrico +4–5%. Si disgrega al raffreddamento. <strong>Inutilizzabile</strong> in odontotecnica.</p>
+            </div>
+            <div class="card" style="border-top:4px solid var(--blue); margin-bottom:0;">
+              <h3>2. Parzialmente (Y-PSZ / 3Y-TZP)</h3>
+              <span class="badge badge-blue">3 mol% Y₂O₃</span>
+              <p style="font-size:13.5px; margin-top:8px;">Congela la fase <strong>tetragonale metastabile</strong> a T ambiente. Attiva la tenacizzazione per trasformazione (~1200 MPa, K<sub>Ic</sub> ~10). Ideale per ponti estesi.</p>
+            </div>
+            <div class="card" style="border-top:4px solid var(--teal); margin-bottom:0;">
+              <h3>3. Completamente (Y-FSZ)</h3>
+              <span class="badge badge-teal">&gt; 8 mol% Y₂O₃</span>
+              <p style="font-size:13.5px; margin-top:8px;">Mantiene la <strong>fase cubica</strong> stabile fino a T ambiente. Nessuna trasformazione di fase (niente effetto airbag), alta traslucenza ma tenacità inferiore.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Tipo</th><th>Y₂O₃</th><th>Fase a 25°C</th><th>Effetto Airbag</th><th>Flessione</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Non Stabilizzata</strong></td><td>0%</td><td>Monoclina</td><td>No (si frattura)</td><td>Non applicabile</td></tr>
+                  <tr><td><strong>3Y-TZP (Y-PSZ)</strong></td><td>~3 mol%</td><td>Tetragonale metastabile</td><td>Sì (massimo)</td><td>~1100–1200 MPa</td></tr>
+                  <tr><td><strong>Y-FSZ</strong></td><td>&gt;8 mol%</td><td>Cubica stabile</td><td>No</td><td>~500–600 MPa</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="page-footer-nav">
+            <button type="button" class="btn" onclick="showPage('page-sinterizzazione')">← Pagina Precedente: Sinterizzazione</button>
+            <button type="button" class="btn btn-primary" onclick="showPage('page-cubica')">Pagina Successiva: Cubica & Multilayer →</button>
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             PAGINA 6: ZIRCONIA CUBICA & DISCHI PRESTRATIFICATI
+             =================================================================== -->
+        <section class="page" id="page-cubica">
+          <div class="page-head">
+            <span class="badge badge-teal">Estetica Monolitica Avanzata</span>
+            <h2>Zirconia Cubica (4Y / 5Y-TZP) & Dischi Prestratificati</h2>
+            <p class="lead">Come l'isotropia ottica della fase cubica elimina la birifrangenza e come i dischi Multilayer combinano resistenza cervicale e traslucenza incisale.</p>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:18px;">
+            <div class="card" style="margin-bottom:0;">
+              <h3 style="color:var(--teal);">✨ Vantaggi della Fase Cubica</h3>
+              <ul style="padding-left:18px; font-size:13.5px;">
+                <li><strong>Isotropia ottica:</strong> assenza di birifrangenza ai bordi di grano → luce trasmessa con minima dispersione.</li>
+                <li><strong>Alta traslucenza:</strong> ideale per restauri monolitici estetici nei settori anteriori.</li>
+                <li><strong>Zero chipping:</strong> non richiede ceramica feldspatica stratificata.</li>
+              </ul>
+            </div>
+            <div class="card" style="margin-bottom:0; background:var(--amber-light); border-color:#fde68a;">
+              <h3 style="color:#92400e;">⚖️ Trade-Off Meccanico</h3>
+              <p style="font-size:13.5px;">Aumentando l'ittria (~5 mol% → ~50% fase cubica) diminuisce la frazione tetragonale trasformabile: la resistenza passa da ~1200 MPa (3Y-TZP) a ~600–800 MPa (5Y-TZP), quindi va riservata a corone singole o piccoli ponti.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>💿 Diagramma Interattivo: Disco Prestratificato Multilayer (5 Strati)</h3>
+            <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">Clicca su ciascuno strato per ispezionare % di ittria, resistenza a flessione, traslucenza e indicazione clinica.</p>
+            <div class="grid-2" style="align-items:center;">
+              <div id="ml-stack">
+                <button type="button" class="ml-layer active" data-ml="0" style="background:linear-gradient(90deg,#e0f2fe,#f8fafc);"><span>Strato 5 — Incisale</span><span>5Y-TZP</span></button>
+                <button type="button" class="ml-layer" data-ml="1" style="background:linear-gradient(90deg,#f3ead8,#f8fafc);"><span>Strato 4 — Transizione Alta</span><span>4,5Y</span></button>
+                <button type="button" class="ml-layer" data-ml="2" style="background:linear-gradient(90deg,#ead9b7,#f3ead8);"><span>Strato 3 — Corpo Dentina</span><span>4Y-TZP</span></button>
+                <button type="button" class="ml-layer" data-ml="3" style="background:linear-gradient(90deg,#dfc393,#ead9b7);"><span>Strato 2 — Transizione Bassa</span><span>3,5Y</span></button>
+                <button type="button" class="ml-layer" data-ml="4" style="background:linear-gradient(90deg,#d4ae72,#dfc393);"><span>Strato 1 — Cervicale / Base</span><span>3Y-TZP</span></button>
+              </div>
+              <div style="background:var(--surface-alt); border:1px solid var(--border); border-radius:12px; padding:16px;">
+                <h3 id="ml-title" style="color:var(--blue);">Strato 5 — Zona Incisale</h3>
+                <div class="grid-2" style="gap:10px; margin-bottom:12px;">
+                  <div class="metric-box"><div class="metric-label">% Ittria (Y₂O₃)</div><div class="metric-val" id="ml-y">~5 mol%</div></div>
+                  <div class="metric-box"><div class="metric-label">Resistenza Flessione</div><div class="metric-val" id="ml-f">~700 MPa</div></div>
+                  <div class="metric-box"><div class="metric-label">Traslucenza</div><div class="metric-val" id="ml-t" style="color:var(--teal);">~50% (Alta)</div></div>
+                  <div class="metric-box"><div class="metric-label">Indicazione</div><div class="metric-val" id="ml-i" style="font-size:13px;">Margine incisale</div></div>
+                </div>
+                <p id="ml-note" style="font-size:13px; color:var(--text-muted);">Massima estetica e traslucenza naturale senza necessità di infiltrazione manuale.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="page-footer-nav">
+            <button type="button" class="btn" onclick="showPage('page-stabilizzazione')">← Pagina Precedente: Stabilizzazione</button>
+            <button type="button" class="btn btn-primary" onclick="showPage('page-glossario')">Pagina Successiva: Glossario →</button>
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             PAGINA 7: GLOSSARIO TECNICO (18 VOCI)
+             =================================================================== -->
+        <section class="page" id="page-glossario">
+          <div class="page-head">
+            <span class="badge badge-blue">Dizionario Tecnico</span>
+            <h2>Glossario Tecnico della Zirconia (18 Voci)</h2>
+            <p class="lead">Cerca un termine o filtra per categoria per ripassare il lessico scientifico e odontotecnico.</p>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+              <input type="text" id="gloss-search" placeholder="🔍 Cerca termine (es. Creep, HIP, Y-TZP, CET)..." style="flex:1; min-width:220px;" />
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px;" id="gloss-cats">
+              <button type="button" class="btn btn-primary btn-sm gloss-cat-btn" data-cat="Tutte">Tutte (18)</button>
+              <button type="button" class="btn btn-sm gloss-cat-btn" data-cat="Struttura">Struttura</button>
+              <button type="button" class="btn btn-sm gloss-cat-btn" data-cat="Termica">Termica</button>
+              <button type="button" class="btn btn-sm gloss-cat-btn" data-cat="Estetica">Estetica</button>
+              <button type="button" class="btn btn-sm gloss-cat-btn" data-cat="Clinica/Lab">Clinica/Lab</button>
+            </div>
+            <div id="gloss-list" class="grid-2"></div>
+          </div>
+
+          <div class="page-footer-nav">
+            <button type="button" class="btn" onclick="showPage('page-cubica')">← Pagina Precedente: Cubica & Multilayer</button>
+            <button type="button" class="btn btn-primary" onclick="showPage('page-caccia')">Pagina Successiva: Caccia al Tesoro →</button>
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             PAGINA 8: CACCIA AL TESORO SU MAPPA
+             =================================================================== -->
+        <section class="page" id="page-caccia">
+          <div class="page-head">
+            <span class="badge badge-amber">Sfida Interattiva</span>
+            <h2>Caccia al Tesoro: Il Percorso della Zirconia</h2>
+            <p class="lead">Sblocca gli 8 nodi in sequenza per raccogliere le 8 cifre segrete e aprire il <strong>Lucchetto Finale</strong>!</p>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+              <strong>Mappa a Tappe (8 Nodi)</strong>
+              <div style="background:var(--blue-light); color:var(--blue); padding:6px 14px; border-radius:10px; font-family:monospace; font-weight:800; font-size:15px;">
+                Codice: <span id="caccia-code">_ _ _ _ _ _ _ _</span>
+              </div>
+            </div>
+            <div class="map-grid" id="caccia-map"></div>
+          </div>
+
+          <div id="caccia-box" class="card" style="display:none;"></div>
+
+          <div class="card" id="caccia-lock-card">
+            <h3>🔐 Lucchetto Finale</h3>
+            <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:10px;">Inserisci il codice a 8 cifre raccolto lungo la mappa per aprire il forziere e ottenere il Certificato.</p>
+            <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+              <input type="text" id="caccia-input-code" maxlength="8" placeholder="Codice 8 cifre" style="font-family:monospace; font-size:16px; width:190px; text-align:center;" />
+              <input type="text" id="caccia-student-name" placeholder="Tuo Nome e Cognome (per il certificato)" style="flex:1; min-width:200px;" />
+              <button type="button" class="btn btn-amber" id="caccia-unlock-btn">🔓 Apri Lucchetto</button>
+            </div>
+            <div id="caccia-lock-msg" style="margin-top:10px;"></div>
+          </div>
+
+          <div class="page-footer-nav">
+            <button type="button" class="btn" onclick="showPage('page-glossario')">← Pagina Precedente: Glossario</button>
+            <button type="button" class="btn btn-primary" onclick="showPage('page-docente')">Pagina Successiva: Area Docente →</button>
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             PAGINA 9: AREA DOCENTE (PASSWORD: brina1234567)
+             =================================================================== -->
+        <section class="page" id="page-docente">
+          <div class="page-head">
+            <span class="badge badge-blue">Area Riservata</span>
+            <h2>Area Docente — Guida Didattica, Soluzioni & Rubrica</h2>
+          </div>
+
+          <div id="doc-login-card" class="card" style="max-width:440px; margin:20px auto;">
+            <h3>🔒 Accesso Protetto</h3>
+            <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">Inserisci la password docente per visualizzare le chiavi della Caccia al Tesoro, la guida didattica e la rubrica di valutazione.</p>
+            <div style="display:flex; gap:8px; margin-bottom:10px;">
+              <input type="password" id="doc-pass-input" placeholder="Password docente..." style="flex:1;" />
+              <button type="button" class="btn btn-primary" id="doc-login-btn">Accedi</button>
+            </div>
+            <div id="doc-login-err" class="alert alert-red" style="display:none;">❌ Password errata. Riprova.</div>
+          </div>
+
+          <div id="doc-protected" style="display:none;">
+            <div class="card no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+              <span class="badge badge-green" style="margin:0;">✅ Area Docente Sbloccata</span>
+              <div style="display:flex; gap:8px;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">🖨️ Stampa Guida Docente</button>
+                <button type="button" class="btn btn-sm" id="doc-logout-btn">Esci</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>🔑 Soluzioni Caccia al Tesoro (Codice: 48295173)</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Tappa</th><th>Risp.</th><th>Cifra</th><th>Spiegazione Tecnica</th></tr></thead>
+                  <tbody id="doc-keys-table"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="card">
+                <h3>📚 Guida Didattica (3ª, 4ª, 5ª Classe)</h3>
+                <ul style="padding-left:18px; font-size:13.5px;">
+                  <li><strong>3ª Classe:</strong> Polimorfismo, stabilizzazione con Y₂O₃ e Lab 1 (Tenacizzazione).</li>
+                  <li><strong>4ª Classe:</strong> Stato bianco CAD/CAM, Lab 2 (Infiltrazione + IR) e Piedini/Creep.</li>
+                  <li><strong>5ª Classe:</strong> Sinterizzazione a gradiente, Zirconia cubica/Multilayer e Caccia al Tesoro.</li>
+                </ul>
+              </div>
+              <div class="card" style="background:var(--blue-light); border-color:#bfdbfe;">
+                <h3>👁️ Strategie Inclusive (DSA / BES)</h3>
+                <ul style="padding-left:18px; font-size:13.5px;">
+                  <li>Attivare il pulsante <strong>Alta Leggibilità (DSA)</strong> nella barra laterale.</li>
+                  <li>Usare la <strong>Demo Guidata (1:00)</strong> e le <strong>5 fasi cliccabili</strong> del Lab 1 come supporto visivo.</li>
+                  <li>Consentire il <strong>Glossario Tecnico</strong> come strumento compensativo durante la verifica.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>📋 Rubrica di Valutazione Analitica (4 Criteri × 4 Livelli)</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Criterio</th><th>Iniziale (5)</th><th>Base (6–7)</th><th>Intermedio (8)</th><th>Avanzato (9–10)</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Conoscenze Materiali</strong></td><td>Confonde fasi e proprietà.</td><td>Riconosce fasi m, t, c.</td><td>Spiega Y-TZP e effetto airbag.</td><td>Collega microstruttura, ottica e limiti clinici.</td></tr>
+                    <tr><td><strong>Protocollo Lab & Forno</strong></td><td>Salta essiccazione o supporti.</td><td>Esegue le fasi base con guida.</td><td>Gestisce creep e rampe termiche.</td><td>Previene shock termico, LTD e chipping.</td></tr>
+                    <tr><td><strong>Analisi & Problem Solving</strong></td><td>Non individua cause di errore.</td><td>Riconosce errori evidenti.</td><td>Propone soluzioni corrette.</td><td>Ottimizza scelte tra 3Y, 5Y e Multilayer.</td></tr>
+                    <tr><td><strong>Lessico Tecnico</strong></td><td>Generico o improprio.</td><td>Usa termini base corretti.</td><td>Preciso e appropriato.</td><td>Padronanza completa e autonoma.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="page-footer-nav">
+            <button type="button" class="btn" onclick="showPage('page-caccia')">← Pagina Precedente: Caccia al Tesoro</button>
+            <span></span>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       SCRIPT INLINE — NAVIGAZIONE DEFINITA PER PRIMA E MODULI ISOLATI
+       ========================================================================= -->
+  <script>
+    /* 1. FUNZIONE GLOBALE DI NAVIGAZIONE (DEFINITA PER PRIMA) */
+    var PAGE_TITLES = {
+      'page-lab1': 'Sezione 1/9 — Lab 1: Tenacizzazione per Trasformazione di Fase',
+      'page-lab2': 'Sezione 2/9 — Lab 2: Stratificazione Colori per Infiltrazione',
+      'page-piedini': 'Sezione 3/9 — Piedini di Sinterizzazione & Scorrimento Viscoso',
+      'page-sinterizzazione': 'Sezione 4/9 — Sinterizzazione Lenta & Simulatore a Gradiente',
+      'page-stabilizzazione': 'Sezione 5/9 — Confronto Stabilizzazione (Non Stab / Y-PSZ / Y-FSZ)',
+      'page-cubica': 'Sezione 6/9 — Zirconia Cubica & Dischi Prestratificati',
+      'page-glossario': 'Sezione 7/9 — Glossario Tecnico della Zirconia',
+      'page-caccia': 'Sezione 8/9 — Caccia al Tesoro su Mappa',
+      'page-docente': 'Sezione 9/9 — Area Docente'
+    };
+
+    window.showPage = function (pageId) {
+      var pages = document.querySelectorAll('.page');
+      for (var i = 0; i < pages.length; i++) {
+        pages[i].classList.remove('active');
+      }
+      var target = document.getElementById(pageId);
+      if (target) {
+        target.classList.add('active');
+      }
+
+      var navBtns = document.querySelectorAll('.nav-btn');
+      for (var j = 0; j < navBtns.length; j++) {
+        if (navBtns[j].getAttribute('data-page') === pageId) {
+          navBtns[j].classList.add('active');
+        } else {
+          navBtns[j].classList.remove('active');
+        }
+      }
+
+      var mobSel = document.getElementById('mobile-page-select');
+      if (mobSel) mobSel.value = pageId;
+
+      var lbl = document.getElementById('active-section-label');
+      if (lbl && PAGE_TITLES[pageId]) lbl.textContent = PAGE_TITLES[pageId];
+
+      var sb = document.getElementById('sidebar');
+      if (sb) sb.classList.remove('open');
+
+      window.scrollTo(0, 0);
+
+      // Ridisegna eventuali canvas dopo 30ms quando la sezione è visibile
+      if (pageId === 'page-lab1' && typeof window.redrawLab1 === 'function') {
+        setTimeout(window.redrawLab1, 30);
+      }
+      if (pageId === 'page-sinterizzazione' && typeof window.redrawSinter === 'function') {
+        setTimeout(window.redrawSinter, 30);
+      }
+    };
+
+    /* 2. COLLEGAMENTO NAVIGAZIONE & DSA */
+    document.addEventListener('DOMContentLoaded', function () {
+      var navBtns = document.querySelectorAll('.nav-btn');
+      for (var i = 0; i < navBtns.length; i++) {
+        navBtns[i].addEventListener('click', function () {
+          window.showPage(this.getAttribute('data-page'));
+        });
+      }
+
+      var mobSel = document.getElementById('mobile-page-select');
+      if (mobSel) {
+        mobSel.addEventListener('change', function () {
+          window.showPage(this.value);
+        });
+      }
+
+      var btnMob = document.getElementById('btn-mobile-menu');
+      var sb = document.getElementById('sidebar');
+      if (btnMob && sb) {
+        btnMob.addEventListener('click', function () {
+          sb.classList.toggle('open');
+        });
+      }
+
+      var btnDsa = document.getElementById('btn-toggle-dsa');
+      if (btnDsa) {
+        btnDsa.addEventListener('click', function () {
+          document.body.classList.toggle('dsa-mode');
+          btnDsa.textContent = document.body.classList.contains('dsa-mode') ? 'ON' : 'OFF';
+        });
+      }
+
+      /* =====================================================================
+         MODULO 1: LAB 1 — TENACIZZAZIONE (ISOLATO IN TRY/CATCH)
+         ===================================================================== */
+      try {
+        var l1 = { mat: '3ytzp', running: false, p: 0, raf: null, last: 0 };
+        var c1 = document.getElementById('canvas-lab1');
+        var ctx1 = c1.getContext('2d');
+
+        function resizeL1() {
+          var rect = c1.parentElement.getBoundingClientRect();
+          c1.width = Math.max(300, rect.width);
+          c1.height = 360;
+        }
+
+        function drawArrow(ctx, x1, y1, x2, y2, color) {
+          ctx.save();
+          ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+          var a = Math.atan2(y2 - y1, x2 - x1);
+          ctx.beginPath();
+          ctx.moveTo(x2, y2);
+          ctx.lineTo(x2 - 10 * Math.cos(a - 0.5), y2 - 10 * Math.sin(a - 0.5));
+          ctx.lineTo(x2 - 10 * Math.cos(a + 0.5), y2 - 10 * Math.sin(a + 0.5));
+          ctx.closePath(); ctx.fill();
+          ctx.restore();
+        }
+
+        function updateL1UI() {
+          var p = l1.p, is3Y = l1.mat === '3ytzp';
+          var ph = Math.min(5, Math.max(1, Math.ceil(p || 0.01)));
+          var pBtns = document.querySelectorAll('[data-l1phase]');
+          for (var i = 0; i < pBtns.length; i++) {
+            var num = parseInt(pBtns[i].getAttribute('data-l1phase'), 10);
+            pBtns[i].classList.remove('active', 'done');
+            if (num === ph) pBtns[i].classList.add('active');
+            else if (p >= num) pBtns[i].classList.add('done');
+          }
+
+          document.getElementById('l1-m-phase').textContent = ph + ' / 5';
+          document.getElementById('l1-m-kic').innerHTML = is3Y ? '~10 MPa·m<sup>½</sup>' : '~2–3 MPa·m<sup>½</sup>';
+
+          var cap = document.getElementById('lab1-caption');
+          if (is3Y) {
+            var tr = p < 3 ? 0 : Math.min(1, p - 3);
+            var cl = p < 4 ? 0 : Math.min(1, p - 4);
+            document.getElementById('l1-m-pct').textContent = Math.round(tr * 26) + '%';
+            var gap = p <= 1 ? 0 : (p < 2 ? Math.round((p - 1) * 44) : (p < 4 ? 44 : Math.round(44 * (1 - cl))));
+            document.getElementById('l1-m-crack').textContent = gap <= 2 ? (p > 4 ? 'Chiusa e Arrestata!' : 'Assente (0 μm)') : gap + ' μm (Aperta)';
+            if (p <= 1) {
+              cap.className = 'alert alert-blue';
+              cap.innerHTML = '<strong>Fase 1 — Reticolo tetragonale metastabile (t):</strong> grani ordinati e compatti. Premi <strong>▶ Avvia Simulazione</strong>.';
+            } else if (p <= 2) {
+              cap.className = 'alert alert-red';
+              cap.innerHTML = '<strong>Fase 2 — Apertura cricca:</strong> lo sforzo di trazione apre una fessura a V dall\'alto verso il centro.';
+            } else if (p <= 3) {
+              cap.className = 'alert alert-amber';
+              cap.innerHTML = '<strong>Fase 3 — Stress all\'apice:</strong> le tensioni si concentrano intorno all\'apice della cricca, fornendo energia ai grani vicini.';
+            } else if (p <= 4) {
+              cap.className = 'alert alert-amber';
+              cap.innerHTML = '<strong>Fase 4 — Trasformazione t → m (+4–5% Vol.):</strong> i grani vicini alla cricca diventano monoclini (arancioni), crescono e occupano lo spazio vuoto!';
+            } else {
+              cap.className = 'alert alert-green';
+              cap.innerHTML = '<strong>✅ Fase 5 — Compressione e CHIUSURA della cricca:</strong> l\'espansione genera compressione (frecce verdi) che chiude fisicamente la cricca arrestandone la propagazione!';
+            }
+          } else {
+            document.getElementById('l1-m-pct').textContent = '0% (Assente)';
+            document.getElementById('l1-m-crack').textContent = p > 4 ? 'Frattura Completa!' : Math.round(Math.min(1, p / 4) * 90) + ' μm';
+            cap.className = 'alert alert-red';
+            cap.innerHTML = p > 4
+              ? '<strong>💥 Frattura Catastrofica (8Y-FSZ):</strong> senza trasformazione t → m, nessun grano si espande e la cricca spacca in due il materiale.'
+              : '<strong>8Y-FSZ / Vetroceramica:</strong> assenza di trasformazione di fase; la cricca avanza senza ostacoli.';
+          }
+        }
+
+        function drawL1() {
+          var w = c1.width, h = c1.height, p = l1.p, is3Y = l1.mat === '3ytzp';
+          ctx1.clearRect(0, 0, w, h);
+          ctx1.fillStyle = '#0f172a';
+          ctx1.fillRect(0, 0, w, h);
+
+          var cols = 9, rows = 6, padX = 52, padY = 22;
+          var cw = (w - padX * 2) / cols, ch = (h - padY * 2) / rows, cx = w / 2;
+
+          var depth = is3Y ? Math.min(0.62, Math.max(0, p - 1) * 0.62) : Math.min(1.05, Math.max(0, p - 1) * 0.35);
+          var tr = is3Y ? Math.min(1, Math.max(0, p - 3)) : 0;
+          var cl = is3Y ? Math.min(1, Math.max(0, p - 4)) : 0;
+          var openPx = is3Y ? Math.min(1, Math.max(0, p - 1)) * 34 * (1 - cl * 0.92) : Math.min(1, Math.max(0, p - 1) / 2) * 44;
+          var crackY = padY + depth * (h - padY * 2);
+
+          for (var r = 0; r < rows; r++) {
+            for (var c = 0; c < cols; c++) {
+              var gx = padX + (c + 0.5) * cw;
+              var gy = padY + (r + 0.5) * ch;
+              var df = Math.max(0, 1 - (gy - padY) / Math.max(1, crackY - padY));
+              if (p > 1 && gy <= crackY + ch * 0.4) {
+                if (c < 4) gx -= openPx * 0.52 * df;
+                else gx += openPx * 0.52 * df;
+              }
+              var near = (c === 3 || c === 4) && gy <= crackY + ch * 0.35;
+              var isM = is3Y && near && tr > 0.05;
+              var sc = isM ? 1 + 0.25 * tr : 1;
+              var bw = (cw - 5) * sc, bh = (ch - 5) * sc;
+              if (isM) gx += (c === 3 ? 1 : -1) * cw * 0.14 * tr;
+
+              ctx1.save();
+              ctx1.translate(gx, gy);
+              if (isM) ctx1.transform(1, 0, -0.2 * tr, 1, 0, 0);
+              ctx1.fillStyle = is3Y ? (isM ? '#ea580c' : '#1d4ed8') : '#64748b';
+              ctx1.strokeStyle = is3Y ? (isM ? '#fed7aa' : '#93c5fd') : '#cbd5e1';
+              ctx1.lineWidth = isM ? 2.5 : 1.5;
+              ctx1.fillRect(-bw / 2, -bh / 2, bw, bh);
+              ctx1.strokeRect(-bw / 2, -bh / 2, bw, bh);
+              ctx1.fillStyle = '#fff';
+              ctx1.font = 'bold 14px system-ui';
+              ctx1.textAlign = 'center'; ctx1.textBaseline = 'middle';
+              ctx1.fillText(is3Y ? (isM && tr > 0.5 ? 'm' : 't') : 'c', 0, 0);
+              ctx1.restore();
+            }
+          }
+
+          if (p > 1) {
+            ctx1.beginPath();
+            ctx1.moveTo(cx - openPx * 0.55, padY - 4);
+            ctx1.lineTo(cx, crackY);
+            ctx1.lineTo(cx + openPx * 0.55, padY - 4);
+            ctx1.closePath();
+            ctx1.fillStyle = '#020617'; ctx1.fill();
+            ctx1.strokeStyle = (is3Y && cl > 0.85) ? '#10b981' : '#ef4444';
+            ctx1.lineWidth = 2; ctx1.stroke();
+
+            drawArrow(ctx1, 42, h / 2, 10, h / 2, '#ef4444');
+            drawArrow(ctx1, w - 42, h / 2, w - 10, h / 2, '#ef4444');
+          }
+
+          if (is3Y && p >= 2 && p <= 3.3) {
+            var g = ctx1.createRadialGradient(cx, crackY, 4, cx, crackY, 44);
+            g.addColorStop(0, 'rgba(239,68,68,0.75)'); g.addColorStop(1, 'rgba(239,68,68,0)');
+            ctx1.fillStyle = g; ctx1.beginPath(); ctx1.arc(cx, crackY, 44, 0, Math.PI * 2); ctx1.fill();
+          }
+
+          if (is3Y && p >= 4) {
+            drawArrow(ctx1, cx - 74, padY + 95, cx - 22, padY + 95, '#22c55e');
+            drawArrow(ctx1, cx + 74, padY + 95, cx + 22, padY + 95, '#22c55e');
+            drawArrow(ctx1, cx - 74, padY + 165, cx - 22, padY + 165, '#22c55e');
+            drawArrow(ctx1, cx + 74, padY + 165, cx + 22, padY + 165, '#22c55e');
+          }
+        }
+
+        function stepL1(now) {
+          if (!l1.running) return;
+          var dt = Math.min(0.05, (now - l1.last) / 1000);
+          l1.last = now;
+          l1.p += dt * 0.45;
+          if (l1.p >= 5) { l1.p = 5; l1.running = false; }
+          updateL1UI(); drawL1();
+          if (l1.running) l1.raf = requestAnimationFrame(stepL1);
+        }
+
+        document.getElementById('lab1-play').addEventListener('click', function () {
+          if (l1.p >= 5) l1.p = 0;
+          l1.running = true; l1.last = performance.now();
+          if (l1.raf) cancelAnimationFrame(l1.raf);
+          l1.raf = requestAnimationFrame(stepL1);
+        });
+        document.getElementById('lab1-pause').addEventListener('click', function () {
+          l1.running = false;
+        });
+        document.getElementById('lab1-reset').addEventListener('click', function () {
+          l1.running = false; l1.p = 0; updateL1UI(); drawL1();
+        });
+        document.getElementById('lab1-mat').addEventListener('change', function () {
+          l1.mat = this.value; l1.running = false; l1.p = 0; updateL1UI(); drawL1();
+        });
+        var pBtns = document.querySelectorAll('[data-l1phase]');
+        for (var i = 0; i < pBtns.length; i++) {
+          pBtns[i].addEventListener('click', function () {
+            l1.running = false;
+            l1.p = parseInt(this.getAttribute('data-l1phase'), 10);
+            updateL1UI(); drawL1();
+          });
+        }
+
+        window.redrawLab1 = function () { resizeL1(); updateL1UI(); drawL1(); };
+        window.redrawLab1();
+      } catch (err) { console.error('Lab1 error:', err); }
+
+      /* =====================================================================
+         MODULO 2: LAB 2 — INFILTRAZIONE COLORI (DEMO 60s + PRATICA)
+         ===================================================================== */
+      try {
+        var tabDemo = document.getElementById('tab-demo-btn');
+        var tabPrac = document.getElementById('tab-prac-btn');
+        var panDemo = document.getElementById('lab2-demo-panel');
+        var panPrac = document.getElementById('lab2-prac-panel');
+
+        function setLab2Tab(isDemo) {
+          tabDemo.classList.toggle('active', isDemo);
+          tabPrac.classList.toggle('active', !isDemo);
+          panDemo.style.display = isDemo ? 'block' : 'none';
+          panPrac.style.display = isDemo ? 'none' : 'block';
+          if (!isDemo) demo.run = false;
+        }
+        tabDemo.addEventListener('click', function () { setLab2Tab(true); });
+        tabPrac.addEventListener('click', function () { setLab2Tab(false); });
+        document.getElementById('btn-go-practice').addEventListener('click', function () { setLab2Tab(false); });
+
+        // Demo 60s
+        var demo = { t: 0, run: false, raf: null, last: 0 };
+        function renderDemo(t) {
+          var mm = String(Math.floor(t / 60)).padStart(2, '0');
+          var ss = String(Math.floor(t % 60)).padStart(2, '0');
+          document.getElementById('demo-clock').textContent = mm + ':' + ss;
+          document.getElementById('demo-bar').style.width = (t / 60 * 100) + '%';
+
+          document.getElementById('d-cerv').setAttribute('fill', t >= 12 ? (t >= 55 ? '#c27a2c' : '#d99b52') : '#f8fafc');
+          document.getElementById('d-corpo').setAttribute('fill', t >= 24 ? (t >= 55 ? '#dec28e' : '#ead9b7') : '#f8fafc');
+          document.getElementById('d-inc').setAttribute('fill', t >= 36 ? (t >= 55 ? '#94a3b8' : '#cbd5e1') : '#f8fafc');
+          document.getElementById('d-solchi').setAttribute('fill', t >= 38 ? (t >= 55 ? '#75411c' : '#925c33') : '#e2e8f0');
+
+          var brush = document.getElementById('d-brush');
+          var ir = document.getElementById('d-ir');
+          var furn = document.getElementById('d-furnace');
+          var gloss = document.getElementById('d-gloss');
+          var crown = document.getElementById('d-crown');
+          var badge = document.getElementById('demo-badge');
+          var st = document.getElementById('demo-sub-title');
+          var tx = document.getElementById('demo-sub-text');
+          var wv = Math.sin(t * 5) * 18;
+
+          brush.setAttribute('opacity', '0');
+          ir.setAttribute('opacity', '0');
+          furn.setAttribute('opacity', '0');
+          gloss.setAttribute('opacity', '0');
+          document.getElementById('demo-finish-cta').style.display = t >= 59.5 ? 'block' : 'none';
+
+          if (t < 10) {
+            crown.style.transform = 'scale(1)';
+            badge.textContent = 'Stato Bianco (+20% Vol.)';
+            st.textContent = '00:00–00:10 • Pezzo presinterizzato bianco';
+            tx.textContent = 'La corona fresata allo stato bianco è porosa, gessosa e maggiorata del ~20%. I pori assorbono per capillarità i liquidi coloranti.';
+          } else if (t < 22) {
+            crown.style.transform = 'scale(1)';
+            brush.setAttribute('opacity', '1');
+            brush.setAttribute('transform', 'translate(' + (150 + wv) + ',188)');
+            document.getElementById('d-brush-tip').setAttribute('fill', '#d99b52');
+            badge.textContent = 'Cervicale (Fe₂O₃ / MnO)';
+            st.textContent = '00:10–00:22 • Applicazione Zona Cervicale';
+            tx.textContent = 'Si applica il liquido agli ossidi di ferro/manganese sul colletto per riprodurre il croma caldo naturale.';
+          } else if (t < 34) {
+            crown.style.transform = 'scale(1)';
+            brush.setAttribute('opacity', '1');
+            brush.setAttribute('transform', 'translate(' + (150 + wv) + ',135)');
+            document.getElementById('d-brush-tip').setAttribute('fill', '#ead9b7');
+            badge.textContent = 'Corpo Dentinale';
+            st.textContent = '00:22–00:34 • Applicazione Corpo Dentina';
+            tx.textContent = 'La tinta base dentinale neutralizza il bianco gessoso del blank garantendo una luminosità equilibrata.';
+          } else if (t < 44) {
+            crown.style.transform = 'scale(1)';
+            brush.setAttribute('opacity', '1');
+            brush.setAttribute('transform', 'translate(' + (150 + wv) + ',70)');
+            document.getElementById('d-brush-tip').setAttribute('fill', '#94a3b8');
+            badge.textContent = 'Incisale & Solchi';
+            st.textContent = '00:34–00:44 • Effetto Traslucido Incisale';
+            tx.textContent = 'Un tocco di ossidi di manganese/cromo sul margine incisale e nei solchi dona profondità ottica.';
+          } else if (t < 52) {
+            crown.style.transform = 'scale(1)';
+            ir.setAttribute('opacity', '1');
+            badge.textContent = 'Essiccazione IR 140°C';
+            st.textContent = '00:44–00:52 • Essiccazione Obbligatoria con Lampada IR';
+            tx.textContent = 'La lampada IR a 140°C elimina l\'umidità dai pori per evitare fratture da vapore in forno.';
+          } else {
+            var sf = Math.min(1, (t - 52) / 7);
+            crown.style.transform = 'scale(' + (1 - 0.2 * sf) + ')';
+            furn.setAttribute('opacity', String(0.35 * (1 - sf * 0.5)));
+            gloss.setAttribute('opacity', String(0.7 * sf));
+            badge.textContent = 'Sinterizzazione 1450°C (-20%)';
+            st.textContent = '00:52–01:00 • Sinterizzazione in Forno a 1450°C';
+            tx.textContent = 'I pori si chiudono, la corona si contrae del ~20% e gli ossidi metallici sviluppano il colore definitivo!';
+          }
+        }
+
+        function loopDemo(now) {
+          if (!demo.run) return;
+          var dt = Math.min(0.1, (now - demo.last) / 1000);
+          demo.last = now; demo.t += dt;
+          if (demo.t >= 60) { demo.t = 60; demo.run = false; }
+          renderDemo(demo.t);
+          if (demo.run) demo.raf = requestAnimationFrame(loopDemo);
+        }
+
+        document.getElementById('demo-play').addEventListener('click', function () {
+          if (demo.t >= 60) demo.t = 0;
+          demo.run = true; demo.last = performance.now();
+          if (demo.raf) cancelAnimationFrame(demo.raf);
+          demo.raf = requestAnimationFrame(loopDemo);
+        });
+        document.getElementById('demo-pause').addEventListener('click', function () { demo.run = false; });
+        document.getElementById('demo-reset').addEventListener('click', function () { demo.run = false; demo.t = 0; renderDemo(0); });
+        var ticks = document.querySelectorAll('.demo-tick');
+        for (var i = 0; i < ticks.length; i++) {
+          ticks[i].addEventListener('click', function () {
+            demo.t = parseFloat(this.getAttribute('data-sec'));
+            renderDemo(demo.t);
+          });
+        }
+        renderDemo(0);
+
+        // Laboratorio Pratico
+        var p2 = {
+          mode: 'brush', dried: false,
+          sel: { cat: 'cervicale', raw: '#d99b52', fin: '#c27a2c' },
+          zones: { cervicale: null, corpo: null, incisale: null, solchi: null }
+        };
+
+        var swatches = document.querySelectorAll('.swatch-btn');
+        for (var i = 0; i < swatches.length; i++) {
+          swatches[i].addEventListener('click', function () {
+            for (var j = 0; j < swatches.length; j++) swatches[j].classList.remove('selected');
+            this.classList.add('selected');
+            p2.sel = { cat: this.getAttribute('data-cat'), raw: this.getAttribute('data-raw'), fin: this.getAttribute('data-fin') };
+          });
+        }
+
+        document.getElementById('p2-mode-brush').addEventListener('click', function () {
+          p2.mode = 'brush';
+          this.classList.add('btn-primary');
+          document.getElementById('p2-mode-dip').classList.remove('btn-primary');
+          document.getElementById('p2-apply-dip').style.display = 'none';
+        });
+        document.getElementById('p2-mode-dip').addEventListener('click', function () {
+          p2.mode = 'dip';
+          this.classList.add('btn-primary');
+          document.getElementById('p2-mode-brush').classList.remove('btn-primary');
+          document.getElementById('p2-apply-dip').style.display = 'inline-flex';
+        });
+
+        var zEls = document.querySelectorAll('[data-zone]');
+        for (var i = 0; i < zEls.length; i++) {
+          zEls[i].addEventListener('click', function () {
+            if (p2.mode !== 'brush') return;
+            var z = this.getAttribute('data-zone');
+            p2.zones[z] = { cat: p2.sel.cat, raw: p2.sel.raw, fin: p2.sel.fin };
+            this.setAttribute('fill', p2.sel.raw);
+          });
+        }
+
+        document.getElementById('p2-apply-dip').addEventListener('click', function () {
+          ['cervicale', 'corpo', 'incisale', 'solchi'].forEach(function (z) {
+            p2.zones[z] = { cat: p2.sel.cat, raw: p2.sel.raw, fin: p2.sel.fin };
+            document.getElementById('p2-' + z).setAttribute('fill', p2.sel.raw);
+          });
+        });
+
+        document.getElementById('p2-btn-dry').addEventListener('click', function () {
+          p2.dried = true;
+          var fb = document.getElementById('p2-feedback');
+          fb.className = 'alert alert-green';
+          fb.innerHTML = '☀️ <strong>Essiccazione IR completata!</strong> I pori sono asciutti: ora puoi sinterizzare in sicurezza a 1450°C.';
+        });
+
+        document.getElementById('p2-btn-sinter').addEventListener('click', function () {
+          document.getElementById('p2-svg').style.transform = 'scale(0.80)';
+          document.getElementById('p2-state').textContent = 'Sinterizzata 1450°C (-20% Vol.)';
+          document.getElementById('p2-gloss').setAttribute('opacity', '0.65');
+          ['cervicale', 'corpo', 'incisale', 'solchi'].forEach(function (z) {
+            if (p2.zones[z]) document.getElementById('p2-' + z).setAttribute('fill', p2.zones[z].fin);
+          });
+
+          var fb = document.getElementById('p2-feedback');
+          if (!p2.dried) {
+            document.getElementById('p2-crack-msg').style.display = 'flex';
+            fb.className = 'alert alert-red';
+            fb.innerHTML = '❌ <strong>Punteggio: 0/100</strong> — Essiccazione IR saltata! Il vapore nei pori ha fratturato la corona.';
+          } else {
+            var score = 40;
+            if (p2.zones.cervicale && p2.zones.cervicale.cat === 'cervicale') score += 15;
+            if (p2.zones.corpo && p2.zones.corpo.cat === 'dentina') score += 15;
+            if (p2.zones.incisale && p2.zones.incisale.cat === 'incisale') score += 15;
+            if (p2.zones.solchi && p2.zones.solchi.cat === 'solchi') score += 15;
+            fb.className = 'alert alert-green';
+            fb.innerHTML = '✅ <strong>Sinterizzazione riuscita! Punteggio Protocollo: ' + score + '/100</strong>. Contrazione del ~20% completata senza difetti.';
+          }
+        });
+
+        document.getElementById('p2-reset').addEventListener('click', function () {
+          p2.dried = false;
+          p2.zones = { cervicale: null, corpo: null, incisale: null, solchi: null };
+          document.getElementById('p2-svg').style.transform = 'scale(1)';
+          document.getElementById('p2-gloss').setAttribute('opacity', '0');
+          document.getElementById('p2-crack-msg').style.display = 'none';
+          document.getElementById('p2-state').textContent = 'Stato Bianco (+20% Vol.)';
+          document.getElementById('p2-cervicale').setAttribute('fill', '#f8fafc');
+          document.getElementById('p2-corpo').setAttribute('fill', '#f8fafc');
+          document.getElementById('p2-incisale').setAttribute('fill', '#f8fafc');
+          document.getElementById('p2-solchi').setAttribute('fill', '#e2e8f0');
+          var fb = document.getElementById('p2-feedback');
+          fb.className = 'alert alert-blue';
+          fb.textContent = 'Applica i liquidi sulle zone, esegui l\'essiccazione con Lampada IR e poi sinterizza a 1450°C.';
+        });
+      } catch (err) { console.error('Lab2 error:', err); }
+
+      /* =====================================================================
+         MODULO 3: PIEDINI & CREEP
+         ===================================================================== */
+      try {
+        function updCreepPrev() {
+          document.getElementById('svg-c-piedini').setAttribute('opacity', document.getElementById('c-piedini').checked ? '1' : '0');
+          document.getElementById('svg-c-barra').setAttribute('opacity', document.getElementById('c-barra').checked ? '1' : '0');
+          document.getElementById('svg-c-perle').setAttribute('opacity', document.getElementById('c-perle').checked ? '1' : '0');
+        }
+        ['c-piedini', 'c-barra', 'c-perle'].forEach(function (id) {
+          document.getElementById(id).addEventListener('change', updCreepPrev);
+        });
+        document.getElementById('creep-run').addEventListener('click', function () {
+          var p = document.getElementById('c-piedini').checked;
+          var b = document.getElementById('c-barra').checked;
+          var pe = document.getElementById('c-perle').checked;
+          var g = document.getElementById('svg-c-bridge');
+          var pt = document.getElementById('svg-c-path');
+          var st = document.getElementById('creep-status');
+          g.style.transform = 'scale(0.82)';
+          if (!p && !b) {
+            pt.setAttribute('d', 'M90 172 L90 95 Q115 70 140 95 L155 128 Q195 108 235 138 Q275 118 315 142 Q355 108 395 135 L455 95 Q480 70 505 95 L505 172 L465 172 L465 148 Q300 172 130 148 L130 172 Z');
+            pt.setAttribute('fill', '#fecaca');
+            st.className = 'alert alert-red';
+            st.innerHTML = '❌ <strong>DISTORTO (Creep):</strong> Senza piedini né barra il peso della zirconia (6,05 g/cm³) ha imbarcato il ponte. Errore marginale &gt; 150 μm.';
+          } else if (!pe) {
+            pt.setAttribute('fill', '#fef3c7');
+            st.className = 'alert alert-amber';
+            st.innerHTML = '⚠️ <strong>ATTRITO SULLA BASE:</strong> Nessun cedimento verticale, ma senza perle refrattarie la contrazione del 20% ha subito attrito (~80 μm).';
+          } else {
+            pt.setAttribute('fill', '#d1fae5');
+            st.className = 'alert alert-green';
+            st.innerHTML = '✅ <strong>PRECISIONE OK (&lt; 30 μm):</strong> Supporti + letto di perle hanno evitato il creep e garantito contrazione isotropa.';
+          }
+        });
+        document.getElementById('creep-reset').addEventListener('click', function () {
+          document.getElementById('svg-c-bridge').style.transform = 'scale(1)';
+          document.getElementById('svg-c-path').setAttribute('d', 'M90 172 L90 95 Q115 70 140 95 L155 110 Q195 75 235 110 Q275 75 315 110 Q355 75 395 110 L455 95 Q480 70 505 95 L505 172 L465 172 L465 128 Q300 130 130 128 L130 172 Z');
+          document.getElementById('svg-c-path').setAttribute('fill', '#f8fafc');
+          document.getElementById('creep-status').className = 'alert';
+          document.getElementById('creep-status').textContent = 'Attiva o disattiva i supporti e premi 🔥 Avvia Cottura.';
+        });
+      } catch (err) { console.error('Creep error:', err); }
+
+      /* =====================================================================
+         MODULO 4: SINTERIZZAZIONE A GRADIENTE
+         ===================================================================== */
+      try {
+        var cs = document.getElementById('canvas-sinter');
+        var ctxs = cs.getContext('2d');
+        var sProg = 0, sRaf = null;
+
+        function resizeSinter() {
+          var rect = cs.parentElement.getBoundingClientRect();
+          cs.width = Math.max(280, rect.width);
+          cs.height = 260;
+        }
+
+        function drawSinter() {
+          var w = cs.width, h = cs.height;
+          var heat = parseFloat(document.getElementById('s-sl-heat').value);
+          var cool = parseFloat(document.getElementById('s-sl-cool').value);
+          var tH = (1450 - 25) / heat, tHold = 120, tC = (1450 - 25) / cool, tot = tH + tHold + tC;
+          var padL = 42, padB = 24, padT = 16, padR = 14, gw = w - padL - padR, gh = h - padT - padB;
+
+          ctxs.clearRect(0, 0, w, h);
+          ctxs.fillStyle = '#0f172a'; ctxs.fillRect(0, 0, w, h);
+
+          ctxs.strokeStyle = '#334155'; ctxs.lineWidth = 1;
+          for (var i = 0; i <= 4; i++) {
+            var y = padT + gh / 4 * i;
+            ctxs.beginPath(); ctxs.moveTo(padL, y); ctxs.lineTo(w - padR, y); ctxs.stroke();
+            ctxs.fillStyle = '#94a3b8'; ctxs.font = '10px system-ui';
+            ctxs.fillText((1600 - i * 400) + '°', 4, y + 3);
+          }
+
+          var x1 = padL + (tH / tot) * gw, x2 = padL + ((tH + tHold) / tot) * gw, x3 = w - padR;
+          var yP = padT + (1 - 1450 / 1600) * gh, yB = padT + (1 - 25 / 1600) * gh;
+
+          ctxs.strokeStyle = '#475569'; ctxs.setLineDash([4, 4]); ctxs.lineWidth = 2;
+          ctxs.beginPath(); ctxs.moveTo(padL, yB); ctxs.lineTo(x1, yP); ctxs.lineTo(x2, yP); ctxs.lineTo(x3, yB); ctxs.stroke();
+          ctxs.setLineDash([]);
+
+          var curT = sProg * tot, curTemp = 25, rate = 0;
+          if (curT <= tH) { curTemp = 25 + curT * heat; rate = heat; }
+          else if (curT <= tH + tHold) { curTemp = 1450; rate = 0; }
+          else { curTemp = Math.max(25, 1450 - (curT - tH - tHold) * cool); rate = cool; }
+
+          var cx = padL + sProg * gw, cy = padT + (1 - curTemp / 1600) * gh;
+          ctxs.strokeStyle = '#38bdf8'; ctxs.lineWidth = 3;
+          ctxs.beginPath(); ctxs.moveTo(padL, yB);
+          if (curT <= tH) ctxs.lineTo(cx, cy);
+          else if (curT <= tH + tHold) { ctxs.lineTo(x1, yP); ctxs.lineTo(cx, cy); }
+          else { ctxs.lineTo(x1, yP); ctxs.lineTo(x2, yP); ctxs.lineTo(cx, cy); }
+          ctxs.stroke();
+          ctxs.fillStyle = '#fbbf24'; ctxs.beginPath(); ctxs.arc(cx, cy, 5, 0, Math.PI * 2); ctxs.fill();
+
+          var dt = Math.round(rate * 8);
+          var shrink = curT < tH * 0.7 ? 0 : Math.min(20.2, ((curT - tH * 0.7) / (tH * 0.3 + tHold)) * 20.2);
+          var dens = (3.10 + (shrink / 20.2) * 2.95).toFixed(2);
+          document.getElementById('s-dt').textContent = dt + ' °C';
+          document.getElementById('s-shrink').textContent = shrink.toFixed(1) + '%';
+          document.getElementById('s-dens').textContent = dens + ' g/cm³';
+
+          var hr = Math.min(1, curTemp / 1500), ir = Math.max(0, hr - dt / 1400);
+          document.getElementById('s-outer').style.background = 'rgb(' + Math.round(200 + 55 * hr) + ',' + Math.round(210 - 150 * hr) + ',' + Math.round(220 - 180 * hr) + ')';
+          document.getElementById('s-inner').style.background = 'rgb(' + Math.round(200 + 55 * ir) + ',' + Math.round(210 - 150 * ir) + ',' + Math.round(220 - 180 * ir) + ')';
+
+          var shock = Math.max(heat, cool) > 14;
+          var st = document.getElementById('s-status');
+          if (sProg === 0) { st.className = 'alert'; st.textContent = 'Durata stimata: ' + (tot / 60).toFixed(1) + ' ore'; }
+          else if (shock && sProg > 0.25) { st.className = 'alert alert-red'; st.textContent = '💥 SHOCK TERMICO! ΔT eccessivo → Microcricche'; }
+          else if (sProg >= 1) { st.className = 'alert alert-green'; st.textContent = '✅ Integra — Nessuna cricca (6,05 g/cm³)'; }
+          else { st.className = 'alert alert-blue'; st.textContent = 'Forno: ' + Math.round(curTemp) + ' °C'; }
+        }
+
+        document.getElementById('s-sl-heat').addEventListener('input', function () {
+          document.getElementById('s-lbl-heat').textContent = this.value + ' °C/min'; sProg = 0; drawSinter();
+        });
+        document.getElementById('s-sl-cool').addEventListener('input', function () {
+          document.getElementById('s-lbl-cool').textContent = this.value + ' °C/min'; sProg = 0; drawSinter();
+        });
+        document.getElementById('s-preset-slow').addEventListener('click', function () {
+          document.getElementById('s-sl-heat').value = 5; document.getElementById('s-sl-cool').value = 5;
+          document.getElementById('s-lbl-heat').textContent = '5 °C/min'; document.getElementById('s-lbl-cool').textContent = '5 °C/min';
+          sProg = 0; drawSinter();
+        });
+        document.getElementById('s-preset-fast').addEventListener('click', function () {
+          document.getElementById('s-sl-heat').value = 25; document.getElementById('s-sl-cool').value = 25;
+          document.getElementById('s-lbl-heat').textContent = '25 °C/min'; document.getElementById('s-lbl-cool').textContent = '25 °C/min';
+          sProg = 0; drawSinter();
+        });
+        document.getElementById('s-run').addEventListener('click', function () {
+          if (sRaf) cancelAnimationFrame(sRaf);
+          sProg = 0;
+          function anim() {
+            sProg += 0.009; if (sProg >= 1) sProg = 1;
+            drawSinter();
+            if (sProg < 1) sRaf = requestAnimationFrame(anim);
+          }
+          sRaf = requestAnimationFrame(anim);
+        });
+
+        window.redrawSinter = function () { resizeSinter(); drawSinter(); };
+        window.redrawSinter();
+      } catch (err) { console.error('Sinter error:', err); }
+
+      /* =====================================================================
+         MODULO 5: POLIMORFISMO SLIDER
+         ===================================================================== */
+      try {
+        document.getElementById('poly-slider').addEventListener('input', function () {
+          var t = parseInt(this.value, 10);
+          var b = document.getElementById('poly-badge'), tx = document.getElementById('poly-text');
+          if (t < 1170) {
+            b.className = 'badge badge-amber'; b.textContent = t + ' °C — Fase Monoclina';
+            tx.className = 'alert alert-amber'; tx.innerHTML = 'Sotto i <strong>1170 °C</strong> la zirconia pura è <strong>Monoclina</strong>. Il raffreddamento da 1450°C causa un\'espansione del 4–5% che frattura la zirconia non stabilizzata.';
+          } else if (t < 2370) {
+            b.className = 'badge badge-blue'; b.textContent = t + ' °C — Fase Tetragonale';
+            tx.className = 'alert alert-blue'; tx.innerHTML = 'Tra <strong>1170 °C e 2370 °C</strong> è <strong>Tetragonale</strong>. Con 3 mol% di Y₂O₃ viene congelata a T ambiente (3Y-TZP).';
+          } else if (t < 2680) {
+            b.className = 'badge badge-teal'; b.textContent = t + ' °C — Fase Cubica';
+            tx.className = 'alert alert-green'; tx.innerHTML = 'Tra <strong>2370 °C e 2680 °C</strong> è <strong>Cubica</strong> (otticamente isotropa). Con &gt;8 mol% Y₂O₃ resta cubica a T ambiente (Y-FSZ).';
+          } else {
+            b.className = 'badge badge-red'; b.textContent = t + ' °C — Fusione';
+            tx.className = 'alert alert-red'; tx.innerHTML = 'Oltre i <strong>2680 °C</strong> la zirconia fonde. In odontotecnica non fonde mai: si sinterizza a ~1450°C.';
+          }
+        });
+      } catch (err) { console.error('Poly error:', err); }
+
+      /* =====================================================================
+         MODULO 6: DISCO MULTILAYER
+         ===================================================================== */
+      try {
+        var mlData = [
+          { t: 'Strato 5 — Zona Incisale', y: '~5 mol% (5Y)', f: '~700 MPa', tr: '~50% (Alta)', ind: 'Margine incisale', n: 'Massima traslucenza grazie alla fase cubica isotropa.' },
+          { t: 'Strato 4 — Transizione Alta', y: '~4,5 mol%', f: '~820 MPa', tr: '~48%', ind: 'Smalto-Dentina', n: 'Gradiente continuo senza linee di stacco cromatico.' },
+          { t: 'Strato 3 — Corpo Dentinale', y: '~4 mol% (4Y)', f: '~950 MPa', tr: '~46%', ind: 'Corpo corona', n: 'Equilibrio ideale tra estetica e resistenza meccanica.' },
+          { t: 'Strato 2 — Transizione Bassa', y: '~3,5 mol%', f: '~1080 MPa', tr: '~44%', ind: 'Zona connettori', n: 'Maggiore frazione tetragonale per supportare i carichi.' },
+          { t: 'Strato 1 — Cervicale / Base', y: '~3 mol% (3Y)', f: '~1200 MPa', tr: '~42%', ind: 'Colletto / Margini', n: 'Massima tenacità alla frattura (3Y-TZP) nella zona critica.' }
+        ];
+        var mlBtns = document.querySelectorAll('.ml-layer');
+        for (var i = 0; i < mlBtns.length; i++) {
+          mlBtns[i].addEventListener('click', function () {
+            for (var j = 0; j < mlBtns.length; j++) mlBtns[j].classList.remove('active');
+            this.classList.add('active');
+            var d = mlData[parseInt(this.getAttribute('data-ml'), 10)];
+            document.getElementById('ml-title').textContent = d.t;
+            document.getElementById('ml-y').textContent = d.y;
+            document.getElementById('ml-f').textContent = d.f;
+            document.getElementById('ml-t').textContent = d.tr;
+            document.getElementById('ml-i').textContent = d.ind;
+            document.getElementById('ml-note').textContent = d.n;
+          });
+        }
+      } catch (err) { console.error('Multilayer error:', err); }
+
+      /* =====================================================================
+         MODULO 7: GLOSSARIO TECNICO (18 VOCI)
+         ===================================================================== */
+      try {
+        var gloss = [
+          { t: 'Transformation Toughening', c: 'Struttura', d: 'Tenacizzazione per trasformazione di fase ("effetto airbag"): i grani tetragonali presso una cricca passano a monoclini espandendosi del 4–5% e chiudendola.' },
+          { t: 'Y-TZP', c: 'Struttura', d: 'Zirconia policristallina tetragonale stabilizzata con ~3 mol% di ossido di ittrio (Y₂O₃) e grani finissimi (<0,3–0,4 μm).' },
+          { t: 'Y-PSZ', c: 'Struttura', d: 'Zirconia parzialmente stabilizzata (3–8 mol% Y₂O₃) dotata di elevata tenacità grazie alla fase tetragonale trasformabile.' },
+          { t: 'Y-FSZ', c: 'Struttura', d: 'Zirconia completamente stabilizzata (>8 mol% Y₂O₃) in fase cubica stabile fino a temperatura ambiente.' },
+          { t: 'Fase Metastabile', c: 'Struttura', d: 'Stato cristallino tetragonale "congelato" a temperatura ambiente grazie all\'ittrio, pronto a trasformarsi in monoclino sotto stress.' },
+          { t: 'Sinterizzazione', c: 'Termica', d: 'Cottura allo stato solido a ~1450–1550 °C che chiude i pori, porta la densità a ~6,05 g/cm³ e causa una contrazione lineare del ~20–25%.' },
+          { t: 'Presinterizzazione (Stato Bianco)', c: 'Clinica/Lab', d: 'Cottura parziale a ~1000 °C che rende il disco gessoso e poroso, facilmente fresabile al CAD/CAM e colorabile per infiltrazione.' },
+          { t: 'HIP (Hot Isostatic Pressing)', c: 'Clinica/Lab', d: 'Compattazione isostatica a caldo (~2000 bar) che elimina ogni porosità fornendo zirconia già densissima e durissima da fresare.' },
+          { t: 'CET', c: 'Termica', d: 'Coefficiente di Espansione Termica (~10,5×10⁻⁶ K⁻¹ per la zirconia). Deve essere compatibile con la ceramica da rivestimento.' },
+          { t: 'Shock Termico', c: 'Termica', d: 'Formazione di microcricche causata da riscaldamenti o raffreddamenti troppo rapidi su materiali a bassa conducibilità termica.' },
+          { t: 'Creep (Scorrimento Viscoso)', c: 'Termica', d: 'Deformazione plastica lenta ad alta temperatura (1450 °C) sotto il peso proprio, favorita dall\'alta densità della zirconia.' },
+          { t: 'Piedini di Sinterizzazione', c: 'Clinica/Lab', d: 'Supporti fresati solidali ai ponti estesi per sostenerli durante la cottura a 1450 °C ed evitare l\'imbarcamento da creep.' },
+          { t: 'Infiltrazione', c: 'Estetica', d: 'Colorazione del manufatto allo stato bianco con soluzioni di ossidi metallici (Fe, Mn, Cr) prima dell\'essiccazione IR e della sinterizzazione.' },
+          { t: 'Ossido di Afnio (HfO₂)', c: 'Struttura', d: 'Ossido naturalmente presente nella zirconia (fino al 5%), non stabilizzante ma utile alla stabilità termica.' },
+          { t: 'Ossido di Alluminio (Al₂O₃)', c: 'Struttura', d: 'Additivo (~0,25% nella 3Y-TZP-A) che contrasta l\'invecchiamento idrotermale (LTD) ma riduce leggermente la traslucenza.' },
+          { t: 'Granulometria', c: 'Struttura', d: 'Dimensione media dei cristalliti (<0,3–0,4 μm nella 3Y-TZP): fondamentale per inibire la trasformazione spontanea e garantire tenacità.' },
+          { t: 'Chipping', c: 'Clinica/Lab', d: 'Scheggiatura o delaminazione della ceramica da rivestimento; eliminato completamente nei restauri monolitici.' },
+          { t: 'Dischi Multilayer', c: 'Estetica', d: 'Blank prestratificati industrialmente con gradiente continuo di croma, traslucenza e ittria (da 3Y cervicale a 5Y incisale).' }
+        ];
+        var curCat = 'Tutte';
+        function renderGloss() {
+          var q = document.getElementById('gloss-search').value.toLowerCase();
+          var html = '';
+          for (var i = 0; i < gloss.length; i++) {
+            var it = gloss[i];
+            if ((curCat === 'Tutte' || it.c === curCat) && (it.t.toLowerCase().indexOf(q) !== -1 || it.d.toLowerCase().indexOf(q) !== -1)) {
+              html += '<div class="metric-box"><div style="display:flex;justify-content:space-between;gap:6px;align-items:center;"><strong>' + it.t + '</strong><span class="badge badge-blue" style="margin:0;">' + it.c + '</span></div><p style="font-size:13px;color:var(--text-muted);margin-top:6px;">' + it.d + '</p></div>';
+            }
+          }
+          document.getElementById('gloss-list').innerHTML = html || '<p style="font-size:13px;color:var(--text-muted);">Nessun termine trovato.</p>';
+        }
+        document.getElementById('gloss-search').addEventListener('input', renderGloss);
+        var cBtns = document.querySelectorAll('.gloss-cat-btn');
+        for (var i = 0; i < cBtns.length; i++) {
+          cBtns[i].addEventListener('click', function () {
+            for (var j = 0; j < cBtns.length; j++) cBtns[j].classList.remove('btn-primary');
+            this.classList.add('btn-primary');
+            curCat = this.getAttribute('data-cat');
+            renderGloss();
+          });
+        }
+        renderGloss();
+      } catch (err) { console.error('Glossario error:', err); }
+
+      /* =====================================================================
+         MODULO 8: CACCIA AL TESORO (1→C, 2→A, 3→D, 4→B, 5→C, 6→A, 7→D, 8→B)
+         Codice: 48295173
+         ===================================================================== */
+      var cacciaData = [
+        { id: 1, title: '1. Ossido di Alluminio', digit: '4', ans: 2, q: 'Qual è la funzione principale dello 0,25% di Al₂O₃ nella zirconia 3Y-TZP-A?', opts: ['A) Eliminare la birifrangenza aumentando la traslucenza', 'B) Abbassare la sinterizzazione sotto i 1000 °C', 'C) Prevenire la dispersione dell\'ittrio e migliorare la resistenza all\'invecchiamento idrotermale (LTD)', 'D) Stabilizzare completamente la fase cubica'], exp: 'Lo 0,25% di Al₂O₃ inibisce la formazione di fase monoclina in ambiente umido (LTD) migliorando il limite di fatica.' },
+        { id: 2, title: '2. Pressatura Dischi', digit: '8', ans: 0, q: 'Perché i dischi CAD/CAM da 100 mm di alta qualità sono pressati isostaticamente a freddo?', opts: ['A) Perché la pressione uniforme su tutti i lati garantisce densità omogenea e contrazione isotropa', 'B) Perché azzera la perdita di polvere durante la produzione', 'C) Perché evita la cottura di sinterizzazione a 1450 °C', 'D) Perché trasforma la polvere in zirconia HIP già sinterizzata'], exp: 'La pressatura isostatica applica pressione uniforme su tutto lo stampo flessibile, evitando gradienti di densità.' },
+        { id: 3, title: '3. Fresatura CAM', digit: '2', ans: 3, q: 'Perché il software CAM fresa la struttura allo stato bianco maggiorata del 20–25%?', opts: ['A) Per compensare la sabbiatura obbligatoria a 4 bar', 'B) Per compensare la dilatazione da fusione a 1450 °C', 'C) Per lasciare spazio a 3 mm di ceramica feldspatica', 'D) Per compensare la contrazione lineare che avviene durante la sinterizzazione finale'], exp: 'La chiusura dei pori a 1450 °C provoca una contrazione lineare del ~20–25%, compensata dalla fresatura maggiorata.' },
+        { id: 4, title: '4. Essiccazione IR', digit: '9', ans: 1, q: 'Cosa accade se si sinterizza a 1450 °C una corona infiltrata saltando l\'essiccazione con lampada IR?', opts: ['A) La zirconia diventa istantaneamente cubica', 'B) L\'umidità nei pori evapora violentemente provocando fratture e difetti strutturali', 'C) I pigmenti metallici fondono colando sul crogiolo', 'D) La densità finale resta ferma a 2,5 g/cm³'], exp: 'Il liquido intrappolato nei pori genera pressione di vapore distruttiva se non viene evaporato prima con lampada IR.' },
+        { id: 5, title: '5. Piedini & Creep', digit: '5', ans: 2, q: 'Perché i ponti estesi in zirconia rischiano di imbarcarsi a 1450 °C senza piedini di sinterizzazione?', opts: ['A) Perché a 1450 °C la zirconia supera il punto di fusione', 'B) Perché la sua densità bassissima la fa galleggiare', 'C) Perché la densità elevata (~6,05 g/cm³) genera un peso proprio che induce scorrimento viscoso (creep)', 'D) Perché i cementi residui indeboliscono i connettori'], exp: 'La densità molto elevata (~6,05 g/cm³) genera creep ad alta temperatura sui tratti sospesi senza supporti.' },
+        { id: 6, title: '6. Sinterizzazione Lenta', digit: '1', ans: 0, q: 'Perché la sinterizzazione standard della zirconia richiede 7–8 ore con rampe lente?', opts: ['A) Per la bassa conducibilità termica (~2,5 W/m·K), che con rampe rapide crea forti ΔT e shock termico', 'B) Per l\'altissima conducibilità termica superiore all\'oro', 'C) Per far evaporare completamente l\'ossido di afnio (HfO₂)', 'D) Per fondere la fase vetrosa presente al 40%'], exp: 'La bassa conducibilità termica impedisce un rapido equilibrio tra superficie e cuore; rampe lente evitano shock termico.' },
+        { id: 7, title: '7. Effetto Airbag', digit: '7', ans: 3, q: 'Nel Transformation Toughening della 3Y-TZP, cosa accade ai grani vicini a una cricca?', opts: ['A) Passano da monoclini a cubici riducendo il volume', 'B) Fondono localmente saldando la fessura', 'C) Passano da cubici a tetragonali generando trazione', 'D) Passano da tetragonali a monoclini espandendosi del 4–5% e chiudendo la cricca per compressione'], exp: 'La trasformazione t → m aumenta il volume dei grani del 4–5% generando compressione locale che arresta la cricca.' },
+        { id: 8, title: '8. Zirconia Cubica', digit: '3', ans: 1, q: 'Qual è il principale compromesso (trade-off) della zirconia 5Y-TZP ad alta frazione cubica?', opts: ['A) Contiene il 50% di vetro feldspatico', 'B) Offre altissima traslucenza (zero birifrangenza) ma minore resistenza a flessione (~600–800 MPa) per meno fase tetragonale', 'C) Subisce un grave invecchiamento idrotermale (LTD)', 'D) Non può essere fresata al CAD/CAM'], exp: 'La fase cubica è otticamente isotropa (traslucente) ma non attiva l\'effetto airbag, riducendo la resistenza rispetto alla 3Y-TZP.' }
+      ];
+
+      try {
+        var solved = [false, false, false, false, false, false, false, false];
+
+        function renderMap() {
+          var mapEl = document.getElementById('caccia-map');
+          var html = '';
+          for (var i = 0; i < cacciaData.length; i++) {
+            var unlocked = (i === 0) || solved[i - 1] || solved[i];
+            var cls = solved[i] ? 'map-node solved' : (unlocked ? 'map-node' : 'map-node locked');
+            html += '<button type="button" class="' + cls + '" data-node="' + i + '">' +
+              '<div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;margin-bottom:4px;">' +
+              '<span>' + (solved[i] ? '✅ Sbloccato' : (unlocked ? '📍 Attivo' : '🔒 Bloccato')) + '</span>' +
+              '<span style="font-family:monospace;">' + (solved[i] ? cacciaData[i].digit : '?') + '</span>' +
+              '</div><div style="font-size:13px;font-weight:700;">' + cacciaData[i].title + '</div></button>';
+          }
+          mapEl.innerHTML = html;
+          document.getElementById('caccia-code').textContent = cacciaData.map(function (n, idx) { return solved[idx] ? n.digit : '_'; }).join(' ');
+
+          var nBtns = mapEl.querySelectorAll('[data-node]');
+          for (var j = 0; j < nBtns.length; j++) {
+            nBtns[j].addEventListener('click', function () {
+              var idx = parseInt(this.getAttribute('data-node'), 10);
+              if (idx > 0 && !solved[idx - 1] && !solved[idx]) {
+                var box = document.getElementById('caccia-box');
+                box.style.display = 'block';
+                box.innerHTML = '<div class="alert alert-amber">🔒 Completa prima la tappa precedente (Tappa ' + idx + ') per sbloccare questo nodo!</div>';
+                return;
+              }
+              openNode(idx);
+            });
+          }
+        }
+
+        function openNode(idx) {
+          var n = cacciaData[idx];
+          var box = document.getElementById('caccia-box');
+          box.style.display = 'block';
+          var optsHtml = n.opts.map(function (o, oi) {
+            return '<button type="button" class="opt-btn" data-oi="' + oi + '">' + o + '</button>';
+          }).join('');
+          box.innerHTML = '<div style="font-size:12px;font-weight:800;color:var(--blue);margin-bottom:6px;">' + n.title + '</div>' +
+            '<h3 style="margin-bottom:12px;">' + n.q + '</h3>' + optsHtml + '<div id="caccia-fb"></div>';
+          var oBtns = box.querySelectorAll('.opt-btn');
+          for (var i = 0; i < oBtns.length; i++) {
+            oBtns[i].addEventListener('click', function () {
+              var oi = parseInt(this.getAttribute('data-oi'), 10);
+              var fb = document.getElementById('caccia-fb');
+              if (oi === n.ans) {
+                solved[idx] = true;
+                fb.innerHTML = '<div class="alert alert-green"><strong>✅ Risposta Esatta!</strong> ' + n.exp + '<br><strong>Cifra sbloccata: ' + n.digit + '</strong></div>';
+                renderMap();
+              } else {
+                fb.innerHTML = '<div class="alert alert-red"><strong>❌ Risposta errata.</strong> Riprova consultando i laboratori o il glossario!</div>';
+              }
+            });
+          }
+        }
+
+        document.getElementById('caccia-unlock-btn').addEventListener('click', function () {
+          var code = document.getElementById('caccia-input-code').value.trim();
+          var name = document.getElementById('caccia-student-name').value.trim() || 'Studente Odontotecnico';
+          var msg = document.getElementById('caccia-lock-msg');
+          if (code === '48295173') {
+            msg.innerHTML = '<div class="alert alert-green" style="text-align:center; padding:18px;">' +
+              '<div style="font-size:32px;">🏆</div>' +
+              '<h3 style="margin:6px 0;">CERTIFICATO DI COMPLETAMENTO</h3>' +
+              '<p>Si attesta che <strong>' + name + '</strong> ha completato con successo la Caccia al Tesoro di <strong>ZirconiaLab</strong> dimostrando padronanza scientifica sulla zirconia dentale.</p>' +
+              '</div>';
+          } else {
+            msg.innerHTML = '<div class="alert alert-red">❌ Codice errato! Completa tutte le 8 tappe sulla mappa per ottenere il codice esatto.</div>';
+          }
+        });
+        renderMap();
+      } catch (err) { console.error('Caccia error:', err); }
+
+      /* =====================================================================
+         MODULO 9: AREA DOCENTE (PASSWORD: brina1234567)
+         ===================================================================== */
+      try {
+        var letters = ['A', 'B', 'C', 'D'];
+        function fillDocKeys() {
+          document.getElementById('doc-keys-table').innerHTML = cacciaData.map(function (n) {
+            return '<tr><td><strong>' + n.title + '</strong></td><td style="font-weight:800;color:var(--blue);">' + letters[n.ans] + '</td><td style="font-family:monospace;font-weight:800;">' + n.digit + '</td><td>' + n.exp + '</td></tr>';
+          }).join('');
+        }
+        function doLogin() {
+          var v = document.getElementById('doc-pass-input').value;
+          if (v === 'brina1234567') {
+            document.getElementById('doc-login-err').style.display = 'none';
+            document.getElementById('doc-login-card').style.display = 'none';
+            document.getElementById('doc-protected').style.display = 'block';
+            fillDocKeys();
+          } else {
+            document.getElementById('doc-login-err').style.display = 'block';
+          }
+        }
+        document.getElementById('doc-login-btn').addEventListener('click', doLogin);
+        document.getElementById('doc-pass-input').addEventListener('keydown', function (e) { if (e.key === 'Enter') doLogin(); });
+        document.getElementById('doc-logout-btn').addEventListener('click', function () {
+          document.getElementById('doc-pass-input').value = '';
+          document.getElementById('doc-protected').style.display = 'none';
+          document.getElementById('doc-login-card').style.display = 'block';
+        });
+      } catch (err) { console.error('Docente error:', err); }
+    });
+  </script>
+</body>
+</html>
