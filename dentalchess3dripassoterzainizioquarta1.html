@@ -1,0 +1,1736 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dental Chess 3D: Sfida in Laboratorio</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <!-- Three.js & OrbitControls -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <style>
+    :root {
+      --bg-lab: #090e1a;
+      --glass-bg: rgba(15, 23, 42, 0.78);
+      --glass-border: rgba(56, 189, 248, 0.22);
+      --accent-cyan: #06b6d4;
+      --accent-gold: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at 50% 20%, #111c33 0%, #070b14 100%);
+      color: #f1f5f9;
+      overflow: hidden;
+      user-select: none;
+    }
+    .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+    .btn-lab {
+      transition: all 0.18s ease;
+    }
+    .btn-lab:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 14px rgba(6, 182, 212, 0.28);
+    }
+    .btn-lab:active {
+      transform: translateY(0px);
+    }
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+    }
+    /* Custom scrollbar for HUD panels and modals */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); }
+    ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.35); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(56, 189, 248, 0.6); }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 12px rgba(244, 63, 94, 0.55); }
+      50% { box-shadow: 0 0 24px rgba(244, 63, 94, 0.95); }
+    }
+    .check-badge {
+      animation: pulseGlow 1.2s infinite;
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- 3D Canvas Container -->
+  <div id="canvas-container"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+    <!-- Brand -->
+    <div class="glass-panel rounded-2xl px-4 py-2.5 flex items-center gap-3 pointer-events-auto">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/30 font-extrabold text-slate-950 text-lg">
+        ♔
+      </div>
+      <div>
+        <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white leading-tight">
+          Dental Chess 3D <span class="text-cyan-400 font-semibold hidden sm:inline">· Sfida in Laboratorio</span>
+        </h1>
+        <p class="text-[11px] text-slate-400 leading-tight">Scienza dei Materiali Dentali & Scacchi 3D</p>
+      </div>
+    </div>
+
+    <!-- Turn & Status Indicator -->
+    <div id="turn-banner" class="glass-panel rounded-2xl px-4 py-2 flex items-center gap-3 pointer-events-auto">
+      <span id="turn-dot" class="w-3.5 h-3.5 rounded-full bg-slate-100 ring-2 ring-cyan-400 shadow"></span>
+      <div class="text-xs sm:text-sm font-bold text-slate-100" id="turn-text">Turno: Bianco (Gesso Extraduro)</div>
+      <span class="hidden md:inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 uppercase tracking-wider">1 Domanda = 1 Casella</span>
+      <span id="check-indicator" class="hidden check-badge bg-rose-600 text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider">Scacco!</span>
+    </div>
+
+    <!-- Controls Bar -->
+    <div class="glass-panel rounded-2xl p-1.5 flex items-center gap-1.5 pointer-events-auto">
+      <button onclick="setCameraView('white')" title="Vista Bianco" class="btn-lab px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/80 hover:bg-cyan-500/20 text-slate-200 border border-slate-700/70">Bianco</button>
+      <button onclick="setCameraView('black')" title="Vista Nero" class="btn-lab px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/80 hover:bg-cyan-500/20 text-slate-200 border border-slate-700/70">Nero</button>
+      <button onclick="setCameraView('top')" title="Vista dall'Alto" class="btn-lab px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/80 hover:bg-cyan-500/20 text-slate-200 border border-slate-700/70">Alto</button>
+      <div class="w-px h-5 bg-slate-700 mx-0.5"></div>
+      <button id="btn-mute" onclick="toggleMute()" title="Audio" class="btn-lab px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/80 hover:bg-slate-700 text-cyan-300 border border-slate-700/70">🔊</button>
+      <button onclick="openExpandModal()" class="btn-lab px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40">
+        + JSON (<span id="qb-count-badge">150</span>)
+      </button>
+      <button onclick="toggleSidebar()" class="btn-lab lg:hidden px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">HUD</button>
+      <button onclick="resetGame()" class="btn-lab px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-500 hover:bg-cyan-400 text-slate-950">Nuova</button>
+    </div>
+  </header>
+
+  <!-- Left Sidebar: Game Settings & Captured Pieces -->
+  <aside id="left-sidebar" class="fixed top-20 left-3 bottom-3 w-72 z-20 flex flex-col gap-3 pointer-events-none transition-transform duration-300 -translate-x-[120%] lg:translate-x-0">
+    <!-- Mode & Quiz Config -->
+    <div class="glass-panel rounded-2xl p-4 pointer-events-auto flex flex-col gap-3 overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-cyan-400">Impostazioni Sfida</h2>
+        <span class="text-[10px] font-mono-tech text-slate-400">ISO LAB v1.0</span>
+      </div>
+
+      <!-- Game Mode -->
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-400 mb-1">Modalità di Gioco</label>
+        <select id="select-game-mode" onchange="onSettingsChange()" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-cyan-400">
+          <option value="pvp">2 Giocatori (Sfida al Banco)</option>
+          <option value="ai">Vs AI (Bot Docente)</option>
+        </select>
+      </div>
+
+      <!-- Error Rule -->
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-400 mb-1">Regola Errore Quiz</label>
+        <select id="select-error-rule" onchange="onSettingsChange()" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-cyan-400">
+          <option value="lose_turn">Errore = Perdi il turno (Default)</option>
+          <option value="retry">Errore = Riprova su un'altra casella</option>
+        </select>
+      </div>
+
+      <!-- Module Filter -->
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-400 mb-1">Modulo Didattico</label>
+        <select id="select-module" onchange="onSettingsChange()" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-cyan-400">
+          <option value="ALL">Tutti i 5 Moduli</option>
+          <option value="Proprietà dei Materiali">1. Proprietà dei Materiali</option>
+          <option value="Gessi Dentali">2. Gessi Dentali</option>
+          <option value="Cere Dentali">3. Cere Dentali</option>
+          <option value="Materiali da Impronta">4. Materiali da Impronta</option>
+          <option value="Materiali da Rivestimento">5. Materiali da Rivestimento</option>
+        </select>
+      </div>
+
+      <!-- Difficulty Filter -->
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-400 mb-1">Difficoltà Quesiti</label>
+        <select id="select-difficulty" onchange="onSettingsChange()" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-cyan-400">
+          <option value="ALL">Tutte (Base / Intermedia / Avanzata)</option>
+          <option value="Base">Base</option>
+          <option value="Intermedia">Intermedia</option>
+          <option value="Avanzata">Avanzata</option>
+        </select>
+      </div>
+
+      <!-- Score & Streak -->
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-2.5 text-center">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">Punteggio Lab</div>
+          <div id="hud-score" class="text-lg font-extrabold font-mono-tech text-amber-400">0</div>
+        </div>
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-2.5 text-center">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">Serie Esatte</div>
+          <div id="hud-streak" class="text-lg font-extrabold font-mono-tech text-cyan-400">0 🔥</div>
+        </div>
+      </div>
+
+      <!-- Captured Pieces -->
+      <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-2.5">
+        <div class="text-[10px] uppercase tracking-wider text-slate-400 mb-1">Pezzi Catturati</div>
+        <div class="flex flex-col gap-1">
+          <div class="flex items-center gap-1 text-xs">
+            <span class="text-slate-400 w-12 text-[10px]">Bianco:</span>
+            <span id="captured-by-white" class="text-slate-300 tracking-tight truncate">—</span>
+          </div>
+          <div class="flex items-center gap-1 text-xs">
+            <span class="text-slate-400 w-12 text-[10px]">Nero:</span>
+            <span id="captured-by-black" class="text-slate-100 tracking-tight truncate">—</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Right Sidebar: Didactic Analytics -->
+  <aside id="right-sidebar" class="fixed top-20 right-3 w-72 z-20 hidden xl:flex flex-col gap-3 pointer-events-none">
+    <div class="glass-panel rounded-2xl p-4 pointer-events-auto">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-cyan-400">Analisi Didattica</h2>
+        <span id="hud-total-acc" class="text-xs font-mono-tech font-bold text-emerald-400">0%</span>
+      </div>
+      <div id="module-stats-container" class="flex flex-col gap-2.5">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+
+    <div class="glass-panel rounded-2xl p-3.5 pointer-events-auto text-[11px] text-slate-300 leading-relaxed">
+      <div class="font-bold text-amber-400 mb-1">💡 Controlli 3D</div>
+      <p>• <b>Clicca</b> un pezzo per vedere le mosse legali (<span class="text-emerald-400">verde</span> = mossa, <span class="text-rose-400">rosso</span> = cattura).</p>
+      <p>• Ogni casella scelta apre subito un <b>Quiz</b>.</p>
+      <p>• <b>Sotto Scacco:</b> la mossa per salvare il Re si esegue comunque (0 pt se sbagli).</p>
+      <p>• <b>Trascina</b> per ruotare la camera, <b>rotella</b> per lo zoom.</p>
+    </div>
+
+    <div class="glass-panel rounded-2xl p-3.5 pointer-events-auto flex flex-col gap-2 max-h-48">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-cyan-400">Storico Mosse / Quiz</h2>
+      </div>
+      <div id="move-history-list" class="flex flex-col gap-1.5 overflow-y-auto text-[11px] text-slate-300 pr-1">
+        <div class="text-slate-500 italic">Nessuna mossa eseguita.</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 pointer-events-none opacity-0 transition-opacity duration-300">
+    <div id="toast-inner" class="glass-panel rounded-full px-5 py-2.5 text-xs sm:text-sm font-semibold text-white border-cyan-400/50 shadow-xl"></div>
+  </div>
+
+  <!-- QUIZ MODAL -->
+  <div id="quiz-modal" style="z-index: 9999;" class="fixed inset-0 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="glass-panel rounded-3xl max-w-2xl w-full p-6 border-cyan-500/40 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="flex items-center gap-2">
+          <span id="quiz-module-badge" class="px-3 py-1 rounded-full text-[11px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">Modulo</span>
+          <span id="quiz-diff-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">Difficoltà</span>
+        </div>
+        <span id="quiz-id-label" class="text-xs font-mono-tech text-slate-400">#001</span>
+      </div>
+
+      <h3 id="quiz-question-text" class="text-base sm:text-lg font-extrabold text-white leading-snug mb-5">
+        Testo della domanda...
+      </h3>
+
+      <div id="quiz-options" class="grid grid-cols-1 gap-2.5 mb-5">
+        <!-- 4 shuffled options -->
+      </div>
+
+      <!-- Feedback Box -->
+      <div id="quiz-feedback" class="hidden rounded-2xl p-4 mb-5 border">
+        <div id="quiz-feedback-title" class="text-sm font-extrabold mb-1"></div>
+        <p id="quiz-feedback-exp" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+      </div>
+
+      <div class="flex justify-end">
+        <button id="quiz-continue-btn" onclick="resolveQuizAndContinue()" class="hidden btn-lab px-6 py-2.5 rounded-xl text-sm font-extrabold bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950">
+          Continua Partita →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROMOTION MODAL -->
+  <div id="promo-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="glass-panel rounded-3xl max-w-sm w-full p-6 text-center border-amber-500/40">
+      <h3 class="text-lg font-extrabold text-white mb-2">Promozione del Pedone</h3>
+      <p class="text-xs text-slate-300 mb-5">Scegli il pezzo da forgiare sul banco di laboratorio:</p>
+      <div class="grid grid-cols-2 gap-3">
+        <button onclick="selectPromotion('Q')" class="btn-lab p-3 rounded-2xl bg-slate-800 hover:bg-cyan-500/20 border border-slate-700 font-bold text-sm">♕ Regina</button>
+        <button onclick="selectPromotion('R')" class="btn-lab p-3 rounded-2xl bg-slate-800 hover:bg-cyan-500/20 border border-slate-700 font-bold text-sm">♖ Torre</button>
+        <button onclick="selectPromotion('B')" class="btn-lab p-3 rounded-2xl bg-slate-800 hover:bg-cyan-500/20 border border-slate-700 font-bold text-sm">♗ Alfiere</button>
+        <button onclick="selectPromotion('N')" class="btn-lab p-3 rounded-2xl bg-slate-800 hover:bg-cyan-500/20 border border-slate-700 font-bold text-sm">♘ Cavallo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ENDGAME MODAL -->
+  <div id="endgame-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-4">
+    <div class="glass-panel rounded-3xl max-w-md w-full p-7 text-center border-cyan-400/50">
+      <div id="endgame-icon" class="text-5xl mb-3">🏆</div>
+      <h2 id="endgame-title" class="text-2xl font-extrabold text-white mb-2">Scacco Matto!</h2>
+      <p id="endgame-desc" class="text-sm text-slate-300 mb-6"></p>
+      <button onclick="resetGame()" class="btn-lab w-full py-3 rounded-xl font-extrabold text-slate-950 bg-gradient-to-r from-cyan-400 to-amber-400">
+        Nuova Partita in Laboratorio
+      </button>
+    </div>
+  </div>
+
+  <!-- EXPAND QUESTION BANK MODAL (TEACHER TOOL) -->
+  <div id="expand-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="glass-panel rounded-3xl max-w-2xl w-full p-6 border-amber-500/40 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-extrabold text-amber-400">Espandi Banco Domande (JSON)</h3>
+        <button onclick="closeExpandModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
+      </div>
+      <p class="text-xs text-slate-300 mb-3">
+        Quesiti attualmente caricati: <b id="expand-current-count" class="text-cyan-400 font-mono-tech">150 / 750</b>.
+        Incolla un array JSON valido (es. Blocchi 2-5) oppure carica un file <code class="text-amber-300">.json</code> per integrarlo a runtime senza duplicati di ID.
+      </p>
+      <div class="mb-3">
+        <input type="file" id="json-file-input" accept=".json,application/json" onchange="handleJsonFileUpload(event)" class="text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-cyan-500/20 file:text-cyan-300 hover:file:bg-cyan-500/30" />
+      </div>
+      <textarea id="json-paste-area" rows="8" placeholder='[{"id": 151, "module": "Gessi Dentali", "difficulty": "Intermedia", "question": "...", "options": ["A","B","C","D"], "correctIndex": 0, "explanation": "..."}]' class="w-full bg-slate-950/90 border border-slate-700 rounded-2xl p-3 text-xs font-mono-tech text-slate-200 focus:outline-none focus:border-amber-400 mb-3"></textarea>
+      <div id="expand-status" class="text-xs mb-3 hidden"></div>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeExpandModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Chiudi</button>
+        <button onclick="mergeJsonQuestions()" class="btn-lab px-5 py-2 rounded-xl text-xs font-extrabold bg-amber-500 hover:bg-amber-400 text-slate-950">Valida e Integra</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. DATABASE DOMANDE (150 QUESITI COMPLETI: 30 PER CIASCUNO DEI 5 MODULI)
+       Fedeli al programma di Scienza dei Materiali Dentali (IPSIS Gaslini-Meucci)
+       ========================================================================= */
+    const questionBank = [
+      // ==================== MODULO 1: PROPRIETA' DEI MATERIALI (1-30) ====================
+      { id: 1, module: "Proprietà dei Materiali", difficulty: "Base", question: "Come si calcola la quantità corretta di lega metallica necessaria per una fusione a cera persa partendo dal modellato?", options: ["Moltiplicando il peso della cera per il peso specifico della lega", "Dividendo il peso della cera per il modulo di Young della lega", "Sommando il volume del cilindro al peso della cera", "Moltiplicando il peso della cera per la temperatura di fusione della lega"], correctIndex: 0, explanation: "Massa = Volume × Densità -> moltiplicando il peso della cera (densità ~1 g/cm³) per il peso specifico della lega si ottiene la massa esatta di metallo da fondere." },
+      { id: 2, module: "Proprietà dei Materiali", difficulty: "Intermedia", question: "Perché una protesi realizzata con una lega a bassa densità può risultare più economica di una lega più economica al grammo ma ad alta densità?", options: ["Perché fonde a temperature inferiori risparmiando gas", "Perché a parità di volume della protesi occorre una massa inferiore di materiale", "Perché non richiede rivestimento refrattario fosfatico", "Perché ha una maggiore conducibilità elettrica"], correctIndex: 1, explanation: "Bassa massa volumica -> a parità di volume protesico il peso in grammi è minore, riducendo sia il peso in bocca sia il costo effettivo per elemento." },
+      { id: 3, module: "Proprietà dei Materiali", difficulty: "Base", question: "Quale ordine decrescente descrive correttamente il coefficiente di dilatazione termica lineare (α) nei materiali dentali?", options: ["Ceramiche > Metalli > Materiali plastici", "Metalli > Ceramiche > Materiali plastici", "Materiali plastici > Metalli > Ceramiche", "Materiali plastici > Ceramiche > Metalli"], correctIndex: 2, explanation: "Legami secondari deboli nei polimeri -> i materiali plastici/cere hanno α più elevato, seguiti dai metalli e infine dalle ceramiche." },
+      { id: 4, module: "Proprietà dei Materiali", difficulty: "Intermedia", question: "Cosa distingue termicamente una lega dentale costituita da soluzione solida rispetto a una sostanza pura o a una lega eutettica?", options: ["Fonde a una temperatura costante ben definita", "Non presenta un punto di fusione fisso ma un intervallo di fusione", "Subisce sublimazione diretta senza fase liquida", "Ha conducibilità termica nulla allo stato liquido"], correctIndex: 1, explanation: "Composizione multicomponente in soluzione solida -> la fusione avviene gradualmente tra temperatura di solidus e liquidus (intervallo di fusione)." },
+      { id: 5, module: "Proprietà dei Materiali", difficulty: "Base", question: "Quale caratteristica termica accomuna ceramiche, resine, smalto e dentina rispetto ai metalli?", options: ["Elevata conducibilità termica (λ)", "Bassa conducibilità termica (λ)", "Elevata conducibilità elettrica", "Punto di fusione inferiore a 100°C"], correctIndex: 1, explanation: "Assenza di elettroni liberi -> ceramiche, polimeri e tessuti dentali hanno bassa λ e fungono da isolanti contro gli sbalzi termici orali." },
+      { id: 6, module: "Proprietà dei Materiali", difficulty: "Intermedia", question: "In laboratorio, cosa indica un angolo di contatto molto basso tra un liquido (es. gesso fluido o adesivo) e una superficie solida?", options: ["Scarsa bagnabilità e alta tensione superficiale", "Elevata bagnabilità e intimo adattamento superficiale", "Fenomeno di sineresi del substrato", "Impossibilità di risalita capillare"], correctIndex: 1, explanation: "Basso angolo di contatto (<90°, idealmente vicino a 0°) -> alta energia superficiale del solido e bassa tensione superficiale del liquido garantiscono ottima bagnabilità e meno bolle." },
+      { id: 7, module: "Proprietà dei Materiali", difficulty: "Intermedia", question: "Qual è lo scopo chimico-fisico della mordenzatura dello smalto prima dell'applicazione di un adesivo?", options: ["Diminuire l'energia superficiale dello smalto", "Aumentare l'energia superficiale del solido migliorando la bagnabilità", "Ridurre la durezza Knoop sotto i 70 HK", "Indurre una deformazione plastica reversibile"], correctIndex: 1, explanation: "Mordenzatura acida -> aumenta energia superficiale e microritenzione dello smalto, riducendo l'angolo di contatto dell'adesivo." },
+      { id: 8, module: "Proprietà dei Materiali", difficulty: "Intermedia", question: "Nel fenomeno della capillarità, cosa accade se l'angolo di contatto tra liquido e parete del capillare è maggiore di 90°?", options: ["Il liquido sale a un livello superiore rispetto al liquido esterno", "Il liquido scende a un livello inferiore rispetto al liquido esterno", "Il liquido solidifica istantaneamente", "Si verifica la sinterizzazione delle pareti"], correctIndex: 1, explanation: "Angolo di contatto > 90° (scarsa bagnabilità) -> le forze di coesione superano quelle di adesione e il menisco si abbassa nel capillare." },
+      { id: 9, module: "Proprietà dei Materiali", difficulty: "Base", question: "Perché è difficile far aderire direttamente due superfici solide senza interporre un adesivo liquido?", options: ["Perché i solidi hanno densità troppo elevata", "Perché le irregolarità microscopiche permettono pochissimi punti di contatto reale", "Perché i solidi sono sempre idrorepellenti", "Perché il modulo di Poisson impedisce il contatto"], correctIndex: 1, explanation: "Rugosità microscopica -> i punti di contatto atomico sono minimi; l'adesivo liquido riempie le asperità creando legami continui." },
+      { id: 10, module: "Proprietà dei Materiali", difficulty: "Base", question: "Che cos'è la sinterizzazione impiegata in laboratorio per polveri ceramiche o metalliche?", options: ["La fusione completa oltre la temperatura di liquidus", "L'unione di polveri mediante riscaldamento a temperatura inferiore a quella di fusione", "La corrosione galvanica in saliva sintetica", "Il raffreddamento rapido per ottenere vetro amorfo"], correctIndex: 1, explanation: "Diffusione atomica allo stato solido sotto T_fusione -> le particelle si saldano tra loro compattando il manufatto senza liquefarlo." },
+      { id: 11, module: "Proprietà dei Materiali", difficulty: "Base", question: "Secondo la definizione moderna, quando un materiale dentale è realmente biocompatibile?", options: ["Quando è semplicemente inerte e non rilascia ioni", "Quando è accettato dall'organismo e svolge funzioni specifiche utili senza recare danno", "Quando ha una durezza Vickers superiore a 300 HV", "Quando è solubile in saliva sintetica"], correctIndex: 1, explanation: "Biocompatibilità evoluta -> non basta l'assenza di tossicità, il biomateriale deve integrarsi e svolgere una funzione specifica e duratura." },
+      { id: 12, module: "Proprietà dei Materiali", difficulty: "Base", question: "Quale sollecitazione meccanica semplice tende a recidere un corpo facendo scorrere due sezioni contigue ed è usata per testare l'adesione tra materiali?", options: ["Trazione", "Compressione", "Taglio", "Torsione"], correctIndex: 2, explanation: "Scorrimento di piani paralleli contigui -> la prova di taglio statica valuta in campo dentale soprattutto la resistenza all'adesione tra interfacce." },
+      { id: 13, module: "Proprietà dei Materiali", difficulty: "Base", question: "In quale ordine un materiale reale attraversa le fasi di deformazione sotto carico crescente fino a rottura?", options: ["Plastica -> Elastica -> Rottura", "Elastica -> Plastica -> Rottura", "Fragile -> Elastica -> Viscosa", "Viscosa -> Elastica -> Plastica"], correctIndex: 1, explanation: "Comportamento meccanico universale -> ogni materiale subisce prima deformazione elastica reversibile, poi plastica irreversibile (più o meno ampia) e infine rottura." },
+      { id: 14, module: "Proprietà dei Materiali", difficulty: "Intermedia", question: "Cosa afferma la Legge di Hooke nel tratto iniziale del diagramma carichi/allungamenti?", options: ["Le deformazioni plastiche sono proporzionali alla temperatura", "Nel campo elastico proporzionale, le deformazioni sono proporzionali alla forza applicata", "Il carico di rottura è sempre il doppio del limite elastico", "La freccia di flessione è indipendente dal modulo E"], correctIndex: 1, explanation: "Proporzionalità lineare (σ = E·ε) -> nel tratto rettilineo iniziale la deformazione elastica è direttamente proporzionale al carico." },
+      { id: 15, module: "Proprietà dei Materiali", difficulty: "Avanzata", question: "Quale parametro viene maggiormente usato per indicare la resistenza dei materiali metallici dentali, corrispondente a una deformazione permanente dello 0,2%?", options: ["Carico unitario di rottura (Rm)", "Carico unitario di scostamento dalla proporzionalità (Rp 0,2)", "Coefficiente di strizione (Z)", "Modulo di Poisson (m)"], correctIndex: 1, explanation: "Rp 0,2 -> definisce il limite oltre il quale la protesi metallica subisce deformazione plastica permanente inaccettabile in bocca." },
+      { id: 16, module: "Proprietà dei Materiali", difficulty: "Intermedia", question: "Cosa indica un elevato Modulo di Elasticità Normale (Modulo di Young E) in una lega per ponti o scheletrati?", options: ["Elevata flessibilità e bassa rigidità", "Elevata rigidità e minore deformazione elastica sotto carico", "Elevata fragilità senza fase elastica", "Bassa resistenza alla corrosione"], correctIndex: 1, explanation: "Maggiore pendenza del tratto elastico (E alto) -> a parità di carico masticatorio la struttura si deforma elasticamente molto meno." },
+      { id: 17, module: "Proprietà dei Materiali", difficulty: "Intermedia", question: "Come varia il Modulo di Young (E) di un materiale all'aumentare della temperatura?", options: ["Aumenta linearmente", "Rimane sempre costante", "Diminuisce", "Diventa infinito al punto di fusione"], correctIndex: 2, explanation: "Aumento energia termica -> i legami interatomici si allentano leggermente, riducendo la rigidità (E diminuisce)." },
+      { id: 18, module: "Proprietà dei Materiali", difficulty: "Intermedia", question: "Perché l'allungamento dopo rottura (A%) è un dato tecnologico fondamentale per l'odontotecnico?", options: ["Indica la plasticità utile per piegare fili metallici e ganci senza romperli", "Misura l'espansione igroscopica del gesso", "Indica la conducibilità termica della ceramica", "Determina il tempo di presa degli alginati"], correctIndex: 0, explanation: "Elevato A% -> alta duttilità/plasticità, essenziale per modellare ganci e fili ortodontici per deformazione plastica senza fratture." },
+      { id: 19, module: "Proprietà dei Materiali", difficulty: "Intermedia", question: "Come è rappresentata graficamente la tenacità di un materiale nella prova di trazione?", options: ["Dalla sola pendenza del tratto elastico", "Dall'area totale sottesa dalla curva carichi/allungamenti unitari fino a rottura", "Dal solo punto di carico massimo Fm", "Dalla diagonale dell'impronta Vickers"], correctIndex: 1, explanation: "Tenacità = energia assorbita prima della rottura -> corrisponde all'integrale (area sottesa) dell'intera curva sforzo-deformazione." },
+      { id: 20, module: "Proprietà dei Materiali", difficulty: "Base", question: "Su quali materiali dentali NON si esegue la prova di trazione statica, preferendo invece la prova di compressione statica?", options: ["Leghe auree duttili", "Materiali fragili come gessi e ceramiche", "Fili in acciaio ortodontico", "Leghe cromo-cobalto per ganci"], correctIndex: 1, explanation: "Materiali fragili -> si fratturano bruscamente nelle ganasce a trazione; si testano a compressione dove resistono molto meglio." },
+      { id: 21, module: "Proprietà dei Materiali", difficulty: "Avanzata", question: "Nella formula della freccia di flessione di un ponte f = (F·L³)/(4·E·b·h³), quale intervento riduce maggiormente la flessione del connettore?", options: ["Raddoppiare la larghezza b", "Raddoppiare lo spessore occluso-gengivale h", "Raddoppiare la lunghezza L della travata", "Dimezzare il modulo di Young E"], correctIndex: 1, explanation: "Spessore h al cubo al denominatore -> raddoppiare h riduce la freccia di 8 volte (2³), proteggendo la ceramica sovrastante da fratture." },
+      { id: 22, module: "Proprietà dei Materiali", difficulty: "Avanzata", question: "Se in un ponte fisso la lunghezza della travata L raddoppia a parità di sezione e lega, di quanto aumenta la freccia di flessione?", options: ["Raddoppia (2×)", "Quadruplica (4×)", "Aumenta di 8 volte (8×)", "Rimane invariata"], correctIndex: 2, explanation: "Lunghezza L al cubo al numeratore -> raddoppiare la luce del ponte moltiplica per 8 la deformazione flessionale, mettendo a rischio il rivestimento ceramico." },
+      { id: 23, module: "Proprietà dei Materiali", difficulty: "Intermedia", question: "Quale penetratore utilizza la prova di macrodurezza Vickers (HV)?", options: ["Una sfera d'acciaio temperato", "Una piramide retta di diamante a base quadrata con angolo al vertice di 136°", "Una piramide di diamante a base rombica allungata", "Un ago cilindrico da 300 g"], correctIndex: 1, explanation: "Prova Vickers (carico >= 9,81 N) -> piramide a base quadrata 136°; prova non distruttiva versatile per metalli e leghe." },
+      { id: 24, module: "Proprietà dei Materiali", difficulty: "Avanzata", question: "Quale prova di microdurezza utilizza un penetratore a base rombica ed è usata per smalto (340-390) e dentina (68-75)?", options: ["Prova di Vicat", "Prova di Gillmore", "Prova di Knoop (HK)", "Prova di Brinell"], correctIndex: 2, explanation: "Microdurezza Knoop (< 9,81 N, piramide rombica) -> ideale per tessuti fragili e spessori sottili come smalto (340-390 HK) e dentina (68-75 HK)." },
+      { id: 25, module: "Proprietà dei Materiali", difficulty: "Base", question: "Cosa protegge un restauro protesico dalla frattura improvvisa quando il paziente mastica un corpo duro imprevisto nel cibo?", options: ["Una buona resilienza (resistenza all'urto)", "Un alto scorrimento viscoso", "Una bassa durezza superficiale", "Un'elevata solubilità in saliva"], correctIndex: 0, explanation: "Resilienza -> capacità di assorbire energia d'urto senza fratturarsi sotto sollecitazioni dinamiche impulsive." },
+      { id: 26, module: "Proprietà dei Materiali", difficulty: "Avanzata", question: "Nel laboratorio odontotecnico, cosa sono gli 'intagli endogeni' che causano concentrazione delle tensioni?", options: ["Solchi di rifinitura lasciati dalla fresa", "Porosità interne, cricche e inclusioni presenti nella fusione", "Bruschi cambi di sezione del connettore", "Fori di ritenzione progettati sulla struttura"], correctIndex: 1, explanation: "Discontinuità interne (porosità, cricche, inclusioni) -> intagli endogeni che amplificano localmente le tensioni innescando rotture." },
+      { id: 27, module: "Proprietà dei Materiali", difficulty: "Intermedia", question: "Perché la rottura per fatica nei restauri metallici è particolarmente insidiosa?", options: ["Perché avviene solo a temperature superiori a 500°C", "Perché avviene improvvisamente sotto carichi ciclici anche inferiori al carico di rottura statico", "Perché è sempre preceduta da un vistoso allungamento plastico", "Perché riguarda esclusivamente i gessi di tipo I"], correctIndex: 1, explanation: "Sollecitazioni masticatorie cicliche -> lenta propagazione di microfessure da difetti o intagli fino a frattura improvvisa." },
+      { id: 28, module: "Proprietà dei Materiali", difficulty: "Intermedia", question: "Qual è la differenza tra usura adesiva e usura abrasiva?", options: ["L'adesiva è causata da acidi, l'abrasiva dal calore", "L'adesiva deriva dal contatto diretto tra asperità dei solidi, l'abrasiva dalla presenza di particelle dure esogene", "L'abrasiva avviene solo sui metalli, l'adesiva solo sulle cere", "Sono sinonimi riferiti alla sola spazzolatura"], correctIndex: 1, explanation: "Usura adesiva (contatto diretto asperità) vs abrasiva (particelle dure esogene come paste abrasive o cibi duri tra le superfici)." },
+      { id: 29, module: "Proprietà dei Materiali", difficulty: "Base", question: "Che cos'è lo scorrimento viscoso (creep) nei materiali dentali?", options: ["La deformazione elastica istantanea al rilascio del carico", "La deformazione continua nel tempo sotto un carico costante a una data temperatura", "La contrazione termica durante la colata", "L'assorbimento d'acqua da parte di un gel"], correctIndex: 1, explanation: "Carico costante nel tempo -> cere, resine e amalgami subiscono deformazione progressiva (creep) che altera la precisione dimensionale." },
+      { id: 30, module: "Proprietà dei Materiali", difficulty: "Base", question: "Qual è il principale rischio clinico della corrosione chimica di una lega metallica nel cavo orale?", options: ["Aumento della durezza Vickers", "Riduzione della funzionalità meccanica e possibile rilascio di ioni metallici tossici", "Trasformazione del metallo in semiconduttore", "Diminuzione della conducibilità elettrica"], correctIndex: 1, explanation: "Reazione chimica negativa con l'ambiente orale -> degrado strutturale della protesi e rilascio di ioni potenzialmente tossici o allergizzanti." },
+
+      // ==================== MODULO 2: GESSI DENTALI (31-60) ====================
+      { id: 31, module: "Gessi Dentali", difficulty: "Base", question: "Qual è la formula chimica del gesso naturale da cui si ricavano i gessi dentali?", options: ["CaSO4 · 1/2 H2O (solfato di calcio emidrato)", "CaSO4 · 2H2O (solfato di calcio biidrato)", "CaCO3 (carbonato di calcio)", "CaCl2 · 2H2O (cloruro di calcio)"], correctIndex: 1, explanation: "Gesso naturale = solfato di calcio biidrato (sistema monoclino, peso specifico 2,3 g/cm³, durezza Mohs 2)." },
+      { id: 32, module: "Gessi Dentali", difficulty: "Base", question: "A quale intervallo di temperatura avviene la calcinazione del gesso naturale per ottenere il solfato di calcio emidrato da presa?", options: ["50 - 70 °C", "110 - 130 °C", "200 - 400 °C", "800 - 1000 °C"], correctIndex: 1, explanation: "Calcinazione endotermica a 110-130°C -> elimina parte dell'acqua di cristallizzazione formando emidrato; oltre 130-200°C si forma anidrite." },
+      { id: 33, module: "Gessi Dentali", difficulty: "Intermedia", question: "Come si ottiene industrialmente il gesso duro (emidrato α, Tipo III)?", options: ["Cottura a secco in forno aperto a 128°C", "Cottura a umido in autoclave ermetica sotto pressione di vapore", "Cottura in autoclave con soluzione al 30% di CaCl2", "Riscaldamento a 900°C fino ad anidrite ortorombica"], correctIndex: 1, explanation: "Autoclave a umido sotto pressione -> genera cristalli di emidrato α più piccoli e regolari rispetto al β, richiedendo meno acqua." },
+      { id: 34, module: "Gessi Dentali", difficulty: "Intermedia", question: "Quale processo produttivo permette di ottenere il gesso extraduro (emidrato α modificato, Tipo IV)?", options: ["Cottura a secco in forni rotativi", "Cottura a umido in autoclave con soluzione al 30% di cloruro di calcio anidro", "Macinazione grossolana del gesso β", "Aggiunta di borace al 30% in forno aperto"], correctIndex: 1, explanation: "Autoclave con CaCl2 al 30% -> produce cristalli prismatici piccolissimi e compatti, con minimi spazi intercristallini e minima richiesta d'acqua." },
+      { id: 35, module: "Gessi Dentali", difficulty: "Base", question: "Qual è il rapporto acqua/polvere (A/P) medio indicato per il gesso extraduro Tipo IV (monconi in protesi fissa)?", options: ["0,55 - 0,70", "0,45 - 0,55", "0,30 - 0,35", "0,20 - 0,25"], correctIndex: 3, explanation: "Cristalli α modificati compatti -> basta pochissima acqua (20-25 ml per 100 g) per bagnare la polvere, massimizzando durezza e resistenza." },
+      { id: 36, module: "Gessi Dentali", difficulty: "Base", question: "Quale tipo di gesso ISO 6873 è specificamente indicato per modelli di studio e montaggio in articolatore?", options: ["Tipo 1 (gesso tenero per impronte)", "Tipo 2 (gesso tenero per modelli, β)", "Tipo 3 (gesso duro α)", "Tipo 4 (gesso extraduro α modificato)"], correctIndex: 1, explanation: "Gesso Tipo 2 (A/P 0,45-0,55) -> economico e facile da lavorare, ideale per modelli di studio, muffole e fissaggio in articolatore." },
+      { id: 37, module: "Gessi Dentali", difficulty: "Intermedia", question: "Qual è il meccanismo chimico-fisico che guida la reazione di presa del gesso?", options: ["Il biidrato è 4,5 volte più solubile dell'emidrato", "L'emidrato è circa 4,5 volte più solubile del biidrato, che quindi precipita in cristalli aghiformi", "L'acqua evapora completamente in 5 minuti", "Il gesso reagisce con l'anidride carbonica dell'aria"], correctIndex: 1, explanation: "Differenza di solubilità (emidrato ~0,9-1,1 g/100ml vs biidrato ~0,2-0,25 g/100ml) -> soluzione sovrassatura di biidrato che precipita e cristallizza." },
+      { id: 38, module: "Gessi Dentali", difficulty: "Base", question: "Dal punto di vista energetico, come si comportano rispettivamente la calcinazione e la reazione di presa del gesso?", options: ["Entrambe endotermiche", "Entrambe esotermiche", "Calcinazione endotermica e reazione di presa esotermica", "Calcinazione esotermica e reazione di presa endotermica"], correctIndex: 2, explanation: "Calcinazione assorbe calore (endotermica); la reazione inversa di presa libera calore verso l'esterno (esotermica)." },
+      { id: 39, module: "Gessi Dentali", difficulty: "Avanzata", question: "Quanta acqua stechiometrica occorre teoricamente per reagire con 100 g di emidrato, e perché se ne usa sempre di più?", options: ["18,6 g; l'acqua in eccesso serve a bagnare i cristalli e rendere fluida la miscela", "50 g; l'acqua in eccesso serve solo a raffreddare la reazione", "10 g; l'acqua in eccesso aumenta la resistenza finale", "35 g; l'acqua in eccesso impedisce la formazione del biidrato"], correctIndex: 0, explanation: "Acqua stechiometrica = 18,6 g -> l'acqua in eccesso bagna le superfici porose; più i cristalli sono irregolari (β), più acqua serve e più porosità restano." },
+      { id: 40, module: "Gessi Dentali", difficulty: "Intermedia", question: "Cosa accade al tempo di presa (TP) e alla resistenza se in laboratorio si aggiunge più acqua del previsto (aumento rapporto A/P)?", options: ["Diminuisce il TP e aumenta la resistenza", "Aumenta il TP (presa più lenta) e diminuisce la resistenza", "Aumenta il TP e aumenta la resistenza", "Diminuisce il TP e diminuisce la porosità"], correctIndex: 1, explanation: "Maggiore A/P -> meno centri di cristallizzazione per unità di volume (TP più lungo) e maggiore porosità finale (resistenza minore)." },
+      { id: 41, module: "Gessi Dentali", difficulty: "Avanzata", question: "Cosa accade se si usa troppo poca acqua (rapporto A/P inferiore a quello consigliato dal produttore)?", options: ["Aumenta la scorrevolezza e diminuisce l'espansione", "Aumentano durezza e resistenza, ma si hanno scarsa colabilità ed eccessiva espansione di presa", "Il gesso non fa presa", "Si riduce l'espansione di presa a zero"], correctIndex: 1, explanation: "A/P troppo basso -> più nuclei di cristallizzazione e interferenza (espansione eccessiva) + impasto troppo denso che non riproduce i dettagli." },
+      { id: 42, module: "Gessi Dentali", difficulty: "Intermedia", question: "Qual è la differenza principale tra il metodo di Vicat e il metodo di Gillmore per misurare il tempo di presa?", options: ["Vicat usa 2 aghi, Gillmore 1 ago", "Vicat usa 1 ago (300 g, 1 mm²) per il solo TP iniziale; Gillmore usa 2 aghi (113,4 g e 453,6 g) per TP iniziale e finale", "Vicat misura la durezza a secco, Gillmore la porosità", "Gillmore si usa solo per le cere"], correctIndex: 1, explanation: "Ago di Vicat (300 g) determina solo il TP iniziale; gli aghi di Gillmore determinano sia il tempo iniziale sia il tempo finale di presa." },
+      { id: 43, module: "Gessi Dentali", difficulty: "Avanzata", question: "Come influisce la temperatura dell'acqua d'impasto sul tempo di presa del gesso?", options: ["Aumentando la T il TP diminuisce sempre fino a 100°C", "Fino a 37°C prevale l'agitazione ionica (TP diminuisce); oltre 37°C la solubilità del biidrato si avvicina all'emidrato (TP aumenta)", "L'acqua fredda accelera sempre la presa", "La temperatura dell'acqua non ha alcun effetto"], correctIndex: 1, explanation: "Fino a 37°C -> moto ionico accelera la presa; sopra 37°C -> crolla il divario di solubilità emidrato/biidrato e la presa rallenta." },
+      { id: 44, module: "Gessi Dentali", difficulty: "Intermedia", question: "Quale effetto produce una spatolazione prolungata oltre i 60 secondi sull'impasto di gesso?", options: ["Aumenta continuamente la resistenza a compressione", "Rompe i cristalli di biidrato già formati diminuendo la resistenza finale", "Elimina completamente l'espansione di presa", "Rallenta il tempo di presa"], correctIndex: 1, explanation: "Fino a 60 s la spatolazione aumenta i nuclei e la resistenza; oltre 60 s spezza il reticolo cristallino in crescita, indebolendo il modello." },
+      { id: 45, module: "Gessi Dentali", difficulty: "Intermedia", question: "Quali delle seguenti sostanze agiscono come ACCELERANTI della presa del gesso aumentandone la solubilità?", options: ["Borace e citrato di sodio", "Cloruro di sodio (NaCl) e solfato di potassio (K2SO4)", "Sostanze colloidali e carbonato di potassio", "Acido stearico e vasellina"], correctIndex: 1, explanation: "NaCl e K2SO4 -> accelerano la dissoluzione dell'emidrato riducendo il TP; borace, citrato e colloidi invece ritardano." },
+      { id: 46, module: "Gessi Dentali", difficulty: "Avanzata", question: "Se durante la calcinazione industriale rimangono impurità di solfato di calcio anidro ortorombico nella polvere, cosa succede in laboratorio?", options: ["Il tempo di presa diminuisce drasticamente", "Il tempo di presa aumenta perché l'anidro ortorombico è meno solubile dell'emidrato", "Il gesso diventa extraduro Tipo IV", "L'impasto diventa blu"], correctIndex: 1, explanation: "Biidrato e anidro esagonale accelerano la presa; l'anidro ortorombico è pochissimo solubile e ritarda la reazione." },
+      { id: 47, module: "Gessi Dentali", difficulty: "Intermedia", question: "Quale relazione intercorre tra resistenza a secco (R.a.s.) e resistenza a umido (R.a.u.) del gesso?", options: ["La resistenza a umido è tripla rispetto a quella a secco", "La resistenza a secco è circa 2-3 volte maggiore di quella a umido", "Sono identiche dopo 1 ora", "La resistenza a secco si ottiene essiccando a 150°C"], correctIndex: 1, explanation: "Acqua in eccesso tra i cristalli -> impedisce il contatto diretto; dopo essiccazione (24h a max 50°C per non disidratare il biidrato) la resistenza triplica." },
+      { id: 48, module: "Gessi Dentali", difficulty: "Intermedia", question: "Perché l'essiccazione del modello in gesso non deve mai superare i 50°C?", options: ["Perché il gesso fonde a 60°C", "Per evitare di perdere l'acqua di cristallizzazione trasformandolo di nuovo in emidrato", "Perché aumenta l'espansione igroscopica", "Perché il modello cambia colore in nero"], correctIndex: 1, explanation: "T > 50-60°C prolungata -> avvia la disidratazione del biidrato, sgretolando e indebolendo la superficie del modello." },
+      { id: 49, module: "Gessi Dentali", difficulty: "Intermedia", question: "Nonostante il volume teorico del biidrato sia inferiore a quello di emidrato + acqua, perché il gesso espande durante la presa?", options: ["Per l'ebollizione dell'acqua", "Per la spinta reciproca dei cristalli aghiformi in accrescimento che crea porosità", "Per la reazione con l'ossigeno atmosferico", "Per il raffreddamento dell'impasto"], correctIndex: 1, explanation: "Dopo una minima contrazione iniziale, i cristalli aghiformi crescono in tutte le direzioni spingendosi reciprocamente (espansione lineare di presa)." },
+      { id: 50, module: "Gessi Dentali", difficulty: "Intermedia", question: "Come agiscono le sostanze antiespansione (come K2SO4 o sale di Rochelle) nei gessi duri ed extraduri?", options: ["Aumentano la quantità d'acqua richiesta", "Limitano l'accrescimento dei cristalli sui nuclei di cristallizzazione (avvelenamento dei nuclei)", "Sciolgono il biidrato formato", "Impediscono la reazione esotermica"], correctIndex: 1, explanation: "Avvelenamento controllato dei nuclei -> limita l'interferenza tra cristalli mantenendo l'espansione del Tipo IV sotto lo 0,08-0,09%." },
+      { id: 51, module: "Gessi Dentali", difficulty: "Base", question: "Cosa si intende per espansione igroscopica di presa del gesso?", options: ["L'espansione che avviene in forno a 500°C", "L'espansione maggiore che si verifica quando la presa avviene in presenza di acqua", "La contrazione del modello essiccato all'aria", "La dilatazione dovuta al vibratore"], correctIndex: 1, explanation: "Presa in immersione d'acqua -> l'acqua si infiltra tra i cristalli in crescita permettendo un'espansione molto maggiore di quella normale all'aria." },
+      { id: 52, module: "Gessi Dentali", difficulty: "Base", question: "Qual è la sequenza corretta per la miscelazione manuale del gesso in laboratorio?", options: ["Versare prima la polvere e poi l'acqua in un recipiente ruvido", "Versare prima l'acqua misurata e poi aggiungere gradualmente la polvere in un recipiente a pareti lisce", "Aggiungere tutta la polvere in un colpo solo senza vibrare", "Usare acqua bollente per accelerare"], correctIndex: 1, explanation: "Prima acqua poi polvere gradualmente -> riduce drasticamente l'inglobamento di bolle d'aria che indebolirebbero il modello." },
+      { id: 53, module: "Gessi Dentali", difficulty: "Intermedia", question: "Se occorre inumidire un modello di gesso indurito prima di lavorarlo o squadrarlo, quale liquido bisogna usare?", options: ["Acqua distillata pura", "Acqua satura di solfato di calcio", "Alcol etilico", "Soluzione di ipoclorito di sodio"], correctIndex: 1, explanation: "Il biidrato è leggermente solubile in acqua pura -> l'acqua satura di CaSO4 impedisce la dissoluzione e l'erosione dei dettagli superficiali." },
+      { id: 54, module: "Gessi Dentali", difficulty: "Base", question: "Come devono essere conservate le polveri di gesso dentale in laboratorio?", options: ["In contenitori aperti per farle arieggiare", "In recipienti a chiusura ermetica o bustine predosate al riparo dall'umidità", "In frigorifero a 0°C", "Immerse in acqua satura"], correctIndex: 1, explanation: "Umidità atmosferica -> trasforma superficialmente l'emidrato in biidrato, alterando irrimediabilmente tempo di presa e resistenza." },
+      { id: 55, module: "Gessi Dentali", difficulty: "Intermedia", question: "Qual è il principale vantaggio della miscelazione meccanica sottovuoto (vacuum) rispetto a quella manuale?", options: ["Elimina la necessità di misurare il rapporto A/P", "Riduce al minimo le bolle d'aria interne ed esterne aumentando compattezza e precisione", "Trasforma il gesso Tipo II in Tipo IV", "Riduce l'espansione a zero"], correctIndex: 1, explanation: "Sottovuoto (20-30 s) -> estrae l'aria intrappolata nell'impasto, garantendo superfici lisce e massima resistenza meccanica." },
+      { id: 56, module: "Gessi Dentali", difficulty: "Base", question: "Quanto tempo conviene attendere dopo la colata nell'impronta prima di estrarre il modello in gesso?", options: ["5 minuti", "30 - 60 minuti", "24 ore", "2 minuti"], correctIndex: 1, explanation: "30-60 minuti -> garantisce il raggiungimento del tempo finale di presa e una resistenza a umido sufficiente a non fratturare i denti." },
+      { id: 57, module: "Gessi Dentali", difficulty: "Intermedia", question: "Quale valore tipico di espansione lineare di presa caratterizza il gesso extraduro (Tipo IV)?", options: ["0,50% - 0,80%", "0,20% - 0,25%", "0,06% - 0,09%", "1,50% - 2,00%"], correctIndex: 2, explanation: "Gesso Tipo IV -> espansione bassissima (0,06-0,09%) grazie agli additivi antiespansione, indispensabile per la precisione dei monconi." },
+      { id: 58, module: "Gessi Dentali", difficulty: "Avanzata", question: "Quale svantaggio presentano le resine epossidiche usate come materiale alternativo al gesso extraduro per monconi?", options: ["Hanno resistenza all'usura inferiore al gesso tenero", "Sono meno precise a causa di una contrazione di polimerizzazione dello 0,1-0,3%", "Si sciolgono in acqua", "Richiedono calcinazione a 120°C"], correctIndex: 1, explanation: "Resine epossidiche -> ottima resistenza a compressione e abrasione, ma contrazione di polimerizzazione (0,1-0,3%) che riduce la precisione." },
+      { id: 59, module: "Gessi Dentali", difficulty: "Avanzata", question: "Quale rischio tossicologico è associato alle leghe a bassa temperatura di fusione (60-115°C) usate talvolta per monconi?", options: ["Rilascio di fumi tossici di Cadmio (Cd) durante la lavorazione", "Emissione di anidride solforosa", "Rilascio di eugenolo irritante", "Formazione di carburi di palladio"], correctIndex: 0, explanation: "Leghe bassofondenti (Pb, Sn, Bi, Cd) -> il cadmio può liberare fumi tossici se surriscaldato durante la fusione." },
+      { id: 60, module: "Gessi Dentali", difficulty: "Intermedia", question: "Quale effetto ha un grado di macinazione più fine della polvere di emidrato sul tempo di presa?", options: ["Aumenta il tempo di presa", "Diminuisce il tempo di presa perché l'emidrato si scioglie più velocemente", "Non influenza il tempo di presa", "Rende il gesso impermeabile"], correctIndex: 1, explanation: "Maggiore superficie specifica -> dissoluzione più rapida dell'emidrato e formazione più veloce dei centri di cristallizzazione (TP minore)." },
+
+      // ==================== MODULO 3: CERE DENTALI (61-90) ====================
+      { id: 61, module: "Cere Dentali", difficulty: "Base", question: "Da un punto di vista chimico, che cosa sono principalmente le cere tradizionali?", options: ["Sali inorganici di calcio", "Esteri di acidi grassi a catena lunga con alcoli superiori", "Polimeri di acido silicico", "Polisaccaridi idrosolubili"], correctIndex: 1, explanation: "Chimica delle cere -> esteri organici (acido grasso + alcol superiore), termoplastici e fortemente idrorepellenti." },
+      { id: 62, module: "Cere Dentali", difficulty: "Base", question: "Perché le cere dentali non possiedono una temperatura di fusione precisa ma un 'intervallo di fusione'?", options: ["Perché sono materiali metallici puri", "Perché sono miscele di diverse sostanze organiche con punti di fusione differenti", "Perché contengono acqua di cristallizzazione", "Perché hanno elevata conducibilità termica"], correctIndex: 1, explanation: "Miscele multicomponente (paraffina, carnauba, resine, cere sintetiche) -> rammolliscono progressivamente in un intervallo termico." },
+      { id: 63, module: "Cere Dentali", difficulty: "Base", question: "Qual è l'origine naturale della cera di paraffina e della ceresina?", options: ["Origine animale", "Origine vegetale", "Origine minerale (petrolio, ozocherite, ligniti)", "Origine marina (alghe)"], correctIndex: 2, explanation: "Cere minerali -> paraffina e ceresina derivano da frazioni del petrolio e raffinazione dell'ozocherite; costituiscono la base di molte cere dentali." },
+      { id: 64, module: "Cere Dentali", difficulty: "Intermedia", question: "Quale funzione svolge la cera di carnauba (vegetale, T fusione 84-91°C) quando viene aggiunta alla paraffina?", options: ["Abbassa la temperatura di fusione sotto i 35°C", "Aumenta la durezza, la lucentezza e innalza l'intervallo di fusione", "Rende la cera solubile in acqua", "Aumenta lo scorrimento viscoso a temperatura ambiente"], correctIndex: 1, explanation: "Carnauba (dura e ad alto punto di fusione) -> conferisce rigidità, durezza e finitura lucida alla paraffina più tenera." },
+      { id: 65, module: "Cere Dentali", difficulty: "Intermedia", question: "Quale caratteristica rende le cere microcristalline preferibili alla paraffina pura in molte formulazioni dentali?", options: ["Hanno una ridotta contrazione volumetrica durante la solidificazione e maggiore resistenza", "Fondono a 20°C", "Sono solubili in alcol etilico", "Lasciano un residuo carbonioso del 5%"], correctIndex: 0, explanation: "Struttura microcristallina a molecole ramificate -> minore ritiro in solidificazione e migliore stabilità del modellato." },
+      { id: 66, module: "Cere Dentali", difficulty: "Base", question: "Quale proprietà termica rende le cere dentali dimensionalmente poco stabili agli sbalzi di temperatura?", options: ["Hanno il coefficiente di dilatazione termica più basso tra tutti i materiali dentali", "Hanno il coefficiente di dilatazione termica più elevato tra i materiali dentali", "Hanno conducibilità termica pari all'oro", "Subiscono espansione igroscopica"], correctIndex: 1, explanation: "Elevatissimo α termico -> anche piccoli sbalzi di temperatura causano dilatazioni/contrazioni che distorcono il modellato." },
+      { id: 67, module: "Cere Dentali", difficulty: "Intermedia", question: "Che cos'è il 'recupero elastico' (o memoria elastica) di una cera dentale?", options: ["La capacità di bruciare senza lasciare ceneri", "La tendenza di una cera deformata allo stato plastico a riacquistare lentamente la forma iniziale distorcendo il modellato", "L'aumento di volume in forno", "L'adesione spontanea ai metalli"], correctIndex: 1, explanation: "Comportamento viscoelastico -> parte della deformazione è elastica e viene rilasciata nel tempo, alterando la precisione marginale." },
+      { id: 68, module: "Cere Dentali", difficulty: "Base", question: "Come vengono chiamate le cere prive di recupero elastico, usate ad esempio per i margini cervicali?", options: ["Cere collanti", "Cere inerti (o morte)", "Cere indicatrici", "Cere da inscatolamento"], correctIndex: 1, explanation: "Cere inerti/morte -> prive di memoria elastica, mantengono fedelmente la forma modellata sul margine del moncone." },
+      { id: 69, module: "Cere Dentali", difficulty: "Intermedia", question: "Quale causa fisica genera le tensioni interne residue all'interno di un modellato in cera?", options: ["L'elevata conducibilità elettrica della cera", "La bassa conducibilità termica che provoca riscaldamento e raffreddamento disomogenei", "L'eccessiva durezza della cera carnauba", "La presenza di coloranti blu o verdi"], correctIndex: 1, explanation: "Bassa λ termica -> strati esterni ed interni si raffreddano a velocità diverse, accumulando tensioni che poi deformano il modellato." },
+      { id: 70, module: "Cere Dentali", difficulty: "Intermedia", question: "Quale accorgimento di banco riduce al minimo le tensioni interne durante la modellazione in cera?", options: ["Modellare cera fredda con molta pressione su moncone gelato", "Usare monconi preriscaldati, strumenti adeguatamente caldi e apportare poca cera per volta", "Raffreddare bruscamente il modellato in acqua ghiacciata", "Conservare il modellato per 3 giorni prima di metterlo in rivestimento"], correctIndex: 1, explanation: "Apporto graduale a temperatura uniforme su moncone tiepido -> riduce i gradienti termici e le tensioni residue." },
+      { id: 71, module: "Cere Dentali", difficulty: "Base", question: "Qual è il residuo carbonioso massimo ammesso dopo la calcinazione (eliminazione in forno) di una cera da intarsi/fusione?", options: ["5,0%", "1,5%", "0,1%", "10%"], correctIndex: 2, explanation: "Calcinabilità (residuo <= 0,1%) -> residui carboniosi eccessivi ostruiscono la cavità di colata e reagiscono con il rivestimento gessoso." },
+      { id: 72, module: "Cere Dentali", difficulty: "Base", question: "Quale tipo di cera da intarsi viene impiegata oggi in laboratorio per modellare direttamente sui modelli in gesso?", options: ["Tipo I (tecnica diretta in bocca)", "Tipo II (tecnica indiretta su modello)", "Tipo III (per climi tropicali)", "Cera da inscatolamento"], correctIndex: 1, explanation: "Cere da intarsi Tipo II -> progettate per la tecnica indiretta su modello in laboratorio, con colori in contrasto (blu, verde, rosso)." },
+      { id: 73, module: "Cere Dentali", difficulty: "Base", question: "A cosa servono le cere da immersione in protesi fissa?", options: ["A fissare il modello in articolatore", "A creare una cappetta uniforme (primo strato) immergendo il moncone in cera liquida a T controllata", "A rilevare punti di precontatto in bocca", "A bloccare i sottosquadri del modello"], correctIndex: 1, explanation: "Immersione in crogiolo termostatato -> produce una cappetta di spessore uniforme e priva di tensioni interne." },
+      { id: 74, module: "Cere Dentali", difficulty: "Base", question: "Su quale tipo di modello vengono sviluppate le cere da fusione per scheletrati metallici (fogli preformati, fili)?", options: ["Su modelli in gesso Tipo I", "Su modelli refrattari (duplicati)", "Su modelli in alginato", "Direttamente in bocca"], correctIndex: 1, explanation: "Scheletrati PPR -> la cera da fusione (adesiva, plastica a T ambiente, tenace) si modella sul modello refrattario che andrà in forno." },
+      { id: 75, module: "Cere Dentali", difficulty: "Intermedia", question: "Qual è la differenza tra le cere per placche base (fogli rosa) di Tipo I, Tipo II e Tipo III?", options: ["Il colore del foglio", "Il diverso valore di scorrimento viscoso: il Tipo III (dura, climi tropicali) scorre meno", "La solubilità in acqua", "Il residuo carbonioso"], correctIndex: 1, explanation: "Tipo I (tenere/invernali), Tipo II (medie/temperati), Tipo III (dure/estive-tropicali) -> il Tipo III resiste meglio al caldo senza colare." },
+      { id: 76, module: "Cere Dentali", difficulty: "Avanzata", question: "Perché le cere collanti devono essere rigide e FRAGILI a temperatura ambiente dopo il raffreddamento?", options: ["Per poterle piegare facilmente senza romperle", "Affinché sotto una sollecitazione accidentale si rompano nettamente anziché deformarsi, evitando errori invisibili di posizionamento", "Per facilitare l'inscatolamento delle impronte", "Per sciogliersi in acqua calda"], correctIndex: 1, explanation: "Fragilità a T ambiente -> se due parti saldate provvisoriamente subiscono un urto, la cera si spezza segnalando l'errore invece di deformarsi silenziosamente." },
+      { id: 77, module: "Cere Dentali", difficulty: "Base", question: "A cosa servono le cere da inscatolamento (fogli verdi o neri plastici a temperatura ambiente)?", options: ["A modellare corone in oro", "A costruire una parete attorno all'impronta per colare un modello dotato di base", "A individuare i contatti occlusali", "A incollare parti metalliche prima della saldatura"], correctIndex: 1, explanation: "Boxaggio (inscatolamento) -> trattiene il gesso fluido attorno all'impronta formando zoccolo e bordi definiti." },
+      { id: 78, module: "Cere Dentali", difficulty: "Base", question: "Quale cera da lavorazione ha alta temperatura di fusione e serve a riempire zone del modello che non si vogliono riprodurre?", options: ["Cera indicatrice", "Cera per sottosquadri", "Cera di utilità", "Cera in polvere"], correctIndex: 1, explanation: "Cera per sottosquadri -> alta T di fusione per non rammollirsi durante la duplicazione o l'applicazione di altre cere." },
+      { id: 79, module: "Cere Dentali", difficulty: "Base", question: "Qual è l'impiego delle cere indicatrici (bassa T di fusione, scorrevoli a T ambiente)?", options: ["Costruire i bordi dei portaimpronta", "Individuare i punti di precontatto tra protesi e tessuti orali durante l'inserimento", "Sostituire la cera da intarsi", "Saldare i ponti metallici"], correctIndex: 1, explanation: "Bassa T di fusione -> scorrono via nei punti di pressione eccessiva rivelando i precontatti sui tessuti." },
+      { id: 80, module: "Cere Dentali", difficulty: "Base", question: "A cosa servono le cere di utilità (cordoncini rosso-arancione lavorabili senza riscaldamento)?", options: ["A modificare o bordare i portaimpronta", "A realizzare monconi refrattari", "A lucidare la ceramica", "A calcinare i cilindri"], correctIndex: 0, explanation: "Plastiche e adesive a freddo -> ideali per adattare rapidamente i bordi dei portaimpronta." },
+      { id: 81, module: "Cere Dentali", difficulty: "Base", question: "Come si utilizzano le cere in polvere in laboratorio?", options: ["Si impastano con acqua come il gesso", "Si cospargono sulle superfici occlusali dei modellati per individuare la disposizione dei contatti occlusali", "Si aggiungono al rivestimento fosfatico", "Si usano per disinfettare le impronte"], correctIndex: 1, explanation: "Polvere leggera sulle superfici occlusali -> chiudendo l'articolatore evidenzia con precisione i punti di contatto." },
+      { id: 82, module: "Cere Dentali", difficulty: "Intermedia", question: "Nel becco Bunsen, quale zona della fiamma ha colore blu chiaro, temperatura di circa 1000°C e carattere RIDUCENTE?", options: ["Zona più interna (~200°C)", "Zona intermedia (combustione completa)", "Zona più esterna (~600°C)", "Base dell'ugello"], correctIndex: 1, explanation: "Zona intermedia riducente (blu, ~1000°C) -> combustione completa priva di ossigeno in eccesso; è l'unica zona adatta al contatto con i metalli." },
+      { id: 83, module: "Cere Dentali", difficulty: "Avanzata", question: "Perché i metalli riscaldati al Bunsen devono entrare in contatto solo con la zona intermedia della fiamma, portata di taglio?", options: ["Perché è la zona più fredda (200°C)", "Per evitare l'ossidazione del metallo tipica delle zone ossidanti interna ed esterna", "Per depositare carbonio sulla superficie", "Per aumentare la durezza del gesso"], correctIndex: 1, explanation: "Zone interna ed esterna sono ossidanti -> solo la zona intermedia riducente previene la formazione di ossidi metallici." },
+      { id: 84, module: "Cere Dentali", difficulty: "Intermedia", question: "Quale meccanismo fisico permette al becco Bunsen di aspirare aria dall'esterno attraverso i fori laterali?", options: ["Una pompa elettrica interna", "La fuoriuscita del gas dall'ugello crea un abbassamento di pressione che risucchia aria", "La dilatazione termica del tubo metallico", "La capillarità del gas"], correctIndex: 1, explanation: "Effetto Venturi -> il getto di gas ad alta velocità abbassa la pressione interna aspirando aria regolabile tramite il manicotto forato." },
+      { id: 85, module: "Cere Dentali", difficulty: "Intermedia", question: "Quale componente naturale è la base principale delle cere collanti e fonde intorno a 63°C?", options: ["Cera d'api (palmitato di miricile e acido cerotico)", "Burro di cacao", "Cera montana", "Silice colloidale"], correctIndex: 0, explanation: "Cera d'api -> origine animale, fragile a T ambiente e plastica a caldo, componente chiave delle cere collanti." },
+      { id: 86, module: "Cere Dentali", difficulty: "Intermedia", question: "Quale additivo resinoso naturale (resina dammar) si aggiunge spesso alla paraffina nelle cere dentali?", options: ["Per renderla più friabile", "Per accrescerne levigatezza, compattezza e resistenza", "Per abbassare la T di fusione a 30°C", "Per trasformarla in idrocolloide"], correctIndex: 1, explanation: "Resina dammar -> migliora la scorrevolezza superficiale, la compattezza e previene lo sfaldamento della paraffina." },
+      { id: 87, module: "Cere Dentali", difficulty: "Base", question: "Perché la colorazione di una cera da modellazione deve essere in netto contrasto con il colore del moncone in gesso?", options: ["Per motivi estetici del paziente", "Per permettere all'odontotecnico di distinguere chiaramente margini, spessori e dettagli anatomici", "Per aumentare la temperatura di fusione", "Per ridurre la dilatazione termica"], correctIndex: 1, explanation: "Contrasto cromatico (blu/verde/rosso su gesso chiaro) -> facilita il controllo visivo dei margini cervicali e degli spessori sottili." },
+      { id: 88, module: "Cere Dentali", difficulty: "Intermedia", question: "Cosa si rischia se un modellato in cera viene conservato a lungo a temperatura ambiente prima della messa in rivestimento?", options: ["Aumento della resistenza meccanica", "Distorsione progressiva dovuta al rilascio delle tensioni interne e al recupero elastico", "Indurimento irreversibile per reazione chimica", "Assorbimento di umidità (imbibizione)"], correctIndex: 1, explanation: "Rilascio tensioni + memoria elastica -> col passare delle ore il modellato si deforma; va messo in rivestimento il prima possibile." },
+      { id: 89, module: "Cere Dentali", difficulty: "Base", question: "Qual è il vantaggio principale delle cere sintetiche (es. polietileniche) rispetto alle sole cere naturali?", options: ["Costano zero", "Offrono composizione e prestazioni tecnologiche costanti e uniformi", "Sono idrosolubili", "Non si dilatano col calore"], correctIndex: 1, explanation: "Sintesi chimica controllata -> elimina la variabilità stagionale/geografica delle materie prime naturali." },
+      { id: 90, module: "Cere Dentali", difficulty: "Intermedia", question: "Quale sostanza vegetale (T fusione 67-75°C, contenente lattoni) viene aggiunta alla paraffina per aumentarne la durezza sostituendo spesso la cera d'api?", options: ["Cera candelilla", "Lanolina", "Burro di cacao", "Spermaceti"], correctIndex: 0, explanation: "Candelilla (estratta da arbusti di Texas/Messico) -> indurisce la paraffina e sostituisce la cera d'api in molte miscele." },
+
+      // ==================== MODULO 4: MATERIALI DA IMPRONTA (91-120) ====================
+      { id: 91, module: "Materiali da Impronta", difficulty: "Base", question: "Qual è la relazione corretta tra 'impronta' e 'modello' in odontotecnica?", options: ["L'impronta è il positivo e il modello è il negativo", "L'impronta è il negativo della cavità orale e il modello è lo sviluppo positivo del negativo", "Sono entrambi negativi", "Il modello si rileva direttamente in bocca"], correctIndex: 1, explanation: "Impronta = negativo dei tessuti orali; colando il gesso nell'impronta si sviluppa il modello positivo." },
+      { id: 92, module: "Materiali da Impronta", difficulty: "Base", question: "Quale categoria di materiali da impronta consente di rilevare zone con sottosquadri senza fratturarsi o deformarsi permanentemente?", options: ["Materiali non elastici (gesso, paste ZnO-eugenolo, termoplastiche)", "Materiali elastici (idrocolloidi ed elastomeri)", "Solo le cere da registrazione", "Solo il gesso Tipo I"], correctIndex: 1, explanation: "Elasticità -> idrocolloidi (agar, alginati) ed elastomeri si deformano elasticamente al passaggio dei sottosquadri e tornano in forma." },
+      { id: 93, module: "Materiali da Impronta", difficulty: "Base", question: "Quali tra questi materiali da impronta induriscono per azione fisica della TEMPERATURA anziché per reazione chimica?", options: ["Alginati ed elastomeri", "Paste termoplastiche, cere e agar (idrocolloide reversibile)", "Gessi e paste all'ossido di zinco-eugenolo", "Siliconi per addizione e polieteri"], correctIndex: 1, explanation: "Indurimento termico (fisico) -> termoplastiche, cere e agar; gli altri induriscono tramite reazione chimica irreversibile." },
+      { id: 94, module: "Materiali da Impronta", difficulty: "Intermedia", question: "Quale temperatura dell'acqua è consigliata per raffreddare in bocca una pasta termoplastica da impronta senza creare eccessive tensioni interne?", options: ["0 - 4 °C (acqua ghiacciata)", "16 - 18 °C", "37 - 40 °C", "55 - 60 °C"], correctIndex: 1, explanation: "Acqua a 16-18°C -> evita shock termico al paziente e riduce le tensioni interne dovute alla bassa conducibilità termica della pasta." },
+      { id: 95, module: "Materiali da Impronta", difficulty: "Intermedia", question: "Quale riempitivo è tipicamente presente nelle paste termoplastiche da impronta per conferire maggiore rigidità a basse temperature?", options: ["Silice colloidale", "Gesso di Parigi (Tipo 1)", "Ossido di magnesio", "Alginato di potassio"], correctIndex: 1, explanation: "Riempitivo (gesso di Parigi) -> irrigidisce la matrice di resine e cere termoplastiche una volta raffreddata." },
+      { id: 96, module: "Materiali da Impronta", difficulty: "Intermedia", question: "Qual è il principale impiego clinico delle paste all'ossido di zinco-eugenolo (materiale non elastico)?", options: ["Impronte di arcate dentate con profondi sottosquadri", "Impronte finali di arcate edentule per protesi totali e basi di protesi parziali", "Duplicazione di modelli refrattari", "Registrazione di intarsi in oro"], correctIndex: 1, explanation: "Non elastiche ma molto precise (contrazione ~0,1%) -> ideali per mucose di arcate edentule prive di sottosquadri rigidi." },
+      { id: 97, module: "Materiali da Impronta", difficulty: "Intermedia", question: "Quale elemento è indispensabile affinché avvenga la reazione chimica di presa tra ossido di zinco ed eugenolo?", options: ["La luce UV", "L'acqua (anche l'umidità presente nel cavo orale)", "Il riscaldamento a 90°C", "La presenza di grafite"], correctIndex: 1, explanation: "ZnO + H2O -> Zn(OH)2, che reagisce con l'eugenolo formando eugenato di zinco solido." },
+      { id: 98, module: "Materiali da Impronta", difficulty: "Avanzata", question: "Poiché l'eugenolo ha sapore sgradevole e può irritare le mucose, con quale sostanza viene spesso sostituito nelle paste da impronta?", options: ["Acido cloridrico", "Acido laurico (componente principale dell'olio di cocco)", "Cloruro di calcio", "Aldeide glutarica"], correctIndex: 1, explanation: "Acido laurico -> reagisce con l'ossido di zinco formando un materiale simile ma privo dell'azione irritante dell'eugenolo." },
+      { id: 99, module: "Materiali da Impronta", difficulty: "Base", question: "Perché gli idrocolloidi reversibili (Agar) possono passare ripetutamente dallo stato di sol a gel e viceversa?", options: ["Perché formano legami chimici covalenti forti", "Perché le macromolecole di polisaccaridi sono tenute insieme da deboli legami fisici sensibili alla temperatura", "Perché non contengono acqua", "Perché sono elastomeri sintetici"], correctIndex: 1, explanation: "Legami fisici deboli -> il calore li rompe (liquefazione -> sol), il raffreddamento li riforma (gelificazione -> gel)." },
+      { id: 100, module: "Materiali da Impronta", difficulty: "Intermedia", question: "Cosa si intende per 'isteresi' nell'idrocolloide reversibile Agar?", options: ["La rottura improvvisa del gel", "Il divario tra temperatura di liquefazione (90-100°C) e temperatura di gelificazione (30-37°C)", "La contrazione dovuta a sineresi", "L'assorbimento di gesso liquido"], correctIndex: 1, explanation: "Isteresi termica -> l'agar fonde a 90-100°C ma resta fluido fino a 30-37°C, permettendo di inserirlo in bocca senza ustionare il paziente." },
+      { id: 101, module: "Materiali da Impronta", difficulty: "Base", question: "Cosa accade a un'impronta in idrocolloide (alginato o agar) se viene lasciata all'aria aperta sul banco di laboratorio?", options: ["Aumenta di volume per imbibizione", "Perde acqua e si contrae di volume per fenomeno di sineresi", "Rimane dimensionalmente stabile per 7 giorni", "Si trasforma in elastomero"], correctIndex: 1, explanation: "Sineresi (perdita d'acqua all'aria) -> contrazione rapida dell'impronta e modello in gesso impreciso/sottodimensionato." },
+      { id: 102, module: "Materiali da Impronta", difficulty: "Base", question: "Cosa accade invece se un'impronta in alginato viene immersa a lungo in acqua prima della colata?", options: ["Si contrae per sineresi", "Assorbe acqua e aumenta di volume per fenomeno di imbibizione", "Diventa più resistente", "Aumenta la riproduzione dei dettagli"], correctIndex: 1, explanation: "Imbibizione (assorbimento d'acqua) -> rigonfiamento del gel che distorce l'impronta; va colata subito o tenuta al 100% umidità relativa." },
+      { id: 103, module: "Materiali da Impronta", difficulty: "Intermedia", question: "Nella composizione della polvere di alginato, quale ruolo svolgono le terre di diatomee (circa 60%)?", options: ["Sono il ritardante della presa", "Fungono da riempitivo per aumentare rigidità, resistenza del gel e ridurre la sineresi", "Sono l'accelerante della reazione", "Servono solo come colorante"], correctIndex: 1, explanation: "Terre di diatomee (60%) -> conferiscono corpo, resistenza meccanica e limitano parzialmente la contrazione da sineresi." },
+      { id: 104, module: "Materiali da Impronta", difficulty: "Avanzata", question: "Quale sostanza presente nell'alginato (circa 2%) funge da RITARDANTE impedendo che il gel si formi prima dell'inserimento in bocca?", options: ["Fluoruro di potassio", "Fosfato di sodio (reagisce preferenzialmente col solfato di calcio)", "Ossido di zinco", "Alginato di potassio"], correctIndex: 1, explanation: "Fosfato di sodio -> reagisce per primo con gli ioni Ca²⁺ del CaSO4; solo quando è esaurito inizia la gelificazione dell'alginato." },
+      { id: 105, module: "Materiali da Impronta", difficulty: "Intermedia", question: "Qual è la differenza tra alginato Tipo I e alginato Tipo II?", options: ["Il Tipo I è reversibile, il Tipo II è irreversibile", "Tipo I ad indurimento rapido (max 3 min a 32°C); Tipo II ad indurimento normale (3-5 min a 32°C)", "Il Tipo I è per protesi fissa, il Tipo II per saldatura", "Il Tipo I non subisce sineresi"], correctIndex: 1, explanation: "Classificazione ISO alginati -> Tipo I (fast set, <=3 min) vs Tipo II (regular set, 3-5 min)." },
+      { id: 106, module: "Materiali da Impronta", difficulty: "Base", question: "Quali sono le proporzioni tipiche per preparare una miscela di alginato per un'arcata?", options: ["100 g di polvere in 20 ml di acqua", "Circa 15 g di polvere in 40 ml di acqua", "50 g di polvere in 10 ml di acqua", "5 g di polvere in 100 ml di acqua"], correctIndex: 1, explanation: "Dosaggio standard (~15 g / 40 ml, pari a una bustina monodose per arcata) -> assicura consistenza cremosa e tempo di presa corretto." },
+      { id: 107, module: "Materiali da Impronta", difficulty: "Intermedia", question: "Perché gli alginati NON consentono la galvanoplastica dell'impronta per ottenere monconi metallizzati?", options: ["Perché conducono troppo bene la corrente", "Perché la loro instabilità dimensionale in bagno elettrolitico e la scarsa resistenza li deformano", "Perché sono troppo costosi", "Perché fondono a 30°C"], correctIndex: 1, explanation: "Bassa stabilità dimensionale in acqua (imbibizione) -> l'alginato non regge l'immersione nei bagni galvanici." },
+      { id: 108, module: "Materiali da Impronta", difficulty: "Base", question: "Quali sono le 4 classi chimiche principali degli elastomeri da impronta (gomme sintetiche)?", options: ["Agar, alginati, cere, gessi", "Polisolfuri, siliconi per condensazione, siliconi per addizione, polieteri", "Quarzo, tridimite, cristobalite, vetro", "Paraffina, carnauba, ceresina, dammar"], correctIndex: 1, explanation: "Elastomeri sintetici -> polisolfuri, siliconi C, siliconi A (PVS) e polieteri: alta elasticità e stabilità dimensionale." },
+      { id: 109, module: "Materiali da Impronta", difficulty: "Intermedia", question: "Qual è il principale svantaggio degli elastomeri rispetto agli idrocolloidi durante la colata del gesso in laboratorio?", options: ["Hanno stabilità dimensionale inferiore", "Hanno minore bagnabilità nei confronti del gesso (maggior rischio di bolle) e costo più elevato", "Non possono rilevare sottosquadri", "Induriscono solo per raffreddamento"], correctIndex: 1, explanation: "Natura idrofoba (minore bagnabilità) -> il gesso scorre meno facilmente; occorre vibrare bene o usare tensioattivi." },
+      { id: 110, module: "Materiali da Impronta", difficulty: "Base", question: "Come vengono classificati gli elastomeri in base alla viscosità?", options: ["Tipo I, II, III, IV", "Light body (bassa), Regular body (media), Heavy body (alta), Putty (molto alta)", "Alfa, Beta, Gamma", "Rigidi, fragili, plastici"], correctIndex: 1, explanation: "4 viscosità (light, regular, heavy, putty) -> permettono tecniche monofase o doppia impronta (es. putty + light)." },
+      { id: 111, module: "Materiali da Impronta", difficulty: "Base", question: "Quali soluzioni disinfettanti sono comunemente raccomandate per disinfettare le impronte ed evitare infezioni crociate?", options: ["Acqua distillata e sapone", "Aldeide glutarica e ipoclorito di sodio", "Acido fluoridrico e acetone", "Alcol metilico puro"], correctIndex: 1, explanation: "Aldeide glutarica e ipoclorito di sodio -> garantiscono disinfezione efficace proteggendo odontotecnici e operatori." },
+      { id: 112, module: "Materiali da Impronta", difficulty: "Intermedia", question: "Perché i siliconi per condensazione hanno una stabilità dimensionale inferiore rispetto ai siliconi per addizione?", options: ["Perché assorbono molta acqua", "Perché la reazione libera un sottoprodotto volatile (alcol) la cui evaporazione causa contrazione", "Perché sono materiali non elastici", "Perché contengono gesso di Parigi"], correctIndex: 1, explanation: "Reazione di condensazione -> rilascia alcol etilico che evapora nel tempo causando ritiro; vanno colati entro breve tempo." },
+      { id: 113, module: "Materiali da Impronta", difficulty: "Intermedia", question: "Quale caratteristica distingue i siliconi per addizione (polivinilsilossani) in termini di stabilità dimensionale?", options: ["Subiscono forte sineresi in 10 minuti", "Non liberano sottoprodotti volatili durante la polimerizzazione, garantendo massima stabilità dimensionale", "Induriscono per raffreddamento", "Sono i materiali più economici sul mercato"], correctIndex: 1, explanation: "Reazione di addizione senza sottoprodotti -> contrazione minima, permettono anche colate multiple e ritardate." },
+      { id: 114, module: "Materiali da Impronta", difficulty: "Avanzata", question: "Quale precauzione va osservata con le impronte in polietere durante la disinfezione o la conservazione?", options: ["Vanno immerse in acqua per 24 ore", "Essendo idrofili, un'immersione prolungata in soluzioni acquose provoca assorbimento d'acqua e rigonfiamento", "Vanno riscaldate a 60°C", "Non possono essere colate in gesso Tipo IV"], correctIndex: 1, explanation: "Natura idrofila dei polieteri -> ottima bagnabilità col gesso, ma tempi di immersione in disinfettante brevi per evitare rigonfiamento." },
+      { id: 115, module: "Materiali da Impronta", difficulty: "Intermedia", question: "Cosa succede se un idrocolloide (alginato) viene sottoposto a una sollecitazione eccessiva o estratto troppo lentamente dalla bocca?", options: ["Aumenta la sua precisione", "Subisce scorrimento viscoso (deformazione permanente) o lacerazione", "Diventa reversibile", "Si riscalda"], correctIndex: 1, explanation: "Comportamento viscoelastico dei gel -> l'estrazione deve essere rapida e decisa (a strappo) per limitare la deformazione viscosa." },
+      { id: 116, module: "Materiali da Impronta", difficulty: "Base", question: "Qual è lo stato di fornitura tipico delle paste all'ossido di zinco-eugenolo?", options: ["Polvere in barattolo + acqua", "Due tubetti separati: pasta base (bianca, ZnO 87%) e pasta reagente (bruna, eugenolo)", "Bastoncini rigidi termoplastici", "Cartucce per forno"], correctIndex: 1, explanation: "Sistema pasta-pasta -> si spremono lunghezze uguali su blocco di carta e si spatolano fino a colore omogeneo." },
+      { id: 117, module: "Materiali da Impronta", difficulty: "Intermedia", question: "Qual è il ruolo dell'olio vegetale/minerale (13%) nella pasta base delle paste ZnO-eugenolo?", options: ["Accelerare la presa in 10 secondi", "Agire da plastificante e ridurre l'azione irritante dell'eugenolo", "Aumentare la contrazione", "Rendere il materiale elastico"], correctIndex: 1, explanation: "Oli (13%) -> rendono la pasta spatolabile e mitigano l'effetto irritante dell'eugenolo sulle mucose." },
+      { id: 118, module: "Materiali da Impronta", difficulty: "Base", question: "Quale caratteristica rende gli idrocolloidi reversibili (Agar) poco usati oggi nonostante l'ottima precisione?", options: ["Sono tossici", "Richiedono apparecchiature di riscaldamento e condizionamento termico complesse", "Non possono essere usati per protesi fissa", "Hanno stabilità dimensionale di 1 mese"], correctIndex: 1, explanation: "Bagni termostatici a 3 vasche e portaimpronta raffreddati ad acqua -> complessità gestionale superata dagli elastomeri." },
+      { id: 119, module: "Materiali da Impronta", difficulty: "Intermedia", question: "Nella pasta termoplastica da impronta, cosa indica una fluidità superiore all'85% a 45°C?", options: ["Che il materiale è già solidificato", "Che a 45°C è sufficientemente fluido da adattarsi ai tessuti prima di irrigidirsi raffreddandosi", "Che contiene 85% di acqua", "Che si contrae dell'85%"], correctIndex: 1, explanation: "Alta fluidità a 45°C che crolla a T orale (37°C) -> consente di rilevare l'impronta preliminare e poi estrarla rigida." },
+      { id: 120, module: "Materiali da Impronta", difficulty: "Avanzata", question: "Quale fenomeno dimostra che un gel idrocolloide ha 'memoria dell'acqua'?", options: ["Se viene lasciato essiccare (sineresi) e poi rimesso in acqua, tende a riassorbire l'acqua persa (imbibizione), ma con distorsioni", "Non perde mai acqua", "Trasforma l'acqua in gesso", "Resta liquido a 0°C"], correctIndex: 0, explanation: "Sineresi seguita da immersione -> il gel rigonfia ma in modo non uniforme, quindi l'impronta essiccata NON è recuperabile." },
+
+      // ==================== MODULO 5: MATERIALI DA RIVESTIMENTO (121-150) ====================
+      { id: 121, module: "Materiali da Rivestimento", difficulty: "Base", question: "Qual è lo scopo fondamentale dell'espansione (di presa + termica) di una massa di rivestimento per fusione?", options: ["Rendere il cilindro più leggero", "Compensare la contrazione volumetrica della lega metallica durante il raffreddamento", "Impedire alla cera di sciogliersi", "Aumentare la conducibilità termica del forno"], correctIndex: 1, explanation: "Senza espansione compensativa -> la fusione risulterebbe più piccola del modellato in cera e non calzerebbe sul moncone." },
+      { id: 122, module: "Materiali da Rivestimento", difficulty: "Base", question: "Perché una massa di rivestimento refrattario DEVE possedere un'adeguata porosità?", options: ["Per assorbire la lega fusa", "Per permettere la fuoriuscita dei gas dalla cavità durante la colata della lega fusa", "Per ridurre la refrattarietà", "Per impedire l'espansione termica"], correctIndex: 1, explanation: "Permeabilità/porosità -> se i gas non sfiatano attraverso il rivestimento, si generano fusioni incomplete o porosità nel getto." },
+      { id: 123, module: "Materiali da Rivestimento", difficulty: "Base", question: "Quali sono i tre gruppi di componenti principali di un materiale da rivestimento dentale?", options: ["Paraffina (60%), gesso (35%), acqua (5%)", "Sostanza refrattaria/silice (60-65%), legante (30-35%), additivi (~5%)", "Alginato (60%), terre di diatomee (35%), borace (5%)", "Oro (60%), silice (35%), grafite (5%)"], correctIndex: 1, explanation: "Silice (refrattarietà + espansione termica), legante (indurimento), additivi (controllo presa, espansione e disossidazione)." },
+      { id: 124, module: "Materiali da Rivestimento", difficulty: "Intermedia", question: "Qual è la temperatura massima di utilizzo dei rivestimenti a legante GESSOSO?", options: ["400°C", "700°C (meglio non superare 650°C)", "900°C", "1175°C"], correctIndex: 1, explanation: "Oltre 700°C il gesso si contrae fortemente e in presenza di carbonio si decompone liberando SO2 corrosiva." },
+      { id: 125, module: "Materiali da Rivestimento", difficulty: "Base", question: "Per quali leghe sono indicati i rivestimenti a legante GESSOSO?", options: ["Leghe non nobili al Cromo-Cobalto", "Leghe d'oro/nobili a bassa temperatura di fusione (850-1000°C), NON per metallo-ceramica", "Titanio puro", "Tutte le leghe ad alta fusione"], correctIndex: 1, explanation: "T max 700°C -> idonei solo per leghe auree tradizionali (intarsi, corone, ponti); per metallo-ceramica e non nobili servono fosfatici o silicei." },
+      { id: 126, module: "Materiali da Rivestimento", difficulty: "Avanzata", question: "Cosa succede se un rivestimento a legante gessoso viene riscaldato oltre i 700°C in presenza di carbonio (antiossidante o residuo di cera)?", options: ["Aumenta la resistenza meccanica", "Si libera anidride solforosa (SO2) molto corrosiva che reagisce con Cu e Ag formando solfuri che infragiliscono la fusione", "Si forma fosfato di magnesio", "Il quarzo si trasforma in diamante"], correctIndex: 1, explanation: "C + CaSO4 -> CaS + CO -> SO2 -> gas corrosivo che aggredisce la lega rendendo il manufatto fragile e scuro." },
+      { id: 127, module: "Materiali da Rivestimento", difficulty: "Intermedia", question: "Qual è la differenza tra trasformazioni di ricostruzione e 'inversioni' (trasformazioni di spostamento) della silice?", options: ["Le inversioni rompono i legami Si-O lentamente", "Le inversioni avvengono rapidamente senza rottura dei legami Si-O, causando espansione volumetrica e calo di densità", "Le inversioni avvengono solo sopra i 1713°C", "Le inversioni riducono il volume del cilindro"], correctIndex: 1, explanation: "Inversione α -> β -> semplice rotazione dei tetraedri SiO4 senza rottura di legami, generando la preziosa espansione termica." },
+      { id: 128, module: "Materiali da Rivestimento", difficulty: "Intermedia", question: "A quale temperatura avviene la brusca espansione per inversione α -> β della CRISTOBALITE rispetto al QUARZO?", options: ["Cristobalite a 573°C; Quarzo a 200-270°C", "Cristobalite a 200-270°C; Quarzo a 573°C", "Entrambi a 105°C", "Entrambi a 1175°C"], correctIndex: 1, explanation: "Cristobalite inverte a 200-270°C (espansione precoce, attenzione a riscaldare lentamente per evitare crepe); quarzo inverte a 573°C." },
+      { id: 129, module: "Materiali da Rivestimento", difficulty: "Avanzata", question: "Cosa si ottiene se la silice viene fusa oltre 1713°C e raffreddata rapidamente?", options: ["Quarzo alfa", "Vetro di silice (struttura amorfa)", "Tridimite beta", "Gesso anidro"], correctIndex: 1, explanation: "Raffreddamento rapido sopra T fusione (1713°C) -> impedisce il riordino cristallino formando silice vetrosa amorfa." },
+      { id: 130, module: "Materiali da Rivestimento", difficulty: "Intermedia", question: "Perché la fodera (liner) di carta inserita nei cilindri metallici va isolata (es. con vasellina) nella tecnica a legante gessoso?", options: ["Per impedire che il cilindro espanda", "Per impedire che la carta assorba acqua dal rivestimento alterando A/P, o che sotto vuoto ceda acqua dando espansione semiigroscopica incontrollata", "Per aumentare la temperatura del forno", "Per incollare la cera al metallo"], correctIndex: 1, explanation: "Liner non isolato -> altera il bilancio idrico del rivestimento, falsando l'espansione di presa." },
+      { id: 131, module: "Materiali da Rivestimento", difficulty: "Intermedia", question: "Nella tecnica di immersione in acqua per espansione igroscopica (legante gessoso), a quale temperatura si mantiene il bagno d'acqua?", options: ["10°C", "38°C", "80°C", "100°C"], correctIndex: 1, explanation: "Bagno a 38°C -> favorisce l'infiltrazione capillare d'acqua tra la silice e ammorbidisce leggermente la cera senza fonderla." },
+      { id: 132, module: "Materiali da Rivestimento", difficulty: "Avanzata", question: "Nella tecnica di colata a bassa temperatura (< 480°C) con rivestimento gessoso, perché bisogna mantenere il cilindro a 480°C per almeno un'ora?", options: ["Per fondere il quarzo", "Perché a 480°C il residuo carbonioso della cera si ossida lentamente e rischierebbe di ostruire le porosità", "Per trasformare il gesso in fosfato", "Per raffreddare la lega"], correctIndex: 1, explanation: "Ossidazione lenta del carbonio sotto i 600°C -> sosta prolungata necessaria per eliminare i residui di cera ed evitare difetti nel getto." },
+      { id: 133, module: "Materiali da Rivestimento", difficulty: "Base", question: "Qual è il legante chimico dei rivestimenti a legante FOSFATICO?", options: ["Solfato di calcio emidrato", "Fosfato monoammonico (NH4H2PO4) + ossido di magnesio (MgO)", "Etilsilicato + acido cloridrico", "Ossido di zinco + eugenolo"], correctIndex: 1, explanation: "MgO + NH4H2PO4 -> reazione esotermica che forma fosfato di magnesio e ammonio, trasformandosi col calore in MgP2O7." },
+      { id: 134, module: "Materiali da Rivestimento", difficulty: "Base", question: "Qual è la temperatura massima di utilizzo dei rivestimenti a legante FOSFATICO?", options: ["650°C", "900°C", "1175°C", "1500°C"], correctIndex: 1, explanation: "T max 900°C -> ideale per leghe nobili da metallo-ceramica e leghe non nobili (Cr-Co, Ni-Cr); oltre 900°C inizia la decomposizione." },
+      { id: 135, module: "Materiali da Rivestimento", difficulty: "Intermedia", question: "Come si regola l'espansione di un rivestimento a legante fosfatico tramite il suo liquido speciale (silice colloidale)?", options: ["Più si diluisce il liquido con acqua, maggiore è l'espansione", "La massima espansione si ottiene usando il liquido speciale puro (non diluito con acqua)", "Il liquido non influenza l'espansione", "Si aggiunge borace al liquido"], correctIndex: 1, explanation: "Silice colloidale concentrata -> massima espansione di presa e termica; diluendo con acqua demineralizzata si riduce l'espansione." },
+      { id: 136, module: "Materiali da Rivestimento", difficulty: "Avanzata", question: "Perché i rivestimenti fosfatici contenenti GRAFITE (carbonio) NON devono essere usati per leghe non nobili o nobili ad alto tenore di palladio?", options: ["Perché la grafite scioglie il cilindro", "Perché il carbonio reagisce con la lega formando carburi che la infragiliscono", "Perché abbassano la temperatura massima a 400°C", "Perché impediscono la presa"], correctIndex: 1, explanation: "Assorbimento di carbonio -> formazione di carburi fragili nelle leghe non nobili e ad alto Pd (servono fosfatici 'carbon-free')." },
+      { id: 137, module: "Materiali da Rivestimento", difficulty: "Base", question: "Quale accorgimento pratico si può usare in laboratorio per RALLENTARE il tempo di presa di un rivestimento fosfatico nei mesi caldi?", options: ["Riscaldare la polvere in forno", "Conservare il liquido di espansione in frigorifero (senza congelarlo)", "Spatolare per 3 minuti ad alta velocità", "Usare acqua a 40°C"], correctIndex: 1, explanation: "Reazione esotermica accelerata dal caldo -> raffreddare il liquido in frigo allunga il tempo di lavorazione." },
+      { id: 138, module: "Materiali da Rivestimento", difficulty: "Base", question: "Perché nei rivestimenti fosfatici si possono usare cilindri ad espansione libera (in gomma o plastica) rimossi prima del forno?", options: ["Perché non espandono", "Perché possiedono un'elevata resistenza meccanica tale da reggersi da soli e consentire un'espansione libera", "Perché non vanno messi in forno", "Perché sono elastici"], correctIndex: 1, explanation: "Alta resistenza meccanica del legante fosfatico -> permette la tecnica senza anello metallico (ringless) per espansione uniforme." },
+      { id: 139, module: "Materiali da Rivestimento", difficulty: "Intermedia", question: "Qual è la temperatura massima di utilizzo dei rivestimenti a legante SILICEO (etilsilicato)?", options: ["700°C", "900°C", "1175°C", "480°C"], correctIndex: 2, explanation: "Legante siliceo (etilsilicato) -> massima refrattarietà (fino a 1175°C), adatto a leghe ad altissima temperatura di fusione." },
+      { id: 140, module: "Materiali da Rivestimento", difficulty: "Avanzata", question: "Come avviene la reazione di presa di un rivestimento a legante siliceo (etilsilicato)?", options: ["Idratazione del solfato di calcio", "La miscela liquida forma un sol di acido silicico che, a contatto con l'MgO alcalino della polvere, forma un gel di acido polisilicico", "Polimerizzazione a luce UV", "Solidificazione termoplastica"], correctIndex: 1, explanation: "Sol acido -> MgO alcalinizza -> gel di acido polisilicico (con piccola contrazione iniziale poi compensata da 1,7-2,1% di espansione termica)." },
+      { id: 141, module: "Materiali da Rivestimento", difficulty: "Intermedia", question: "Quale svantaggio meccanico caratterizza i rivestimenti a legante siliceo rispetto ai fosfatici?", options: ["Sono impossibili da frantumare", "Hanno bassa resistenza meccanica e bassa resistenza all'usura", "Non si espandono col calore", "Non resistono oltre i 600°C"], correctIndex: 1, explanation: "Gel siliceo -> alta refrattarietà (1175°C) ma scarsa resistenza meccanica prima della cottura e fragilità." },
+      { id: 142, module: "Materiali da Rivestimento", difficulty: "Intermedia", question: "Perché nei rivestimenti per SALDATURA NON si impiega il liquido di espansione?", options: ["Perché la saldatura avviene a freddo", "Perché l'espansione altererebbe il rapporto posizionale preciso tra le parti metalliche da saldare", "Perché il liquido corrode la lega d'apporto", "Perché devono contrarsi del 5%"], correctIndex: 1, explanation: "Masse per saldatura -> richiedono espansione minima/nulla per bloccare rigidamente i segmenti nella loro esatta posizione reciproca." },
+      { id: 143, module: "Materiali da Rivestimento", difficulty: "Intermedia", question: "Quale temperatura di fusione deve avere la lega d'apporto rispetto alla lega base da saldare?", options: ["Superiore di 100°C", "Inferiore di 50 - 100°C rispetto alla lega da saldare", "Identica alla lega da saldare", "Inferiore a 100°C totali"], correctIndex: 1, explanation: "T fusione inferiore di 50-100°C -> permette alla lega d'apporto di scorrere nel giunto senza fondere o deformare le parti protesiche." },
+      { id: 144, module: "Materiali da Rivestimento", difficulty: "Base", question: "Quale caratteristica deve avere una massa da rivestimento dopo la colata o la saldatura per facilitare il recupero del manufatto?", options: ["Deve essere facilmente frantumabile", "Deve diventare elastica", "Deve sciogliersi in olio", "Deve essere riutilizzabile più volte"], correctIndex: 0, explanation: "Frantumabilità (specie nelle masse per saldatura) -> consente lo smuffolamento senza danneggiare i margini metallici." },
+      { id: 145, module: "Materiali da Rivestimento", difficulty: "Intermedia", question: "Come influisce la finezza delle particelle di silice (SiO2) nella polvere di rivestimento sul risultato della fusione?", options: ["Particelle più grandi danno superfici più lisce", "Particelle più piccole danno superfici del manufatto più levigate e maggiore espansione", "La granulometria non ha effetti", "Particelle fini riducono la refrattarietà"], correctIndex: 1, explanation: "Granulometria fine -> riproduzione fedele e superfici metalliche lisce con meno necessità di lucidatura." },
+      { id: 146, module: "Materiali da Rivestimento", difficulty: "Intermedia", question: "Cosa sono i rivestimenti a legante gessoso di Tipo 1, Tipo 2 e Tipo 3?", options: ["Tipo 1: espansione termica (intarsi/corone); Tipo 2: espansione igroscopica; Tipo 3: protesi parziali/scheletrati con maggiore resistenza", "Tipo 1: fosfatici; Tipo 2: silicei; Tipo 3: gessosi", "Tipo 1: per titanio; Tipo 2: per ceramica; Tipo 3: per resina", "Tipo 1: per saldatura; Tipo 2: per modelli; Tipo 3: per impronte"], correctIndex: 0, explanation: "Classificazione rivestimenti gessosi -> Tipo 3 ha maggiore resistenza minima per reggere la pressione di quantità maggiori di lega fusa." },
+      { id: 147, module: "Materiali da Rivestimento", difficulty: "Base", question: "Quali sono i tre scopi principali del preriscaldamento del cilindro in forno prima della colata?", options: ["Raffreddare la cera, indurire il gesso, ossidare la lega", "Compensare il ritiro con espansione termica, eliminare la cera, impedire la solidificazione prematura della lega", "Aumentare la porosità, sciogliere la silice, bruciare il cilindro", "Ridurre il peso del cilindro, asciugare la vasellina, creare sottosquadri"], correctIndex: 1, explanation: "Preriscaldo -> espansione termica + eliminazione completa cera + cilindro caldo che permette alla lega di riempire tutti i dettagli." },
+      { id: 148, module: "Materiali da Rivestimento", difficulty: "Intermedia", question: "Quale effetto ha un aumento del rapporto L/P (più liquido) sulla resistenza a compressione e sulla porosità di un rivestimento gessoso?", options: ["Aumenta la resistenza e diminuisce la porosità", "Diminuisce la resistenza a compressione e aumenta la porosità", "Aumenta sia resistenza che espansione", "Non ha alcun effetto"], correctIndex: 1, explanation: "Più acqua -> maggiore porosità (più sfiato gas) ma minore resistenza meccanica e minore espansione di presa." },
+      { id: 149, module: "Materiali da Rivestimento", difficulty: "Intermedia", question: "A cosa serve l'aggiunta di polvere di rame o alluminio come additivo (~5%) in alcune masse di rivestimento?", options: ["Come colorante estetico", "Come sostanze riducenti (disossidanti) per proteggere la lega dall'ossidazione durante la colata", "Per abbassare la temperatura di inversione del quarzo", "Per accelerare la presa a 10 secondi"], correctIndex: 1, explanation: "Additivi riducenti -> creano un'atmosfera protettiva nella cavità di colata limitando l'ossidazione superficiale del getto." },
+      { id: 150, module: "Materiali da Rivestimento", difficulty: "Base", question: "Come devono essere conservate le polveri dei materiali da rivestimento in laboratorio?", options: ["In recipienti aperti vicino al lavandino", "Al riparo dall'umidità in contenitori ermetici, con le stesse precauzioni dei gessi", "Immerse in liquido di espansione", "A 100°C in stufa"], correctIndex: 1, explanation: "Umidità -> innesca reazioni premature del legante (gesso o fosfato), compromettendo presa ed espansione." }
+    ];
+
+    /* =========================================================================
+       2. WEB AUDIO API (EFFETTI SONORI SOTTILI DA LABORATORIO)
+       ========================================================================= */
+    let audioCtx = null;
+    let isMuted = false;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playSound(type) {
+      if (isMuted) return;
+      initAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === 'move') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(180, now + 0.08);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.start(now); osc.stop(now + 0.09);
+      } else if (type === 'capture') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(480, now);
+        osc.frequency.exponentialRampToValueAtTime(140, now + 0.14);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        osc.start(now); osc.stop(now + 0.15);
+      } else if (type === 'correct') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.08);
+        osc.frequency.setValueAtTime(783.99, now + 0.16);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+        osc.start(now); osc.stop(now + 0.35);
+      } else if (type === 'wrong') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(210, now);
+        osc.frequency.linearRampToValueAtTime(135, now + 0.25);
+        gain.gain.setValueAtTime(0.1, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.start(now); osc.stop(now + 0.28);
+      } else if (type === 'check') {
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(660, now);
+        osc.frequency.setValueAtTime(880, now + 0.1);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.start(now); osc.stop(now + 0.25);
+      }
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById('btn-mute').textContent = isMuted ? '🔇' : '🔊';
+    }
+
+    /* =========================================================================
+       3. MOTORE SCACCHISTICO COMPLETO (REGOLE UFFICIALI + AI MINIMAX)
+       ========================================================================= */
+    const PIECE_SYMBOLS = {
+      wP:'♙', wR:'♖', wN:'♘', wB:'♗', wQ:'♕', wK:'♔',
+      bP:'♟', bR:'♜', bN:'♞', bB:'♝', bQ:'♛', bK:'♚'
+    };
+    const PIECE_VALUES = { P: 100, N: 320, B: 330, R: 500, Q: 900, K: 20000 };
+
+    let chessState = null;
+
+    function createInitialState() {
+      const board = Array.from({ length: 8 }, () => Array(8).fill(null));
+      const backRank = ['R', 'N', 'B', 'Q', 'K', 'B', 'N', 'R'];
+      for (let c = 0; c < 8; c++) {
+        board[0][c] = 'b' + backRank[c];
+        board[1][c] = 'bP';
+        board[6][c] = 'wP';
+        board[7][c] = 'w' + backRank[c];
+      }
+      return {
+        board,
+        turn: 'w',
+        castling: { wK: true, wQ: true, bK: true, bQ: true },
+        enPassant: null, // {r, c}
+        capturedByWhite: [],
+        capturedByBlack: [],
+        gameOver: false
+      };
+    }
+
+    function cloneState(st) {
+      return {
+        board: st.board.map(row => row.slice()),
+        turn: st.turn,
+        castling: { ...st.castling },
+        enPassant: st.enPassant ? { ...st.enPassant } : null,
+        capturedByWhite: st.capturedByWhite.slice(),
+        capturedByBlack: st.capturedByBlack.slice(),
+        gameOver: st.gameOver
+      };
+    }
+
+    function inBounds(r, c) { return r >= 0 && r < 8 && c >= 0 && c < 8; }
+
+    function isSquareAttacked(board, r, c, byColor) {
+      // Pawns
+      const pawnDir = byColor === 'w' ? 1 : -1;
+      for (const dc of [-1, 1]) {
+        const pr = r + pawnDir, pc = c + dc;
+        if (inBounds(pr, pc) && board[pr][pc] === byColor + 'P') return true;
+      }
+      // Knights
+      const kMoves = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+      for (const [dr, dc] of kMoves) {
+        const nr = r + dr, nc = c + dc;
+        if (inBounds(nr, nc) && board[nr][nc] === byColor + 'N') return true;
+      }
+      // King
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          if (!dr && !dc) continue;
+          const kr = r + dr, kc = c + dc;
+          if (inBounds(kr, kc) && board[kr][kc] === byColor + 'K') return true;
+        }
+      }
+      // Orthogonal (Rook / Queen)
+      for (const [dr, dc] of [[-1,0],[1,0],[0,-1],[0,1]]) {
+        let nr = r + dr, nc = c + dc;
+        while (inBounds(nr, nc)) {
+          const p = board[nr][nc];
+          if (p) {
+            if (p[0] === byColor && (p[1] === 'R' || p[1] === 'Q')) return true;
+            break;
+          }
+          nr += dr; nc += dc;
+        }
+      }
+      // Diagonal (Bishop / Queen)
+      for (const [dr, dc] of [[-1,-1],[-1,1],[1,-1],[1,1]]) {
+        let nr = r + dr, nc = c + dc;
+        while (inBounds(nr, nc)) {
+          const p = board[nr][nc];
+          if (p) {
+            if (p[0] === byColor && (p[1] === 'B' || p[1] === 'Q')) return true;
+            break;
+          }
+          nr += dr; nc += dc;
+        }
+      }
+      return false;
+    }
+
+    function findKing(board, color) {
+      for (let r = 0; r < 8; r++)
+        for (let c = 0; c < 8; c++)
+          if (board[r][c] === color + 'K') return { r, c };
+      return null;
+    }
+
+    function isInCheck(board, color) {
+      const k = findKing(board, color);
+      if (!k) return false;
+      return isSquareAttacked(board, k.r, k.c, color === 'w' ? 'b' : 'w');
+    }
+
+    function generatePseudoMoves(st, r, c) {
+      const piece = st.board[r][c];
+      if (!piece) return [];
+      const color = piece[0], type = piece[1];
+      const opp = color === 'w' ? 'b' : 'w';
+      const moves = [];
+
+      if (type === 'P') {
+        const dir = color === 'w' ? -1 : 1;
+        const startRow = color === 'w' ? 6 : 1;
+        const promoRow = color === 'w' ? 0 : 7;
+        // Forward 1
+        if (inBounds(r + dir, c) && !st.board[r + dir][c]) {
+          moves.push({ fromR: r, fromC: c, toR: r + dir, toC: c, capture: false, promotion: r + dir === promoRow });
+          // Forward 2
+          if (r === startRow && !st.board[r + 2 * dir][c]) {
+            moves.push({ fromR: r, fromC: c, toR: r + 2 * dir, toC: c, capture: false, doublePawn: true });
+          }
+        }
+        // Captures & En Passant
+        for (const dc of [-1, 1]) {
+          const nr = r + dir, nc = c + dc;
+          if (!inBounds(nr, nc)) continue;
+          if (st.board[nr][nc] && st.board[nr][nc][0] === opp) {
+            moves.push({ fromR: r, fromC: c, toR: nr, toC: nc, capture: true, promotion: nr === promoRow });
+          } else if (st.enPassant && st.enPassant.r === nr && st.enPassant.c === nc) {
+            moves.push({ fromR: r, fromC: c, toR: nr, toC: nc, capture: true, enPassant: true });
+          }
+        }
+      } else if (type === 'N') {
+        for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) {
+          const nr = r + dr, nc = c + dc;
+          if (inBounds(nr, nc) && (!st.board[nr][nc] || st.board[nr][nc][0] === opp)) {
+            moves.push({ fromR: r, fromC: c, toR: nr, toC: nc, capture: !!st.board[nr][nc] });
+          }
+        }
+      } else if (type === 'B' || type === 'R' || type === 'Q') {
+        const dirs = [];
+        if (type === 'B' || type === 'Q') dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+        if (type === 'R' || type === 'Q') dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+        for (const [dr, dc] of dirs) {
+          let nr = r + dr, nc = c + dc;
+          while (inBounds(nr, nc)) {
+            const target = st.board[nr][nc];
+            if (!target) {
+              moves.push({ fromR: r, fromC: c, toR: nr, toC: nc, capture: false });
+            } else {
+              if (target[0] === opp) moves.push({ fromR: r, fromC: c, toR: nr, toC: nc, capture: true });
+              break;
+            }
+            nr += dr; nc += dc;
+          }
+        }
+      } else if (type === 'K') {
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            if (!dr && !dc) continue;
+            const nr = r + dr, nc = c + dc;
+            if (inBounds(nr, nc) && (!st.board[nr][nc] || st.board[nr][nc][0] === opp)) {
+              moves.push({ fromR: r, fromC: c, toR: nr, toC: nc, capture: !!st.board[nr][nc] });
+            }
+          }
+        }
+        // Castling
+        const row = color === 'w' ? 7 : 0;
+        if (r === row && c === 4 && !isInCheck(st.board, color)) {
+          // Kingside
+          if (st.castling[color + 'K'] && !st.board[row][5] && !st.board[row][6] &&
+              !isSquareAttacked(st.board, row, 5, opp) && !isSquareAttacked(st.board, row, 6, opp)) {
+            moves.push({ fromR: row, fromC: 4, toR: row, toC: 6, capture: false, castle: 'K' });
+          }
+          // Queenside
+          if (st.castling[color + 'Q'] && !st.board[row][1] && !st.board[row][2] && !st.board[row][3] &&
+              !isSquareAttacked(st.board, row, 3, opp) && !isSquareAttacked(st.board, row, 2, opp)) {
+            moves.push({ fromR: row, fromC: 4, toR: row, toC: 2, capture: false, castle: 'Q' });
+          }
+        }
+      }
+      return moves;
+    }
+
+    function applyMoveToState(st, move, promoPiece = 'Q') {
+      const next = cloneState(st);
+      const piece = next.board[move.fromR][move.fromC];
+      const color = piece[0];
+      let captured = next.board[move.toR][move.toC];
+
+      next.board[move.fromR][move.fromC] = null;
+
+      if (move.enPassant) {
+        const capR = color === 'w' ? move.toR + 1 : move.toR - 1;
+        captured = next.board[capR][move.toC];
+        next.board[capR][move.toC] = null;
+      }
+
+      if (captured) {
+        if (color === 'w') next.capturedByWhite.push(captured);
+        else next.capturedByBlack.push(captured);
+      }
+
+      next.board[move.toR][move.toC] = move.promotion ? (color + promoPiece) : piece;
+
+      if (move.castle === 'K') {
+        next.board[move.toR][5] = next.board[move.toR][7];
+        next.board[move.toR][7] = null;
+      } else if (move.castle === 'Q') {
+        next.board[move.toR][3] = next.board[move.toR][0];
+        next.board[move.toR][0] = null;
+      }
+
+      // Update castling rights
+      if (piece === 'wK') { next.castling.wK = false; next.castling.wQ = false; }
+      if (piece === 'bK') { next.castling.bK = false; next.castling.bQ = false; }
+      if (move.fromR === 7 && move.fromC === 0) next.castling.wQ = false;
+      if (move.fromR === 7 && move.fromC === 7) next.castling.wK = false;
+      if (move.fromR === 0 && move.fromC === 0) next.castling.bQ = false;
+      if (move.fromR === 0 && move.fromC === 7) next.castling.bK = false;
+      if (move.toR === 7 && move.toC === 0) next.castling.wQ = false;
+      if (move.toR === 7 && move.toC === 7) next.castling.wK = false;
+      if (move.toR === 0 && move.toC === 0) next.castling.bQ = false;
+      if (move.toR === 0 && move.toC === 7) next.castling.bK = false;
+
+      // En passant target
+      if (move.doublePawn) {
+        next.enPassant = { r: (move.fromR + move.toR) / 2, c: move.fromC };
+      } else {
+        next.enPassant = null;
+      }
+
+      next.turn = color === 'w' ? 'b' : 'w';
+      return next;
+    }
+
+    function getLegalMovesForSquare(st, r, c) {
+      const piece = st.board[r][c];
+      if (!piece || piece[0] !== st.turn) return [];
+      const pseudo = generatePseudoMoves(st, r, c);
+      return pseudo.filter(m => {
+        const next = applyMoveToState(st, m, 'Q');
+        return !isInCheck(next.board, piece[0]);
+      });
+    }
+
+    function getAllLegalMoves(st) {
+      const all = [];
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          if (st.board[r][c] && st.board[r][c][0] === st.turn) {
+            all.push(...getLegalMovesForSquare(st, r, c));
+          }
+        }
+      }
+      return all;
+    }
+
+    // Simple, fast Minimax AI with Alpha-Beta Pruning for Black
+    function evaluateBoard(st) {
+      let score = 0;
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const p = st.board[r][c];
+          if (!p) continue;
+          const val = PIECE_VALUES[p[1]];
+          // Center control bonus
+          const centerBonus = (3.5 - Math.abs(3.5 - r) + 3.5 - Math.abs(3.5 - c)) * 5;
+          score += p[0] === 'b' ? (val + centerBonus) : -(val + centerBonus);
+        }
+      }
+      return score;
+    }
+
+    function minimax(st, depth, alpha, beta, maximizing) {
+      const moves = getAllLegalMoves(st);
+      if (depth === 0 || moves.length === 0) {
+        if (moves.length === 0) {
+          if (isInCheck(st.board, st.turn)) return maximizing ? -99999 : 99999;
+          return 0;
+        }
+        return evaluateBoard(st);
+      }
+      // Order captures first for better pruning
+      moves.sort((a, b) => (b.capture ? 1 : 0) - (a.capture ? 1 : 0));
+
+      if (maximizing) {
+        let maxEval = -Infinity;
+        for (const m of moves) {
+          const ev = minimax(applyMoveToState(st, m, 'Q'), depth - 1, alpha, beta, false);
+          if (ev > maxEval) maxEval = ev;
+          if (ev > alpha) alpha = ev;
+          if (beta <= alpha) break;
+        }
+        return maxEval;
+      } else {
+        let minEval = Infinity;
+        for (const m of moves) {
+          const ev = minimax(applyMoveToState(st, m, 'Q'), depth - 1, alpha, beta, true);
+          if (ev < minEval) minEval = ev;
+          if (ev < beta) beta = ev;
+          if (beta <= alpha) break;
+        }
+        return minEval;
+      }
+    }
+
+    function getBestAIMove(st) {
+      const moves = getAllLegalMoves(st);
+      if (!moves.length) return null;
+      let bestMove = moves[0];
+      let bestVal = -Infinity;
+      for (const m of moves) {
+        const val = minimax(applyMoveToState(st, m, 'Q'), 2, -Infinity, Infinity, false) + (Math.random() * 8 - 4);
+        if (val > bestVal) {
+          bestVal = val;
+          bestMove = m;
+        }
+      }
+      return bestMove;
+    }
+
+    /* =========================================================================
+       4. SCENA 3D THREE.JS (SCACCHIERA & PEZZI PROCEDURALI DA LABORATORIO)
+       ========================================================================= */
+    let scene, camera, renderer, controls, raycaster, mouse;
+    let boardGroup, piecesGroup, markersGroup, checkHalo;
+    let tileMeshes = [];
+    let pieceMeshMap = {}; // key: "r,c" -> THREE.Group
+    let animations = [];
+
+    const TILE_SIZE = 1.15;
+    const BOARD_OFFSET = (7 * TILE_SIZE) / 2;
+
+    function boardToWorld(r, c) {
+      return new THREE.Vector3(c * TILE_SIZE - BOARD_OFFSET, 0, r * TILE_SIZE - BOARD_OFFSET);
+    }
+
+    function initThreeJS() {
+      const container = document.getElementById('canvas-container');
+      scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x090e1a, 0.022);
+
+      camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.set(0, 10.5, 11.2);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.12;
+      container.appendChild(renderer.domElement);
+
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.07;
+      controls.maxPolarAngle = Math.PI / 2.15;
+      controls.minDistance = 6;
+      controls.maxDistance = 22;
+
+      // Lab Lighting
+      const ambient = new THREE.AmbientLight(0xdbeafe, 0.6);
+      scene.add(ambient);
+
+      const dirLight = new THREE.DirectionalLight(0xffffff, 1.15);
+      dirLight.position.set(8, 16, 10);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.width = 2048;
+      dirLight.shadow.mapSize.height = 2048;
+      dirLight.shadow.camera.near = 2;
+      dirLight.shadow.camera.far = 35;
+      const d = 8;
+      dirLight.shadow.camera.left = -d; dirLight.shadow.camera.right = d;
+      dirLight.shadow.camera.top = d; dirLight.shadow.camera.bottom = -d;
+      scene.add(dirLight);
+
+      const cyanPoint = new THREE.PointLight(0x06b6d4, 0.8, 25);
+      cyanPoint.position.set(-9, 6, -7);
+      scene.add(cyanPoint);
+
+      const goldPoint = new THREE.PointLight(0xf59e0b, 0.55, 25);
+      goldPoint.position.set(9, 5, 7);
+      scene.add(goldPoint);
+
+      boardGroup = new THREE.Group();
+      piecesGroup = new THREE.Group();
+      markersGroup = new THREE.Group();
+      scene.add(boardGroup, piecesGroup, markersGroup);
+
+      buildChessboard3D();
+
+      // Check Halo
+      const haloGeo = new THREE.RingGeometry(0.38, 0.52, 32);
+      const haloMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e, side: THREE.DoubleSide, transparent: true, opacity: 0.9 });
+      checkHalo = new THREE.Mesh(haloGeo, haloMat);
+      checkHalo.rotation.x = -Math.PI / 2;
+      checkHalo.position.y = 0.03;
+      checkHalo.visible = false;
+      scene.add(checkHalo);
+
+      raycaster = new THREE.Raycaster();
+      mouse = new THREE.Vector2();
+
+      renderer.domElement.addEventListener('pointerdown', onCanvasPointerDown);
+      renderer.domElement.addEventListener('pointerup', onCanvasPointerUp);
+      window.addEventListener('resize', onWindowResize);
+    }
+
+    function createLabelTexture(text) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 64; canvas.height = 64;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, 64, 64);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = 'bold 34px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 32, 34);
+      const tex = new THREE.CanvasTexture(canvas);
+      return tex;
+    }
+
+    function buildChessboard3D() {
+      // Base pedestal
+      const frameSize = 8 * TILE_SIZE + 1.1;
+      const baseGeo = new THREE.BoxGeometry(frameSize, 0.45, frameSize);
+      const baseMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.65, roughness: 0.3 });
+      const baseMesh = new THREE.Mesh(baseGeo, baseMat);
+      baseMesh.position.y = -0.25;
+      baseMesh.receiveShadow = true;
+      boardGroup.add(baseMesh);
+
+      // Gold trim border
+      const trimGeo = new THREE.BoxGeometry(frameSize + 0.08, 0.08, frameSize + 0.08);
+      const trimMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.85, roughness: 0.25 });
+      const trimMesh = new THREE.Mesh(trimGeo, trimMat);
+      trimMesh.position.y = -0.04;
+      boardGroup.add(trimMesh);
+
+      // 8x8 Tiles
+      const lightMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.22, metalness: 0.08 });
+      const darkMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.35, metalness: 0.55 });
+      const tileGeo = new THREE.BoxGeometry(TILE_SIZE - 0.02, 0.06, TILE_SIZE - 0.02);
+
+      tileMeshes = [];
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const isLight = (r + c) % 2 === 0;
+          const tile = new THREE.Mesh(tileGeo, isLight ? lightMat : darkMat);
+          const pos = boardToWorld(r, c);
+          tile.position.set(pos.x, -0.02, pos.z);
+          tile.receiveShadow = true;
+          tile.userData = { type: 'tile', r, c };
+          boardGroup.add(tile);
+          tileMeshes.push(tile);
+        }
+      }
+
+      // Coordinate labels (a-h, 1-8)
+      const files = ['a','b','c','d','e','f','g','h'];
+      const labelGeo = new THREE.PlaneGeometry(0.42, 0.42);
+      for (let i = 0; i < 8; i++) {
+        const fMat = new THREE.MeshBasicMaterial({ map: createLabelTexture(files[i]), transparent: true });
+        const f1 = new THREE.Mesh(labelGeo, fMat);
+        f1.rotation.x = -Math.PI / 2;
+        f1.position.set(i * TILE_SIZE - BOARD_OFFSET, 0.015, BOARD_OFFSET + TILE_SIZE * 0.72);
+        boardGroup.add(f1);
+
+        const rMat = new THREE.MeshBasicMaterial({ map: createLabelTexture(String(8 - i)), transparent: true });
+        const r1 = new THREE.Mesh(labelGeo, rMat);
+        r1.rotation.x = -Math.PI / 2;
+        r1.position.set(-BOARD_OFFSET - TILE_SIZE * 0.72, 0.015, i * TILE_SIZE - BOARD_OFFSET);
+        boardGroup.add(r1);
+      }
+    }
+
+    // Procedural 3D Chess Piece Builder
+    function createPieceMesh(pieceCode) {
+      const color = pieceCode[0];
+      const type = pieceCode[1];
+      const group = new THREE.Group();
+
+      const mat = color === 'w'
+        ? new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.22, metalness: 0.12 }) // Gesso Extraduro / Ceramica
+        : new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.28, metalness: 0.78 }); // Lega Cr-Co / Grafite
+
+      const accentMat = color === 'w'
+        ? new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.3, metalness: 0.4 })
+        : new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.25, metalness: 0.85 });
+
+      const addMesh = (geo, m, y, rotX = 0, rotZ = 0, x = 0, z = 0) => {
+        const mesh = new THREE.Mesh(geo, m);
+        mesh.position.set(x, y, z);
+        mesh.rotation.set(rotX, 0, rotZ);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        group.add(mesh);
+        return mesh;
+      };
+
+      // Shared sleek base
+      addMesh(new THREE.CylinderGeometry(0.36, 0.42, 0.14, 24), mat, 0.07);
+      addMesh(new THREE.TorusGeometry(0.35, 0.03, 10, 24), accentMat, 0.15, Math.PI / 2);
+
+      if (type === 'P') {
+        const pts = [new THREE.Vector2(0.32, 0.14), new THREE.Vector2(0.18, 0.45), new THREE.Vector2(0.14, 0.72), new THREE.Vector2(0.22, 0.78)];
+        addMesh(new THREE.LatheGeometry(pts, 20), mat, 0);
+        addMesh(new THREE.SphereGeometry(0.22, 20, 16), mat, 0.96);
+      } else if (type === 'R') {
+        addMesh(new THREE.CylinderGeometry(0.22, 0.30, 0.85, 20), mat, 0.56);
+        addMesh(new THREE.CylinderGeometry(0.30, 0.26, 0.22, 20), mat, 1.06);
+        for (let i = 0; i < 6; i++) {
+          const ang = (i / 6) * Math.PI * 2;
+          addMesh(new THREE.BoxGeometry(0.12, 0.14, 0.12), mat, 1.22, 0, 0, Math.cos(ang) * 0.22, Math.sin(ang) * 0.22);
+        }
+      } else if (type === 'N') {
+        addMesh(new THREE.CylinderGeometry(0.22, 0.32, 0.45, 18), mat, 0.36);
+        // Sculpted stylized horse neck & head
+        addMesh(new THREE.BoxGeometry(0.26, 0.55, 0.32), mat, 0.76, -0.22);
+        addMesh(new THREE.BoxGeometry(0.24, 0.24, 0.48), mat, 1.08, 0.28, 0, 0, color === 'w' ? -0.14 : 0.14);
+        addMesh(new THREE.ConeGeometry(0.08, 0.20, 8), accentMat, 1.25, 0, 0, -0.07, color === 'w' ? 0.04 : -0.04);
+        addMesh(new THREE.ConeGeometry(0.08, 0.20, 8), accentMat, 1.25, 0, 0, 0.07, color === 'w' ? 0.04 : -0.04);
+      } else if (type === 'B') {
+        const pts = [new THREE.Vector2(0.32, 0.14), new THREE.Vector2(0.16, 0.75), new THREE.Vector2(0.24, 1.02), new THREE.Vector2(0.16, 1.25), new THREE.Vector2(0.01, 1.38)];
+        addMesh(new THREE.LatheGeometry(pts, 22), mat, 0);
+        addMesh(new THREE.SphereGeometry(0.08, 14, 12), accentMat, 1.42);
+      } else if (type === 'Q') {
+        const pts = [new THREE.Vector2(0.34, 0.14), new THREE.Vector2(0.18, 0.85), new THREE.Vector2(0.30, 1.28), new THREE.Vector2(0.22, 1.38)];
+        addMesh(new THREE.LatheGeometry(pts, 24), mat, 0);
+        for (let i = 0; i < 6; i++) {
+          const ang = (i / 6) * Math.PI * 2;
+          addMesh(new THREE.SphereGeometry(0.055, 10, 10), accentMat, 1.44, 0, 0, Math.cos(ang) * 0.22, Math.sin(ang) * 0.22);
+        }
+        addMesh(new THREE.SphereGeometry(0.10, 16, 14), accentMat, 1.54);
+      } else if (type === 'K') {
+        const pts = [new THREE.Vector2(0.35, 0.14), new THREE.Vector2(0.20, 0.95), new THREE.Vector2(0.32, 1.42), new THREE.Vector2(0.24, 1.52)];
+        addMesh(new THREE.LatheGeometry(pts, 24), mat, 0);
+        addMesh(new THREE.BoxGeometry(0.09, 0.34, 0.09), accentMat, 1.72);
+        addMesh(new THREE.BoxGeometry(0.26, 0.09, 0.09), accentMat, 1.76);
+      }
+
+      return group;
+    }
+
+    function syncBoard3D() {
+      // Clear existing pieces
+      while (piecesGroup.children.length) piecesGroup.remove(piecesGroup.children[0]);
+      pieceMeshMap = {};
+
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const p = chessState.board[r][c];
+          if (p) {
+            const mesh = createPieceMesh(p);
+            const pos = boardToWorld(r, c);
+            mesh.position.set(pos.x, 0.01, pos.z);
+            mesh.userData = { type: 'piece', r, c, code: p };
+            piecesGroup.add(mesh);
+            pieceMeshMap[`${r},${c}`] = mesh;
+          }
+        }
+      }
+      updateCheckVisual();
+    }
+
+    function clearMarkers() {
+      while (markersGroup.children.length) markersGroup.remove(markersGroup.children[0]);
+    }
+
+    function showLegalMarkers(fromR, fromC, moves) {
+      clearMarkers();
+      // Highlight selected square
+      const selGeo = new THREE.RingGeometry(0.42, 0.52, 32);
+      const selMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b, side: THREE.DoubleSide });
+      const sel = new THREE.Mesh(selGeo, selMat);
+      const sPos = boardToWorld(fromR, fromC);
+      sel.position.set(sPos.x, 0.025, sPos.z);
+      sel.rotation.x = -Math.PI / 2;
+      markersGroup.add(sel);
+
+      // Legal destination markers
+      for (const m of moves) {
+        const pos = boardToWorld(m.toR, m.toC);
+        const geo = m.capture ? new THREE.RingGeometry(0.35, 0.50, 28) : new THREE.CircleGeometry(0.24, 24);
+        const mat = new THREE.MeshBasicMaterial({
+          color: m.capture ? 0xf43f5e : 0x10b981,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 0.9
+        });
+        const marker = new THREE.Mesh(geo, mat);
+        marker.position.set(pos.x, 0.028, pos.z);
+        marker.rotation.x = -Math.PI / 2;
+        marker.userData = { type: 'marker', move: m };
+        markersGroup.add(marker);
+      }
+    }
+
+    function updateCheckVisual() {
+      const inCheck = isInCheck(chessState.board, chessState.turn);
+      const badge = document.getElementById('check-indicator');
+      if (inCheck) {
+        const k = findKing(chessState.board, chessState.turn);
+        if (k) {
+          const pos = boardToWorld(k.r, k.c);
+          checkHalo.position.set(pos.x, 0.03, pos.z);
+          checkHalo.visible = true;
+        }
+        badge.classList.remove('hidden');
+      } else {
+        checkHalo.visible = false;
+        badge.classList.add('hidden');
+      }
+    }
+
+    function setCameraView(view) {
+      if (view === 'white') { camera.position.set(0, 10.5, 11.2); }
+      else if (view === 'black') { camera.position.set(0, 10.5, -11.2); }
+      else if (view === 'top') { camera.position.set(0, 15.5, 0.01); }
+      controls.target.set(0, 0, 0);
+      controls.update();
+    }
+
+    function onWindowResize() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    /* =========================================================================
+       5. INTERAZIONE, QUIZ DIDATTICO & ANALYTICS
+       ========================================================================= */
+    let selectedSquare = null;
+    let currentLegalMoves = [];
+    let pendingMove = null;
+    let pendingPromoMove = null;
+    let currentQuizData = null;
+    let quizAnswered = false;
+    let quizCorrectResult = false;
+    let isAIThinking = false;
+    let pointerDownPos = null;
+    let usedQuestionIds = new Set();
+
+    const MODULES = [
+      "Proprietà dei Materiali",
+      "Gessi Dentali",
+      "Cere Dentali",
+      "Materiali da Impronta",
+      "Materiali da Rivestimento"
+    ];
+
+    let stats = {
+      score: 0,
+      streak: 0,
+      byModule: {}
+    };
+
+    function initStats() {
+      stats.score = 0;
+      stats.streak = 0;
+      stats.byModule = {};
+      MODULES.forEach(m => stats.byModule[m] = { correct: 0, total: 0 });
+      renderStats();
+    }
+
+    function renderStats() {
+      document.getElementById('hud-score').textContent = stats.score;
+      document.getElementById('hud-streak').textContent = `${stats.streak} 🔥`;
+      document.getElementById('qb-count-badge').textContent = questionBank.length;
+
+      let totC = 0, totA = 0;
+      const container = document.getElementById('module-stats-container');
+      container.innerHTML = '';
+      MODULES.forEach(m => {
+        const s = stats.byModule[m];
+        totC += s.correct; totA += s.total;
+        const pct = s.total ? Math.round((s.correct / s.total) * 100) : 0;
+        const shortName = m.replace('Proprietà dei ', 'Proprietà ').replace('Materiali da ', 'Mat. ');
+        const row = document.createElement('div');
+        row.innerHTML = `
+          <div class="flex justify-between text-[11px] mb-1">
+            <span class="text-slate-300 font-medium truncate pr-2">${shortName}</span>
+            <span class="font-mono-tech text-cyan-300">${s.correct}/${s.total} (${pct}%)</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-300" style="width:${pct}%"></div>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+      const totalPct = totA ? Math.round((totC / totA) * 100) : 0;
+      document.getElementById('hud-total-acc').textContent = `${totalPct}%`;
+    }
+
+    function updateHUD() {
+      const isW = chessState.turn === 'w';
+      document.getElementById('turn-text').textContent = isW ? 'Turno: Bianco (Gesso Extraduro)' : 'Turno: Nero (Lega Cr-Co)';
+      document.getElementById('turn-dot').className = isW
+        ? 'w-3.5 h-3.5 rounded-full bg-slate-100 ring-2 ring-cyan-400 shadow'
+        : 'w-3.5 h-3.5 rounded-full bg-slate-800 ring-2 ring-amber-400 shadow';
+
+      document.getElementById('captured-by-white').textContent = chessState.capturedByWhite.length
+        ? chessState.capturedByWhite.map(p => PIECE_SYMBOLS[p]).join(' ') : '—';
+      document.getElementById('captured-by-black').textContent = chessState.capturedByBlack.length
+        ? chessState.capturedByBlack.map(p => PIECE_SYMBOLS[p]).join(' ') : '—';
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-inner').textContent = msg;
+      t.classList.remove('opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('opacity-0'), 2800);
+    }
+
+    function onCanvasPointerDown(event) {
+      pointerDownPos = { x: event.clientX, y: event.clientY };
+    }
+
+    function onCanvasPointerUp(event) {
+      if (!pointerDownPos) return;
+      const dist = Math.hypot(event.clientX - pointerDownPos.x, event.clientY - pointerDownPos.y);
+      pointerDownPos = null;
+      // Ignore camera drags (>= 8px)
+      if (dist >= 8) return;
+
+      // Block clicks when any modal is open or AI is thinking
+      const quizOpen = !document.getElementById('quiz-modal').classList.contains('hidden');
+      const promoOpen = !document.getElementById('promo-modal').classList.contains('hidden');
+      if (chessState.gameOver || isAIThinking || pendingMove || pendingPromoMove || quizOpen || promoOpen) return;
+
+      const mode = document.getElementById('select-game-mode').value;
+      if (mode === 'ai' && chessState.turn === 'b') return;
+
+      const rect = renderer.domElement.getBoundingClientRect();
+      mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+      raycaster.setFromCamera(mouse, camera);
+
+      // 1. Check markers first
+      const markerHits = raycaster.intersectObjects(markersGroup.children, true);
+      if (markerHits.length > 0 && markerHits[0].object.userData.move) {
+        attemptHumanMove(markerHits[0].object.userData.move);
+        return;
+      }
+
+      // 2. Check pieces & tiles
+      const hits = raycaster.intersectObjects([...piecesGroup.children, ...tileMeshes], true);
+      if (hits.length === 0) {
+        selectedSquare = null; currentLegalMoves = []; clearMarkers();
+        return;
+      }
+
+      let obj = hits[0].object;
+      while (obj && !obj.userData.type && obj.parent) obj = obj.parent;
+      if (!obj || !obj.userData.type) return;
+
+      const { r, c } = obj.userData;
+
+      // If clicking a legal destination square (empty or opponent piece)
+      const matchingMove = currentLegalMoves.find(m => m.toR === r && m.toC === c);
+      if (matchingMove) {
+        attemptHumanMove(matchingMove);
+        return;
+      }
+
+      // Select own piece
+      const piece = chessState.board[r][c];
+      if (piece && piece[0] === chessState.turn) {
+        selectedSquare = { r, c };
+        currentLegalMoves = getLegalMovesForSquare(chessState, r, c);
+        showLegalMarkers(r, c, currentLegalMoves);
+      } else {
+        selectedSquare = null; currentLegalMoves = []; clearMarkers();
+      }
+    }
+
+    function attemptHumanMove(move) {
+      selectedSquare = null;
+      currentLegalMoves = [];
+      clearMarkers();
+
+      // REQUISITO FONDAMENTALE: 1 Domanda per OGNI casella/mossa scelta
+      pendingMove = move;
+      openQuizModal();
+    }
+
+    function selectPromotion(pieceType) {
+      document.getElementById('promo-modal').classList.add('hidden');
+      document.getElementById('promo-modal').classList.remove('flex');
+      const m = pendingPromoMove;
+      pendingPromoMove = null;
+      if (m) executeMoveWithAnimation(m, pieceType);
+    }
+
+    function pickQuestion() {
+      const mod = document.getElementById('select-module').value;
+      const diff = document.getElementById('select-difficulty').value;
+      let pool = questionBank.filter(q =>
+        (mod === 'ALL' || q.module === mod) &&
+        (diff === 'ALL' || q.difficulty === diff)
+      );
+      if (!pool.length) pool = questionBank;
+
+      let unused = pool.filter(q => !usedQuestionIds.has(q.id));
+      if (!unused.length) {
+        // Pool esaurito: resetta solo gli ID di questo pool
+        pool.forEach(q => usedQuestionIds.delete(q.id));
+        unused = pool;
+      }
+      const chosen = unused[Math.floor(Math.random() * unused.length)];
+      usedQuestionIds.add(chosen.id);
+      return chosen;
+    }
+
+    function addMoveHistoryEntry(text, isSuccess) {
+      const list = document.getElementById('move-history-list');
+      if (!list) return;
+      if (list.children.length === 1 && list.children[0].classList.contains('italic')) {
+        list.innerHTML = '';
+      }
+      const item = document.createElement('div');
+      item.className = `px-2 py-1 rounded-lg border text-[11px] ${isSuccess ? 'bg-emerald-950/40 border-emerald-500/30 text-emerald-200' : 'bg-rose-950/40 border-rose-500/30 text-rose-200'}`;
+      item.textContent = text;
+      list.prepend(item);
+    }
+
+    function coordName(r, c) {
+      return ['a','b','c','d','e','f','g','h'][c] + (8 - r);
+    }
+
+    function openQuizModal() {
+      const q = pickQuestion();
+      quizAnswered = false;
+      quizCorrectResult = false;
+
+      // Runtime Fisher-Yates shuffle of the 4 options
+      const indexedOptions = q.options.map((text, idx) => ({ text, isCorrect: idx === q.correctIndex }));
+      for (let i = indexedOptions.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [indexedOptions[i], indexedOptions[j]] = [indexedOptions[j], indexedOptions[i]];
+      }
+      currentQuizData = { q, shuffled: indexedOptions };
+
+      document.getElementById('quiz-module-badge').textContent = q.module;
+      document.getElementById('quiz-diff-badge').textContent = q.difficulty;
+      document.getElementById('quiz-id-label').textContent = `#${String(q.id).padStart(3, '0')}`;
+      document.getElementById('quiz-question-text').textContent = q.question;
+
+      const optContainer = document.getElementById('quiz-options');
+      optContainer.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+      indexedOptions.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-opt-btn text-left w-full p-3.5 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-xs sm:text-sm text-slate-100 flex items-start gap-3 transition-all';
+        btn.innerHTML = `<span class="w-6 h-6 shrink-0 rounded-lg bg-slate-800 border border-slate-600 flex items-center justify-center font-bold text-cyan-400 text-xs">${letters[i]}</span><span>${opt.text}</span>`;
+        btn.onclick = () => handleQuizAnswer(i);
+        optContainer.appendChild(btn);
+      });
+
+      document.getElementById('quiz-feedback').classList.add('hidden');
+      document.getElementById('quiz-continue-btn').classList.add('hidden');
+
+      const modal = document.getElementById('quiz-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function handleQuizAnswer(selectedIdx) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+
+      const { q, shuffled } = currentQuizData;
+      const chosen = shuffled[selectedIdx];
+      quizCorrectResult = chosen.isCorrect;
+
+      // Update stats
+      if (!stats.byModule[q.module]) stats.byModule[q.module] = { correct: 0, total: 0 };
+      stats.byModule[q.module].total++;
+      if (quizCorrectResult) {
+        stats.byModule[q.module].correct++;
+        stats.streak++;
+        const bonus = q.difficulty === 'Avanzata' ? 30 : (q.difficulty === 'Intermedia' ? 20 : 10);
+        stats.score += bonus + (pendingMove && pendingMove.capture ? 15 : 0);
+        playSound('correct');
+      } else {
+        stats.streak = 0;
+        playSound('wrong');
+      }
+      renderStats();
+
+      // Highlight buttons
+      const buttons = document.querySelectorAll('.quiz-opt-btn');
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (shuffled[idx].isCorrect) {
+          btn.classList.remove('bg-slate-900/90', 'border-slate-700/80');
+          btn.classList.add('bg-emerald-500/20', 'border-emerald-400', 'text-emerald-100');
+        } else if (idx === selectedIdx && !shuffled[idx].isCorrect) {
+          btn.classList.remove('bg-slate-900/90', 'border-slate-700/80');
+          btn.classList.add('bg-rose-500/20', 'border-rose-400', 'text-rose-100');
+        } else {
+          btn.classList.add('opacity-50');
+        }
+      });
+
+      // Feedback box
+      const fb = document.getElementById('quiz-feedback');
+      const fbTitle = document.getElementById('quiz-feedback-title');
+      const fbExp = document.getElementById('quiz-feedback-exp');
+      const contBtn = document.getElementById('quiz-continue-btn');
+      const errRule = document.getElementById('select-error-rule').value;
+      const inCheckNow = isInCheck(chessState.board, chessState.turn);
+
+      fb.classList.remove('hidden', 'bg-emerald-950/70', 'border-emerald-500/50', 'bg-rose-950/70', 'border-rose-500/50');
+      if (quizCorrectResult) {
+        fb.classList.add('bg-emerald-950/70', 'border-emerald-500/50');
+        fbTitle.className = 'text-sm font-extrabold mb-1 text-emerald-400';
+        fbTitle.textContent = '✓ Risposta Esatta! Mossa convalidata sul banco.';
+        contBtn.textContent = 'Conferma e Muovi il Pezzo →';
+      } else if (inCheckNow) {
+        fb.classList.add('bg-rose-950/70', 'border-rose-500/50');
+        fbTitle.className = 'text-sm font-extrabold mb-1 text-rose-400';
+        fbTitle.textContent = '✕ Risposta Errata! Sotto Scacco: il Re deve potersi salvare, mossa eseguita comunque (0 pt).';
+        contBtn.textContent = 'Salva il Re e Continua →';
+      } else {
+        fb.classList.add('bg-rose-950/70', 'border-rose-500/50');
+        fbTitle.className = 'text-sm font-extrabold mb-1 text-rose-400';
+        fbTitle.textContent = errRule === 'retry'
+          ? '✕ Risposta Errata! Mossa annullata: riprova su un\'altra casella.'
+          : '✕ Risposta Errata! Mossa bloccata, il turno passa all\'avversario.';
+        contBtn.textContent = 'Continua →';
+      }
+      fbExp.textContent = q.explanation;
+
+      contBtn.classList.remove('hidden');
+    }
+
+    function resolveQuizAndContinue() {
+      const modal = document.getElementById('quiz-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+
+      const move = pendingMove;
+      pendingMove = null;
+      const sideLabel = chessState.turn === 'w' ? 'B' : 'N';
+      const moveStr = `${sideLabel}: ${coordName(move.fromR, move.fromC)}→${coordName(move.toR, move.toC)}`;
+      const inCheckNow = isInCheck(chessState.board, chessState.turn);
+
+      if (quizCorrectResult || inCheckNow) {
+        if (quizCorrectResult) {
+          addMoveHistoryEntry(`✓ ${moveStr} (Quiz #${currentQuizData.q.id})`, true);
+        } else {
+          addMoveHistoryEntry(`⚠ ${moveStr} (Scacco: difesa eseguita, Quiz #${currentQuizData.q.id} errato)`, false);
+          showToast('Sotto Scacco: mossa di difesa eseguita nonostante l\'errore (0 pt).');
+        }
+        if (move.promotion) {
+          pendingPromoMove = move;
+          document.getElementById('promo-modal').classList.remove('hidden');
+          document.getElementById('promo-modal').classList.add('flex');
+        } else {
+          executeMoveWithAnimation(move, 'Q');
+        }
+      } else {
+        addMoveHistoryEntry(`✕ ${moveStr} annullata (Quiz #${currentQuizData.q.id})`, false);
+        const errRule = document.getElementById('select-error-rule').value;
+        if (errRule === 'retry') {
+          showToast('Risposta errata! Riprova su un\'altra casella.');
+        } else {
+          // Block move and pass turn
+          chessState.turn = chessState.turn === 'w' ? 'b' : 'w';
+          chessState.enPassant = null;
+          updateHUD();
+          updateCheckVisual();
+          showToast('Mossa annullata per errore tecnico! Turno passato.');
+          triggerAIIfNeeded();
+        }
+      }
+    }
+
+    function executeMoveWithAnimation(move, promoPiece = 'Q') {
+      const key = `${move.fromR},${move.fromC}`;
+      const mesh = pieceMeshMap[key];
+      const targetPos = boardToWorld(move.toR, move.toC);
+
+      if (mesh) {
+        const startPos = mesh.position.clone();
+        animations.push({
+          mesh,
+          startPos,
+          endPos: new THREE.Vector3(targetPos.x, 0.01, targetPos.z),
+          t: 0,
+          duration: 0.28,
+          onDone: () => finalizeMove(move, promoPiece)
+        });
+      } else {
+        finalizeMove(move, promoPiece);
+      }
+    }
+
+    function finalizeMove(move, promoPiece) {
+      chessState = applyMoveToState(chessState, move, promoPiece);
+      syncBoard3D();
+      updateHUD();
+
+      const inCheck = isInCheck(chessState.board, chessState.turn);
+      const legalNext = getAllLegalMoves(chessState);
+
+      if (legalNext.length === 0) {
+        chessState.gameOver = true;
+        playSound('check');
+        const endModal = document.getElementById('endgame-modal');
+        const title = document.getElementById('endgame-title');
+        const desc = document.getElementById('endgame-desc');
+        if (inCheck) {
+          const winner = chessState.turn === 'w' ? 'Nero (Lega Cr-Co)' : 'Bianco (Gesso Extraduro)';
+          title.textContent = 'Scacco Matto!';
+          desc.textContent = `Vittoria per il ${winner}! Punteggio Laboratorio finale: ${stats.score} pt.`;
+        } else {
+          title.textContent = 'Stallo (Patta)';
+          desc.textContent = `Nessuna mossa legale disponibile. Punteggio Laboratorio finale: ${stats.score} pt.`;
+        }
+        endModal.classList.remove('hidden');
+        endModal.classList.add('flex');
+        return;
+      }
+
+      if (inCheck) playSound('check');
+      else if (move.capture) playSound('capture');
+      else playSound('move');
+
+      triggerAIIfNeeded();
+    }
+
+    function triggerAIIfNeeded() {
+      const mode = document.getElementById('select-game-mode').value;
+      if (mode === 'ai' && chessState.turn === 'b' && !chessState.gameOver) {
+        isAIThinking = true;
+        showToast('Bot Docente sta calcolando la risposta...');
+        setTimeout(() => {
+          const aiMove = getBestAIMove(chessState);
+          isAIThinking = false;
+          if (aiMove) executeMoveWithAnimation(aiMove, 'Q');
+        }, 450);
+      }
+    }
+
+    /* =========================================================================
+       6. STRUMENTI DOCENTE: ESPANSIONE JSON & CONTROLLI UI
+       ========================================================================= */
+    function openExpandModal() {
+      document.getElementById('expand-current-count').textContent = `${questionBank.length} / 750`;
+      document.getElementById('expand-status').classList.add('hidden');
+      const m = document.getElementById('expand-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function closeExpandModal() {
+      const m = document.getElementById('expand-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function handleJsonFileUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        document.getElementById('json-paste-area').value = ev.target.result;
+      };
+      reader.readAsText(file);
+    }
+
+    function mergeJsonQuestions() {
+      const raw = document.getElementById('json-paste-area').value.trim();
+      const statusEl = document.getElementById('expand-status');
+      statusEl.classList.remove('hidden', 'text-emerald-400', 'text-rose-400');
+
+      try {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) throw new Error('Il JSON deve essere un array di domande [...].');
+        const existingIds = new Set(questionBank.map(q => q.id));
+        let added = 0, skipped = 0;
+
+        for (const item of parsed) {
+          if (typeof item.id !== 'number' || !item.question || !Array.isArray(item.options) || item.options.length !== 4 || typeof item.correctIndex !== 'number') {
+            skipped++; continue;
+          }
+          if (existingIds.has(item.id)) { skipped++; continue; }
+          questionBank.push(item);
+          existingIds.add(item.id);
+          added++;
+        }
+
+        document.getElementById('expand-current-count').textContent = `${questionBank.length} / 750`;
+        renderStats();
+        statusEl.classList.add('text-emerald-400');
+        statusEl.textContent = `✓ Integrati ${added} nuovi quesiti (${skipped} saltati/duplicati). Totale banco: ${questionBank.length}.`;
+        document.getElementById('json-paste-area').value = '';
+      } catch (err) {
+        statusEl.classList.add('text-rose-400');
+        statusEl.textContent = `✕ Errore JSON: ${err.message}`;
+      }
+    }
+
+    function toggleSidebar() {
+      const sb = document.getElementById('left-sidebar');
+      sb.classList.toggle('-translate-x-[120%]');
+    }
+
+    function onSettingsChange() {
+      showToast('Impostazioni aggiornate.');
+      triggerAIIfNeeded();
+    }
+
+    function resetGame() {
+      document.getElementById('endgame-modal').classList.add('hidden');
+      document.getElementById('endgame-modal').classList.remove('flex');
+      document.getElementById('quiz-modal').classList.add('hidden');
+      document.getElementById('promo-modal').classList.add('hidden');
+
+      chessState = createInitialState();
+      selectedSquare = null;
+      currentLegalMoves = [];
+      pendingMove = null;
+      pendingPromoMove = null;
+      isAIThinking = false;
+      animations = [];
+      usedQuestionIds.clear();
+      const hist = document.getElementById('move-history-list');
+      if (hist) hist.innerHTML = '<div class="text-slate-500 italic">Nessuna mossa eseguita.</div>';
+      clearMarkers();
+      syncBoard3D();
+      updateHUD();
+      initStats();
+      showToast('Nuova sfida avviata: 1 Domanda = 1 Casella!');
+    }
+
+    /* =========================================================================
+       7. ANIMATION LOOP & AVVIO
+       ========================================================================= */
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+
+      // Update piece glide animations
+      for (let i = animations.length - 1; i >= 0; i--) {
+        const a = animations[i];
+        a.t += dt / a.duration;
+        if (a.t >= 1) {
+          a.mesh.position.copy(a.endPos);
+          const done = a.onDone;
+          animations.splice(i, 1);
+          if (done) done();
+        } else {
+          const ease = 1 - Math.pow(1 - a.t, 3);
+          a.mesh.position.lerpVectors(a.startPos, a.endPos, ease);
+          a.mesh.position.y = 0.01 + Math.sin(a.t * Math.PI) * 0.45;
+        }
+      }
+
+      // Subtle pulse on check halo
+      if (checkHalo && checkHalo.visible) {
+        const s = 1 + Math.sin(performance.now() * 0.008) * 0.08;
+        checkHalo.scale.set(s, s, 1);
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    window.onload = function () {
+      initThreeJS();
+      resetGame();
+      animate();
+    };
+  </script>
+</body>
+</html>
