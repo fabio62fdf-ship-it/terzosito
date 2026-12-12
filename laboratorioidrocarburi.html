@@ -1,0 +1,2626 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChemLab 3D — Il Carbonio e gli Idrocarburi (Modulo 4 - 4° Anno)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    /* 3D Flip Card for Flashcards */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card-inner.flipped {
+      transform: rotateY(180deg);
+    }
+    .flip-card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-card-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #1d4ed8;
+      cursor: pointer;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Dice animation */
+    @keyframes diceRoll {
+      0% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(90deg) scale(1.12); }
+      50% { transform: rotate(180deg) scale(0.95); }
+      75% { transform: rotate(270deg) scale(1.12); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+    .dice-rolling {
+      animation: diceRoll 0.45s ease-in-out infinite;
+    }
+
+    /* Canvas container */
+    .canvas-3d-box {
+      position: relative;
+      width: 100%;
+      height: 420px;
+      background: radial-gradient(circle at 50% 35%, #1e293b 0%, #0f172a 100%);
+      border-radius: 1rem;
+      overflow: hidden;
+      touch-action: none;
+    }
+    @media (max-width: 640px) {
+      .canvas-3d-box {
+        height: 320px;
+      }
+    }
+
+    /* Print styles for Teacher Printable Exam */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #print-exam-container,
+      #print-exam-container * {
+        visibility: visible;
+      }
+      #print-exam-container {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+        color: black !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification (replaces alert/confirm) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- Top Header -->
+  <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-emerald-400 flex items-center justify-center shadow-md">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="3" />
+            <circle cx="5" cy="6" r="2" />
+            <circle cx="19" cy="6" r="2" />
+            <circle cx="5" cy="18" r="2" />
+            <circle cx="19" cy="18" r="2" />
+            <path d="M9.8 9.8L6.5 7.2M14.2 9.8l3.3-2.6M9.8 14.2l-3.3 2.6M14.2 14.2l3.3 2.6" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-tight">ChemLab 3D</h1>
+          <p class="text-xs text-slate-300">Il Carbonio e gli Idrocarburi — Modulo 4 (4° Anno)</p>
+        </div>
+      </div>
+
+      <!-- Desktop/Mobile Nav -->
+      <nav id="main-nav" class="flex flex-wrap gap-1.5">
+        <button data-section="lab-ibridazione" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-blue-600 text-white">1. Lab Ibridazione</button>
+        <button data-section="lab-rotazione" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-slate-800 text-slate-200 hover:bg-slate-700">2. Rotazione &amp; Molecole</button>
+        <button data-section="iupac-esercizi" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-slate-800 text-slate-200 hover:bg-slate-700">3. IUPAC &amp; Cis-Trans</button>
+        <button data-section="glossario" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-slate-800 text-slate-200 hover:bg-slate-700">4. Glossario &amp; Cards</button>
+        <button data-section="trivial" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-slate-800 text-slate-200 hover:bg-slate-700">5. Trivial Pursuit</button>
+        <button data-section="docente" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-slate-800 text-amber-300 hover:bg-slate-700 border border-amber-500/40">6. Area Docente</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+
+    <!-- =================================================================== -->
+    <!-- SEZIONE 1: LAB 3D IBRIDAZIONE & ORBITALI (sp3, sp2, sp)             -->
+    <!-- =================================================================== -->
+    <section id="sec-lab-ibridazione" class="app-section space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800 mb-1">U.D. 1 — L'Atomo di Carbonio</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Lab 3D: Ibridazione &amp; Orbitali (sp³, sp², sp)</h2>
+          <p class="text-sm text-slate-600 mt-1">Esplora in 3D come il carbonio (Z = 6) raggiunge la tetravalenza formando legami σ e π. Trascina per ruotare, usa la rotellina o i pulsanti per lo zoom.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="selectHybridModel('sp3_ch4')" id="btn-hyb-sp3_ch4" class="hyb-sel-btn px-3 py-2 rounded-xl text-sm font-bold bg-blue-600 text-white shadow">sp³ Metano (CH₄)</button>
+          <button onclick="selectHybridModel('sp3_c2h6')" id="btn-hyb-sp3_c2h6" class="hyb-sel-btn px-3 py-2 rounded-xl text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">sp³ Etano (C₂H₆)</button>
+          <button onclick="selectHybridModel('sp2_c2h4')" id="btn-hyb-sp2_c2h4" class="hyb-sel-btn px-3 py-2 rounded-xl text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">sp² Etilene (C₂H₄)</button>
+          <button onclick="selectHybridModel('sp_c2h2')" id="btn-hyb-sp_c2h2" class="hyb-sel-btn px-3 py-2 rounded-xl text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">sp Acetilene (C₂H₂)</button>
+          <button onclick="toggleHybridCompare()" id="btn-hyb-compare" class="px-3 py-2 rounded-xl text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow">Confronta sp³/sp²/sp</button>
+        </div>
+      </div>
+
+      <!-- Modalità Comparativa (Toggleable) -->
+      <div id="hybrid-compare-panel" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-bold text-slate-900">Tabella Comparativa delle Ibridazioni del Carbonio</h3>
+          <button onclick="toggleHybridCompare()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">Chiudi confronto</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700">
+                <th class="p-3 rounded-tl-lg">Caratteristica</th>
+                <th class="p-3 text-blue-700">Ibridazione sp³</th>
+                <th class="p-3 text-emerald-700">Ibridazione sp²</th>
+                <th class="p-3 text-amber-700 rounded-tr-lg">Ibridazione sp</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr><td class="p-3 font-semibold">Orbitali combinati</td><td class="p-3">1×2s + 3×2p</td><td class="p-3">1×2s + 2×2p (+1 2p puro)</td><td class="p-3">1×2s + 1×2p (+2 2p puri)</td></tr>
+              <tr><td class="p-3 font-semibold">Carattere s / p</td><td class="p-3">25% s (1/4) — 75% p (3/4)</td><td class="p-3">33% s (1/3) — 67% p (2/3)</td><td class="p-3">50% s (1/2) — 50% p (1/2)</td></tr>
+              <tr><td class="p-3 font-semibold">Geometria &amp; Angoli</td><td class="p-3 font-bold">Tetraedrica (109.5°)</td><td class="p-3 font-bold">Trigonale planare (120°)</td><td class="p-3 font-bold">Lineare (180°)</td></tr>
+              <tr><td class="p-3 font-semibold">Tipo di legami C–C</td><td class="p-3">Singolo (1 σ)</td><td class="p-3">Doppio (1 σ + 1 π)</td><td class="p-3">Triplo (1 σ + 2 π)</td></tr>
+              <tr><td class="p-3 font-semibold">Esempio tipico</td><td class="p-3">Metano (CH₄), Etano (C₂H₆)</td><td class="p-3">Etilene (C₂H₄)</td><td class="p-3">Acetilene (C₂H₂)</td></tr>
+              <tr><td class="p-3 font-semibold">Rotazione attorno a C–C</td><td class="p-3 text-emerald-700 font-semibold">Libera (conformazioni)</td><td class="p-3 text-rose-700 font-semibold">Impedita (isomeria cis-trans)</td><td class="p-3 text-slate-600">Simmetria cilindrica lineare</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 3D Viewer + Controls + Lewis 2D -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-8 space-y-4">
+          <div class="canvas-3d-box shadow-xl" id="hybrid-canvas-container">
+            <!-- Overlay HUD -->
+            <div class="absolute top-3 left-3 z-10 bg-slate-900/80 backdrop-blur text-white px-3 py-2 rounded-xl border border-white/10">
+              <div id="hyb-hud-title" class="text-sm font-bold">Metano (CH₄) — Ibridazione sp³</div>
+              <div id="hyb-hud-sub" class="text-xs text-blue-300">Geometria Tetraedrica • Angolo 109.5° • 4 legami σ</div>
+            </div>
+            <!-- Zoom & Auto-rotate buttons -->
+            <div class="absolute bottom-3 right-3 z-10 flex gap-1.5">
+              <button onclick="hybridViewer.zoomIn()" title="Zoom +" class="w-9 h-9 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-white font-bold border border-white/15">+</button>
+              <button onclick="hybridViewer.zoomOut()" title="Zoom -" class="w-9 h-9 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-white font-bold border border-white/15">−</button>
+              <button onclick="hybridViewer.resetView()" title="Ripristina vista" class="px-3 h-9 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-white text-xs font-semibold border border-white/15">Reset</button>
+              <button id="btn-hyb-autorot" onclick="toggleHybridAutoRotate()" class="px-3 h-9 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold">Auto-Rot: ON</button>
+            </div>
+            <!-- CPK Legend -->
+            <div class="absolute bottom-3 left-3 z-10 hidden sm:flex items-center gap-3 bg-slate-900/75 text-white text-xs px-3 py-1.5 rounded-lg border border-white/10">
+              <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-zinc-700 border border-zinc-400 inline-block"></span> C</span>
+              <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-white inline-block"></span> H</span>
+              <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-cyan-400/70 inline-block"></span> Ibridi</span>
+              <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-fuchsia-500/70 inline-block"></span> 2p / π</span>
+            </div>
+          </div>
+
+          <!-- Toggles Bar -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap gap-4 items-center justify-between">
+            <label class="flex items-center gap-2 cursor-pointer text-sm font-semibold text-slate-700">
+              <input type="checkbox" id="chk-hyb-orbitals" checked onchange="rebuildHybridModel()" class="w-4 h-4 accent-blue-600 rounded" />
+              Orbitali Ibridi (sp³/sp²/sp)
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer text-sm font-semibold text-slate-700">
+              <input type="checkbox" id="chk-hyb-pi" checked onchange="rebuildHybridModel()" class="w-4 h-4 accent-fuchsia-600 rounded" />
+              Orbitali 2p / Nuvole π
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer text-sm font-semibold text-slate-700">
+              <input type="checkbox" id="chk-hyb-axes" checked onchange="rebuildHybridModel()" class="w-4 h-4 accent-emerald-600 rounded" />
+              Angoli e Assi Geometrici
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer text-sm font-semibold text-slate-700">
+              <input type="checkbox" id="chk-hyb-lewis" checked onchange="toggleLewisPanel()" class="w-4 h-4 accent-amber-600 rounded" />
+              Formula di Lewis 2D
+            </label>
+          </div>
+        </div>
+
+        <!-- Side Panel: Lewis 2D + Scheda Molecola -->
+        <div class="lg:col-span-4 space-y-4">
+          <div id="hyb-lewis-card" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500">Formula di Lewis 2D</h3>
+              <span class="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">Tetravalenza C = 4</span>
+            </div>
+            <div id="hyb-lewis-svg" class="flex items-center justify-center bg-slate-50 rounded-xl p-3 border border-slate-100 min-h-[160px]"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+            <h3 class="text-base font-bold text-slate-900">Dettagli Geometrici &amp; Legami</h3>
+            <div id="hyb-details-text" class="text-sm text-slate-600 space-y-2 leading-relaxed"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pannello Didattico: Teoria Ibridazione, Wöhler, Scale Energia/Elettronegatività -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+          <div class="text-xs font-bold uppercase text-blue-600 mb-1">Storia &amp; Tetravalenza</div>
+          <h3 class="text-base font-bold text-slate-900 mb-2">Nascita della Chimica Organica</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Nel <strong>1829</strong> Friedrich <strong>Wöhler</strong> sintetizzò l'<strong>urea (H₂N–CO–NH₂)</strong> in laboratorio, dimostrando che i composti organici non richiedono una "forza vitale".
+            Il carbonio (Z = 6) ha configurazione <em>1s² 2s² 2p²</em>: sembrerebbe poter formare solo 2 legami, ma sperimentalmente nel metano (CH₄) forma <strong>4 legami C–H identici</strong> a 109.5°.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+          <div class="text-xs font-bold uppercase text-emerald-600 mb-1">Meccanismo Quantistico</div>
+          <h3 class="text-base font-bold text-slate-900 mb-2">Promozione &amp; Mescolamento</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Prima si ipotizza la <strong>promozione</strong> di un elettrone da <em>2s</em> a <em>2p</em> (spiegando i 4 legami), poi avviene il <strong>mescolamento matematico delle funzioni d'onda</strong> (ibridazione) che genera orbitali ibridi nuovi, di forma ed energia perfettamente equivalenti. I legami <strong>σ (sigma)</strong> derivano da sovrapposizione testa-testa (più forti), i <strong>π (pi greco)</strong> da sovrapposizione laterale (più reattivi).
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+          <div class="text-xs font-bold uppercase text-amber-600 mb-1">Scale Fondamentali</div>
+          <h3 class="text-base font-bold text-slate-900 mb-2">Energia &amp; Elettronegatività</h3>
+          <div class="space-y-3 text-sm">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-xs font-bold text-slate-500 mb-1">Andamento dell'Energia degli Orbitali:</div>
+              <div class="font-mono font-bold text-blue-700 text-center">2s &lt; 2sp &lt; 2sp² &lt; 2sp³ &lt; 2p</div>
+            </div>
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+              <div class="text-xs font-bold text-amber-800 mb-1">Andamento dell'Elettronegatività:</div>
+              <div class="font-mono font-bold text-amber-900 text-center">sp &gt; sp² &gt; sp³</div>
+              <p class="text-xs text-amber-800 mt-1">Maggiore è la percentuale di carattere <em>s</em>, più gli elettroni sono vicini al nucleo.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SEZIONE 2: LAB 3D ROTAZIONE LEGAMI, GEOMETRIE & MOLECOLE CHIAVE     -->
+    <!-- =================================================================== -->
+    <section id="sec-lab-rotazione" class="app-section hidden space-y-6">
+      <div>
+        <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 mb-1">U.D. 1 &amp; U.D. 2 — Dinamica &amp; Stereochimica 3D</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Rotazione dei Legami, Geometrie &amp; Molecole Chiave</h2>
+        <p class="text-sm text-slate-600 mt-1">Confronta la libera rotazione del legame singolo con la rigidità del doppio legame ed esplora Cicloesano, Cis/Trans-2-butene e Benzene in 3D.</p>
+      </div>
+
+      <!-- Mode Switcher -->
+      <div class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl shadow-sm border border-slate-200">
+        <button onclick="setRotLabMode('ethane')" id="btn-rot-ethane" class="rot-mode-btn px-3.5 py-2 rounded-xl text-sm font-bold bg-blue-600 text-white">1. Legame Singolo (Etano σ)</button>
+        <button onclick="setRotLabMode('butene')" id="btn-rot-butene" class="rot-mode-btn px-3.5 py-2 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">2. Legame Doppio (2-Butene σ+π)</button>
+        <button onclick="setRotLabMode('ethyne')" id="btn-rot-ethyne" class="rot-mode-btn px-3.5 py-2 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">3. Legame Triplo (Acetilene σ+2π)</button>
+        <button onclick="setRotLabMode('cyclohexane')" id="btn-rot-cyclohexane" class="rot-mode-btn px-3.5 py-2 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">4. Cicloesano (Sedia/Barca)</button>
+        <button onclick="setRotLabMode('cistrans')" id="btn-rot-cistrans" class="rot-mode-btn px-3.5 py-2 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">5. Cis vs Trans 2-Butene</button>
+        <button onclick="setRotLabMode('benzene')" id="btn-rot-benzene" class="rot-mode-btn px-3.5 py-2 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">6. Benzene (Risonanza π)</button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- 3D Canvas -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="canvas-3d-box shadow-xl" id="rot-canvas-container">
+            <div class="absolute top-3 left-3 z-10 bg-slate-900/85 backdrop-blur text-white px-3 py-2 rounded-xl border border-white/10">
+              <div id="rot-hud-title" class="text-sm font-bold">Etano (C₂H₆) — Legame Singolo C–C (σ)</div>
+              <div id="rot-hud-sub" class="text-xs text-emerald-300">Rotazione libera a 360° • Conformazione Sfalsata / Eclissata</div>
+            </div>
+            <div class="absolute bottom-3 right-3 z-10 flex gap-1.5">
+              <button onclick="rotViewer.zoomIn()" class="w-9 h-9 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-white font-bold border border-white/15">+</button>
+              <button onclick="rotViewer.zoomOut()" class="w-9 h-9 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-white font-bold border border-white/15">−</button>
+              <button onclick="rotViewer.resetView()" class="px-3 h-9 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-white text-xs font-semibold border border-white/15">Reset</button>
+            </div>
+          </div>
+
+          <!-- Dynamic Control Box (Slider OR Toggle buttons depending on mode) -->
+          <div id="rot-controls-slider" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between">
+              <label for="torsion-slider" class="text-sm font-bold text-slate-800">Angolo Diedro di Torsione C–C:</label>
+              <span id="torsion-angle-val" class="text-lg font-extrabold font-mono text-blue-700">60°</span>
+            </div>
+            <input type="range" id="torsion-slider" min="0" max="360" value="60" oninput="updateTorsion(this.value)" class="w-full" />
+            <div class="flex justify-between text-xs text-slate-500 font-mono">
+              <span>0°</span><span>60°</span><span>120°</span><span>180°</span><span>240°</span><span>300°</span><span>360°</span>
+            </div>
+            <div id="torsion-alert" class="p-3 rounded-xl text-sm font-medium bg-emerald-50 text-emerald-800 border border-emerald-200">
+              Conformazione <strong>Sfalsata</strong> (minima energia, più stabile): gli atomi di H sono alla massima distanza reciproca.
+            </div>
+          </div>
+
+          <!-- Special Controls for Cyclohexane / Cis-Trans / Benzene -->
+          <div id="rot-controls-special" class="hidden bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3"></div>
+        </div>
+
+        <!-- Right Column: Energy Curve OR Special Info Panel -->
+        <div class="lg:col-span-5 space-y-4">
+          <div id="rot-energy-card" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+            <h3 class="text-base font-bold text-slate-900 mb-1">Curva dell'Energia Potenziale</h3>
+            <p class="text-xs text-slate-500 mb-3">Sincronizzata in tempo reale con l'angolo di torsione del legame C–C.</p>
+            <div id="energy-chart-svg" class="w-full bg-slate-50 rounded-xl p-2 border border-slate-100"></div>
+          </div>
+
+          <div id="rot-info-card" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+            <h3 id="rot-info-title" class="text-base font-bold text-slate-900">Spiegazione Scientifica</h3>
+            <div id="rot-info-body" class="text-sm text-slate-600 space-y-2 leading-relaxed"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SEZIONE 3: REGOLE IUPAC & ESERCIZI (NOMENCLATURA + CIS-TRANS)       -->
+    <!-- =================================================================== -->
+    <section id="sec-iupac-esercizi" class="app-section hidden space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 mb-1">Nomenclatura &amp; Stereoisomeria</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Regole IUPAC &amp; Palestra Esercizi</h2>
+          <p class="text-sm text-slate-600 mt-1">Studia le regole ufficiali IUPAC e allenati con esercizi interattivi su nomenclatura e isomeria geometrica cis-trans.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="setIupacTab('guida')" id="tab-iupac-guida" class="iupac-tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white shadow">1. Guida Regole IUPAC</button>
+          <button onclick="setIupacTab('nom')" id="tab-iupac-nom" class="iupac-tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">2. Esercizi Nomenclatura (12)</button>
+          <button onclick="setIupacTab('cistrans')" id="tab-iupac-cistrans" class="iupac-tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">3. Esercizi Cis-Trans (10)</button>
+        </div>
+      </div>
+
+      <!-- TAB 1: GUIDA IUPAC -->
+      <div id="iupac-panel-guida" class="space-y-6">
+        <!-- Formule Generiche & Prefissi -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+            <h3 class="text-lg font-bold text-slate-900 mb-3">Classi di Idrocarburi &amp; Formule Generiche</h3>
+            <div class="grid grid-cols-2 gap-3 text-sm">
+              <div class="p-3 rounded-xl bg-blue-50 border border-blue-200">
+                <div class="font-bold text-blue-900">Alcani (Saturi)</div>
+                <div class="font-mono text-lg font-extrabold text-blue-700">CₙH₂ₙ₊₂</div>
+                <div class="text-xs text-blue-800">Suffisso <strong>-ano</strong> • Solo legami C–C</div>
+              </div>
+              <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                <div class="font-bold text-emerald-900">Cicloalcani (Saturi)</div>
+                <div class="font-mono text-lg font-extrabold text-emerald-700">CₙH₂ₙ (n ≥ 3)</div>
+                <div class="text-xs text-emerald-800">Prefisso <strong>ciclo-</strong> + <strong>-ano</strong></div>
+              </div>
+              <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+                <div class="font-bold text-amber-900">Alcheni (Insaturi)</div>
+                <div class="font-mono text-lg font-extrabold text-amber-700">CₙH₂ₙ</div>
+                <div class="text-xs text-amber-800">Suffisso <strong>-ene</strong> • Doppio legame C=C</div>
+              </div>
+              <div class="p-3 rounded-xl bg-rose-50 border border-rose-200">
+                <div class="font-bold text-rose-900">Alchini (Insaturi)</div>
+                <div class="font-mono text-lg font-extrabold text-rose-700">CₙH₂ₙ₋₂</div>
+                <div class="text-xs text-rose-800">Suffisso <strong>-ino</strong> • Triplo legame C≡C</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+            <h3 class="text-lg font-bold text-slate-900 mb-3">Prefissi della Catena Carboniosa</h3>
+            <div class="grid grid-cols-3 sm:grid-cols-4 gap-2 text-xs sm:text-sm">
+              <div class="p-2 rounded-lg bg-slate-50 border"><strong>1C:</strong> met-</div>
+              <div class="p-2 rounded-lg bg-slate-50 border"><strong>2C:</strong> et-</div>
+              <div class="p-2 rounded-lg bg-slate-50 border"><strong>3C:</strong> prop-</div>
+              <div class="p-2 rounded-lg bg-slate-50 border"><strong>4C:</strong> but-</div>
+              <div class="p-2 rounded-lg bg-slate-50 border"><strong>5C:</strong> pent-</div>
+              <div class="p-2 rounded-lg bg-slate-50 border"><strong>6C:</strong> es-</div>
+              <div class="p-2 rounded-lg bg-slate-50 border"><strong>7C:</strong> ept-</div>
+              <div class="p-2 rounded-lg bg-slate-50 border"><strong>8C:</strong> ott-</div>
+              <div class="p-2 rounded-lg bg-slate-50 border"><strong>9C:</strong> non-</div>
+              <div class="p-2 rounded-lg bg-slate-50 border"><strong>10C:</strong> dec-</div>
+              <div class="p-2 rounded-lg bg-indigo-50 border border-indigo-200 col-span-2"><strong>14C:</strong> tetradec- (es. tetradecano)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Procedura Passo-Passo -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+          <h3 class="text-lg font-bold text-slate-900">Procedura IUPAC Passo-Passo</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3 text-sm">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="w-7 h-7 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center mb-2">1</div>
+              <div class="font-bold text-slate-900 mb-1">Catena Principale</div>
+              <p class="text-slate-600 text-xs">Individua la catena di atomi di C più lunga. Negli insaturi deve contenere il massimo numero di doppi/tripli legami.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="w-7 h-7 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center mb-2">2</div>
+              <div class="font-bold text-slate-900 mb-1">Numerazione</div>
+              <p class="text-slate-600 text-xs">Negli <strong>alcani</strong> parti dall'estremità più vicina ai sostituenti. Negli <strong>alcheni/alchini</strong> la priorità assoluta va al doppio/triplo legame (numero più basso possibile).</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="w-7 h-7 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center mb-2">3</div>
+              <div class="font-bold text-slate-900 mb-1">Radicali &amp; Sostituenti</div>
+              <p class="text-slate-600 text-xs">Alchilici: <strong>metile</strong> (-CH₃), <strong>etile</strong> (-CH₂CH₃), <strong>propile</strong>. Insaturi: <strong>vinile</strong> (CH₂=CH–), <strong>allile</strong> (CH₂=CH–CH₂–).</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="w-7 h-7 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center mb-2">4</div>
+              <div class="font-bold text-slate-900 mb-1">Dieni &amp; Polieni</div>
+              <p class="text-slate-600 text-xs">Due doppi legami → <strong>-diene</strong> (es. <em>1,3-butadiene</em> CH₂=CH–CH=CH₂; <em>isoprene</em> = 2-metil-1,3-butadiene).</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="w-7 h-7 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center mb-2">5</div>
+              <div class="font-bold text-slate-900 mb-1">Aromatici</div>
+              <p class="text-slate-600 text-xs"><strong>Benzene</strong> (B), <strong>toluene</strong> (B–CH₃), <strong>stirene</strong> (B–CH=CH₂), <strong>naftalene</strong> (2 anelli), <strong>antracene</strong> (3 anelli), <strong>o-/m-/p-xilene</strong> (1,2 / 1,3 / 1,4).</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Regola Visiva Cis-Trans -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+          <h3 class="text-lg font-bold text-slate-900 mb-3">Regola Visiva dell'Isomeria Geometrica (Cis-Trans)</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
+              <div class="font-bold text-amber-900">Negli Alcheni (C=C)</div>
+              <p class="text-amber-900/90">La rigidità del doppio legame blocca 6 atomi sullo stesso piano. Si ha isomeria cis-trans <strong>solo se ciascuno dei due C del doppio legame è legato a due gruppi diversi</strong> (A ≠ B e C ≠ D).</p>
+              <ul class="list-disc pl-5 text-xs text-amber-900 space-y-1">
+                <li><strong>Cis:</strong> gruppi simili dallo <strong>stesso lato</strong> del doppio legame.</li>
+                <li><strong>Trans:</strong> gruppi simili da <strong>lati opposti</strong> (punto di fusione più alto, spesso apolare).</li>
+              </ul>
+            </div>
+            <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2">
+              <div class="font-bold text-emerald-900">Nei Cicloalcani</div>
+              <p class="text-emerald-900/90">L'anello impedisce la libera rotazione completa. Si ha isomeria configurazionale cis-trans quando ci sono <strong>due sostituenti su due atomi di carbonio diversi dell'anello</strong>.</p>
+              <ul class="list-disc pl-5 text-xs text-emerald-900 space-y-1">
+                <li><strong>Metilciclopentano:</strong> NON presenta isomeria cis-trans (un solo sostituente).</li>
+                <li><strong>1,2-dimetilciclopentano:</strong> SÌ (entrambi i –CH₃ sopra = <em>cis</em>; uno sopra e uno sotto = <em>trans</em>).</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: ESERCIZI NOMENCLATURA IUPAC -->
+      <div id="iupac-panel-nom" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-sm font-bold text-slate-800">Progresso Nomenclatura IUPAC:</span>
+            <span id="nom-score-text" class="ml-2 text-sm font-extrabold text-indigo-700">0 / 12 completati (0 corretti)</span>
+          </div>
+          <div class="w-48 h-2.5 bg-slate-200 rounded-full overflow-hidden">
+            <div id="nom-score-bar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+        <div id="nom-exercises-list" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+      </div>
+
+      <!-- TAB 3: ESERCIZI ISOMERIA CIS-TRANS -->
+      <div id="iupac-panel-cistrans" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-sm font-bold text-slate-800">Progresso Isomeria Cis-Trans:</span>
+            <span id="ct-score-text" class="ml-2 text-sm font-extrabold text-emerald-700">0 / 10 completati (0 corretti)</span>
+          </div>
+          <div class="w-48 h-2.5 bg-slate-200 rounded-full overflow-hidden">
+            <div id="ct-score-bar" class="h-full bg-emerald-600 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+        <div id="ct-exercises-list" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SEZIONE 4: GLOSSARIO & FLASHCARDS 3D                                -->
+    <!-- =================================================================== -->
+    <section id="sec-glossario" class="app-section hidden space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-purple-100 text-purple-800 mb-1">Ripasso Attivo — Modulo 4</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Glossario Scientifico &amp; Flashcards 3D</h2>
+          <p class="text-sm text-slate-600 mt-1">Oltre 30 termini chiave del Modulo 4 con ricerca, filtri per categoria e flashcards interattive con animazione flip 3D.</p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="setGlossaryMode('list')" id="btn-gloss-list" class="px-4 py-2 rounded-xl text-sm font-bold bg-purple-600 text-white shadow">Glossario Ricercabile</button>
+          <button onclick="setGlossaryMode('cards')" id="btn-gloss-cards" class="px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">Flashcards 3D</button>
+        </div>
+      </div>
+
+      <!-- Glossario List View -->
+      <div id="glossary-list-view" class="space-y-4">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col sm:flex-row gap-3">
+          <input type="text" id="glossary-search" oninput="renderGlossaryList()" placeholder="Cerca un termine (es. Wöhler, isoprene, risonanza, cracking...)" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500" />
+          <select id="glossary-cat-filter" onchange="renderGlossaryList()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-purple-500">
+            <option value="ALL">Tutte le categorie</option>
+            <option value="Atomo & Orbitali">Atomo &amp; Orbitali</option>
+            <option value="Alcani & Cicloalcani">Alcani &amp; Cicloalcani</option>
+            <option value="Alcheni & Alchini">Alcheni &amp; Alchini</option>
+            <option value="Polimerizzazione & Resine Dentali">Polimerizzazione &amp; Resine Dentali</option>
+            <option value="Aromatici & Petrolio">Aromatici &amp; Petrolio</option>
+          </select>
+        </div>
+        <div id="glossary-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- Flashcards 3D View -->
+      <div id="glossary-cards-view" class="hidden space-y-5 max-w-2xl mx-auto">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="text-sm font-bold text-slate-700">
+            Imparate: <span id="fc-learned-count" class="text-emerald-600">0</span> / <span id="fc-total-count">0</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="toggleFcReviewOnly()" id="btn-fc-review-only" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">Solo da ripassare: OFF</button>
+            <button onclick="shuffleFlashcards()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-purple-100 text-purple-800 hover:bg-purple-200">Mescola (Shuffle)</button>
+          </div>
+          <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+            <div id="fc-progress-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width:0%"></div>
+          </div>
+        </div>
+
+        <!-- 3D Flip Card -->
+        <div class="perspective-1000 w-full h-72 cursor-pointer" onclick="flipFlashcard()">
+          <div id="fc-card-inner" class="flip-card-inner">
+            <!-- Front -->
+            <div class="flip-card-face bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-3xl p-8 shadow-xl flex flex-col items-center justify-center text-center border border-white/10">
+              <span id="fc-front-cat" class="px-3 py-1 rounded-full text-xs font-bold bg-white/15 text-indigo-200 mb-4">Categoria</span>
+              <h3 id="fc-front-term" class="text-2xl sm:text-3xl font-extrabold tracking-tight">Termine</h3>
+              <p class="text-xs text-slate-400 mt-6">Clicca sulla carta per girarla</p>
+            </div>
+            <!-- Back -->
+            <div class="flip-card-face flip-card-back bg-white text-slate-900 rounded-3xl p-8 shadow-xl flex flex-col justify-center border-2 border-purple-200">
+              <span class="text-xs font-bold uppercase text-purple-600 mb-2">Definizione &amp; Esempio</span>
+              <p id="fc-back-def" class="text-sm sm:text-base text-slate-700 leading-relaxed mb-4"></p>
+              <div id="fc-back-ex" class="text-xs sm:text-sm bg-purple-50 text-purple-900 p-3 rounded-xl border border-purple-100 font-medium"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Flashcard Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <button onclick="prevFlashcard()" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-sm font-bold text-slate-700 hover:bg-slate-50">← Precedente</button>
+          <div class="flex gap-2">
+            <button onclick="markFlashcard(false)" class="px-4 py-2.5 rounded-xl bg-amber-100 text-amber-900 hover:bg-amber-200 text-sm font-bold">Da ripassare</button>
+            <button onclick="markFlashcard(true)" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 text-sm font-bold shadow">Imparata ✓</button>
+          </div>
+          <button onclick="nextFlashcard()" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-sm font-bold text-slate-700 hover:bg-slate-50">Successiva →</button>
+        </div>
+        <div class="text-center text-xs text-slate-500 font-semibold" id="fc-counter">Carta 1 di 30</div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SEZIONE 5: TRIVIAL PURSUIT DEGLI IDROCARBURI                        -->
+    <!-- =================================================================== -->
+    <section id="sec-trivial" class="app-section hidden space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 mb-1">Gioco da Tavolo Didattico</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Trivial Pursuit degli Idrocarburi</h2>
+          <p class="text-sm text-slate-600 mt-1">Conquista tutti e 6 gli spicchi colorati! Le opzioni di risposta vengono mescolate casualmente ad ogni domanda.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="toggleTrivialRules()" class="px-4 py-2 rounded-xl text-sm font-bold bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200">📖 Regolamento</button>
+          <button onclick="showTrivialSetup()" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-800 text-white hover:bg-slate-700">Nuova Partita / Squadre</button>
+        </div>
+      </div>
+
+      <!-- Setup Panel -->
+      <div id="trivial-setup" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 max-w-2xl mx-auto space-y-5">
+        <h3 class="text-lg font-bold text-slate-900">Configura la Partita</h3>
+        <!-- Box Regolamento rapido in avvio -->
+        <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-950 space-y-1.5">
+          <div class="font-extrabold text-amber-900 flex items-center gap-1.5">📖 Regolamento Rapido</div>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong>Obiettivo:</strong> conquistare tutti e <strong>6 gli spicchi colorati</strong> (uno per ciascuna categoria del Modulo 4).</li>
+            <li><strong>Una domanda a testa (Cambio Turno Automatico):</strong> ogni giocatore/squadra lancia il dado, muove la pedina e risponde a <strong>una sola domanda per turno</strong>. <strong>Sia che la risposta sia giusta sia che sia sbagliata</strong>, dopo 3 secondi il turno passa automaticamente al giocatore successivo.</li>
+            <li><strong>Spicchi e Vittoria:</strong> ogni risposta esatta sblocca lo spicchio della categoria estratta (se non ancora posseduto). Vince chi completa per primo tutti e 6 gli spicchi!</li>
+          </ul>
+        </div>
+        <div class="space-y-2">
+          <label class="text-sm font-semibold text-slate-700">Numero di Giocatori / Squadre:</label>
+          <div class="flex gap-2">
+            <button onclick="setTrivialPlayersCount(1)" class="tp-cnt-btn px-4 py-2 rounded-xl text-sm font-bold bg-blue-600 text-white">1 (Singolo)</button>
+            <button onclick="setTrivialPlayersCount(2)" class="tp-cnt-btn px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700">2 Squadre</button>
+            <button onclick="setTrivialPlayersCount(3)" class="tp-cnt-btn px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700">3 Squadre</button>
+            <button onclick="setTrivialPlayersCount(4)" class="tp-cnt-btn px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700">4 Squadre</button>
+          </div>
+        </div>
+        <div id="trivial-team-inputs" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        <button onclick="startTrivialGame()" class="w-full py-3 rounded-xl bg-gradient-to-r from-blue-600 to-emerald-600 text-white font-extrabold text-base shadow-lg hover:opacity-95 transition">Inizia la Partita!</button>
+      </div>
+
+      <!-- Game Board + Controls -->
+      <div id="trivial-game" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- SVG Board -->
+        <div class="lg:col-span-7 bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col items-center">
+          <div id="trivial-board-svg" class="w-full max-w-[500px] aspect-square"></div>
+          <!-- Legend 6 categories -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 w-full mt-3 text-xs">
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-600"></span> Ibridazione &amp; Orbitali</div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-600"></span> Alcani &amp; Isomeria</div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-orange-500"></span> Alcheni &amp; Alchini</div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-purple-600"></span> Polimeri &amp; Resine</div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-rose-600"></span> Aromatici</div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-400"></span> Petrolio &amp; Raffineria</div>
+          </div>
+        </div>
+
+        <!-- Turn Control + Players -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-xs font-bold uppercase text-slate-400">Turno Attuale</div>
+                <div id="tp-current-player" class="text-xl font-extrabold text-slate-900">Squadra 1</div>
+              </div>
+              <div id="tp-dice-box" class="w-16 h-16 rounded-2xl bg-slate-900 text-white text-3xl font-extrabold flex items-center justify-center shadow-lg">🎲</div>
+            </div>
+
+            <div id="tp-action-area" class="space-y-3">
+              <button id="btn-roll-dice" onclick="rollTrivialDice()" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow">Lancia il Dado (1–6)</button>
+              <div id="tp-dir-choice" class="hidden grid grid-cols-2 gap-2">
+                <button onclick="moveTrivialPlayer(1)" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">↻ Senso Orario</button>
+                <button onclick="moveTrivialPlayer(-1)" class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm">↺ Antiorario</button>
+              </div>
+              <p id="tp-status-msg" class="text-xs text-slate-600 text-center">Lancia il dado per muovere la pedina sulla plancia.</p>
+            </div>
+          </div>
+
+          <!-- Players Wedge Status -->
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+            <h3 class="text-sm font-bold uppercase text-slate-500">Segnalini &amp; Spicchi Conquistati</h3>
+            <div id="tp-players-list" class="space-y-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Question Modal -->
+      <div id="tp-question-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl space-y-4 border border-slate-200">
+          <div class="flex items-center justify-between">
+            <span id="tp-q-cat-badge" class="px-3 py-1 rounded-full text-xs font-extrabold text-white bg-blue-600">Categoria</span>
+            <span id="tp-q-wedge-badge" class="hidden px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900 border border-amber-300">★ CASELLA SPICCHIO!</span>
+          </div>
+          <h3 id="tp-q-text" class="text-lg font-bold text-slate-900 leading-snug">Domanda...</h3>
+          <div id="tp-q-options" class="space-y-2.5"></div>
+          <div id="tp-q-feedback" class="hidden p-4 rounded-2xl text-sm"></div>
+          <!-- Auto-turn countdown bar -->
+          <div id="tp-auto-turn-box" class="hidden space-y-1.5">
+            <div id="tp-auto-turn-text" class="text-xs font-bold text-slate-600 text-center">Cambio turno automatico tra 3s...</div>
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div id="tp-auto-turn-bar" class="h-full bg-blue-600 transition-all duration-100" style="width: 100%"></div>
+            </div>
+          </div>
+          <button id="tp-q-next-btn" onclick="closeTrivialQuestion()" class="hidden w-full py-3 rounded-xl bg-slate-900 text-white font-bold hover:bg-slate-800">Passa subito al turno successivo →</button>
+        </div>
+      </div>
+
+      <!-- Regolamento Modal (apribile in qualsiasi momento) -->
+      <div id="tp-rules-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 border border-slate-200">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h3 class="text-lg font-extrabold text-slate-900">📖 Regolamento del Trivial Pursuit</h3>
+            <button onclick="toggleTrivialRules()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">✕</button>
+          </div>
+          <div class="text-sm text-slate-700 space-y-3 leading-relaxed">
+            <p><strong>1. Obiettivo:</strong> conquistare tutti e <strong>6 gli spicchi colorati</strong> corrispondenti alle 6 categorie del Modulo 4 (Ibridazione &amp; Orbitali, Alcani &amp; Isomeria, Alcheni &amp; Alchini, Polimeri &amp; Resine, Aromatici, Petrolio &amp; Raffineria).</p>
+            <p><strong>2. Giocatori:</strong> puoi giocare da solo (modalità sfida) oppure con 2, 3 o 4 squadre con nomi personalizzabili.</p>
+            <p><strong>3. Regola del Turno (1 domanda a testa):</strong> nel proprio turno il giocatore lancia il dado, sceglie la direzione sulla plancia e risponde a <strong>una sola domanda</strong>. <strong>Sia in caso di risposta esatta sia in caso di risposta sbagliata</strong>, dopo il feedback esplicativo il turno passa <strong>automaticamente</strong> al giocatore successivo (conto alla rovescia di 3 secondi).</p>
+            <p><strong>4. Conquista degli Spicchi e Vittoria:</strong> ogni risposta corretta assegna lo spicchio della categoria estratta (se non ancora posseduto). Le 4 opzioni di risposta vengono mescolate casualmente ad ogni domanda. Vince chi completa per primo tutti e 6 gli spicchi!</p>
+          </div>
+          <button onclick="toggleTrivialRules()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm">Ho capito, torna al gioco</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SEZIONE 6: AREA DOCENTE (PASSWORD: brina1234567)                    -->
+    <!-- =================================================================== -->
+    <section id="sec-docente" class="app-section hidden space-y-6">
+      <!-- Lock Screen -->
+      <div id="teacher-lock-screen" class="max-w-md mx-auto bg-white rounded-3xl p-8 shadow-lg border border-slate-200 text-center space-y-5 mt-6">
+        <div class="w-16 h-16 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mx-auto text-3xl">🔒</div>
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900">Area Docente Protetta</h2>
+          <p class="text-sm text-slate-600 mt-1">Inserisci la password riservata per accedere a statistiche, chiavi di risposta, generatore verifiche e note didattiche.</p>
+        </div>
+        <div class="relative">
+          <input type="password" id="teacher-pwd-input" onkeydown="if(event.key==='Enter') unlockTeacherArea()" placeholder="Password docente..." class="w-full px-4 py-3 pr-12 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <button type="button" onclick="togglePwdVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-800 text-lg" title="Mostra/Nascondi password">👁️</button>
+        </div>
+        <div id="teacher-pwd-error" class="hidden text-xs font-bold text-rose-600 bg-rose-50 p-2.5 rounded-lg border border-rose-200">Password errata. Riprova.</div>
+        <button onclick="unlockTeacherArea()" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold shadow">Sblocca Area Docente</button>
+      </div>
+
+      <!-- Unlocked Teacher Dashboard -->
+      <div id="teacher-dashboard" class="hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 bg-slate-900 text-white p-5 rounded-2xl shadow">
+          <div>
+            <span class="text-xs font-bold uppercase text-amber-400">Accesso Autorizzato</span>
+            <h2 class="text-2xl font-extrabold">Area Docente — Modulo 4 (4° Anno)</h2>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="resetSessionStats()" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs font-bold">Reset Statistiche</button>
+            <button onclick="lockTeacherArea()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-xs font-bold">Esci / Blocca 🔒</button>
+          </div>
+        </div>
+
+        <!-- 1. Dashboard Statistiche Sessione -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+            <div class="text-xs font-bold text-slate-500 uppercase">Nomenclatura IUPAC</div>
+            <div id="stat-nom" class="text-2xl font-extrabold text-indigo-700 mt-1">0%</div>
+            <div id="stat-nom-sub" class="text-xs text-slate-500">0 / 0 risposte</div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+            <div class="text-xs font-bold text-slate-500 uppercase">Isomeria Cis-Trans</div>
+            <div id="stat-ct" class="text-2xl font-extrabold text-emerald-700 mt-1">0%</div>
+            <div id="stat-ct-sub" class="text-xs text-slate-500">0 / 0 risposte</div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+            <div class="text-xs font-bold text-slate-500 uppercase">Flashcards Imparate</div>
+            <div id="stat-fc" class="text-2xl font-extrabold text-purple-700 mt-1">0%</div>
+            <div id="stat-fc-sub" class="text-xs text-slate-500">0 / 32 termini</div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+            <div class="text-xs font-bold text-slate-500 uppercase">Trivial Pursuit</div>
+            <div id="stat-tp" class="text-2xl font-extrabold text-rose-700 mt-1">0%</div>
+            <div id="stat-tp-sub" class="text-xs text-slate-500">0 / 0 risposte</div>
+          </div>
+        </div>
+
+        <!-- 2. Generatore Verifica Stampabile + Aggiungi Domanda -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Generatore Verifica -->
+          <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+            <h3 class="text-lg font-bold text-slate-900">Generatore Verifica Stampabile (Classe 4ª)</h3>
+            <p class="text-sm text-slate-600">Genera e stampa una verifica completa su Ibridazione, IUPAC, Cis-Trans, Polimerizzazione dentale e Aromatici.</p>
+            <div class="flex flex-wrap gap-3">
+              <button onclick="printExam('student')" class="flex-1 py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow">🖨️ Stampa Versione Studente</button>
+              <button onclick="printExam('teacher')" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow">🖨️ Stampa Versione Docente + Rubrica</button>
+            </div>
+          </div>
+
+          <!-- Aggiungi Domanda Personalizzata al Trivial -->
+          <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-3">
+            <h3 class="text-lg font-bold text-slate-900">Aggiungi Domanda al Trivial Pursuit</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+              <select id="new-q-cat" class="px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                <option value="0">Ibridazione &amp; Orbitali</option>
+                <option value="1">Alcani, Cicloalcani &amp; Isomeria</option>
+                <option value="2">Alcheni, Alchini &amp; Reazioni</option>
+                <option value="3">Polimerizzazione &amp; Resine Dentali</option>
+                <option value="4">Idrocarburi Aromatici</option>
+                <option value="5">Petrolio &amp; Raffineria</option>
+              </select>
+              <select id="new-q-ans" class="px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                <option value="0">Risposta Corretta: Opzione A</option>
+                <option value="1">Risposta Corretta: Opzione B</option>
+                <option value="2">Risposta Corretta: Opzione C</option>
+                <option value="3">Risposta Corretta: Opzione D</option>
+              </select>
+            </div>
+            <input type="text" id="new-q-text" placeholder="Testo della domanda..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            <div class="grid grid-cols-2 gap-2">
+              <input type="text" id="new-q-opt0" placeholder="Opzione A" class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              <input type="text" id="new-q-opt1" placeholder="Opzione B" class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              <input type="text" id="new-q-opt2" placeholder="Opzione C" class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              <input type="text" id="new-q-opt3" placeholder="Opzione D" class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            </div>
+            <input type="text" id="new-q-exp" placeholder="Spiegazione didattica della risposta..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            <button onclick="addCustomTrivialQuestion()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">Salva Domanda nel Gioco</button>
+          </div>
+        </div>
+
+        <!-- 3. Note Didattiche 4° Anno & Laboratorio Odontotecnico -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-3">
+          <h3 class="text-lg font-bold text-slate-900">Note Didattiche per il Docente (4° Anno — Indirizzo Odontotecnico)</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-slate-700">
+            <div class="p-4 rounded-xl bg-rose-50 border border-rose-200">
+              <div class="font-bold text-rose-900 mb-1">Errori Frequenti degli Studenti</div>
+              <ul class="list-disc pl-4 space-y-1 text-xs">
+                <li><strong>Carbonio pentavalente:</strong> ricordare sempre di contare i 4 legami attorno a ogni C.</li>
+                <li><strong>Confusione conformazioni vs cis-trans:</strong> usare il Lab 2 per mostrare che l'etano ruota liberamente mentre il doppio legame C=C si rompe.</li>
+                <li><strong>Numerazione alcheni:</strong> molti studenti numerano dal sostituente invece che dal doppio legame.</li>
+              </ul>
+            </div>
+            <div class="p-4 rounded-xl bg-purple-50 border border-purple-200">
+              <div class="font-bold text-purple-900 mb-1">Collegamento Lab Odontotecnico</div>
+              <p class="text-xs leading-relaxed">
+                Collegare la <strong>polimerizzazione radicalica</strong> degli alcheni alla lavorazione delle resine acriliche (PMMA) in protesi dentaria: ruolo del perossido di benzoile come iniziatore e confronto tra resine <em>termoattivabili, autoattivabili, fotoattivabili (luce visibile)</em> e <em>a microonde</em>.
+              </p>
+            </div>
+            <div class="p-4 rounded-xl bg-blue-50 border border-blue-200">
+              <div class="font-bold text-blue-900 mb-1">Strategie BES / DSA</div>
+              <p class="text-xs leading-relaxed">
+                Utilizzare i modelli 3D e le Flashcards 3D per fissare il lessico disciplinare. La verifica stampabile include consegne brevi, struttura pulita e rubrica su 4 livelli (Base, Intermedio, Avanzato, Eccellente).
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Banca Domande & Chiavi di Risposta -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h3 class="text-lg font-bold text-slate-900">Banca Domande &amp; Chiavi di Risposta</h3>
+            <select id="teacher-bank-filter" onchange="renderTeacherBank()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+              <option value="ALL">Tutte le domande (Trivial + IUPAC + Cis-Trans)</option>
+              <option value="TRIVIAL">Solo Trivial Pursuit</option>
+              <option value="IUPAC">Solo Nomenclatura IUPAC</option>
+              <option value="CISTRANS">Solo Isomeria Cis-Trans</option>
+            </select>
+          </div>
+          <div id="teacher-bank-list" class="space-y-3 max-h-[500px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Hidden Print Container for Teacher Printable Exam -->
+  <div id="print-exam-container" class="hidden p-8 bg-white text-black"></div>
+
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 mt-8">
+    ChemLab 3D — Modulo 4: Il Carbonio e gli Idrocarburi (4° Anno) • Didattica Interattiva 3D
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. UTILITIES & GLOBAL STATE
+    // =========================================================================
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        info: 'bg-slate-900 text-white',
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        warn: 'bg-amber-500 text-slate-950'
+      };
+      const el = document.createElement('div');
+      el.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-sm font-semibold pointer-events-auto transition-all`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    // Fisher-Yates shuffle returning a new array
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // Session Statistics
+    const sessionStats = {
+      nomAnswered: {},
+      ctAnswered: {},
+      fcLearned: {},
+      tpTotal: 0,
+      tpCorrect: 0
+    };
+
+    // Navigation
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.section;
+        document.querySelectorAll('.app-section').forEach(s => s.classList.add('hidden'));
+        document.getElementById('sec-' + target).classList.remove('hidden');
+
+        document.querySelectorAll('.nav-btn').forEach(b => {
+          b.classList.remove('bg-blue-600', 'text-white');
+          if (b.dataset.section === 'docente') {
+            b.classList.add('bg-slate-800', 'text-amber-300');
+          } else {
+            b.classList.add('bg-slate-800', 'text-slate-200');
+          }
+        });
+        btn.classList.remove('bg-slate-800', 'text-slate-200', 'text-amber-300');
+        btn.classList.add('bg-blue-600', 'text-white');
+
+        // Trigger resize for 3D viewers when becoming visible
+        if (target === 'lab-ibridazione' && hybridViewer) hybridViewer.handleResize();
+        if (target === 'lab-rotazione' && rotViewer) rotViewer.handleResize();
+        if (target === 'docente') updateTeacherStatsUI();
+      });
+    });
+
+    // =========================================================================
+    // 2. REUSABLE THREE.JS 3D MOLECULE VIEWER
+    // =========================================================================
+    class MoleculeViewer3D {
+      constructor(containerId) {
+        this.container = document.getElementById(containerId);
+        this.autoRotate = true;
+        this.isDragging = false;
+        this.prevMouse = { x: 0, y: 0 };
+        this.rootGroup = null;
+        this.initialized = false;
+
+        try {
+          if (typeof THREE === 'undefined') throw new Error('Three.js non caricato');
+          this.scene = new THREE.Scene();
+          const w = this.container.clientWidth || 600;
+          const h = this.container.clientHeight || 400;
+          this.camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
+          this.camera.position.set(0, 0.8, 6.2);
+
+          this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+          this.renderer.setSize(w, h);
+          this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+          this.container.appendChild(this.renderer.domElement);
+
+          // Lights
+          const amb = new THREE.AmbientLight(0xffffff, 0.65);
+          this.scene.add(amb);
+          const dir1 = new THREE.DirectionalLight(0xffffff, 0.85);
+          dir1.position.set(5, 8, 7);
+          this.scene.add(dir1);
+          const dir2 = new THREE.DirectionalLight(0x93c5fd, 0.4);
+          dir2.position.set(-6, -4, -5);
+          this.scene.add(dir2);
+
+          this.rootGroup = new THREE.Group();
+          this.scene.add(this.rootGroup);
+
+          this.bindEvents();
+          this.initialized = true;
+        } catch (err) {
+          this.container.innerHTML = `<div class="w-full h-full flex flex-col items-center justify-center text-white p-6 text-center">
+            <div class="text-3xl mb-2">⚠️</div>
+            <div class="font-bold">WebGL 3D non disponibile su questo dispositivo</div>
+            <div class="text-xs text-slate-300 mt-1">Puoi comunque utilizzare le formule di Lewis 2D, i grafici e tutte le altre sezioni didattiche.</div>
+          </div>`;
+        }
+      }
+
+      bindEvents() {
+        const dom = this.renderer.domElement;
+        dom.addEventListener('mousedown', e => {
+          this.isDragging = true;
+          this.prevMouse = { x: e.clientX, y: e.clientY };
+        });
+        window.addEventListener('mouseup', () => { this.isDragging = false; });
+        window.addEventListener('mousemove', e => {
+          if (!this.isDragging || !this.rootGroup) return;
+          const dx = e.clientX - this.prevMouse.x;
+          const dy = e.clientY - this.prevMouse.y;
+          this.rootGroup.rotation.y += dx * 0.01;
+          this.rootGroup.rotation.x += dy * 0.01;
+          this.prevMouse = { x: e.clientX, y: e.clientY };
+        });
+
+        // Touch events
+        dom.addEventListener('touchstart', e => {
+          if (e.touches.length === 1) {
+            this.isDragging = true;
+            this.prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+          }
+        }, { passive: true });
+        dom.addEventListener('touchend', () => { this.isDragging = false; });
+        dom.addEventListener('touchmove', e => {
+          if (!this.isDragging || e.touches.length !== 1 || !this.rootGroup) return;
+          const dx = e.touches[0].clientX - this.prevMouse.x;
+          const dy = e.touches[0].clientY - this.prevMouse.y;
+          this.rootGroup.rotation.y += dx * 0.012;
+          this.rootGroup.rotation.x += dy * 0.012;
+          this.prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        }, { passive: true });
+
+        // Wheel zoom
+        dom.addEventListener('wheel', e => {
+          e.preventDefault();
+          this.camera.position.z = Math.max(2.5, Math.min(13, this.camera.position.z + e.deltaY * 0.005));
+        }, { passive: false });
+
+        window.addEventListener('resize', () => this.handleResize());
+      }
+
+      handleResize() {
+        if (!this.initialized) return;
+        const w = this.container.clientWidth;
+        const h = this.container.clientHeight;
+        if (w > 0 && h > 0) {
+          this.camera.aspect = w / h;
+          this.camera.updateProjectionMatrix();
+          this.renderer.setSize(w, h);
+        }
+      }
+
+      clear() {
+        if (!this.rootGroup) return;
+        while (this.rootGroup.children.length > 0) {
+          this.rootGroup.remove(this.rootGroup.children[0]);
+        }
+      }
+
+      zoomIn() { if (this.camera) this.camera.position.z = Math.max(2.5, this.camera.position.z - 0.8); }
+      zoomOut() { if (this.camera) this.camera.position.z = Math.min(13, this.camera.position.z + 0.8); }
+      resetView() {
+        if (!this.rootGroup) return;
+        this.rootGroup.rotation.set(0.2, 0.3, 0);
+        this.camera.position.set(0, 0.6, 6.2);
+      }
+
+      // Helper: Atom Sphere (CPK colors)
+      addAtom(pos, element = 'C', parent = this.rootGroup) {
+        const cfg = {
+          C: { r: 0.42, c: 0x27272a },
+          H: { r: 0.26, c: 0xf8fafc },
+          Cl: { r: 0.38, c: 0x22c55e },
+          Br: { r: 0.42, c: 0xef4444 }
+        }[element] || { r: 0.35, c: 0x94a3b8 };
+        const geo = new THREE.SphereGeometry(cfg.r, 28, 28);
+        const mat = new THREE.MeshPhongMaterial({ color: cfg.c, shininess: 80 });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.set(pos[0], pos[1], pos[2]);
+        parent.add(mesh);
+        return mesh;
+      }
+
+      // Helper: Cylindrical Bond
+      addBond(p1, p2, order = 1, color = 0x94a3b8, parent = this.rootGroup) {
+        const v1 = new THREE.Vector3(...p1);
+        const v2 = new THREE.Vector3(...p2);
+        const dir = new THREE.Vector3().subVectors(v2, v1);
+        const len = dir.length();
+        const mid = new THREE.Vector3().addVectors(v1, v2).multiplyScalar(0.5);
+
+        const makeCyl = (offsetVec, radius) => {
+          const geo = new THREE.CylinderGeometry(radius, radius, len, 16);
+          const mat = new THREE.MeshPhongMaterial({ color, shininess: 40 });
+          const m = new THREE.Mesh(geo, mat);
+          m.position.copy(mid).add(offsetVec);
+          m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+          parent.add(m);
+          return m;
+        };
+
+        if (order === 1) {
+          makeCyl(new THREE.Vector3(0, 0, 0), 0.085);
+        } else if (order === 2) {
+          const perp = new THREE.Vector3(0, 1, 0);
+          if (Math.abs(dir.clone().normalize().dot(perp)) > 0.9) perp.set(1, 0, 0);
+          perp.crossVectors(dir, perp).normalize().multiplyScalar(0.11);
+          makeCyl(perp, 0.065);
+          makeCyl(perp.clone().negate(), 0.065);
+        } else if (order === 3) {
+          const perp = new THREE.Vector3(0, 1, 0);
+          if (Math.abs(dir.clone().normalize().dot(perp)) > 0.9) perp.set(1, 0, 0);
+          perp.crossVectors(dir, perp).normalize().multiplyScalar(0.14);
+          makeCyl(new THREE.Vector3(0, 0, 0), 0.06);
+          makeCyl(perp, 0.055);
+          makeCyl(perp.clone().negate(), 0.055);
+        }
+      }
+
+      // Helper: Hybrid Orbital Lobe
+      addHybridLobe(origin, targetDir, color = 0x22d3ee, parent = this.rootGroup) {
+        const dir = new THREE.Vector3(...targetDir).normalize();
+        const geo = new THREE.SphereGeometry(0.32, 20, 20);
+        geo.scale(0.65, 1.45, 0.65);
+        const mat = new THREE.MeshPhongMaterial({
+          color, transparent: true, opacity: 0.38, shininess: 90, depthWrite: false
+        });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.set(...origin).addScaledVector(dir, 0.58);
+        mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+        parent.add(mesh);
+        return mesh;
+      }
+
+      // Helper: 2p Dumbbell Orbital
+      addPOrbital(origin, axisVec, color = 0xd946ef, parent = this.rootGroup) {
+        const dir = new THREE.Vector3(...axisVec).normalize();
+        const group = new THREE.Group();
+        [1, -1].forEach(sign => {
+          const geo = new THREE.SphereGeometry(0.28, 20, 20);
+          geo.scale(0.65, 1.5, 0.65);
+          const mat = new THREE.MeshPhongMaterial({
+            color, transparent: true, opacity: 0.35, depthWrite: false
+          });
+          const m = new THREE.Mesh(geo, mat);
+          m.position.set(...origin).addScaledVector(dir, sign * 0.62);
+          m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+          group.add(m);
+        });
+        parent.add(group);
+        return group;
+      }
+
+      render() {
+        if (!this.initialized) return;
+        if (this.autoRotate && !this.isDragging && this.rootGroup) {
+          this.rootGroup.rotation.y += 0.006;
+        }
+        this.renderer.render(this.scene, this.camera);
+      }
+    }
+
+    // =========================================================================
+    // 3. LAB 1: IBRIDAZIONE & ORBITALI (sp3, sp2, sp)
+    // =========================================================================
+    let hybridViewer = null;
+    let currentHybridModel = 'sp3_ch4';
+
+    const HYBRID_DATA = {
+      sp3_ch4: {
+        title: 'Metano (CH₄) — Ibridazione sp³',
+        sub: 'Geometria Tetraedrica • Angolo 109.5° • 4 legami σ',
+        details: `<p>Il carbonio combina <strong>1 orbitale 2s + 3 orbitali 2p</strong> generando <strong>4 orbitali ibridi sp³</strong> (25% s, 75% p) disposti ai vertici di un tetraedro regolare (<strong>109.5°</strong>).</p>
+                  <p>Tutti e 4 i legami C–H sono <strong>legami sigma (σ)</strong> formati da sovrapposizione testa-testa tra gli sp³ del carbonio e gli 1s dell'idrogeno.</p>`,
+        lewis: `<svg viewBox="0 0 180 150" class="w-44 h-36">
+          <text x="90" y="80" text-anchor="middle" font-size="22" font-weight="800" fill="#0f172a">C</text>
+          <text x="90" y="25" text-anchor="middle" font-size="18" font-weight="700" fill="#334155">H</text>
+          <text x="90" y="138" text-anchor="middle" font-size="18" font-weight="700" fill="#334155">H</text>
+          <text x="30" y="80" text-anchor="middle" font-size="18" font-weight="700" fill="#334155">H</text>
+          <text x="150" y="80" text-anchor="middle" font-size="18" font-weight="700" fill="#334155">H</text>
+          <line x1="90" y1="34" x2="90" y2="58" stroke="#1d4ed8" stroke-width="3"/>
+          <line x1="90" y1="88" x2="90" y2="116" stroke="#1d4ed8" stroke-width="3"/>
+          <line x1="42" y1="73" x2="72" y2="73" stroke="#1d4ed8" stroke-width="3"/>
+          <line x1="108" y1="73" x2="138" y2="73" stroke="#1d4ed8" stroke-width="3"/>
+        </svg>`
+      },
+      sp3_c2h6: {
+        title: 'Etano (C₂H₆) — Ibridazione sp³',
+        sub: 'Due tetraedri uniti da legame singolo C–C (σ) • 109.5°',
+        details: `<p>Entrambi gli atomi di carbonio sono ibridati <strong>sp³</strong>. Il legame C–C è un legame <strong>σ (sigma)</strong> testa-testa che consente la libera rotazione.</p>
+                  <p>Ogni carbonio completa la propria tetravalenza con 3 legami σ C–H.</p>`,
+        lewis: `<svg viewBox="0 0 240 150" class="w-56 h-36">
+          <text x="80" y="80" text-anchor="middle" font-size="22" font-weight="800" fill="#0f172a">C</text>
+          <text x="160" y="80" text-anchor="middle" font-size="22" font-weight="800" fill="#0f172a">C</text>
+          <line x1="96" y1="73" x2="144" y2="73" stroke="#1d4ed8" stroke-width="3"/>
+          <text x="80" y="25" text-anchor="middle" font-size="17" font-weight="700" fill="#334155">H</text>
+          <text x="80" y="138" text-anchor="middle" font-size="17" font-weight="700" fill="#334155">H</text>
+          <text x="25" y="80" text-anchor="middle" font-size="17" font-weight="700" fill="#334155">H</text>
+          <line x1="80" y1="33" x2="80" y2="57" stroke="#1d4ed8" stroke-width="2.5"/>
+          <line x1="80" y1="88" x2="80" y2="116" stroke="#1d4ed8" stroke-width="2.5"/>
+          <line x1="38" y1="73" x2="64" y2="73" stroke="#1d4ed8" stroke-width="2.5"/>
+          <text x="160" y="25" text-anchor="middle" font-size="17" font-weight="700" fill="#334155">H</text>
+          <text x="160" y="138" text-anchor="middle" font-size="17" font-weight="700" fill="#334155">H</text>
+          <text x="215" y="80" text-anchor="middle" font-size="17" font-weight="700" fill="#334155">H</text>
+          <line x1="160" y1="33" x2="160" y2="57" stroke="#1d4ed8" stroke-width="2.5"/>
+          <line x1="160" y1="88" x2="160" y2="116" stroke="#1d4ed8" stroke-width="2.5"/>
+          <line x1="176" y1="73" x2="202" y2="73" stroke="#1d4ed8" stroke-width="2.5"/>
+        </svg>`
+      },
+      sp2_c2h4: {
+        title: 'Etilene (C₂H₄) — Ibridazione sp²',
+        sub: 'Geometria Trigonale Planare • Angolo 120° • 1 σ + 1 π',
+        details: `<p>Ogni carbonio combina <strong>1×2s + 2×2p</strong> in <strong>3 orbitali ibridi sp²</strong> (1/3 s, 2/3 p) sullo stesso piano a <strong>120°</strong>.</p>
+                  <p>Il restante orbitale <strong>2p non ibridato</strong> è perpendicolare al piano e si sovrappone lateralmente formando il <strong>legame π (pi greco)</strong> sopra e sotto il piano molecolare.</p>`,
+        lewis: `<svg viewBox="0 0 240 150" class="w-56 h-36">
+          <text x="85" y="82" text-anchor="middle" font-size="22" font-weight="800" fill="#0f172a">C</text>
+          <text x="155" y="82" text-anchor="middle" font-size="22" font-weight="800" fill="#0f172a">C</text>
+          <line x1="100" y1="70" x2="140" y2="70" stroke="#1d4ed8" stroke-width="3"/>
+          <line x1="100" y1="79" x2="140" y2="79" stroke="#d946ef" stroke-width="3"/>
+          <text x="38" y="38" text-anchor="middle" font-size="17" font-weight="700" fill="#334155">H</text>
+          <text x="38" y="128" text-anchor="middle" font-size="17" font-weight="700" fill="#334155">H</text>
+          <line x1="48" y1="44" x2="72" y2="66" stroke="#1d4ed8" stroke-width="2.5"/>
+          <line x1="48" y1="115" x2="72" y2="88" stroke="#1d4ed8" stroke-width="2.5"/>
+          <text x="202" y="38" text-anchor="middle" font-size="17" font-weight="700" fill="#334155">H</text>
+          <text x="202" y="128" text-anchor="middle" font-size="17" font-weight="700" fill="#334155">H</text>
+          <line x1="192" y1="44" x2="168" y2="66" stroke="#1d4ed8" stroke-width="2.5"/>
+          <line x1="192" y1="115" x2="168" y2="88" stroke="#1d4ed8" stroke-width="2.5"/>
+          <text x="120" y="60" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">σ</text>
+          <text x="120" y="96" text-anchor="middle" font-size="11" font-weight="700" fill="#d946ef">π</text>
+        </svg>`
+      },
+      sp_c2h2: {
+        title: 'Acetilene (C₂H₂) — Ibridazione sp',
+        sub: 'Geometria Lineare • Angolo 180° • 1 σ + 2 π',
+        details: `<p>Ogni carbonio combina <strong>1×2s + 1×2p</strong> in <strong>2 orbitali ibridi sp</strong> (50% s, 50% p) disposti linearmente a <strong>180°</strong>.</p>
+                  <p>I <strong>2 orbitali 2p ortogonali</strong> rimasti si sovrappongono lateralmente generando <strong>2 legami π</strong> attorno al legame centrale σ.</p>`,
+        lewis: `<svg viewBox="0 0 240 120" class="w-56 h-28">
+          <text x="30" y="67" text-anchor="middle" font-size="18" font-weight="700" fill="#334155">H</text>
+          <text x="90" y="68" text-anchor="middle" font-size="22" font-weight="800" fill="#0f172a">C</text>
+          <text x="150" y="68" text-anchor="middle" font-size="22" font-weight="800" fill="#0f172a">C</text>
+          <text x="210" y="67" text-anchor="middle" font-size="18" font-weight="700" fill="#334155">H</text>
+          <line x1="42" y1="60" x2="74" y2="60" stroke="#1d4ed8" stroke-width="2.5"/>
+          <line x1="166" y1="60" x2="198" y2="60" stroke="#1d4ed8" stroke-width="2.5"/>
+          <line x1="106" y1="53" x2="134" y2="53" stroke="#d946ef" stroke-width="2.5"/>
+          <line x1="106" y1="60" x2="134" y2="60" stroke="#1d4ed8" stroke-width="2.5"/>
+          <line x1="106" y1="67" x2="134" y2="67" stroke="#d946ef" stroke-width="2.5"/>
+          <text x="120" y="44" text-anchor="middle" font-size="11" font-weight="700" fill="#d946ef">1σ + 2π (180°)</text>
+        </svg>`
+      }
+    };
+
+    function selectHybridModel(modelKey) {
+      currentHybridModel = modelKey;
+      document.querySelectorAll('.hyb-sel-btn').forEach(b => {
+        b.classList.remove('bg-blue-600', 'text-white', 'shadow');
+        b.classList.add('bg-white', 'text-slate-700', 'border', 'border-slate-200');
+      });
+      const active = document.getElementById('btn-hyb-' + modelKey);
+      if (active) {
+        active.classList.remove('bg-white', 'text-slate-700', 'border', 'border-slate-200');
+        active.classList.add('bg-blue-600', 'text-white', 'shadow');
+      }
+      const d = HYBRID_DATA[modelKey];
+      document.getElementById('hyb-hud-title').textContent = d.title;
+      document.getElementById('hyb-hud-sub').textContent = d.sub;
+      document.getElementById('hyb-details-text').innerHTML = d.details;
+      document.getElementById('hyb-lewis-svg').innerHTML = d.lewis;
+      rebuildHybridModel();
+    }
+
+    function toggleHybridCompare() {
+      document.getElementById('hybrid-compare-panel').classList.toggle('hidden');
+    }
+    function toggleLewisPanel() {
+      const show = document.getElementById('chk-hyb-lewis').checked;
+      document.getElementById('hyb-lewis-card').classList.toggle('hidden', !show);
+    }
+    function toggleHybridAutoRotate() {
+      if (!hybridViewer) return;
+      hybridViewer.autoRotate = !hybridViewer.autoRotate;
+      document.getElementById('btn-hyb-autorot').textContent = `Auto-Rot: ${hybridViewer.autoRotate ? 'ON' : 'OFF'}`;
+    }
+
+    function rebuildHybridModel() {
+      if (!hybridViewer || !hybridViewer.initialized) return;
+      hybridViewer.clear();
+      const showHyb = document.getElementById('chk-hyb-orbitals').checked;
+      const showPi = document.getElementById('chk-hyb-pi').checked;
+      const showAxes = document.getElementById('chk-hyb-axes').checked;
+
+      if (showAxes) {
+        const axes = new THREE.AxesHelper(2.2);
+        axes.material.transparent = true;
+        axes.material.opacity = 0.4;
+        hybridViewer.rootGroup.add(axes);
+      }
+
+      if (currentHybridModel === 'sp3_ch4') {
+        const c = [0, 0, 0];
+        const d = 1.35;
+        const hs = [
+          [d, d, d], [d, -d, -d], [-d, d, -d], [-d, -d, d]
+        ].map(v => {
+          const len = Math.hypot(...v);
+          return v.map(x => (x / len) * 1.45);
+        });
+        hybridViewer.addAtom(c, 'C');
+        hs.forEach(h => {
+          hybridViewer.addAtom(h, 'H');
+          hybridViewer.addBond(c, h, 1);
+          if (showHyb) hybridViewer.addHybridLobe(c, h, 0x22d3ee);
+        });
+      } else if (currentHybridModel === 'sp3_c2h6') {
+        const c1 = [-0.85, 0, 0], c2 = [0.85, 0, 0];
+        hybridViewer.addAtom(c1, 'C');
+        hybridViewer.addAtom(c2, 'C');
+        hybridViewer.addBond(c1, c2, 1);
+        if (showHyb) {
+          hybridViewer.addHybridLobe(c1, [1, 0, 0], 0x22d3ee);
+          hybridViewer.addHybridLobe(c2, [-1, 0, 0], 0x22d3ee);
+        }
+        [0, 120, 240].forEach(deg => {
+          const r1 = (deg * Math.PI) / 180;
+          const h1 = [-1.35, 1.15 * Math.cos(r1), 1.15 * Math.sin(r1)];
+          hybridViewer.addAtom(h1, 'H');
+          hybridViewer.addBond(c1, h1, 1);
+          if (showHyb) hybridViewer.addHybridLobe(c1, [h1[0]-c1[0], h1[1], h1[2]], 0x22d3ee);
+
+          const r2 = ((deg + 60) * Math.PI) / 180;
+          const h2 = [1.35, 1.15 * Math.cos(r2), 1.15 * Math.sin(r2)];
+          hybridViewer.addAtom(h2, 'H');
+          hybridViewer.addBond(c2, h2, 1);
+          if (showHyb) hybridViewer.addHybridLobe(c2, [h2[0]-c2[0], h2[1], h2[2]], 0x22d3ee);
+        });
+      } else if (currentHybridModel === 'sp2_c2h4') {
+        const c1 = [-0.75, 0, 0], c2 = [0.75, 0, 0];
+        hybridViewer.addAtom(c1, 'C');
+        hybridViewer.addAtom(c2, 'C');
+        hybridViewer.addBond(c1, c2, 2);
+        const hCoords = [
+          [-1.55, 0, 1.05], [-1.55, 0, -1.05],
+          [1.55, 0, 1.05], [1.55, 0, -1.05]
+        ];
+        hCoords.forEach((h, idx) => {
+          const c = idx < 2 ? c1 : c2;
+          hybridViewer.addAtom(h, 'H');
+          hybridViewer.addBond(c, h, 1);
+          if (showHyb) hybridViewer.addHybridLobe(c, [h[0]-c[0], 0, h[2]], 0x34d399);
+        });
+        if (showHyb) {
+          hybridViewer.addHybridLobe(c1, [1, 0, 0], 0x34d399);
+          hybridViewer.addHybridLobe(c2, [-1, 0, 0], 0x34d399);
+        }
+        if (showPi) {
+          hybridViewer.addPOrbital(c1, [0, 1, 0], 0xd946ef);
+          hybridViewer.addPOrbital(c2, [0, 1, 0], 0xd946ef);
+          // Pi cloud bridges above and below
+          [0.75, -0.75].forEach(y => {
+            const geo = new THREE.CylinderGeometry(0.22, 0.22, 1.5, 16);
+            const mat = new THREE.MeshPhongMaterial({ color: 0xe879f9, transparent: true, opacity: 0.35, depthWrite: false });
+            const m = new THREE.Mesh(geo, mat);
+            m.rotation.z = Math.PI / 2;
+            m.position.set(0, y, 0);
+            hybridViewer.rootGroup.add(m);
+          });
+        }
+      } else if (currentHybridModel === 'sp_c2h2') {
+        const c1 = [-0.65, 0, 0], c2 = [0.65, 0, 0];
+        const h1 = [-1.85, 0, 0], h2 = [1.85, 0, 0];
+        hybridViewer.addAtom(c1, 'C');
+        hybridViewer.addAtom(c2, 'C');
+        hybridViewer.addAtom(h1, 'H');
+        hybridViewer.addAtom(h2, 'H');
+        hybridViewer.addBond(c1, c2, 3);
+        hybridViewer.addBond(c1, h1, 1);
+        hybridViewer.addBond(c2, h2, 1);
+        if (showHyb) {
+          hybridViewer.addHybridLobe(c1, [1, 0, 0], 0xfbbf24);
+          hybridViewer.addHybridLobe(c1, [-1, 0, 0], 0xfbbf24);
+          hybridViewer.addHybridLobe(c2, [1, 0, 0], 0xfbbf24);
+          hybridViewer.addHybridLobe(c2, [-1, 0, 0], 0xfbbf24);
+        }
+        if (showPi) {
+          hybridViewer.addPOrbital(c1, [0, 1, 0], 0xd946ef);
+          hybridViewer.addPOrbital(c2, [0, 1, 0], 0xd946ef);
+          hybridViewer.addPOrbital(c1, [0, 0, 1], 0x38bdf8);
+          hybridViewer.addPOrbital(c2, [0, 0, 1], 0x38bdf8);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 4. LAB 2: ROTAZIONE LEGAMI, GEOMETRIE & MOLECOLE CHIAVE
+    // =========================================================================
+    let rotViewer = null;
+    let currentRotMode = 'ethane';
+    let rotRightGroup = null;
+    let rotPiClouds = [];
+    let cycloChair = true;
+    let cisTransIsCis = true;
+
+    function setRotLabMode(mode) {
+      currentRotMode = mode;
+      document.querySelectorAll('.rot-mode-btn').forEach(b => {
+        b.classList.remove('bg-blue-600', 'text-white');
+        b.classList.add('text-slate-700', 'hover:bg-slate-100');
+      });
+      const btn = document.getElementById('btn-rot-' + mode);
+      if (btn) {
+        btn.classList.remove('text-slate-700', 'hover:bg-slate-100');
+        btn.classList.add('bg-blue-600', 'text-white');
+      }
+
+      const sliderBox = document.getElementById('rot-controls-slider');
+      const specialBox = document.getElementById('rot-controls-special');
+      const energyCard = document.getElementById('rot-energy-card');
+
+      if (mode === 'ethane' || mode === 'butene' || mode === 'ethyne') {
+        sliderBox.classList.remove('hidden');
+        specialBox.classList.add('hidden');
+        energyCard.classList.remove('hidden');
+        document.getElementById('torsion-slider').value = mode === 'ethane' ? 60 : 0;
+        buildRotScene();
+        updateTorsion(document.getElementById('torsion-slider').value);
+      } else {
+        sliderBox.classList.add('hidden');
+        specialBox.classList.remove('hidden');
+        energyCard.classList.add('hidden');
+        buildSpecialScene(mode);
+      }
+    }
+
+    function buildRotScene() {
+      if (!rotViewer || !rotViewer.initialized) return;
+      rotViewer.clear();
+      rotRightGroup = new THREE.Group();
+      rotPiClouds = [];
+
+      if (currentRotMode === 'ethane') {
+        document.getElementById('rot-hud-title').textContent = 'Etano (C₂H₆) — Legame Singolo C–C (σ)';
+        document.getElementById('rot-hud-sub').textContent = 'Rotazione libera a 360° • Sfalsata vs Eclissata';
+        document.getElementById('rot-info-title').textContent = 'Isomeria Conformazionale nell\'Etano';
+        document.getElementById('rot-info-body').innerHTML = `
+          <p>Il legame singolo C–C è un legame <strong>σ</strong> simmetrico rispetto all'asse internucleare: gli atomi possono <strong>ruotare liberamente</strong> a temperatura ambiente.</p>
+          <p><strong>Sfalsata (60°, 180°, 300°):</strong> minima energia, più stabile.<br/><strong>Eclissata (0°, 120°, 240°):</strong> massima energia, gli elettroni di legame C–H sono più vicini e si respingono.</p>`;
+
+        const c1 = [-0.85, 0, 0], c2 = [0.85, 0, 0];
+        rotViewer.addAtom(c1, 'C');
+        rotViewer.addBond(c1, c2, 1);
+        [0, 120, 240].forEach(deg => {
+          const r = (deg * Math.PI) / 180;
+          const h = [-1.35, 1.15 * Math.cos(r), 1.15 * Math.sin(r)];
+          rotViewer.addAtom(h, 'H');
+          rotViewer.addBond(c1, h, 1);
+        });
+        // Right half in rotatable group
+        rotRightGroup.position.set(0.85, 0, 0);
+        rotViewer.addAtom([0, 0, 0], 'C', rotRightGroup);
+        [0, 120, 240].forEach(deg => {
+          const r = (deg * Math.PI) / 180;
+          const h = [0.5, 1.15 * Math.cos(r), 1.15 * Math.sin(r)];
+          rotViewer.addAtom(h, 'H', rotRightGroup);
+          rotViewer.addBond([0, 0, 0], h, 1, 0x94a3b8, rotRightGroup);
+        });
+        rotViewer.rootGroup.add(rotRightGroup);
+      } else if (currentRotMode === 'butene') {
+        document.getElementById('rot-hud-title').textContent = '2-Butene (C₄H₈) — Doppio Legame C=C (σ + π)';
+        document.getElementById('rot-hud-sub').textContent = 'Impossibilità di rotazione • Rigidità planare';
+        document.getElementById('rot-info-title').textContent = 'Perché il Doppio Legame NON può ruotare?';
+        document.getElementById('rot-info-body').innerHTML = `
+          <p>Nel doppio legame C=C, oltre al legame σ esiste un <strong>legame π</strong> formato dalla sovrapposizione laterale dei due orbitali 2p paralleli.</p>
+          <p>Ruotando di 90° la sovrapposizione laterale si annulla e il <strong>legame π si rompe</strong> (barriera energetica enorme ≈ 260 kJ/mol). Per questo i 6 atomi restano complanari e nasce l'<strong>isomeria cis-trans</strong>.</p>`;
+
+        const c1 = [-0.75, 0, 0], c2 = [0.75, 0, 0];
+        rotViewer.addAtom(c1, 'C');
+        rotViewer.addBond(c1, c2, 2);
+        // Left CH3 & H
+        const ch3L = [-1.6, 0, 1.15];
+        const hL = [-1.45, 0, -1.0];
+        rotViewer.addAtom(ch3L, 'C');
+        rotViewer.addBond(c1, ch3L, 1);
+        rotViewer.addAtom(hL, 'H');
+        rotViewer.addBond(c1, hL, 1);
+
+        // Right rotatable group
+        rotRightGroup.position.set(0.75, 0, 0);
+        rotViewer.addAtom([0, 0, 0], 'C', rotRightGroup);
+        const ch3R = [0.85, 0, 1.15];
+        const hR = [0.7, 0, -1.0];
+        rotViewer.addAtom(ch3R, 'C', rotRightGroup);
+        rotViewer.addBond([0, 0, 0], ch3R, 1, 0x94a3b8, rotRightGroup);
+        rotViewer.addAtom(hR, 'H', rotRightGroup);
+        rotViewer.addBond([0, 0, 0], hR, 1, 0x94a3b8, rotRightGroup);
+        rotViewer.rootGroup.add(rotRightGroup);
+
+        // Pi cloud cylinders above and below
+        [0.72, -0.72].forEach(y => {
+          const geo = new THREE.CylinderGeometry(0.24, 0.24, 1.5, 16);
+          const mat = new THREE.MeshPhongMaterial({ color: 0xd946ef, transparent: true, opacity: 0.45, depthWrite: false });
+          const m = new THREE.Mesh(geo, mat);
+          m.rotation.z = Math.PI / 2;
+          m.position.set(0, y, 0);
+          rotViewer.rootGroup.add(m);
+          rotPiClouds.push(m);
+        });
+      } else if (currentRotMode === 'ethyne') {
+        document.getElementById('rot-hud-title').textContent = 'Acetilene (C₂H₂) — Triplo Legame C≡C (σ + 2π)';
+        document.getElementById('rot-hud-sub').textContent = 'Geometria Lineare 180° • Cilindro elettronico π';
+        document.getElementById('rot-info-title').textContent = 'Geometria Lineare del Triplo Legame';
+        document.getElementById('rot-info-body').innerHTML = `
+          <p>I due legami π ortogonali formano una <strong>nuvola elettronica cilindrica</strong> simmetrica attorno all'asse C≡C.</p>
+          <p>La molecola è perfettamente lineare (180°): per questo motivo gli alchini <strong>non presentano mai</strong> isomeria geometrica cis-trans.</p>`;
+
+        const c1 = [-0.65, 0, 0], c2 = [0.65, 0, 0];
+        rotViewer.addAtom(c1, 'C');
+        rotViewer.addAtom(c2, 'C');
+        rotViewer.addAtom([-1.85, 0, 0], 'H');
+        rotViewer.addAtom([1.85, 0, 0], 'H');
+        rotViewer.addBond(c1, c2, 3);
+        rotViewer.addBond(c1, [-1.85, 0, 0], 1);
+        rotViewer.addBond(c2, [1.85, 0, 0], 1);
+        const cylGeo = new THREE.CylinderGeometry(0.55, 0.55, 1.3, 24, 1, true);
+        const cylMat = new THREE.MeshPhongMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false });
+        const cyl = new THREE.Mesh(cylGeo, cylMat);
+        cyl.rotation.z = Math.PI / 2;
+        rotViewer.rootGroup.add(cyl);
+      }
+    }
+
+    function updateTorsion(val) {
+      const deg = Number(val);
+      document.getElementById('torsion-angle-val').textContent = deg + '°';
+      const rad = (deg * Math.PI) / 180;
+      if (rotRightGroup) rotRightGroup.rotation.x = rad;
+
+      const alertBox = document.getElementById('torsion-alert');
+      if (currentRotMode === 'ethane') {
+        const mod = deg % 120;
+        const isStaggered = mod > 35 && mod < 85;
+        if (isStaggered) {
+          alertBox.className = 'p-3 rounded-xl text-sm font-medium bg-emerald-50 text-emerald-800 border border-emerald-200';
+          alertBox.innerHTML = 'Conformazione <strong>Sfalsata</strong> (minima energia, più stabile): massima distanza tra i legami C–H.';
+        } else {
+          alertBox.className = 'p-3 rounded-xl text-sm font-medium bg-amber-50 text-amber-900 border border-amber-200';
+          alertBox.innerHTML = 'Conformazione <strong>Eclissata</strong> (energia più alta, meno stabile): gli idrogeni si nascondono a vicenda.';
+        }
+      } else if (currentRotMode === 'butene') {
+        const sinVal = Math.abs(Math.sin(rad));
+        rotPiClouds.forEach(m => {
+          m.material.color.setHex(sinVal > 0.45 ? 0xef4444 : 0xd946ef);
+          m.material.opacity = Math.max(0.06, 0.48 * (1 - sinVal * 0.9));
+          m.scale.set(1, 1 + sinVal * 0.5, 1);
+        });
+        if (sinVal > 0.45) {
+          alertBox.className = 'p-3 rounded-xl text-sm font-bold bg-rose-100 text-rose-900 border border-rose-300';
+          alertBox.innerHTML = '⚠️ IMPOSSIBILE A TEMPERATURA AMBIENTE! Il legame π si sta rompendo: la sovrapposizione laterale dei 2p si annulla a 90°.';
+        } else {
+          alertBox.className = 'p-3 rounded-xl text-sm font-medium bg-blue-50 text-blue-900 border border-blue-200';
+          alertBox.innerHTML = 'Legame π intatto: i 6 atomi sono <strong>complanari</strong>. Sposta lo slider verso 90° per vedere la rottura del legame π.';
+        }
+      } else if (currentRotMode === 'ethyne') {
+        alertBox.className = 'p-3 rounded-xl text-sm font-medium bg-sky-50 text-sky-900 border border-sky-200';
+        alertBox.innerHTML = 'Simmetria cilindrica lineare a 180°: la rotazione attorno all\'asse C≡C non cambia la geometria né l\'energia.';
+      }
+      renderEnergyChart(deg);
+    }
+
+    function renderEnergyChart(deg) {
+      const w = 340, h = 150, pad = 24;
+      let pathD = '';
+      let markerY = h - pad;
+      for (let xDeg = 0; xDeg <= 360; xDeg += 5) {
+        const x = pad + (xDeg / 360) * (w - 2 * pad);
+        let e = 0.5;
+        if (currentRotMode === 'ethane') {
+          e = 0.2 + 0.55 * (0.5 + 0.5 * Math.cos((3 * xDeg * Math.PI) / 180));
+        } else if (currentRotMode === 'butene') {
+          e = 0.1 + 0.85 * Math.pow(Math.sin((xDeg * Math.PI) / 180), 2);
+        } else {
+          e = 0.25;
+        }
+        const y = h - pad - e * (h - 2 * pad);
+        pathD += (xDeg === 0 ? 'M' : 'L') + `${x.toFixed(1)},${y.toFixed(1)} `;
+        if (Math.abs(xDeg - deg) < 3) markerY = y;
+      }
+      const mx = pad + (deg / 360) * (w - 2 * pad);
+      const strokeCol = currentRotMode === 'butene' ? '#e11d48' : '#2563eb';
+      document.getElementById('energy-chart-svg').innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" class="w-full h-36">
+          <line x1="${pad}" y1="${h-pad}" x2="${w-pad}" y2="${h-pad}" stroke="#94a3b8" stroke-width="1.5"/>
+          <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${h-pad}" stroke="#94a3b8" stroke-width="1.5"/>
+          <text x="6" y="20" font-size="10" fill="#64748b" font-weight="700">E</text>
+          <text x="${w-30}" y="${h-6}" font-size="10" fill="#64748b">360°</text>
+          <text x="${pad}" y="${h-6}" font-size="10" fill="#64748b">0°</text>
+          <path d="${pathD}" fill="none" stroke="${strokeCol}" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="${mx}" cy="${markerY}" r="6" fill="#0f172a" stroke="#ffffff" stroke-width="2"/>
+        </svg>`;
+    }
+
+    function buildSpecialScene(mode) {
+      if (!rotViewer || !rotViewer.initialized) return;
+      rotViewer.clear();
+      const box = document.getElementById('rot-controls-special');
+
+      if (mode === 'cyclohexane') {
+        document.getElementById('rot-hud-title').textContent = `Cicloesano (C₆H₁₂) — Conformazione a ${cycloChair ? 'Sedia' : 'Barca'}`;
+        document.getElementById('rot-hud-sub').textContent = cycloChair ? 'Più stabile (minima repulsione)' : 'Meno stabile (maggiore energia)';
+        box.innerHTML = `<div class="flex items-center justify-between gap-3">
+          <span class="text-sm font-bold text-slate-800">Conformazione Cicloesano:</span>
+          <div class="flex gap-2">
+            <button onclick="cycloChair=true;buildSpecialScene('cyclohexane')" class="px-4 py-2 rounded-xl text-sm font-bold ${cycloChair ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700'}">Sedia (Stabile)</button>
+            <button onclick="cycloChair=false;buildSpecialScene('cyclohexane')" class="px-4 py-2 rounded-xl text-sm font-bold ${!cycloChair ? 'bg-amber-600 text-white' : 'bg-slate-100 text-slate-700'}">Barca (Meno stabile)</button>
+          </div>
+        </div>`;
+        document.getElementById('rot-info-title').textContent = 'Cicloesano: Sedia vs Barca';
+        document.getElementById('rot-info-body').innerHTML = `<p>I cicloalcani non sono rigidi: il <strong>cicloesano (C₆H₁₂)</strong> assume principalmente la conformazione a <strong>sedia</strong> (più stabile, legami sfalsati) e quella a <strong>barca</strong> (meno stabile per la repulsione tra gli atomi di idrogeno).</p>`;
+
+        const R = 1.45;
+        const pts = [];
+        for (let i = 0; i < 6; i++) {
+          const a = (i * 60 * Math.PI) / 180;
+          let y = 0;
+          if (cycloChair) {
+            y = (i % 2 === 0) ? 0.35 : -0.35;
+          } else {
+            y = (i === 0 || i === 3) ? 0.65 : -0.25;
+          }
+          pts.push([R * Math.cos(a), y, R * Math.sin(a)]);
+        }
+        pts.forEach((p, i) => {
+          rotViewer.addAtom(p, 'C');
+          rotViewer.addBond(p, pts[(i + 1) % 6], 1);
+        });
+      } else if (mode === 'cistrans') {
+        document.getElementById('rot-hud-title').textContent = cisTransIsCis ? 'cis-2-butene' : 'trans-2-butene';
+        document.getElementById('rot-hud-sub').textContent = cisTransIsCis ? 'Gruppi –CH₃ dallo stesso lato' : 'Gruppi –CH₃ da lati opposti';
+        box.innerHTML = `<div class="flex items-center justify-between gap-3">
+          <span class="text-sm font-bold text-slate-800">Seleziona Isomero Geometrico:</span>
+          <div class="flex gap-2">
+            <button onclick="cisTransIsCis=true;buildSpecialScene('cistrans')" class="px-4 py-2 rounded-xl text-sm font-bold ${cisTransIsCis ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'}">cis-2-butene</button>
+            <button onclick="cisTransIsCis=false;buildSpecialScene('cistrans')" class="px-4 py-2 rounded-xl text-sm font-bold ${!cisTransIsCis ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700'}">trans-2-butene</button>
+          </div>
+        </div>`;
+        document.getElementById('rot-info-title').textContent = 'Confronto Proprietà: Cis vs Trans';
+        document.getElementById('rot-info-body').innerHTML = `
+          <p><strong>cis-2-butene:</strong> i due gruppi metilici (–CH₃) si trovano dallo <strong>stesso lato</strong> del doppio legame. Molecola leggermente polare, T<sub>fus</sub> = −139 °C.</p>
+          <p><strong>trans-2-butene:</strong> i due –CH₃ sono da <strong>lati opposti</strong>. Maggiore simmetria, impacchettamento cristallino migliore → <strong>punto di fusione più alto</strong> (T<sub>fus</sub> = −106 °C) e apolare.</p>`;
+
+        const c1 = [-0.7, 0, 0], c2 = [0.7, 0, 0];
+        rotViewer.addAtom(c1, 'C');
+        rotViewer.addAtom(c2, 'C');
+        rotViewer.addBond(c1, c2, 2);
+        const m1 = [-1.55, 1.05, 0], h1 = [-1.45, -0.9, 0];
+        const m2 = cisTransIsCis ? [1.55, 1.05, 0] : [1.55, -1.05, 0];
+        const h2 = cisTransIsCis ? [1.45, -0.9, 0] : [1.45, 0.9, 0];
+        rotViewer.addAtom(m1, 'C'); rotViewer.addBond(c1, m1, 1);
+        rotViewer.addAtom(h1, 'H'); rotViewer.addBond(c1, h1, 1);
+        rotViewer.addAtom(m2, 'C'); rotViewer.addBond(c2, m2, 1);
+        rotViewer.addAtom(h2, 'H'); rotViewer.addBond(c2, h2, 1);
+      } else if (mode === 'benzene') {
+        document.getElementById('rot-hud-title').textContent = 'Benzene (C₆H₆) — Idrocarburo Aromatico';
+        document.getElementById('rot-hud-sub').textContent = '6 legami identici (1.40 Å) • Doppia ciambella π delocalizzata';
+        box.innerHTML = `<div class="text-sm text-slate-700">
+          <div class="font-bold mb-2">Forme di Risonanza di Kekulé (esistenza simultanea):</div>
+          <div class="flex items-center justify-center gap-4 bg-slate-50 p-3 rounded-xl border">
+            <svg viewBox="0 0 80 80" class="w-16 h-16"><polygon points="40,8 68,24 68,56 40,72 12,56 12,24" fill="none" stroke="#0f172a" stroke-width="2.5"/><line x1="40" y1="15" x2="62" y2="28" stroke="#d946ef" stroke-width="2.5"/><line x1="62" y1="52" x2="40" y2="65" stroke="#d946ef" stroke-width="2.5"/><line x1="18" y1="52" x2="18" y2="28" stroke="#d946ef" stroke-width="2.5"/></svg>
+            <span class="text-xl font-extrabold text-slate-500">⟷</span>
+            <svg viewBox="0 0 80 80" class="w-16 h-16"><polygon points="40,8 68,24 68,56 40,72 12,56 12,24" fill="none" stroke="#0f172a" stroke-width="2.5"/><line x1="18" y1="28" x2="40" y2="15" stroke="#d946ef" stroke-width="2.5"/><line x1="62" y1="28" x2="62" y2="52" stroke="#d946ef" stroke-width="2.5"/><line x1="40" y1="65" x2="18" y2="52" stroke="#d946ef" stroke-width="2.5"/></svg>
+            <span class="text-xl font-extrabold text-slate-500">≡</span>
+            <svg viewBox="0 0 80 80" class="w-16 h-16"><polygon points="40,8 68,24 68,56 40,72 12,56 12,24" fill="none" stroke="#0f172a" stroke-width="2.5"/><circle cx="40" cy="40" r="18" fill="none" stroke="#d946ef" stroke-width="2.5" stroke-dasharray="4 3"/></svg>
+          </div>
+        </div>`;
+        document.getElementById('rot-info-title').textContent = 'Delocalizzazione Elettronica nel Benzene';
+        document.getElementById('rot-info-body').innerHTML = `
+          <p>Il benzene non ha 3 doppi legami e 3 semplici, ma <strong>6 legami perfettamente identici</strong> di lunghezza intermedia: <strong>1.40 Å</strong> (contro 1.54 Å del singolo e 1.33 Å del doppio).</p>
+          <p>I 6 elettroni π ruotano nella caratteristica <strong>doppia ciambella</strong> sopra e sotto il piano dell'esagono. Dà reazioni di <strong>sostituzione elettrofila</strong>.</p>`;
+
+        const R = 1.4, RH = 2.35;
+        const pts = [];
+        for (let i = 0; i < 6; i++) {
+          const a = (i * 60 * Math.PI) / 180;
+          pts.push([R * Math.cos(a), 0, R * Math.sin(a)]);
+          const hp = [RH * Math.cos(a), 0, RH * Math.sin(a)];
+          rotViewer.addAtom(hp, 'H');
+          rotViewer.addBond(pts[i], hp, 1);
+        }
+        pts.forEach((p, i) => {
+          rotViewer.addAtom(p, 'C');
+          rotViewer.addBond(p, pts[(i + 1) % 6], 1);
+        });
+        // Double pi donut
+        [0.58, -0.58].forEach(y => {
+          const tGeo = new THREE.TorusGeometry(1.38, 0.2, 16, 48);
+          const tMat = new THREE.MeshPhongMaterial({ color: 0xd946ef, transparent: true, opacity: 0.42, depthWrite: false });
+          const torus = new THREE.Mesh(tGeo, tMat);
+          torus.rotation.x = Math.PI / 2;
+          torus.position.y = y;
+          rotViewer.rootGroup.add(torus);
+        });
+      }
+    }
+
+    // =========================================================================
+    // 5. SEZIONE 3: ESERCIZI IUPAC (12) & CIS-TRANS (10)
+    // =========================================================================
+    function setIupacTab(tab) {
+      ['guida', 'nom', 'cistrans'].forEach(t => {
+        document.getElementById('iupac-panel-' + t).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById('tab-iupac-' + t);
+        if (t === tab) {
+          btn.className = 'iupac-tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white shadow';
+        } else {
+          btn.className = 'iupac-tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50';
+        }
+      });
+    }
+
+    const NOM_EXERCISES = [
+      {
+        id: 'n1', type: 'mc',
+        svg: `<svg viewBox="0 0 260 80" class="w-full h-20"><text x="130" y="34" text-anchor="middle" font-family="monospace" font-size="16" font-weight="700" fill="#0f172a">CH₃–CH(CH₃)–CH₂–CH₃</text><text x="130" y="60" text-anchor="middle" font-size="11" fill="#64748b">Catena principale: 4 C • 1 metile sul C2</text></svg>`,
+        prompt: 'Qual è il nome IUPAC di questo alcano ramificato?',
+        options: ['2-metilbutano', '3-metilbutano', 'pentano', '2-etilpropano'],
+        correct: 0,
+        hint: 'Numera dalla estremità più vicina al gruppo metile (-CH₃).',
+        exp: 'La catena più lunga ha 4 atomi di C (butano) e il sostituente metile è in posizione 2 (non 3): 2-metilbutano.'
+      },
+      {
+        id: 'n2', type: 'input',
+        svg: `<svg viewBox="0 0 260 80" class="w-full h-20"><text x="130" y="38" text-anchor="middle" font-family="monospace" font-size="16" font-weight="700" fill="#0f172a">CH₃–CH=CH–CH₃</text><text x="130" y="62" text-anchor="middle" font-size="11" fill="#64748b">Alchene a 4 atomi di carbonio</text></svg>`,
+        prompt: 'Scrivi il nome IUPAC di questo alchene (es. 1-propene):',
+        answer: ['2-butene', 'but-2-ene'],
+        hint: '4 atomi di C → butene; il doppio legame parte dal carbonio 2.',
+        exp: 'Con 4 carboni e un doppio legame tra C2 e C3, il nome IUPAC è 2-butene.'
+      },
+      {
+        id: 'n3', type: 'mc',
+        svg: `<svg viewBox="0 0 260 80" class="w-full h-20"><text x="130" y="38" text-anchor="middle" font-family="monospace" font-size="16" font-weight="700" fill="#0f172a">CH₂=CH–CH=CH₂</text><text x="130" y="62" text-anchor="middle" font-size="11" fill="#64748b">Diene coniugato (gomme sintetiche)</text></svg>`,
+        prompt: 'Come si chiama questo diene coniugato?',
+        options: ['1,2-butadiene', '1,3-butadiene', '2,3-butadiene', '1,3-butino'],
+        correct: 1,
+        hint: 'I due doppi legami partono dal C1 e dal C3.',
+        exp: 'È l\'1,3-butadiene, fondamentale per produrre gomme sintetiche e resine ABS.'
+      },
+      {
+        id: 'n4', type: 'mc',
+        svg: `<svg viewBox="0 0 260 80" class="w-full h-20"><text x="130" y="38" text-anchor="middle" font-family="monospace" font-size="16" font-weight="700" fill="#0f172a">CH≡C–CH₂–CH₃</text><text x="130" y="62" text-anchor="middle" font-size="11" fill="#64748b">Alchino terminale a 4 C</text></svg>`,
+        prompt: 'Qual è il nome IUPAC di questo alchino?',
+        options: ['3-butino', '2-butino', '1-butino', '1-butene'],
+        correct: 2,
+        hint: 'Il triplo legame ha la priorità: assegna il numero più basso.',
+        exp: 'Numerando da sinistra il triplo legame è in posizione 1: 1-butino.'
+      },
+      {
+        id: 'n5', type: 'input',
+        svg: `<svg viewBox="0 0 260 80" class="w-full h-20"><text x="130" y="38" text-anchor="middle" font-family="monospace" font-size="16" font-weight="700" fill="#0f172a">CH₂=C(CH₃)–CH=CH₂</text><text x="130" y="62" text-anchor="middle" font-size="11" fill="#64748b">Monomero della gomma naturale (isoprene)</text></svg>`,
+        prompt: 'Scrivi il nome IUPAC dell\'isoprene:',
+        answer: ['2-metil-1,3-butadiene', '2-metil-1,3 butadiene', '2 metil 1,3 butadiene'],
+        hint: 'È un 1,3-butadiene con un metile sul carbonio 2.',
+        exp: 'Il nome IUPAC dell\'isoprene è 2-metil-1,3-butadiene.'
+      },
+      {
+        id: 'n6', type: 'mc',
+        svg: `<svg viewBox="0 0 260 80" class="w-full h-20"><polygon points="130,12 162,32 150,66 110,66 98,32" fill="none" stroke="#0f172a" stroke-width="2.5"/><text x="130" y="45" text-anchor="middle" font-size="11" fill="#64748b">5 C ad anello</text></svg>`,
+        prompt: 'Qual è il nome IUPAC di questo cicloalcano (C₅H₁₀)?',
+        options: ['pentano', 'ciclopentene', 'ciclopentano', 'cicloesano'],
+        correct: 2,
+        hint: '5 atomi di C chiusi ad anello con soli legami semplici.',
+        exp: 'Si aggiunge il prefisso ciclo- al nome dell\'alcano corrispondente: ciclopentano.'
+      },
+      {
+        id: 'n7', type: 'mc',
+        svg: `<svg viewBox="0 0 260 80" class="w-full h-20"><text x="130" y="38" text-anchor="middle" font-family="monospace" font-size="15" font-weight="700" fill="#0f172a">CH₃–CH(CH₃)–CH=CH₂</text><text x="130" y="62" text-anchor="middle" font-size="11" fill="#64748b">Attenzione alla priorità del doppio legame!</text></svg>`,
+        prompt: 'Qual è il nome IUPAC corretto?',
+        options: ['2-metil-3-butene', '3-metil-1-butene', '2-metil-1-butene', '3-metil-2-butene'],
+        correct: 1,
+        hint: 'Negli alcheni la numerazione parte sempre dall\'estremità più vicina al doppio legame.',
+        exp: 'Numerando da destra il doppio legame è sul C1 e il metile sul C3: 3-metil-1-butene.'
+      },
+      {
+        id: 'n8', type: 'mc',
+        svg: `<svg viewBox="0 0 260 80" class="w-full h-20"><text x="130" y="38" text-anchor="middle" font-family="monospace" font-size="16" font-weight="700" fill="#0f172a">CH₂=CH–</text><text x="130" y="62" text-anchor="middle" font-size="11" fill="#64748b">Radicale insaturo a 2 C</text></svg>`,
+        prompt: 'Come si chiama questo importante radicale insaturo?',
+        options: ['Allile', 'Etile', 'Vinile', 'Fenile'],
+        correct: 2,
+        hint: 'Deriva dall\'etilene rimuovendo un atomo di H.',
+        exp: 'CH₂=CH– è il radicale vinile (mentre CH₂=CH–CH₂– è l\'allile).'
+      },
+      {
+        id: 'n9', type: 'input',
+        svg: `<svg viewBox="0 0 260 80" class="w-full h-20"><polygon points="105,15 130,28 130,54 105,67 80,54 80,28" fill="none" stroke="#0f172a" stroke-width="2.5"/><circle cx="105" cy="41" r="14" fill="none" stroke="#d946ef" stroke-width="2"/><line x1="130" y1="41" x2="152" y2="41" stroke="#0f172a" stroke-width="2.5"/><text x="172" y="46" font-family="monospace" font-size="15" font-weight="700">CH₃</text></svg>`,
+        prompt: 'Scrivi il nome comune (accettato IUPAC) di B–CH₃:',
+        answer: ['toluene', 'metilbenzene'],
+        hint: 'Anello benzenico con un gruppo metile.',
+        exp: 'B–CH₃ è il toluene (o metilbenzene).'
+      },
+      {
+        id: 'n10', type: 'mc',
+        svg: `<svg viewBox="0 0 260 80" class="w-full h-20"><polygon points="105,15 130,28 130,54 105,67 80,54 80,28" fill="none" stroke="#0f172a" stroke-width="2.5"/><circle cx="105" cy="41" r="14" fill="none" stroke="#d946ef" stroke-width="2"/><line x1="130" y1="41" x2="152" y2="41" stroke="#0f172a" stroke-width="2.5"/><text x="192" y="46" font-family="monospace" font-size="14" font-weight="700">CH=CH₂</text></svg>`,
+        prompt: 'Come si chiama questo idrocarburo aromatico (B–CH=CH₂)?',
+        options: ['Toluene', 'Naftalene', 'p-xilene', 'Stirene'],
+        correct: 3,
+        hint: 'Benzene legato a un gruppo vinile.',
+        exp: 'B–CH=CH₂ è lo stirene (vinilbenzene), monomero del polistirene.'
+      },
+      {
+        id: 'n11', type: 'mc',
+        svg: `<svg viewBox="0 0 260 80" class="w-full h-20"><polygon points="130,14 154,28 154,54 130,68 106,54 106,28" fill="none" stroke="#0f172a" stroke-width="2.5"/><circle cx="130" cy="41" r="13" fill="none" stroke="#d946ef" stroke-width="2"/><text x="130" y="11" text-anchor="middle" font-size="11" font-weight="700">CH₃ (1)</text><text x="130" y="79" text-anchor="middle" font-size="11" font-weight="700">CH₃ (4)</text></svg>`,
+        prompt: 'Come si chiama il dimetilbenzene con i due –CH₃ in posizione 1,4?',
+        options: ['o-xilene', 'm-xilene', 'p-xilene', 'antracene'],
+        correct: 2,
+        hint: '1,2 = orto (o-); 1,3 = meta (m-); 1,4 = para (p-).',
+        exp: 'I due metili in posizione 1,4 formano il p-xilene (para-xilene).'
+      },
+      {
+        id: 'n12', type: 'mc',
+        svg: `<svg viewBox="0 0 260 80" class="w-full h-20"><text x="130" y="38" text-anchor="middle" font-family="monospace" font-size="16" font-weight="700" fill="#0f172a">CH₃–(CH₂)₁₂–CH₃</text><text x="130" y="62" text-anchor="middle" font-size="11" fill="#64748b">Formula bruta C₁₄H₃₀</text></svg>`,
+        prompt: 'Qual è il nome IUPAC dell\'alcano lineare con 14 atomi di carbonio?',
+        options: ['Decano', 'Tetradecano', 'Dodecano', 'Esadecano'],
+        correct: 1,
+        hint: '4 (tetra) + 10 (dec) + -ano.',
+        exp: 'L\'alcano C₁₄H₃₀ è il tetradecano.'
+      }
+    ];
+
+    const CT_EXERCISES = [
+      {
+        id: 'ct1',
+        svg: `<svg viewBox="0 0 240 80" class="w-full h-20"><text x="120" y="42" text-anchor="middle" font-family="monospace" font-size="16" font-weight="700">CH₂=CH–CH₂–CH₃</text><text x="120" y="64" text-anchor="middle" font-size="11" fill="#64748b">1-butene</text></svg>`,
+        prompt: 'L\'1-butene presenta isomeria geometrica cis-trans?',
+        options: ['Sì, presenta isomeria cis-trans', 'No, non presenta isomeria cis-trans'],
+        correct: 1,
+        exp: 'NO: il carbonio 1 (CH₂=) è legato a due atomi uguali (due H). Manca la condizione di due gruppi diversi su ciascun C del doppio legame.'
+      },
+      {
+        id: 'ct2',
+        svg: `<svg viewBox="0 0 240 90" class="w-full h-24"><text x="90" y="50" font-size="18" font-weight="800">C</text><text x="140" y="50" font-size="18" font-weight="800">C</text><line x1="106" y1="41" x2="136" y2="41" stroke="#0f172a" stroke-width="2.5"/><line x1="106" y1="48" x2="136" y2="48" stroke="#0f172a" stroke-width="2.5"/><text x="45" y="24" font-size="14" font-weight="700" fill="#1d4ed8">CH₃</text><text x="165" y="24" font-size="14" font-weight="700" fill="#1d4ed8">CH₃</text><text x="55" y="78" font-size="14" font-weight="700" fill="#64748b">H</text><text x="172" y="78" font-size="14" font-weight="700" fill="#64748b">H</text><line x1="72" y1="26" x2="88" y2="38" stroke="#0f172a" stroke-width="2"/><line x1="163" y1="26" x2="152" y2="38" stroke="#0f172a" stroke-width="2"/><line x1="68" y1="68" x2="88" y2="54" stroke="#0f172a" stroke-width="2"/><line x1="168" y1="68" x2="152" y2="54" stroke="#0f172a" stroke-width="2"/></svg>`,
+        prompt: 'Questo isomero del 2-butene è CIS o TRANS?',
+        options: ['cis-2-butene', 'trans-2-butene'],
+        correct: 0,
+        exp: 'È cis-2-butene perché i due gruppi uguali (–CH₃) si trovano dallo stesso lato rispetto al doppio legame.'
+      },
+      {
+        id: 'ct3',
+        svg: `<svg viewBox="0 0 240 90" class="w-full h-24"><text x="90" y="50" font-size="18" font-weight="800">C</text><text x="140" y="50" font-size="18" font-weight="800">C</text><line x1="106" y1="41" x2="136" y2="41" stroke="#0f172a" stroke-width="2.5"/><line x1="106" y1="48" x2="136" y2="48" stroke="#0f172a" stroke-width="2.5"/><text x="50" y="24" font-size="14" font-weight="700" fill="#16a34a">Cl</text><text x="170" y="78" font-size="14" font-weight="700" fill="#16a34a">Cl</text><text x="55" y="78" font-size="14" font-weight="700" fill="#64748b">H</text><text x="172" y="24" font-size="14" font-weight="700" fill="#64748b">H</text><line x1="70" y1="26" x2="88" y2="38" stroke="#0f172a" stroke-width="2"/><line x1="166" y1="26" x2="152" y2="38" stroke="#0f172a" stroke-width="2"/><line x1="68" y1="68" x2="88" y2="54" stroke="#0f172a" stroke-width="2"/><line x1="166" y1="68" x2="152" y2="54" stroke="#0f172a" stroke-width="2"/></svg>`,
+        prompt: 'Identifica questo isomero dell\'1,2-dicloroetene:',
+        options: ['cis-1,2-dicloroetene', 'trans-1,2-dicloroetene'],
+        correct: 1,
+        exp: 'È trans-1,2-dicloroetene: i due atomi di cloro (Cl) si trovano su lati opposti del doppio legame.'
+      },
+      {
+        id: 'ct4',
+        svg: `<svg viewBox="0 0 240 80" class="w-full h-20"><text x="120" y="42" text-anchor="middle" font-family="monospace" font-size="16" font-weight="700">CH₂=CH–CH₃</text><text x="120" y="64" text-anchor="middle" font-size="11" fill="#64748b">Propene</text></svg>`,
+        prompt: 'Il propene presenta isomeria geometrica cis-trans?',
+        options: ['Sì', 'No'],
+        correct: 1,
+        exp: 'NO: il carbonio 1 lega due atomi di idrogeno identici.'
+      },
+      {
+        id: 'ct5',
+        svg: `<svg viewBox="0 0 240 80" class="w-full h-20"><polygon points="120,14 152,34 140,68 100,68 88,34" fill="none" stroke="#0f172a" stroke-width="2.5"/><line x1="152" y1="34" x2="178" y2="24" stroke="#1d4ed8" stroke-width="2.5"/><text x="195" y="26" font-size="12" font-weight="700" fill="#1d4ed8">CH₃</text><text x="120" y="50" text-anchor="middle" font-size="10" fill="#64748b">metilciclopentano</text></svg>`,
+        prompt: 'Il metilciclopentano dà origine a isomeria cis-trans?',
+        options: ['Sì', 'No'],
+        correct: 1,
+        exp: 'NO: ha un solo sostituente (–CH₃) sull\'anello. Per avere cis-trans nei cicloalcani servono almeno 2 sostituenti su 2 carboni diversi.'
+      },
+      {
+        id: 'ct6',
+        svg: `<svg viewBox="0 0 240 80" class="w-full h-20"><polygon points="120,14 152,34 140,68 100,68 88,34" fill="none" stroke="#0f172a" stroke-width="2.5"/><line x1="152" y1="34" x2="178" y2="20" stroke="#1d4ed8" stroke-width="3"/><line x1="140" y1="68" x2="168" y2="74" stroke="#1d4ed8" stroke-width="3"/><text x="196" y="23" font-size="11" font-weight="700" fill="#1d4ed8">CH₃ (sopra)</text><text x="196" y="77" font-size="11" font-weight="700" fill="#1d4ed8">CH₃ (sopra)</text></svg>`,
+        prompt: 'L\'1,2-dimetilciclopentano con entrambi i –CH₃ sopra il piano dell\'anello è:',
+        options: ['cis-1,2-dimetilciclopentano', 'trans-1,2-dimetilciclopentano', 'Non presenta isomeria'],
+        correct: 0,
+        exp: 'SÌ, è l\'isomero cis-1,2-dimetilciclopentano perché i due metili stanno dalla stessa faccia dell\'anello.'
+      },
+      {
+        id: 'ct7',
+        svg: `<svg viewBox="0 0 240 80" class="w-full h-20"><text x="120" y="42" text-anchor="middle" font-family="monospace" font-size="15" font-weight="700">(CH₃)₂C=CH–CH₃</text><text x="120" y="64" text-anchor="middle" font-size="11" fill="#64748b">2-metil-2-butene</text></svg>`,
+        prompt: 'Il 2-metil-2-butene presenta isomeria cis-trans?',
+        options: ['Sì', 'No'],
+        correct: 1,
+        exp: 'NO: il carbonio 2 è legato a due gruppi metilici (–CH₃) uguali tra loro.'
+      },
+      {
+        id: 'ct8',
+        svg: `<svg viewBox="0 0 240 70" class="w-full h-16"><text x="120" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Confronto: cis-2-butene vs trans-2-butene</text></svg>`,
+        prompt: 'Quale dei due isomeri ha generalmente un punto di fusione più alto?',
+        options: ['L\'isomero cis', 'L\'isomero trans', 'Hanno sempre lo stesso punto di fusione'],
+        correct: 1,
+        exp: 'L\'isomero trans è più simmetrico e si impacchetta meglio allo stato solido, quindi ha un punto di fusione più alto.'
+      },
+      {
+        id: 'ct9',
+        svg: `<svg viewBox="0 0 240 70" class="w-full h-16"><text x="120" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Confronto Polarità: 1,2-dicloroetene</text></svg>`,
+        prompt: 'Quale isomero dell\'1,2-dicloroetene è apolare (momento dipolare = 0)?',
+        options: ['cis-1,2-dicloroetene', 'trans-1,2-dicloroetene'],
+        correct: 1,
+        exp: 'Nel trans-1,2-dicloroetene i due dipoli C–Cl sono opposti e si annullano reciprocamente: la molecola è apolare.'
+      },
+      {
+        id: 'ct10',
+        svg: `<svg viewBox="0 0 240 70" class="w-full h-16"><text x="120" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Isomeri Configurazionali vs Conformazionali</text></svg>`,
+        prompt: 'Gli isomeri cis-trans sono isolabili a temperatura ambiente?',
+        options: ['Sì, sono perfettamente isolabili', 'No, si interconvertono continuamente come sfalsata/eclissata'],
+        correct: 0,
+        exp: 'SÌ: diversamente dagli isomeri conformazionali, gli isomeri configurazionali cis-trans non possono interconvertirsi senza rompere legami e sono perfettamente isolabili.'
+      }
+    ];
+
+    function renderIupacExercises() {
+      const nomBox = document.getElementById('nom-exercises-list');
+      nomBox.innerHTML = NOM_EXERCISES.map((ex, idx) => `
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3" id="card-${ex.id}">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800">Esercizio ${idx + 1}</span>
+            <button onclick="document.getElementById('hint-${ex.id}').classList.toggle('hidden')" class="text-xs font-semibold text-amber-700 hover:underline">💡 Suggerimento</button>
+          </div>
+          <div class="bg-slate-50 rounded-xl border border-slate-100 p-2">${ex.svg}</div>
+          <p class="text-sm font-bold text-slate-800">${ex.prompt}</p>
+          <div id="hint-${ex.id}" class="hidden text-xs bg-amber-50 text-amber-900 p-2.5 rounded-lg border border-amber-200">${ex.hint}</div>
+          ${ex.type === 'mc' ? `
+            <div class="grid grid-cols-2 gap-2">
+              ${ex.options.map((opt, oi) => `<button onclick="checkNomMC('${ex.id}', ${oi})" class="opt-${ex.id} px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-indigo-50 text-left">${opt}</button>`).join('')}
+            </div>
+          ` : `
+            <div class="flex gap-2">
+              <input type="text" id="inp-${ex.id}" placeholder="Scrivi il nome IUPAC..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              <button onclick="checkNomInput('${ex.id}')" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700">Verifica</button>
+            </div>
+          `}
+          <div id="fb-${ex.id}" class="hidden text-xs p-3 rounded-xl"></div>
+        </div>
+      `).join('');
+
+      const ctBox = document.getElementById('ct-exercises-list');
+      ctBox.innerHTML = CT_EXERCISES.map((ex, idx) => `
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+          <span class="text-xs font-extrabold uppercase px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">Cis-Trans #${idx + 1}</span>
+          <div class="bg-slate-50 rounded-xl border border-slate-100 p-2">${ex.svg}</div>
+          <p class="text-sm font-bold text-slate-800">${ex.prompt}</p>
+          <div class="flex flex-col gap-2">
+            ${ex.options.map((opt, oi) => `<button onclick="checkCT('${ex.id}', ${oi})" class="opt-${ex.id} px-3 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-emerald-50 text-left">${opt}</button>`).join('')}
+          </div>
+          <div id="fb-${ex.id}" class="hidden text-xs p-3 rounded-xl"></div>
+        </div>
+      `).join('');
+    }
+
+    function checkNomMC(id, chosen) {
+      const ex = NOM_EXERCISES.find(x => x.id === id);
+      const ok = chosen === ex.correct;
+      sessionStats.nomAnswered[id] = ok;
+      const fb = document.getElementById('fb-' + id);
+      fb.className = `text-xs p-3 rounded-xl ${ok ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-rose-50 text-rose-900 border border-rose-200'}`;
+      fb.innerHTML = `<strong>${ok ? '✓ Esatto!' : '✗ Non corretto.'}</strong> ${ex.exp}`;
+      updateExerciseProgress();
+    }
+
+    function checkNomInput(id) {
+      const ex = NOM_EXERCISES.find(x => x.id === id);
+      const val = document.getElementById('inp-' + id).value.trim().toLowerCase();
+      if (!val) return showToast('Inserisci prima una risposta!', 'warn');
+      const ok = ex.answer.some(a => a.toLowerCase() === val);
+      sessionStats.nomAnswered[id] = ok;
+      const fb = document.getElementById('fb-' + id);
+      fb.className = `text-xs p-3 rounded-xl ${ok ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-rose-50 text-rose-900 border border-rose-200'}`;
+      fb.innerHTML = `<strong>${ok ? '✓ Esatto!' : `✗ Risposta attesa: ${ex.answer[0]}.`}</strong> ${ex.exp}`;
+      updateExerciseProgress();
+    }
+
+    function checkCT(id, chosen) {
+      const ex = CT_EXERCISES.find(x => x.id === id);
+      const ok = chosen === ex.correct;
+      sessionStats.ctAnswered[id] = ok;
+      const fb = document.getElementById('fb-' + id);
+      fb.className = `text-xs p-3 rounded-xl ${ok ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-rose-50 text-rose-900 border border-rose-200'}`;
+      fb.innerHTML = `<strong>${ok ? '✓ Corretto!' : '✗ Riprova!'}</strong> ${ex.exp}`;
+      updateExerciseProgress();
+    }
+
+    function updateExerciseProgress() {
+      const nomKeys = Object.keys(sessionStats.nomAnswered);
+      const nomOk = nomKeys.filter(k => sessionStats.nomAnswered[k]).length;
+      document.getElementById('nom-score-text').textContent = `${nomKeys.length} / ${NOM_EXERCISES.length} completati (${nomOk} corretti)`;
+      document.getElementById('nom-score-bar').style.width = `${(nomKeys.length / NOM_EXERCISES.length) * 100}%`;
+
+      const ctKeys = Object.keys(sessionStats.ctAnswered);
+      const ctOk = ctKeys.filter(k => sessionStats.ctAnswered[k]).length;
+      document.getElementById('ct-score-text').textContent = `${ctKeys.length} / ${CT_EXERCISES.length} completati (${ctOk} corretti)`;
+      document.getElementById('ct-score-bar').style.width = `${(ctKeys.length / CT_EXERCISES.length) * 100}%`;
+    }
+
+    // =========================================================================
+    // 6. SEZIONE 4: GLOSSARIO (32 TERMINI) & FLASHCARDS 3D
+    // =========================================================================
+    const GLOSSARY_TERMS = [
+      { term: 'Sintesi di Wöhler (1829)', cat: 'Atomo & Orbitali', def: 'Sintesi in laboratorio dell\'urea (H₂N–CO–NH₂) che segna la nascita della chimica organica moderna.', ex: 'Dimostrò che i composti organici obbediscono alle stesse leggi della chimica inorganica.' },
+      { term: 'Ibridazione', cat: 'Atomo & Orbitali', def: 'Mescolamento matematico delle funzioni d\'onda degli orbitali atomici (2s e 2p) per formare nuovi orbitali ibridi equivalenti.', ex: 'sp³ (tetraedrica), sp² (trigonale planare), sp (lineare).' },
+      { term: 'Legame Sigma (σ)', cat: 'Atomo & Orbitali', def: 'Legame covalente formato dalla sovrapposizione testa-testa (massima) di due orbitali atomici lungo l\'asse internucleare.', ex: 'È più forte del legame π; presente in tutti i legami singoli, doppi e tripli.' },
+      { term: 'Legame Pi Greco (π)', cat: 'Atomo & Orbitali', def: 'Legame covalente formato dalla sovrapposizione laterale di due orbitali 2p non ibridati paralleli.', ex: 'Più debole e reattivo del legame σ; impedisce la rotazione nei doppi legami.' },
+      { term: 'Idrocarburi Saturi', cat: 'Alcani & Cicloalcani', def: 'Composti formati solo da C e H contenenti esclusivamente legami covalenti semplici.', ex: 'Alcani (CₙH₂ₙ₊₂) e Cicloalcani (CₙH₂ₙ).' },
+      { term: 'Alcani', cat: 'Alcani & Cicloalcani', def: 'Idrocarburi alifatici saturi a catena aperta con formula generica CₙH₂ₙ₊₂ e carboni ibridati sp³.', ex: 'Metano (CH₄), Etano (C₂H₆), Propano, Butano.' },
+      { term: 'Cicloalcani', cat: 'Alcani & Cicloalcani', def: 'Idrocarburi saturi ad anello con formula generica CₙH₂ₙ (n ≥ 3).', ex: 'Ciclopropano, ciclobutano, ciclopentano, cicloesano.' },
+      { term: 'Isomeria di Struttura', cat: 'Alcani & Cicloalcani', def: 'Composti con la stessa formula bruta ma diverso ordine di concatenamento degli atomi.', ex: 'n-butano e 2-metilpropano (entrambi C₄H₁₀).' },
+      { term: 'Isomeria Conformazionale', cat: 'Alcani & Cicloalcani', def: 'Diverse orientazioni spaziali assunte da una molecola grazie alla libera rotazione attorno ai legami semplici C–C.', ex: 'Sfalsata ed eclissata nell\'etano; sedia e barca nel cicloesano.' },
+      { term: 'Conformazione Sfalsata / Eclissata', cat: 'Alcani & Cicloalcani', def: 'Nell\'etano: sfalsata ha gli H alla massima distanza (minima energia, più stabile); eclissata ha gli H sovrapposti (meno stabile).', ex: 'Si interconvertono rapidamente a temperatura ambiente.' },
+      { term: 'Conformazione a Sedia / Barca', cat: 'Alcani & Cicloalcani', def: 'Principali conformazioni del cicloesano (C₆H₁₂): la forma a sedia è energeticamente più stabile della forma a barca.', ex: 'Nessun anello del cicloesano è perfettamente piatto.' },
+      { term: 'Isomeria Configurazionale (Cis-Trans)', cat: 'Alcani & Cicloalcani', def: 'Stereoisomeria geometrica in cui gli isomeri sono perfettamente isolabili a causa della rigidità di un doppio legame o di un anello.', ex: 'cis-2-butene vs trans-2-butene; 1,2-dimetilciclopentano.' },
+      { term: 'Alogenazione Radicalica', cat: 'Alcani & Cicloalcani', def: 'Reazione degli alcani con Cl₂ o Br₂ in presenza di luce che genera radicali liberi molto reattivi.', ex: 'CH₄ + Cl₂ (+ luce) → CH₃Cl, CH₂Cl₂, CHCl₃ (cloroformio), CCl₄.' },
+      { term: 'Combustione', cat: 'Alcani & Cicloalcani', def: 'Reazione di ossidazione completa degli idrocarburi con O₂ che produce anidride carbonica (CO₂), acqua (H₂O) ed energia.', ex: 'CH₄ + 2O₂ → CO₂ + 2H₂O + calore.' },
+      { term: 'Alcheni', cat: 'Alcheni & Alchini', def: 'Idrocarburi insaturi contenenti almeno un doppio legame C=C (ibridazione sp², geometria trigonale planare 120°).', ex: 'Formula generica CₙH₂ₙ; capofila: etilene (C₂H₄).' },
+      { term: 'Alchini', cat: 'Alcheni & Alchini', def: 'Idrocarburi insaturi contenenti almeno un triplo legame C≡C (ibridazione sp, geometria lineare 180°).', ex: 'Formula generica CₙH₂ₙ₋₂; capofila: acetilene (C₂H₂).' },
+      { term: 'Radicale Vinile & Allile', cat: 'Alcheni & Alchini', def: 'I due radicali insaturi più importanti in nomenclatura organica.', ex: 'Vinile: CH₂=CH– ; Allile: CH₂=CH–CH₂–.' },
+      { term: 'Elettrofilo (Acido di Lewis)', cat: 'Alcheni & Alchini', def: 'Specie chimica con carenza di elettroni capace di accettare una coppia elettronica.', ex: 'Attacca facilmente la nuvola elettronica π degli alcheni.' },
+      { term: 'Nucleofilo (Base di Lewis)', cat: 'Alcheni & Alchini', def: 'Specie chimica ricca di elettroni capace di cedere una coppia elettronica.', ex: 'Es. ione cloruro Cl⁻ o ione bromuro Br⁻.' },
+      { term: 'Addizione Elettrofila', cat: 'Alcheni & Alchini', def: 'Reazione tipica degli alcheni in cui il legame π si rompe e si addizionano due atomi/gruppi ai due carboni.', ex: 'Propene + HCl → 2-cloropropano; + Br₂ → 1,2-dibromopropano; + H₂ → propano.' },
+      { term: 'Polimerizzazione Radicalica', cat: 'Polimerizzazione & Resine Dentali', def: 'Processo a catena che unisce monomeri insaturi (es. etilene → polietilene) tramite radicali liberi in fasi: induzione, propagazione, terminazione.', ex: 'Fondamentale nella produzione delle resine acriliche in campo odontotecnico.' },
+      { term: 'Iniziatore (Perossidi)', cat: 'Polimerizzazione & Resine Dentali', def: 'Molecola poco stabile (I₂ o perossidi (RCOO)₂) che con poca energia si scinde formando radicali liberi che avviano la polimerizzazione.', ex: '(RCOO)₂ → 2 RCOO• → 2 R• + 2 CO₂.' },
+      { term: 'Resine Termoattivabili', cat: 'Polimerizzazione & Resine Dentali', def: 'Resine dentali in cui la decomposizione dell\'iniziatore avviene mediante riscaldamento.', ex: 'Usate per basi di protesi mobili totali.' },
+      { term: 'Resine Autoattivabili', cat: 'Polimerizzazione & Resine Dentali', def: 'Resine dentali ad attivazione chimica: un attivatore reagisce con l\'iniziatore a temperatura ambiente.', ex: 'Usate per riparazioni rapide e ribasature.' },
+      { term: 'Resine Fotoattivabili & Microonde', cat: 'Polimerizzazione & Resine Dentali', def: 'Fotoattivabili: polimerizzano per azione della luce visibile. Microonde: attivate da onde elettromagnetiche di adatta frequenza.', ex: 'Compositi estetici fotoattivabili.' },
+      { term: '1,3-Butadiene & Isoprene', cat: 'Polimerizzazione & Resine Dentali', def: 'Dieni coniugati chiave per gli elastomeri: 1,3-butadiene (gomme sintetiche, resine ABS) e isoprene = 2-metil-1,3-butadiene (gomma naturale).', ex: 'CH₂=CH–CH=CH₂ e CH₂=C(CH₃)–CH=CH₂.' },
+      { term: 'Benzene & Risonanza di Kekulé', cat: 'Aromatici & Petrolio', def: 'Capofila degli aromatici (C₆H₆): ibrido tra due forme di Kekulé con 6 legami identici di 1.40 Å e doppia ciambella elettronica π.', ex: 'Ottimo solvente apolare, ma molto tossico.' },
+      { term: 'Sostituzione Elettrofila Aromatica', cat: 'Aromatici & Petrolio', def: 'Reazione tipica del benzene che mantiene intatto l\'anello aromatico sostituendo un H con un altro gruppo.', ex: 'Alogenazione, nitrazione, solfonazione, alchilazione, acilazione.' },
+      { term: 'Distillazione Frazionata', cat: 'Aromatici & Petrolio', def: 'Processo di raffineria che separa i componenti del petrolio greggio in base al diverso punto di ebollizione.', ex: 'Gas (C₁–C₄), benzina (C₆–C₁₂), kerosene (C₉–C₁₅), gasolio (C₁₄–C₁₈), residui.' },
+      { term: 'Cracking Catalitico', cat: 'Aromatici & Petrolio', def: 'Processo di raffineria che frantuma le molecole idrocarburiche grandi in molecole più piccole per aumentare la resa in benzine.', ex: 'Converte frazioni pesanti in carburanti leggeri.' },
+      { term: 'Reforming Catalitico', cat: 'Aromatici & Petrolio', def: 'Converte idrocarburi C₆–C₉ in miscele ad alto numero di ottano (> 100) ottenendo composti aromatici e cicloalcani.', ex: 'Migliora il potere antidetonante della benzina.' },
+      { term: 'Numero di Ottano', cat: 'Aromatici & Petrolio', def: 'Indice che misura il grado di comprimibilità (resistenza alla detonazione) di una miscela aria-benzina nel motore.', ex: 'Più è alto, migliore è la resa antidetonante del carburante.' }
+    ];
+
+    let fcDeck = [...GLOSSARY_TERMS];
+    let fcIndex = 0;
+    let fcReviewOnly = false;
+
+    function setGlossaryMode(mode) {
+      document.getElementById('glossary-list-view').classList.toggle('hidden', mode !== 'list');
+      document.getElementById('glossary-cards-view').classList.toggle('hidden', mode !== 'cards');
+      document.getElementById('btn-gloss-list').className = mode === 'list'
+        ? 'px-4 py-2 rounded-xl text-sm font-bold bg-purple-600 text-white shadow'
+        : 'px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50';
+      document.getElementById('btn-gloss-cards').className = mode === 'cards'
+        ? 'px-4 py-2 rounded-xl text-sm font-bold bg-purple-600 text-white shadow'
+        : 'px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50';
+      if (mode === 'cards') renderFlashcard();
+    }
+
+    function renderGlossaryList() {
+      const q = document.getElementById('glossary-search').value.toLowerCase();
+      const cat = document.getElementById('glossary-cat-filter').value;
+      const filtered = GLOSSARY_TERMS.filter(item =>
+        (cat === 'ALL' || item.cat === cat) &&
+        (item.term.toLowerCase().includes(q) || item.def.toLowerCase().includes(q))
+      );
+      document.getElementById('glossary-grid').innerHTML = filtered.map(item => `
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col justify-between gap-2">
+          <div>
+            <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 mb-1.5">${item.cat}</span>
+            <h4 class="text-base font-bold text-slate-900">${item.term}</h4>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">${item.def}</p>
+          </div>
+          <div class="text-xs bg-slate-50 text-slate-700 p-2.5 rounded-xl border border-slate-100"><strong>Esempio:</strong> ${item.ex}</div>
+        </div>
+      `).join('') || '<div class="col-span-full text-center text-slate-500 py-8">Nessun termine trovato.</div>';
+    }
+
+    function renderFlashcard() {
+      const activeDeck = fcReviewOnly ? fcDeck.filter(t => !sessionStats.fcLearned[t.term]) : fcDeck;
+      const learnedCnt = Object.values(sessionStats.fcLearned).filter(Boolean).length;
+      document.getElementById('fc-learned-count').textContent = learnedCnt;
+      document.getElementById('fc-total-count').textContent = GLOSSARY_TERMS.length;
+      document.getElementById('fc-progress-bar').style.width = `${(learnedCnt / GLOSSARY_TERMS.length) * 100}%`;
+
+      if (activeDeck.length === 0) {
+        document.getElementById('fc-front-cat').textContent = 'Completato!';
+        document.getElementById('fc-front-term').textContent = 'Hai imparato tutte le flashcards! 🎉';
+        document.getElementById('fc-back-def').textContent = 'Disattiva "Solo da ripassare" per rivedere l\'intero mazzo.';
+        document.getElementById('fc-back-ex').textContent = '';
+        document.getElementById('fc-counter').textContent = '0 carte da ripassare';
+        return;
+      }
+      fcIndex = ((fcIndex % activeDeck.length) + activeDeck.length) % activeDeck.length;
+      const card = activeDeck[fcIndex];
+      document.getElementById('fc-card-inner').classList.remove('flipped');
+      document.getElementById('fc-front-cat').textContent = card.cat;
+      document.getElementById('fc-front-term').textContent = card.term;
+      document.getElementById('fc-back-def').textContent = card.def;
+      document.getElementById('fc-back-ex').innerHTML = `<strong>Esempio:</strong> ${card.ex}`;
+      document.getElementById('fc-counter').textContent = `Carta ${fcIndex + 1} di ${activeDeck.length}`;
+    }
+
+    function flipFlashcard() { document.getElementById('fc-card-inner').classList.toggle('flipped'); }
+    function nextFlashcard() { fcIndex++; renderFlashcard(); }
+    function prevFlashcard() { fcIndex--; renderFlashcard(); }
+    function shuffleFlashcards() { fcDeck = shuffleArray(fcDeck); fcIndex = 0; renderFlashcard(); showToast('Mazzo mescolato!', 'info'); }
+    function toggleFcReviewOnly() {
+      fcReviewOnly = !fcReviewOnly;
+      fcIndex = 0;
+      document.getElementById('btn-fc-review-only').textContent = `Solo da ripassare: ${fcReviewOnly ? 'ON' : 'OFF'}`;
+      renderFlashcard();
+    }
+    function markFlashcard(learned) {
+      const activeDeck = fcReviewOnly ? fcDeck.filter(t => !sessionStats.fcLearned[t.term]) : fcDeck;
+      if (!activeDeck.length) return;
+      const card = activeDeck[fcIndex];
+      sessionStats.fcLearned[card.term] = learned;
+      if (!fcReviewOnly) fcIndex++;
+      renderFlashcard();
+    }
+
+    // =========================================================================
+    // 7. SEZIONE 5: TRIVIAL PURSUIT DEGLI IDROCARBURI (36 DOMANDE + SHUFFLE)
+    // =========================================================================
+    const TP_CATEGORIES = [
+      { id: 0, name: 'Ibridazione & Orbitali', color: '#2563eb' },
+      { id: 1, name: 'Alcani, Cicloalcani & Isomeria', color: '#059669' },
+      { id: 2, name: 'Alcheni, Alchini & Reazioni', color: '#f97316' },
+      { id: 3, name: 'Polimerizzazione & Resine Dentali', color: '#9333ea' },
+      { id: 4, name: 'Idrocarburi Aromatici', color: '#e11d48' },
+      { id: 5, name: 'Petrolio & Raffineria', color: '#eab308' }
+    ];
+
+    // 36 domande (6 per categoria) con indici corretti bilanciati su 0,1,2,3 + Fisher-Yates shuffle a runtime!
+    let TRIVIAL_QUESTIONS = [
+      // CAT 0: Ibridazione & Orbitali
+      { cat: 0, q: 'Chi sintetizzò l\'urea (H₂N–CO–NH₂) nel 1829 segnando la nascita della chimica organica?', opts: ['Friedrich Wöhler', 'August Kekulé', 'Gilbert Lewis', 'Dmitrij Mendeleev'], ans: 0, exp: 'Nel 1829 F. Wöhler sintetizzò l\'urea dimostrando che i composti organici si possono ottenere in laboratorio.' },
+      { cat: 0, q: 'Qual è l\'angolo di legame tipico degli orbitali ibridi sp³ nel metano (CH₄)?', opts: ['90°', '109.5°', '120°', '180°'], ans: 1, exp: 'La geometria tetraedrica regolare del metano ha angoli di 109.5°.' },
+      { cat: 0, q: 'Quale geometria caratterizza un atomo di carbonio con ibridazione sp²?', opts: ['Lineare', 'Tetraedrica', 'Trigonale planare (120°)', 'Ottaedrica'], ans: 2, exp: 'Gli orbitali sp² giacciono sullo stesso piano con angoli di 120° (geometria trigonale planare).' },
+      { cat: 0, q: 'Qual è il corretto andamento dell\'elettronegatività degli orbitali ibridi del carbonio?', opts: ['sp³ > sp² > sp', 'sp² > sp > sp³', 'Sono tutti identici', 'sp > sp² > sp³'], ans: 3, exp: 'Maggiore è il carattere s (50% in sp), più gli elettroni sono attratti dal nucleo: sp > sp² > sp³.' },
+      { cat: 0, q: 'Da quali legami è formato il triplo legame C≡C nell\'acetilene (C₂H₂)?', opts: ['1 legame σ e 2 legami π', '3 legami σ', '2 legami σ e 1 legame π', '3 legami π'], ans: 0, exp: 'Il triplo legame è costituito da 1 legame σ (tra orbitali sp) e 2 legami π (tra orbitali 2p).' },
+      { cat: 0, q: 'Qual è il corretto ordine crescente di energia degli orbitali?', opts: ['2p < 2sp³ < 2sp² < 2sp < 2s', '2s < 2sp < 2sp² < 2sp³ < 2p', '2s < 2sp³ < 2sp² < 2sp < 2p', '2sp < 2s < 2p < 2sp² < 2sp³'], ans: 1, exp: 'L\'energia cresce all\'aumentare della percentuale di carattere p: 2s < 2sp < 2sp² < 2sp³ < 2p.' },
+
+      // CAT 1: Alcani, Cicloalcani & Isomeria
+      { cat: 1, q: 'Qual è la formula bruta generica degli alcani?', opts: ['CₙH₂ₙ', 'CₙH₂ₙ₋₂', 'CₙH₂ₙ₊₂', 'CₙHₙ'], ans: 2, exp: 'Gli alcani sono idrocarburi saturi a catena aperta con formula CₙH₂ₙ₊₂.' },
+      { cat: 1, q: 'Quale conformazione dell\'etano è meno stabile (energia più alta)?', opts: ['Sfalsata', 'A sedia', 'Planare', 'Eclissata'], ans: 3, exp: 'Nella conformazione eclissata gli elettroni dei legami C–H sono più vicini, aumentando la repulsione.' },
+      { cat: 1, q: 'Quale conformazione del cicloesano è la più stabile?', opts: ['A sedia', 'A barca', 'Lineare', 'Tetraedrica'], ans: 0, exp: 'La conformazione a sedia minimizza le repulsioni steriche rispetto alla forma a barca.' },
+      { cat: 1, q: 'Quale tra questi composti presenta isomeria configurazionale cis-trans?', opts: ['Metilciclopentano', '1,2-dimetilciclopentano', 'Propano', 'Metano'], ans: 1, exp: 'Servono almeno due sostituenti su due carboni diversi dell\'anello (1,2-dimetilciclopentano).' },
+      { cat: 1, q: 'Quale stato fisico hanno i primi 4 alcani (da C₁ a C₄) a temperatura ambiente?', opts: ['Solidi', 'Liquidi', 'Gassosi', 'Semisolidi'], ans: 2, exp: 'Metano, etano, propano e butano sono gas a temperatura ambiente; da C₅ a C₁₅ liquidi, da C₁₆ solidi.' },
+      { cat: 1, q: 'Cosa si forma dalla reazione di alogenazione del metano con Cl₂ in presenza di luce?', opts: ['Solo CO₂ e H₂O', 'Solo etilene', 'Polietilene', 'Clorometani (CH₃Cl, CH₂Cl₂, CHCl₃, CCl₄)'], ans: 3, exp: 'La luce genera radicali Cl• che sostituiscono progressivamente gli H del metano fino a CCl₄.' },
+
+      // CAT 2: Alcheni, Alchini & Reazioni
+      { cat: 2, q: 'Qual è la formula generica degli alchini?', opts: ['CₙH₂ₙ₋₂', 'CₙH₂ₙ₊₂', 'CₙH₂ₙ', 'CₙH₂ₙ₊₁'], ans: 0, exp: 'Gli alchini hanno un triplo legame e formula generica CₙH₂ₙ₋₂ (es. acetilene C₂H₂).' },
+      { cat: 2, q: 'Che cos\'è un elettrofilo secondo la teoria di Lewis?', opts: ['Una base di Lewis che cede elettroni', 'Un acido di Lewis carente di elettroni', 'Un radicale neutro inerte', 'Un alcano saturo'], ans: 1, exp: 'Gli elettrofili hanno carenza di elettroni (acidi di Lewis) e attaccano il legame π degli alcheni.' },
+      { cat: 2, q: 'Qual è il prodotto principale dell\'addizione di Br₂ al propene (CH₃–CH=CH₂)?', opts: ['Propano', '1-bromopropano', '1,2-dibromopropano', '2-cloropropano'], ans: 2, exp: 'L\'addizione elettrofila di Br₂ rompe il doppio legame formando CH₃–CHBr–CH₂Br (1,2-dibromopropano).' },
+      { cat: 2, q: 'Qual è la formula del radicale allile?', opts: ['CH₂=CH–', 'CH₃–CH₂–', 'C₆H₅–', 'CH₂=CH–CH₂–'], ans: 3, exp: 'CH₂=CH– è il vinile, mentre CH₂=CH–CH₂– è il radicale allile.' },
+      { cat: 2, q: 'Negli alcheni, qual è l\'isomero con punto di fusione generalmente più alto?', opts: ['L\'isomero trans', 'L\'isomero cis', 'Entrambi fondono a 0 °C', 'Dipende solo dal numero di idrogeni'], ans: 0, exp: 'L\'isomero trans è più simmetrico e si impacchetta meglio nel reticolo cristallino.' },
+      { cat: 2, q: 'Cosa si ottiene addizionando H₂ al propene (CH₃–CH=CH₂)?', opts: ['Propino', 'Propano (CH₃–CH₂–CH₃)', 'Butano', 'Cloroformio'], ans: 1, exp: 'L\'idrogenazione (addizione di H₂) satura il doppio legame trasformando il propene in propano.' },
+
+      // CAT 3: Polimerizzazione & Resine Dentali
+      { cat: 3, q: 'Quali sono le tre fasi principali della polimerizzazione radicalica?', opts: ['Distillazione, cracking, reforming', 'Sostituzione, eliminazione, ossidazione', 'Induzione, propagazione, terminazione', 'Promozione, ibridazione, risonanza'], ans: 2, exp: 'La polimerizzazione radicalica procede per induzione (inizio), propagazione della catena e terminazione.' },
+      { cat: 3, q: 'Quale classe di composti è tra le più usate come iniziatori radicalici?', opts: ['Alcani lineari', 'Benzene e xileni', 'Gas nobili', 'Perossidi (es. (RCOO)₂)'], ans: 3, exp: 'I perossidi sono poco stabili e con bassa energia formano radicali liberi che avviano la reazione.' },
+      { cat: 3, q: 'Come avviene la polimerizzazione nelle resine dentali fotoattivabili?', opts: ['Per azione della luce visibile', 'Mediante riscaldamento in muffola', 'Tramite distillazione frazionata', 'Con acido solforico'], ans: 0, exp: 'Le resine fotoattivabili polimerizzano grazie all\'energia della luce visibile.' },
+      { cat: 3, q: 'Qual è la caratteristica delle resine dentali autoattivabili?', opts: ['Richiedono microonde', 'Reagiscono chimicamente a temperatura ambiente tramite un attivatore', 'Richiedono 200 °C', 'Non contengono iniziatori'], ans: 1, exp: 'Nelle resine autoattivabili la reazione chimica tra iniziatore e attivatore avviene a temperatura ambiente.' },
+      { cat: 3, q: 'Qual è il nome IUPAC dell\'isoprene, monomero della gomma naturale?', opts: ['1,3-butadiene', '2-butene', '2-metil-1,3-butadiene', 'Stirene'], ans: 2, exp: 'L\'isoprene ha formula CH₂=C(CH₃)–CH=CH₂, ovvero 2-metil-1,3-butadiene.' },
+      { cat: 3, q: 'A cosa serve principalmente la polimerizzazione dell\'1,3-butadiene?', opts: ['Produrre benzina', 'Sintetizzare urea', 'Ottenere cloroformio', 'Produrre gomme sintetiche e resine ABS'], ans: 3, exp: 'L\'1,3-butadiene è un diene coniugato fondamentale per gomme sintetiche e resine ABS.' },
+
+      // CAT 4: Idrocarburi Aromatici
+      { cat: 4, q: 'Qual è la lunghezza reale di ciascuno dei 6 legami C–C nel benzene?', opts: ['1.40 Å (intermedia tra 1.54 Å e 1.33 Å)', '1.54 Å', '1.33 Å', '2.10 Å'], ans: 0, exp: 'Grazie alla risonanza, tutti e 6 i legami del benzene sono identici e lunghi 1.40 Å.' },
+      { cat: 4, q: 'Come si chiama l\'idrocarburo aromatico di formula B–CH₃?', opts: ['Stirene', 'Toluene', 'Naftalene', 'Antracene'], ans: 1, exp: 'Un anello benzenico legato a un gruppo metile (–CH₃) è il toluene.' },
+      { cat: 4, q: 'Quale reazione è tipica del benzene e degli idrocarburi aromatici?', opts: ['Addizione nucleofila', 'Polimerizzazione a microonde', 'Sostituzione elettrofila aromatica', 'Cracking catalitico'], ans: 2, exp: 'Il benzene dà sostituzione elettrofila (alogenazione, nitrazione, solfonazione, alchilazione, acilazione).' },
+      { cat: 4, q: 'Come si chiama il dimetilbenzene con i due gruppi –CH₃ in posizione 1,3?', opts: ['o-xilene', 'p-xilene', 'Stirene', 'm-xilene'], ans: 3, exp: '1,2 = o-xilene; 1,3 = m-xilene; 1,4 = p-xilene.' },
+      { cat: 4, q: 'Quanti anelli benzenici condensati formano l\'antracene?', opts: ['3 anelli', '2 anelli', '1 anello', '4 anelli'], ans: 0, exp: 'Il naftalene ha 2 anelli condensati (BB), l\'antracene ne ha 3 (BBB).' },
+      { cat: 4, q: 'Come si dispongono gli elettroni π delocalizzati nel benzene?', opts: ['Solo su un singolo legame', 'In una doppia ciambella sopra e sotto il piano dell\'esagono', 'All\'esterno degli atomi di H', 'In un cilindro lineare'], ans: 1, exp: 'I 6 elettroni π sono delocalizzati in una doppia ciambella elettronica sopra e sotto il piano dell\'anello.' },
+
+      // CAT 5: Petrolio & Raffineria
+      { cat: 5, q: 'Quale processo separa i componenti del petrolio greggio in base al punto di ebollizione?', opts: ['Polimerizzazione', 'Sostituzione elettrofila', 'Distillazione frazionata', 'Alogenazione'], ans: 2, exp: 'La distillazione frazionata separa gas, benzina, kerosene, gasolio, oli e residui.' },
+      { cat: 5, q: 'Qual è lo scopo del cracking catalitico in raffineria?', opts: ['Unire molecole piccole', 'Eliminare l\'ossigeno', 'Produrre resine dentali', 'Frantumare molecole grandi in molecole più piccole (benzine)'], ans: 3, exp: 'Il cracking catalitico spezza le catene pesanti per aumentare la resa in benzine.' },
+      { cat: 5, q: 'Cosa misura il numero di ottano di una benzina?', opts: ['Il grado di comprimibilità (potere antidetonante) della miscela aria-benzina', 'La temperatura di fusione', 'Il numero di atomi di idrogeno', 'La tossicità del benzene'], ans: 0, exp: 'Il numero di ottano misura quanto la miscela aria-benzina può essere compressa senza detonare.' },
+      { cat: 5, q: 'Quale frazione del petrolio corrisponde approssimativamente a C₆–C₁₂?', opts: ['Idrocarburi gassosi', 'Benzina', 'Gasolio', 'Bitumi e asfalti'], ans: 1, exp: 'Gas (C₁–C₄), etere di petrolio (C₅–C₇), benzina (C₆–C₁₂), kerosene (C₉–C₁₅), gasolio (C₁₄–C₁₈).' },
+      { cat: 5, q: 'Cosa produce il reforming catalitico a partire da idrocarburi C₆–C₉?', opts: ['Solo metano', 'Acqua e CO₂', 'Miscele a numero di ottano > 100 (aromatici e cicloalcani)', 'Solo polietilene'], ans: 2, exp: 'Il reforming catalitico trasforma alcani lineari C₆–C₉ in aromatici e cicloalcani con N.O. > 100.' },
+      { cat: 5, q: 'Come si è formato il petrolio in natura?', opts: ['Per fusione nucleare', 'Per sintesi di Wöhler', 'Per fotoattivazione', 'Per azione di batteri anaerobici su matrici organiche vegetali'], ans: 3, exp: 'Il petrolio deriva dalla trasformazione di matrici organiche ad opera di batteri anaerobici.' }
+    ];
+
+    // Load custom teacher questions from localStorage
+    try {
+      const saved = JSON.parse(localStorage.getItem('chemlab_custom_tp') || '[]');
+      if (Array.isArray(saved) && saved.length) TRIVIAL_QUESTIONS = TRIVIAL_QUESTIONS.concat(saved);
+    } catch (e) {}
+
+    let tpPlayersCount = 1;
+    let tpPlayers = [];
+    let tpTurn = 0;
+    let tpLastDice = 0;
+    let tpCurrentQ = null;
+    let tpOnWedge = false;
+    let tpAutoTurnTimer = null;
+    let tpAutoTurnInterval = null;
+    const TP_BOARD_SIZE = 24; // 24 spaces on circular track; wedge spaces at 0,4,8,12,16,20
+
+    function toggleTrivialRules() {
+      document.getElementById('tp-rules-modal').classList.toggle('hidden');
+    }
+
+    function setTrivialPlayersCount(n) {
+      tpPlayersCount = n;
+      document.querySelectorAll('.tp-cnt-btn').forEach((b, i) => {
+        b.className = (i + 1 === n)
+          ? 'tp-cnt-btn px-4 py-2 rounded-xl text-sm font-bold bg-blue-600 text-white'
+          : 'tp-cnt-btn px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700';
+      });
+      const box = document.getElementById('trivial-team-inputs');
+      const defaults = ['Squadra Carbonio', 'Squadra Etilene', 'Squadra Benzene', 'Squadra Isoprene'];
+      box.innerHTML = Array.from({ length: n }, (_, i) => `
+        <input type="text" id="tp-name-${i}" value="${n === 1 ? 'Giocatore 1' : defaults[i]}" class="px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold" />
+      `).join('');
+    }
+
+    function showTrivialSetup() {
+      document.getElementById('trivial-setup').classList.remove('hidden');
+      document.getElementById('trivial-game').classList.add('hidden');
+    }
+
+    function startTrivialGame() {
+      const colors = ['#0f172a', '#dc2626', '#059669', '#7c3aed'];
+      tpPlayers = Array.from({ length: tpPlayersCount }, (_, i) => ({
+        name: document.getElementById(`tp-name-${i}`)?.value.trim() || `Squadra ${i + 1}`,
+        pos: 0,
+        color: colors[i],
+        wedges: [false, false, false, false, false, false]
+      }));
+      tpTurn = 0;
+      document.getElementById('trivial-setup').classList.add('hidden');
+      document.getElementById('trivial-game').classList.remove('hidden');
+      renderTrivialBoard();
+      renderTrivialPlayers();
+      updateTrivialTurnUI();
+    }
+
+    function renderTrivialBoard() {
+      const cx = 200, cy = 200, r = 160;
+      let svg = `<svg viewBox="0 0 400 400" class="w-full h-full">
+        <circle cx="${cx}" cy="${cy}" r="${r + 22}" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/>
+        <circle cx="${cx}" cy="${cy}" r="${r - 22}" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+        <text x="${cx}" y="${cy - 6}" text-anchor="middle" font-size="16" font-weight="800" fill="#0f172a">TRIVIAL</text>
+        <text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="12" font-weight="700" fill="#2563eb">IDROCARBURI</text>`;
+
+      for (let i = 0; i < TP_BOARD_SIZE; i++) {
+        const angle = (i / TP_BOARD_SIZE) * Math.PI * 2 - Math.PI / 2;
+        const x = cx + r * Math.cos(angle);
+        const y = cy + r * Math.sin(angle);
+        const catIdx = i % 6;
+        const isWedge = (i % 4 === 0);
+        const col = TP_CATEGORIES[catIdx].color;
+        svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isWedge ? 16 : 12}" fill="${col}" stroke="#ffffff" stroke-width="${isWedge ? 3 : 2}"/>`;
+        if (isWedge) {
+          svg += `<text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle" font-size="12" fill="#ffffff" font-weight="800">★</text>`;
+        }
+      }
+
+      // Draw player pawns
+      tpPlayers.forEach((p, pi) => {
+        const angle = (p.pos / TP_BOARD_SIZE) * Math.PI * 2 - Math.PI / 2;
+        const offset = (pi - (tpPlayers.length - 1) / 2) * 9;
+        const x = cx + (r + offset * 0.6) * Math.cos(angle);
+        const y = cy + (r + offset * 0.6) * Math.sin(angle);
+        svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="${p.color}" stroke="#ffffff" stroke-width="2.5"/>`;
+      });
+
+      svg += `</svg>`;
+      document.getElementById('trivial-board-svg').innerHTML = svg;
+    }
+
+    function renderTrivialPlayers() {
+      document.getElementById('tp-players-list').innerHTML = tpPlayers.map((p, idx) => `
+        <div class="p-3 rounded-xl border ${idx === tpTurn ? 'border-blue-500 bg-blue-50/50' : 'border-slate-200 bg-slate-50'} flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-4 h-4 rounded-full inline-block" style="background:${p.color}"></span>
+            <span class="text-sm font-bold text-slate-800">${p.name}</span>
+          </div>
+          <div class="flex gap-1">
+            ${p.wedges.map((has, ci) => `<span title="${TP_CATEGORIES[ci].name}" class="w-5 h-5 rounded-full border-2 border-white shadow-sm inline-block" style="background:${has ? TP_CATEGORIES[ci].color : '#e2e8f0'}"></span>`).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateTrivialTurnUI() {
+      document.getElementById('tp-current-player').textContent = tpPlayers[tpTurn].name;
+      document.getElementById('btn-roll-dice').classList.remove('hidden');
+      document.getElementById('tp-dir-choice').classList.add('hidden');
+      document.getElementById('tp-status-msg').textContent = `Tocca a ${tpPlayers[tpTurn].name}! Lancia il dado per muovere la pedina.`;
+      renderTrivialPlayers();
+    }
+
+    function rollTrivialDice() {
+      const diceBox = document.getElementById('tp-dice-box');
+      diceBox.classList.add('dice-rolling');
+      document.getElementById('btn-roll-dice').classList.add('hidden');
+      setTimeout(() => {
+        diceBox.classList.remove('dice-rolling');
+        tpLastDice = Math.floor(Math.random() * 6) + 1;
+        diceBox.textContent = tpLastDice;
+        document.getElementById('tp-dir-choice').classList.remove('hidden');
+        document.getElementById('tp-status-msg').textContent = `Hai fatto ${tpLastDice}! Scegli la direzione sulla plancia.`;
+      }, 450);
+    }
+
+    function moveTrivialPlayer(dir) {
+      const p = tpPlayers[tpTurn];
+      p.pos = (p.pos + dir * tpLastDice + TP_BOARD_SIZE) % TP_BOARD_SIZE;
+      document.getElementById('tp-dir-choice').classList.add('hidden');
+      renderTrivialBoard();
+
+      const catIdx = p.pos % 6;
+      tpOnWedge = (p.pos % 4 === 0);
+      openTrivialQuestion(catIdx);
+    }
+
+    function openTrivialQuestion(catIdx) {
+      const pool = TRIVIAL_QUESTIONS.filter(q => q.cat === catIdx);
+      const rawQ = pool[Math.floor(Math.random() * pool.length)];
+
+      // Fisher-Yates shuffle of the 4 options while tracking the correct answer!
+      const indexedOpts = rawQ.opts.map((text, idx) => ({ text, isCorrect: idx === rawQ.ans }));
+      const shuffled = shuffleArray(indexedOpts);
+      const newCorrectIdx = shuffled.findIndex(o => o.isCorrect);
+
+      tpCurrentQ = { ...rawQ, shuffledOpts: shuffled, correctIdx: newCorrectIdx };
+
+      const cat = TP_CATEGORIES[catIdx];
+      const badge = document.getElementById('tp-q-cat-badge');
+      badge.textContent = cat.name;
+      badge.style.backgroundColor = cat.color;
+      document.getElementById('tp-q-wedge-badge').classList.toggle('hidden', !tpOnWedge);
+      document.getElementById('tp-q-text').textContent = rawQ.q;
+
+      const letters = ['A', 'B', 'C', 'D'];
+      document.getElementById('tp-q-options').innerHTML = shuffled.map((o, i) => `
+        <button onclick="answerTrivial(${i})" class="tp-opt-btn w-full text-left px-4 py-3 rounded-xl border border-slate-300 hover:bg-slate-50 text-sm font-semibold text-slate-800 flex items-center gap-3">
+          <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-extrabold flex items-center justify-center shrink-0">${letters[i]}</span>
+          <span>${o.text}</span>
+        </button>
+      `).join('');
+
+      document.getElementById('tp-q-feedback').classList.add('hidden');
+      document.getElementById('tp-auto-turn-box').classList.add('hidden');
+      document.getElementById('tp-q-next-btn').classList.add('hidden');
+      document.getElementById('tp-question-modal').classList.remove('hidden');
+    }
+
+    function answerTrivial(chosenIdx) {
+      document.querySelectorAll('.tp-opt-btn').forEach(b => b.disabled = true);
+      const ok = chosenIdx === tpCurrentQ.correctIdx;
+      sessionStats.tpTotal++;
+      if (ok) sessionStats.tpCorrect++;
+
+      const p = tpPlayers[tpTurn];
+      let extraMsg = '';
+      if (ok && !p.wedges[tpCurrentQ.cat]) {
+        p.wedges[tpCurrentQ.cat] = true;
+        extraMsg = ` 🏆 Hai conquistato lo spicchio ${TP_CATEGORIES[tpCurrentQ.cat].name}!`;
+      }
+
+      const fb = document.getElementById('tp-q-feedback');
+      fb.className = `p-4 rounded-2xl text-sm ${ok ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-rose-50 text-rose-900 border border-rose-200'}`;
+      fb.innerHTML = `<strong>${ok ? '✓ Risposta Esatta!' : '✗ Risposta Errata.'}</strong>${extraMsg}<p class="mt-1 text-xs">${tpCurrentQ.exp}</p>`;
+      fb.classList.remove('hidden');
+
+      const hasWon = p.wedges.every(Boolean);
+      // Cambio turno SEMPRE (1 domanda ciascuno, sia giusta sia sbagliata)
+      tpTurn = (tpTurn + 1) % tpPlayers.length;
+      renderTrivialPlayers();
+
+      const nextBtn = document.getElementById('tp-q-next-btn');
+      nextBtn.classList.remove('hidden');
+
+      if (hasWon) {
+        showToast(`🎉 ${p.name} HA VINTO IL TRIVIAL PURSUIT DEGLI IDROCARBURI!`, 'success');
+        document.getElementById('tp-auto-turn-box').classList.add('hidden');
+        nextBtn.textContent = 'Chiudi e continua';
+      } else {
+        const nextPlayerName = tpPlayers[tpTurn].name;
+        nextBtn.textContent = tpPlayers.length > 1
+          ? `Passa subito a ${nextPlayerName} →`
+          : 'Passa subito al turno successivo →';
+        startTrivialAutoTurnCountdown(nextPlayerName);
+      }
+    }
+
+    function startTrivialAutoTurnCountdown(nextPlayerName) {
+      clearTrivialAutoTurnTimers();
+      const box = document.getElementById('tp-auto-turn-box');
+      const txt = document.getElementById('tp-auto-turn-text');
+      const bar = document.getElementById('tp-auto-turn-bar');
+      box.classList.remove('hidden');
+
+      const totalMs = 3000;
+      let remainingMs = totalMs;
+      const label = tpPlayers.length > 1
+        ? `Cambio turno automatico verso ${nextPlayerName}`
+        : `Prossimo lancio automatico`;
+
+      txt.textContent = `${label} tra 3s...`;
+      bar.style.width = '100%';
+
+      tpAutoTurnInterval = setInterval(() => {
+        remainingMs -= 100;
+        const sec = Math.max(1, Math.ceil(remainingMs / 1000));
+        txt.textContent = `${label} tra ${sec}s...`;
+        bar.style.width = `${Math.max(0, (remainingMs / totalMs) * 100)}%`;
+      }, 100);
+
+      tpAutoTurnTimer = setTimeout(() => {
+        closeTrivialQuestion();
+      }, totalMs);
+    }
+
+    function clearTrivialAutoTurnTimers() {
+      if (tpAutoTurnTimer) { clearTimeout(tpAutoTurnTimer); tpAutoTurnTimer = null; }
+      if (tpAutoTurnInterval) { clearInterval(tpAutoTurnInterval); tpAutoTurnInterval = null; }
+    }
+
+    function closeTrivialQuestion() {
+      clearTrivialAutoTurnTimers();
+      document.getElementById('tp-question-modal').classList.add('hidden');
+      updateTrivialTurnUI();
+    }
+
+    // =========================================================================
+    // 8. SEZIONE 6: AREA DOCENTE (PASSWORD: brina1234567)
+    // =========================================================================
+    function togglePwdVisibility() {
+      const inp = document.getElementById('teacher-pwd-input');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    function unlockTeacherArea() {
+      const val = document.getElementById('teacher-pwd-input').value;
+      const err = document.getElementById('teacher-pwd-error');
+      if (val === 'brina1234567') {
+        err.classList.add('hidden');
+        document.getElementById('teacher-lock-screen').classList.add('hidden');
+        document.getElementById('teacher-dashboard').classList.remove('hidden');
+        updateTeacherStatsUI();
+        renderTeacherBank();
+        showToast('Area Docente sbloccata!', 'success');
+      } else {
+        err.classList.remove('hidden');
+      }
+    }
+
+    function lockTeacherArea() {
+      document.getElementById('teacher-pwd-input').value = '';
+      document.getElementById('teacher-dashboard').classList.add('hidden');
+      document.getElementById('teacher-lock-screen').classList.remove('hidden');
+      showToast('Area Docente bloccata.', 'info');
+    }
+
+    function updateTeacherStatsUI() {
+      const nomTot = Object.keys(sessionStats.nomAnswered).length;
+      const nomOk = Object.values(sessionStats.nomAnswered).filter(Boolean).length;
+      document.getElementById('stat-nom').textContent = nomTot ? Math.round((nomOk / nomTot) * 100) + '%' : '0%';
+      document.getElementById('stat-nom-sub').textContent = `${nomOk} / ${nomTot} risposte`;
+
+      const ctTot = Object.keys(sessionStats.ctAnswered).length;
+      const ctOk = Object.values(sessionStats.ctAnswered).filter(Boolean).length;
+      document.getElementById('stat-ct').textContent = ctTot ? Math.round((ctOk / ctTot) * 100) + '%' : '0%';
+      document.getElementById('stat-ct-sub').textContent = `${ctOk} / ${ctTot} risposte`;
+
+      const fcOk = Object.values(sessionStats.fcLearned).filter(Boolean).length;
+      document.getElementById('stat-fc').textContent = Math.round((fcOk / GLOSSARY_TERMS.length) * 100) + '%';
+      document.getElementById('stat-fc-sub').textContent = `${fcOk} / ${GLOSSARY_TERMS.length} termini`;
+
+      document.getElementById('stat-tp').textContent = sessionStats.tpTotal ? Math.round((sessionStats.tpCorrect / sessionStats.tpTotal) * 100) + '%' : '0%';
+      document.getElementById('stat-tp-sub').textContent = `${sessionStats.tpCorrect} / ${sessionStats.tpTotal} risposte`;
+    }
+
+    function resetSessionStats() {
+      sessionStats.nomAnswered = {};
+      sessionStats.ctAnswered = {};
+      sessionStats.fcLearned = {};
+      sessionStats.tpTotal = 0;
+      sessionStats.tpCorrect = 0;
+      updateExerciseProgress();
+      updateTeacherStatsUI();
+      showToast('Statistiche della sessione azzerate.', 'info');
+    }
+
+    function addCustomTrivialQuestion() {
+      const cat = Number(document.getElementById('new-q-cat').value);
+      const ans = Number(document.getElementById('new-q-ans').value);
+      const q = document.getElementById('new-q-text').value.trim();
+      const opts = [0, 1, 2, 3].map(i => document.getElementById('new-q-opt' + i).value.trim());
+      const exp = document.getElementById('new-q-exp').value.trim() || 'Domanda personalizzata dal docente.';
+      if (!q || opts.some(o => !o)) {
+        return showToast('Compila testo domanda e tutte e 4 le opzioni!', 'error');
+      }
+      const newObj = { cat, q, opts, ans, exp };
+      TRIVIAL_QUESTIONS.push(newObj);
+      try {
+        const saved = JSON.parse(localStorage.getItem('chemlab_custom_tp') || '[]');
+        saved.push(newObj);
+        localStorage.setItem('chemlab_custom_tp', JSON.stringify(saved));
+      } catch (e) {}
+      document.getElementById('new-q-text').value = '';
+      [0, 1, 2, 3].forEach(i => document.getElementById('new-q-opt' + i).value = '');
+      document.getElementById('new-q-exp').value = '';
+      renderTeacherBank();
+      showToast('Domanda salvata e aggiunta al Trivial Pursuit!', 'success');
+    }
+
+    function renderTeacherBank() {
+      const f = document.getElementById('teacher-bank-filter').value;
+      const letters = ['A', 'B', 'C', 'D'];
+      let html = '';
+
+      if (f === 'ALL' || f === 'TRIVIAL') {
+        TRIVIAL_QUESTIONS.forEach((q, i) => {
+          html += `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+            <div class="font-bold text-slate-900">[Trivial #${i + 1} — ${TP_CATEGORIES[q.cat].name}] ${q.q}</div>
+            <div class="text-emerald-700 font-bold">Risposta corretta (${letters[q.ans]}): ${q.opts[q.ans]}</div>
+            <div class="text-slate-600">${q.exp}</div>
+          </div>`;
+        });
+      }
+      if (f === 'ALL' || f === 'IUPAC') {
+        NOM_EXERCISES.forEach((ex, i) => {
+          const ansText = ex.type === 'mc' ? ex.options[ex.correct] : ex.answer[0];
+          html += `<div class="p-3 rounded-xl bg-indigo-50/50 border border-indigo-200 text-xs space-y-1">
+            <div class="font-bold text-slate-900">[IUPAC #${i + 1}] ${ex.prompt}</div>
+            <div class="text-indigo-800 font-bold">Chiave: ${ansText}</div>
+            <div class="text-slate-600">${ex.exp}</div>
+          </div>`;
+        });
+      }
+      if (f === 'ALL' || f === 'CISTRANS') {
+        CT_EXERCISES.forEach((ex, i) => {
+          html += `<div class="p-3 rounded-xl bg-emerald-50/50 border border-emerald-200 text-xs space-y-1">
+            <div class="font-bold text-slate-900">[Cis-Trans #${i + 1}] ${ex.prompt}</div>
+            <div class="text-emerald-800 font-bold">Chiave: ${ex.options[ex.correct]}</div>
+            <div class="text-slate-600">${ex.exp}</div>
+          </div>`;
+        });
+      }
+      document.getElementById('teacher-bank-list').innerHTML = html;
+    }
+
+    function printExam(version) {
+      const isTeacher = version === 'teacher';
+      const box = document.getElementById('print-exam-container');
+      const sampleTP = [TRIVIAL_QUESTIONS[1], TRIVIAL_QUESTIONS[4], TRIVIAL_QUESTIONS[9], TRIVIAL_QUESTIONS[14], TRIVIAL_QUESTIONS[18], TRIVIAL_QUESTIONS[24]];
+      box.innerHTML = `
+        <div class="space-y-4">
+          <div class="border-b-2 border-black pb-3 flex justify-between items-end">
+            <div>
+              <h1 class="text-xl font-bold">VERIFICA DI CHIMICA ORGANICA — MODULO 4 (4° ANNO)</h1>
+              <p class="text-xs">Il Carbonio, Ibridazione, Idrocarburi Alifatici ed Aromatici (${isTeacher ? 'VERSIONE DOCENTE CON SOLUZIONI' : 'VERSIONE STUDENTE'})</p>
+            </div>
+            <div class="text-xs text-right">
+              <div>Cognome e Nome: ___________________________</div>
+              <div>Classe: 4ª ______ &nbsp;&nbsp; Data: ____/____/______</div>
+            </div>
+          </div>
+
+          <div>
+            <h2 class="font-bold text-sm uppercase mb-2">Parte A — Quesiti a Risposta Multipla (6 pt)</h2>
+            <ol class="list-decimal pl-5 space-y-2 text-xs">
+              ${sampleTP.map(q => `
+                <li>
+                  <div class="font-semibold">${q.q}</div>
+                  <div class="grid grid-cols-2 gap-1 mt-1">
+                    ${q.opts.map((o, oi) => `<div>${['A', 'B', 'C', 'D'][oi]}) ${o} ${isTeacher && oi === q.ans ? '<strong>[✓]</strong>' : ''}</div>`).join('')}
+                  </div>
+                </li>
+              `).join('')}
+            </ol>
+          </div>
+
+          <div>
+            <h2 class="font-bold text-sm uppercase mb-2">Parte B — Nomenclatura IUPAC &amp; Isomeria Cis-Trans (4 pt)</h2>
+            <ol class="list-decimal pl-5 space-y-2 text-xs">
+              <li>Scrivi il nome IUPAC di CH₃–CH(CH₃)–CH=CH₂: ${isTeacher ? '<strong>3-metil-1-butene</strong>' : '_________________________'}</li>
+              <li>Scrivi il nome IUPAC dell'isoprene CH₂=C(CH₃)–CH=CH₂: ${isTeacher ? '<strong>2-metil-1,3-butadiene</strong>' : '_________________________'}</li>
+              <li>Spiega perché il 2-butene presenta isomeria cis-trans mentre l'1-butene no: ${isTeacher ? '<strong>Nel 2-butene ciascun C del doppio legame lega due gruppi diversi (H e CH₃); nell\'1-butene il C1 lega due H uguali.</strong>' : '<br/><br/>____________________________________________________________________'}</li>
+              <li>Descrivi le tre fasi della polimerizzazione radicalica e cita due tipi di resine dentali: ${isTeacher ? '<strong>Induzione, propagazione, terminazione. Resine termoattivabili, autoattivabili, fotoattivabili, microonde.</strong>' : '<br/><br/>____________________________________________________________________'}</li>
+            </ol>
+          </div>
+
+          ${isTeacher ? `
+          <div class="border-t-2 border-black pt-3">
+            <h2 class="font-bold text-sm uppercase mb-2">Rubrica Analitica di Valutazione (4 Livelli)</h2>
+            <table class="w-full text-xs border-collapse border border-black">
+              <thead><tr class="bg-gray-100"><th class="border border-black p-1">Livello</th><th class="border border-black p-1">Voto</th><th class="border border-black p-1">Descrittori di Competenza</th></tr></thead>
+              <tbody>
+                <tr><td class="border border-black p-1 font-bold">Base</td><td class="border border-black p-1 text-center">6</td><td class="border border-black p-1">Riconosce le ibridazioni principali e applica le regole IUPAC di base su catene semplici.</td></tr>
+                <tr><td class="border border-black p-1 font-bold">Intermedio</td><td class="border border-black p-1 text-center">7–8</td><td class="border border-black p-1">Spiega correttamente la rigidità del doppio legame, riconosce cis-trans e le reazioni di addizione.</td></tr>
+                <tr><td class="border border-black p-1 font-bold">Avanzato</td><td class="border border-black p-1 text-center">9</td><td class="border border-black p-1">Collega geometria molecolare, proprietà fisiche, risonanza del benzene e polimerizzazione dentale.</td></tr>
+                <tr><td class="border border-black p-1 font-bold">Eccellente</td><td class="border border-black p-1 text-center">10</td><td class="border border-black p-1">Padronanza completa del linguaggio IUPAC, analisi critica della stereochimica e collegamenti interdisciplinari.</td></tr>
+              </tbody>
+            </table>
+          </div>` : ''}
+        </div>
+      `;
+      box.classList.remove('hidden');
+      window.print();
+      setTimeout(() => box.classList.add('hidden'), 500);
+    }
+
+    // =========================================================================
+    // 9. INITIALIZATION & ANIMATION LOOP (ON WINDOW LOAD)
+    // =========================================================================
+    function animateLoop() {
+      requestAnimationFrame(animateLoop);
+      if (hybridViewer) hybridViewer.render();
+      if (rotViewer) rotViewer.render();
+    }
+
+    window.onload = function () {
+      // Initialize 3D viewers
+      hybridViewer = new MoleculeViewer3D('hybrid-canvas-container');
+      rotViewer = new MoleculeViewer3D('rot-canvas-container');
+
+      selectHybridModel('sp3_ch4');
+      setRotLabMode('ethane');
+
+      // Initialize exercises, glossary & trivial setup
+      renderIupacExercises();
+      renderGlossaryList();
+      setTrivialPlayersCount(1);
+
+      // Start animation loop
+      animateLoop();
+    };
+  </script>
+</body>
+</html>
