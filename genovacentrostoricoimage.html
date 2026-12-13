@@ -1,0 +1,2530 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GenovaMap 3D — Atlante Storico-Artistico del Centro Storico</title>
+
+  <!-- Google Fonts: Inter & Cormorant Garamond -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            slatebg: '#0b1117',
+            panel: '#111822',
+            rolli: '#d4a84f',
+            chiese: '#d9534f',
+            fortificazioni: '#e08e45',
+            piazze: '#3ab795',
+            belvedere: '#4da6ff',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Three.js & OrbitControls -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0b1117;
+      color: #e6edf3;
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      cursor: grab;
+    }
+    #canvas-container:active {
+      cursor: grabbing;
+    }
+
+    /* Glassmorphism panels */
+    .glass-panel {
+      background: rgba(14, 21, 30, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Custom subtle scrollbars */
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    /* 2D Projected Labels */
+    #labels-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+    }
+    .map-pin {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      pointer-events: auto;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: opacity 0.2s ease, transform 0.18s ease;
+      user-select: none;
+      will-change: transform, left, top;
+    }
+    .map-pin-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      border: 1.5px solid #0b1117;
+      box-shadow: 0 0 10px currentColor;
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+    .map-pin-label {
+      background: rgba(11, 17, 23, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f1f5f9;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+      transition: all 0.2s ease;
+    }
+    .map-pin.compact .map-pin-label {
+      display: none;
+    }
+    .map-pin:hover,
+    .map-pin.active,
+    .map-pin.hovered {
+      z-index: 40 !important;
+    }
+    .map-pin:hover .map-pin-label,
+    .map-pin.active .map-pin-label,
+    .map-pin.hovered .map-pin-label {
+      display: block !important;
+      border-color: currentColor;
+      background: rgba(15, 23, 34, 0.96);
+    }
+    .map-pin:hover .map-pin-dot,
+    .map-pin.active .map-pin-dot,
+    .map-pin.hovered .map-pin-dot {
+      transform: scale(1.45);
+    }
+    .map-pin.dimmed {
+      opacity: 0.22;
+    }
+
+    /* Drawer transitions */
+    .drawer-right {
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+    .drawer-right.closed {
+      transform: translateX(110%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .sidebar-left {
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @media (max-width: 767px) {
+      .sidebar-left.mobile-closed {
+        transform: translateX(-110%);
+      }
+    }
+
+    /* Subtle pulse for active badge */
+    @keyframes softPulse {
+      0%, 100% { opacity: 0.85; }
+      50% { opacity: 0.4; }
+    }
+    .animate-soft-pulse {
+      animation: softPulse 2.4s infinite ease-in-out;
+    }
+
+    /* Dark skeleton shimmer for photo loader */
+    @keyframes photoShimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .photo-skeleton {
+      background: linear-gradient(
+        90deg,
+        rgba(15, 23, 34, 0.92) 25%,
+        rgba(30, 41, 59, 0.85) 50%,
+        rgba(15, 23, 34, 0.92) 75%
+      );
+      background-size: 200% 100%;
+      animation: photoShimmer 1.6s infinite linear;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 3D WebGL Canvas -->
+  <div id="canvas-container"></div>
+
+  <!-- 2D Projected Labels Layer -->
+  <div id="labels-layer"></div>
+
+  <!-- Mobile Sidebar Toggle Button -->
+  <button id="mobile-menu-btn"
+    class="md:hidden fixed top-3 left-3 z-30 glass-panel text-slate-100 px-3 py-2 rounded-xl flex items-center gap-2 text-xs font-medium hover:bg-slate-800/80 transition">
+    <svg class="w-4 h-4 text-[#d4a84f]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+    </svg>
+    <span>Catalogo (30)</span>
+  </button>
+
+  <!-- TOP RIGHT: Quick Camera View Controls -->
+  <div class="fixed top-3 right-3 z-20 flex flex-wrap justify-end gap-1.5 max-w-[calc(100vw-150px)] md:max-w-none">
+    <div class="glass-panel rounded-xl p-1 flex flex-wrap items-center gap-1">
+      <button data-view="panoramica" class="view-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-200 hover:bg-white/10 transition bg-white/10 text-white">Panoramica</button>
+      <button data-view="strada-nuova" class="view-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-white/10 transition">Strada Nuova</button>
+      <button data-view="porto-antico" class="view-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-white/10 transition">Porto Antico</button>
+      <button data-view="castelletto" class="view-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-white/10 transition">Castelletto</button>
+      <button data-view="reset" title="Ripristina vista iniziale" class="view-btn px-2 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white hover:bg-white/10 transition flex items-center gap-1">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+        <span class="hidden sm:inline">Reset</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- LEFT SIDEBAR: Interactive Catalog -->
+  <aside id="left-sidebar"
+    class="sidebar-left mobile-closed fixed top-3 left-3 bottom-20 md:bottom-16 w-[310px] sm:w-[335px] z-30 glass-panel rounded-2xl flex flex-col overflow-hidden">
+
+    <!-- Header -->
+    <div class="p-4 pb-3 border-b border-white/10 flex items-start justify-between gap-2">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-[#d4a84f] animate-soft-pulse"></span>
+          <h1 class="font-serif text-2xl font-bold tracking-wide text-white leading-none">GENOVAMAP <span class="text-[#d4a84f]">3D</span></h1>
+        </div>
+        <p class="text-[11px] text-slate-400 mt-1 tracking-wide">Centro Storico di Genova · 30 Luoghi Storico-Artistici</p>
+      </div>
+      <button id="close-mobile-sidebar" class="md:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Search Input -->
+    <div class="px-3.5 pt-3 pb-2">
+      <div class="relative">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+        </svg>
+        <input id="search-input" type="text" placeholder="Cerca palazzo, artista, architetto, via..."
+          class="w-full bg-slate-900/80 border border-white/10 rounded-xl pl-9 pr-8 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#d4a84f]/60 transition" />
+        <button id="clear-search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Category Filter Pills -->
+    <div id="category-filters" class="px-3.5 pb-2.5 flex flex-wrap gap-1.5 border-b border-white/10">
+      <!-- Populated dynamically -->
+    </div>
+
+    <!-- Scrollable List Grouped by Zone -->
+    <div id="monument-list" class="flex-1 overflow-y-auto custom-scroll px-2.5 py-2 space-y-3">
+      <!-- Populated dynamically -->
+    </div>
+
+    <!-- Legend Footer -->
+    <div class="px-3.5 py-2 border-t border-white/10 bg-black/20 flex items-center justify-between text-[10px] text-slate-400">
+      <span>Trascina per ruotare · Rotella per zoom</span>
+      <span id="visible-count" class="font-mono text-slate-300">30/30</span>
+    </div>
+  </aside>
+
+  <!-- RIGHT DETAIL DRAWER -->
+  <aside id="detail-drawer"
+    class="drawer-right closed fixed top-14 md:top-16 right-3 bottom-20 md:bottom-16 w-[calc(100vw-24px)] sm:w-[370px] z-30 glass-panel rounded-2xl flex flex-col overflow-hidden">
+
+    <!-- Top bar -->
+    <div class="p-4 pb-3 border-b border-white/10 flex items-start justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+          <span id="detail-cat-badge" class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border"></span>
+          <span id="detail-unesco-badge" class="hidden text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#d4a84f]/20 text-[#e8c67a] border border-[#d4a84f]/40">★ Patrimonio UNESCO</span>
+        </div>
+        <h2 id="detail-title" class="font-serif text-2xl font-bold text-white leading-tight"></h2>
+        <p id="detail-address" class="text-xs text-slate-400 mt-0.5"></p>
+      </div>
+      <button id="close-drawer" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition flex-shrink-0">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Scrollable content -->
+    <div class="flex-1 overflow-y-auto custom-scroll p-4 space-y-4">
+
+      <!-- Real Photo Banner -->
+      <div id="detail-photo-container" class="h-[190px] rounded-xl overflow-hidden relative border border-white/10 bg-slate-900/90 group">
+        <!-- Animated Dark Skeleton Shimmer -->
+        <div id="detail-photo-skeleton" class="absolute inset-0 photo-skeleton flex items-center justify-center">
+          <span class="text-[11px] text-slate-400 tracking-wide">Caricamento immagine…</span>
+        </div>
+
+        <!-- Real Photograph -->
+        <img id="detail-photo-img" alt="" referrerpolicy="no-referrer" class="object-cover w-full h-full opacity-0 transition-opacity duration-500 cursor-zoom-in" />
+
+        <!-- Graceful Fallback State -->
+        <div id="detail-photo-fallback" class="hidden absolute inset-0 bg-slate-900/95 flex flex-col items-center justify-center gap-2 text-slate-400 px-4 text-center">
+          <svg class="w-6 h-6 text-slate-500" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5V6a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 6v10.5m-18 0A2.25 2.25 0 005.25 18.75h13.5A2.25 2.25 0 0021 16.5m-18 0l4.5-4.5a1.5 1.5 0 012.121 0L14.25 16.5m0 0l2.25-2.25a1.5 1.5 0 012.121 0L21 16.5M9 8.25h.008v.008H9V8.25z" />
+          </svg>
+          <span class="text-[11px] text-slate-300">Immagine non disponibile al momento</span>
+          <div class="flex items-center gap-2 mt-0.5">
+            <button id="detail-photo-retry" type="button"
+              class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-medium text-slate-100 transition">
+              Riprova
+            </button>
+            <a id="detail-photo-fallback-wiki" href="#" target="_blank" rel="noopener noreferrer"
+              class="px-2.5 py-1 rounded-lg bg-[#d4a84f]/15 hover:bg-[#d4a84f]/25 border border-[#d4a84f]/35 text-[11px] font-medium text-[#e8c67a] transition">
+              Apri su Wikipedia ↗
+            </a>
+          </div>
+        </div>
+
+        <!-- Subtle Bottom Gradient + Attribution + Lightbox Trigger -->
+        <div id="detail-photo-overlay" class="hidden absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent px-2.5 py-2 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span id="detail-photo-source" class="text-[10px] font-medium text-slate-200/90 truncate">Wikimedia / Wikipedia</span>
+            <a id="detail-photo-link" href="#" target="_blank" rel="noopener noreferrer"
+              class="inline-flex items-center gap-0.5 text-[10px] font-medium text-[#e8c67a] hover:text-white bg-black/50 hover:bg-black/75 border border-white/15 px-1.5 py-0.5 rounded-md backdrop-blur-sm transition flex-shrink-0">
+              <span>Wikipedia ↗</span>
+            </a>
+          </div>
+          <button id="detail-photo-expand" type="button" title="Ingrandisci immagine"
+            class="p-1.5 rounded-lg bg-black/55 hover:bg-black/80 border border-white/15 text-slate-200 hover:text-white backdrop-blur-sm transition flex-shrink-0">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Key Metadata Grid -->
+      <div class="grid grid-cols-3 gap-2">
+        <div class="bg-white/[0.04] border border-white/[0.06] rounded-xl p-2.5">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">Quota</div>
+          <div id="detail-elev" class="font-mono text-sm font-semibold text-white mt-0.5"></div>
+        </div>
+        <div class="bg-white/[0.04] border border-white/[0.06] rounded-xl p-2.5 col-span-2">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">Epoca</div>
+          <div id="detail-period" class="text-xs font-medium text-slate-200 mt-0.5"></div>
+        </div>
+      </div>
+
+      <div class="bg-white/[0.03] border border-white/[0.06] rounded-xl p-2.5 flex items-center justify-between text-[11px]">
+        <span class="text-slate-400">Coordinate WGS84</span>
+        <span id="detail-coords" class="font-mono text-slate-300"></span>
+      </div>
+
+      <!-- Architects & Artists -->
+      <div>
+        <h3 class="text-[10px] uppercase tracking-widest text-slate-400 font-semibold mb-1">Architetti &amp; Artisti</h3>
+        <p id="detail-artists" class="text-xs text-slate-200 leading-relaxed"></p>
+      </div>
+
+      <!-- Description -->
+      <div>
+        <h3 class="text-[10px] uppercase tracking-widest text-slate-400 font-semibold mb-1.5">Profilo Storico-Artistico</h3>
+        <p id="detail-desc" class="text-xs text-slate-300 leading-relaxed"></p>
+      </div>
+
+      <!-- Da non perdere -->
+      <div>
+        <h3 class="text-[10px] uppercase tracking-widest text-slate-400 font-semibold mb-1.5">Da non perdere</h3>
+        <ul id="detail-highlights" class="space-y-1.5 text-xs text-slate-300"></ul>
+      </div>
+
+      <!-- Curiosità -->
+      <div class="bg-[#d4a84f]/[0.08] border border-[#d4a84f]/25 rounded-xl p-3">
+        <div class="flex items-center gap-1.5 text-[10px] uppercase tracking-widest text-[#e6c270] font-semibold mb-1">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Curiosità</span>
+        </div>
+        <p id="detail-curiosity" class="text-xs text-slate-200 leading-relaxed"></p>
+      </div>
+    </div>
+
+    <!-- Bottom Prev/Next Navigation -->
+    <div class="p-3 border-t border-white/10 bg-black/25 flex items-center justify-between gap-2">
+      <button id="btn-prev" class="flex-1 py-2 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-200 flex items-center justify-center gap-1.5 transition">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+        <span>Precedente</span>
+      </button>
+      <button id="btn-next" class="flex-1 py-2 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-200 flex items-center justify-center gap-1.5 transition">
+        <span>Successivo</span>
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- FULLSCREEN DARK LIGHTBOX MODAL -->
+  <div id="photo-lightbox" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 sm:p-8">
+    <button id="lightbox-close" type="button" aria-label="Chiudi immagine"
+      class="absolute top-4 right-4 p-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+    <div class="max-w-5xl w-full max-h-[90vh] flex flex-col items-center gap-3">
+      <img id="lightbox-img" alt="" referrerpolicy="no-referrer" class="max-w-full max-h-[76vh] object-contain rounded-xl border border-white/15 shadow-2xl bg-slate-950" />
+      <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-slate-300 text-center">
+        <span id="lightbox-caption" class="font-serif text-lg text-white font-semibold"></span>
+        <span id="lightbox-address" class="text-slate-400"></span>
+        <a id="lightbox-link" href="#" target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center gap-1 text-[11px] text-[#e8c67a] hover:underline">
+          <span>Apri su Wikipedia ↗</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM TELEMETRY & ITINERARY BAR -->
+  <footer class="fixed bottom-3 left-3 right-3 z-20 glass-panel rounded-2xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+
+    <!-- Real-time Telemetry -->
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px]">
+      <div class="flex items-center gap-1.5">
+        <span class="text-slate-500">LAT</span>
+        <span id="tel-lat" class="text-slate-200">44.4108° N</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="text-slate-500">LON</span>
+        <span id="tel-lon" class="text-slate-200">8.9315° E</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="text-slate-500">QUOTA</span>
+        <span id="tel-elev" class="text-[#d4a84f] font-semibold">24 m s.l.m.</span>
+      </div>
+      <div class="hidden sm:flex items-center gap-1.5 border-l border-white/10 pl-3 font-sans">
+        <span class="text-slate-500 text-[10px] uppercase tracking-wider">Zona</span>
+        <span id="tel-zone" class="text-slate-200 font-medium">Centro Storico</span>
+      </div>
+    </div>
+
+    <!-- Controls: Relief Exaggeration & Thematic Itineraries -->
+    <div class="flex flex-wrap items-center gap-2 ml-auto">
+      <!-- Itineraries -->
+      <div class="flex items-center gap-1 bg-black/30 p-1 rounded-xl border border-white/5">
+        <span class="hidden lg:inline text-[10px] uppercase tracking-wider text-slate-500 px-1.5">Itinerari</span>
+        <button data-itinerary="rolli" class="itin-btn px-2 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:bg-white/10 transition">Via Aurea dei Rolli</button>
+        <button data-itinerary="medievale" class="itin-btn px-2 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:bg-white/10 transition">Genova Medievale</button>
+        <button data-itinerary="barocca" class="itin-btn px-2 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:bg-white/10 transition">Genova Barocca</button>
+      </div>
+
+      <!-- Relief Exaggeration -->
+      <div class="flex items-center gap-1 bg-black/30 p-1 rounded-xl border border-white/5">
+        <span class="text-[10px] uppercase tracking-wider text-slate-500 px-1.5">Rilievo</span>
+        <button data-relief="1" class="relief-btn px-2 py-1 rounded-lg text-[11px] font-mono text-slate-300 hover:bg-white/10 transition">×1</button>
+        <button data-relief="2" class="relief-btn px-2 py-1 rounded-lg text-[11px] font-mono bg-[#d4a84f]/25 text-[#f0cf85] border border-[#d4a84f]/40 transition">×2</button>
+        <button data-relief="3" class="relief-btn px-2 py-1 rounded-lg text-[11px] font-mono text-slate-300 hover:bg-white/10 transition">×3</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. CATEGORIES, ZONES, ITINERARIES & 30-MONUMENT CURATED DATASET
+      // =========================================================================
+      const CATEGORIES = {
+        all:            { label: 'Tutti',                  color: '#cbd5e1' },
+        rolli:          { label: 'Palazzi dei Rolli',      color: '#d4a84f' },
+        chiese:         { label: 'Chiese & Basiliche',     color: '#d9534f' },
+        fortificazioni: { label: 'Fortificazioni & Torri', color: '#e08e45' },
+        piazze:         { label: 'Piazze & Musei',         color: '#3ab795' },
+        belvedere:      { label: 'Belvedere',              color: '#4da6ff' }
+      };
+
+      const ZONE_ORDER = [
+        'Strada Nuova',
+        'San Lorenzo & Ducale',
+        'Porto Antico & Molo',
+        'Via Balbi & Prè',
+        'Maddalena & Banchi',
+        'Sarzano & Castello',
+        'Castelletto'
+      ];
+
+      const ITINERARIES = {
+        rolli: {
+          name: 'Via Aurea dei Rolli',
+          color: 0xd4a84f,
+          ids: [7, 8, 2, 1, 3, 4, 5, 6, 9, 10]
+        },
+        medievale: {
+          name: 'Genova Medievale',
+          color: 0xe08e45,
+          ids: [21, 22, 25, 11, 28, 14, 16, 17, 20, 19]
+        },
+        barocca: {
+          name: 'Genova Barocca',
+          color: 0xd9534f,
+          ids: [12, 7, 15, 18, 9, 1, 13, 24]
+        }
+      };
+
+      const WIKI_TITLES = {
+        1: 'Palazzo Rosso (Genova)',
+        2: 'Palazzo Bianco (Genova)',
+        3: 'Palazzo Doria-Tursi',
+        4: 'Palazzo Nicolosio Lomellino',
+        5: 'Palazzo Tobia Pallavicino',
+        6: 'Palazzo Lercari-Parodi',
+        7: 'Palazzo Reale (Genova)',
+        8: "Palazzo dell'Università (Genova)",
+        9: 'Galleria nazionale di palazzo Spinola',
+        10: 'Palazzo Gio Vincenzo Imperiale',
+        11: 'Cattedrale di San Lorenzo (Genova)',
+        12: 'Basilica della Santissima Annunziata del Vastato',
+        13: 'Chiesa del Gesù e dei Santi Ambrogio e Andrea',
+        14: 'Chiesa di San Matteo (Genova)',
+        15: 'Basilica di San Siro (Genova)',
+        16: 'Chiesa di San Donato (Genova)',
+        17: 'Chiesa di Santa Maria di Castello (Genova)',
+        18: 'Basilica di Santa Maria delle Vigne',
+        19: 'Porta Soprana',
+        20: 'Torre degli Embriaci',
+        21: 'Commenda di San Giovanni di Pré',
+        22: 'Porta dei Vacca',
+        23: "Castello d'Albertis",
+        24: 'Palazzo Ducale (Genova)',
+        25: 'Palazzo San Giorgio (Genova)',
+        26: 'Loggia della Mercanzia (Genova)',
+        27: "Museo di Sant'Agostino",
+        28: 'Piazza San Matteo',
+        29: 'Spianata Castelletto',
+        30: 'Bigo (Genova)'
+      };
+
+      const MONUMENTS = [
+        {
+          id: 1,
+          name: 'Palazzo Rosso',
+          category: 'rolli',
+          unesco: true,
+          zone: 'Strada Nuova',
+          address: 'Via Garibaldi 18',
+          lat: 44.4111, lon: 8.9322, elev: 28,
+          period: '1671–1677 (Barocco genovese)',
+          artists: 'Pietro Antonio Corradi, Gregorio De Ferrari, Domenico Piola, Paolo Veronese, Antoon van Dyck',
+          desc: 'Dimora storica della famiglia Brignole-Sale, è uno dei vertici del Barocco genovese e oggi sede centrale dei Musei di Strada Nuova. Conserva arredi originali, spettacolari cicli di affreschi allegorici e una pinacoteca di rilievo europeo.',
+          highlights: [
+            'Loggia delle Rovine e sale delle Stagioni affrescate da Piola e De Ferrari',
+            'Ritratti dei Brignole-Sale dipinti da Antoon van Dyck',
+            'Mirador panoramico sul tetto con vista a 360° sui tetti in ardesia'
+          ],
+          curiosity: 'Il nome deriva dal caratteristico intonaco rosso pompeiano della facciata, voluto per distinguersi dal prospiciente Palazzo Bianco.'
+        },
+        {
+          id: 2,
+          name: 'Palazzo Bianco',
+          category: 'rolli',
+          unesco: true,
+          zone: 'Strada Nuova',
+          address: 'Via Garibaldi 11',
+          lat: 44.4113, lon: 8.9321, elev: 27,
+          period: '1530–1540 (ristrutturato nel XVIII sec.)',
+          artists: 'Luca Grimaldi, Giacomo Viano, Caravaggio, Rubens, Bernardo Strozzi, Franco Albini',
+          desc: 'Costruito per Luca Grimaldi e poi passato ai Brignole-Sale, ospita una delle più importanti quadrerie italiane con capolavori dal XVI al XVIII secolo, allestita negli anni \'50 dal celebre architetto Franco Albini.',
+          highlights: [
+            'Ecce Homo di Caravaggio e dipinti di Rubens e Van Dyck',
+            'Sezione dedicata ai maestri genovesi (Strozzi, Magnasco, Cambiaso)',
+            'Allestimento museografico razionalista firmato da Franco Albini'
+          ],
+          curiosity: 'Fu lasciato in eredità alla città di Genova nel 1884 dalla duchessa Maria Brignole-Sale De Ferrari con il vincolo di farne un museo pubblico.'
+        },
+        {
+          id: 3,
+          name: 'Palazzo Doria Tursi',
+          category: 'rolli',
+          unesco: true,
+          zone: 'Strada Nuova',
+          address: 'Via Garibaldi 9',
+          lat: 44.4114, lon: 8.9328, elev: 29,
+          period: '1565–1579 (Manierismo)',
+          artists: 'Domenico e Giovanni Ponzello, Taddeo Carlone, Antonio Canova',
+          desc: 'Il più maestoso palazzo di Strada Nuova, oggi sede del Comune di Genova e parte dei Musei di Strada Nuova. Si distingue per il monumentale cortile sopraelevato con loggiati e le due grandi logge laterali con giardino pensile.',
+          highlights: [
+            'Il "Cannone", celebre violino Guarneri del Gesù appartenuto a Niccolò Paganini',
+            'La Maddalena Penitente in marmo di Antonio Canova',
+            'Scenografico scalone d\'onore e cortile porticato su due livelli'
+          ],
+          curiosity: 'Per costruirlo Niccolò Grimaldi, detto "il Monarca", acquistò ben tre lotti edificabili, creando l\'unico palazzo di Strada Nuova con giardino laterale affacciato sulla via.'
+        },
+        {
+          id: 4,
+          name: 'Palazzo Nicolosio Lomellino',
+          category: 'rolli',
+          unesco: true,
+          zone: 'Strada Nuova',
+          address: 'Via Garibaldi 7',
+          lat: 44.4115, lon: 8.9333, elev: 29,
+          period: '1563–1567',
+          artists: 'Giovanni Battista Castello (il Bergamasco), Bernardo Castello, Bernardo Strozzi, Domenico Parodi',
+          desc: 'Celebre per la sua esuberante facciata a stucchi manieristi di gusto plastico e per il meraviglioso ninfeo barocco che apre l\'accesso al giardino segreto disposto su terrazze verso la collina di Castelletto.',
+          highlights: [
+            'Facciata scolpita a stucco con erme, trofei e medaglioni del Bergamasco',
+            'Ninfeo monumentale nel cortile progettato da Domenico Parodi',
+            'Affreschi di Bernardo Strozzi nel piano nobile'
+          ],
+          curiosity: 'Nel 2000, durante un restauro, sotto uno strato di calce ottocentesco riemersero gli straordinari affreschi seicenteschi di Bernardo Strozzi.'
+        },
+        {
+          id: 5,
+          name: 'Palazzo Tobia Pallavicino',
+          category: 'rolli',
+          unesco: true,
+          zone: 'Strada Nuova',
+          address: 'Via Garibaldi 4',
+          lat: 44.4112, lon: 8.9340, elev: 27,
+          period: '1558–1561',
+          artists: 'Giovanni Battista Castello (il Bergamasco), Lorenzo De Ferrari',
+          desc: 'Noto anche come Palazzo Carrega-Cataldi, oggi sede della Camera di Commercio. Unisce l\'eleganza rinascimentale della facciata a uno degli ambienti rococò più sfarzosi d\'Italia: la celebre Galleria Dorata.',
+          highlights: [
+            'Galleria Dorata settecentesca decorata da Lorenzo De Ferrari',
+            'Cappella privata con altare e stucchi rococò',
+            'Atrio rinascimentale con volte a grottesche'
+          ],
+          curiosity: 'La Galleria Dorata è così ricca di specchi, stucchi e dorature da essere considerata un capolavoro assoluto del Rococò europeo.'
+        },
+        {
+          id: 6,
+          name: 'Palazzo Lercari-Parodi',
+          category: 'rolli',
+          unesco: true,
+          zone: 'Strada Nuova',
+          address: 'Via Garibaldi 3',
+          lat: 44.4115, lon: 8.9343, elev: 28,
+          period: '1571–1578',
+          artists: 'Bernardo Spazio, Taddeo Carlone, Luca Cambiaso',
+          desc: 'Commissionato da Franco Lercari, si caratterizza per il bugnato a punta di diamante al piano terra e per i due celebri telamoni scolpiti da Taddeo Carlone con il naso mutilato, che sorreggono il portale d\'ingresso.',
+          highlights: [
+            'Portale con i telamoni "senza naso" di Taddeo Carlone',
+            'Salone affrescato da Luca Cambiaso con l\'impresa di Megollo Lercari',
+            'Loggia superiore affacciata su Via Garibaldi'
+          ],
+          curiosity: 'I telamoni senza naso ricordano l\'antenato Megollo Lercari, che nel XIV secolo si vendicò dell\'imperatore di Trebisonda tagliando naso e orecchie ai suoi nemici.'
+        },
+        {
+          id: 7,
+          name: 'Palazzo Reale (Stefano Balbi)',
+          category: 'rolli',
+          unesco: true,
+          zone: 'Via Balbi & Prè',
+          address: 'Via Balbi 10',
+          lat: 44.4150, lon: 8.9262, elev: 24,
+          period: '1643–1655 (ampliato nel XVIII sec.)',
+          artists: 'Pier Francesco Cantone, Carlo Fontana, Domenico Parodi, Filippo Parodi, Van Dyck',
+          desc: 'Nato come fastosa dimora dei Balbi, ampliato dai Durazzo e divenuto residenza dei Savoia nel 1824. Custodisce arredi reali originali, dipinti barocchi e un magnifico giardino pensile affacciato sul porto.',
+          highlights: [
+            'Galleria degli Specchi ispirata a Versailles',
+            'Sala del Trono e Appartamento dei Duchi degli Abruzzi',
+            'Giardino pensile con pavimentazione a risseu e vista sul bacino portuale'
+          ],
+          curiosity: 'Nel 1824 il re Carlo Felice di Savoia lo acquistò dai Durazzo trasformandolo nella residenza estiva della casa reale a Genova.'
+        },
+        {
+          id: 8,
+          name: 'Palazzo dell\'Università',
+          category: 'rolli',
+          unesco: true,
+          zone: 'Via Balbi & Prè',
+          address: 'Via Balbi 5',
+          lat: 44.4151, lon: 8.9269, elev: 25,
+          period: '1634–1664',
+          artists: 'Bartolomeo Bianco, Giambologna, Domenico Parodi',
+          desc: 'Originariamente Collegio dei Gesuiti voluto da Paolo Balbi, è un capolavoro assoluto dell\'architettura scenografica seicentesca. Bartolomeo Bianco sfruttò il forte dislivello della collina per creare un\'ascesa prospettica mozzafiato.',
+          highlights: [
+            'Atrio con i due grandi leoni in marmo di Domenico Parodi',
+            'Cortile porticato a doppio ordine di colonne binate',
+            'Aula Magna con bronzi del Giambologna e Orto Botanico retrostante'
+          ],
+          curiosity: 'Sopra il cortile si estende lo storico Orto Botanico dell\'Università di Genova, fondato nel 1803 su terrazze panoramiche.'
+        },
+        {
+          id: 9,
+          name: 'Palazzo Spinola di Pellicceria',
+          category: 'rolli',
+          unesco: true,
+          zone: 'Maddalena & Banchi',
+          address: 'Piazza Pellicceria 1',
+          lat: 44.4103, lon: 8.9309, elev: 16,
+          period: '1593',
+          artists: 'Lazzaro Tavarone, Lorenzo De Ferrari, Antonello da Messina, Rubens, Joos van Cleve',
+          desc: 'Sede della Galleria Nazionale della Liguria, conserva intatto il fascino di una dimora aristocratica vissuta per quattro secoli da Grimaldi, Pallavicino, Doria e Spinola, nel cuore dei caruggi.',
+          highlights: [
+            'Ecce Homo di Antonello da Messina e Ritratto di Giovan Carlo Doria di Rubens',
+            'Galleria degli Specchi rococò al secondo piano nobile',
+            'Storica cucina ottocentesca perfettamente conservata'
+          ],
+          curiosity: 'Nel 1958 i marchesi Paolo e Franco Spinola donarono il palazzo allo Stato con l\'intero arredo, dai dipinti alle porcellane e agli argenti.'
+        },
+        {
+          id: 10,
+          name: 'Palazzo Imperiale',
+          category: 'rolli',
+          unesco: true,
+          zone: 'Maddalena & Banchi',
+          address: 'Piazza Campetto 8',
+          lat: 44.4086, lon: 8.9317, elev: 15,
+          period: '1560',
+          artists: 'Giovanni Battista Castello (il Bergamasco), Luca Cambiaso',
+          desc: 'Affacciato sulla vivace Piazza Campetto, fu commissionato da Gio. Vincenzo Imperiale. La sua facciata riccamente decorata a stucchi e affreschi rappresenta uno dei primi esempi di rinnovamento rinascimentale nel tessuto medievale.',
+          highlights: [
+            'Facciata policroma con stucchi e figure allegoriche del Bergamasco',
+            'Salone del piano nobile con storie di Cleopatra di Luca Cambiaso',
+            'Portale marmoreo con stemma della famiglia Imperiale'
+          ],
+          curiosity: 'Durante i bombardamenti del 1942 il palazzo subì gravi danni ma fu restaurato preservando gli ambienti principali del piano nobile.'
+        },
+        {
+          id: 11,
+          name: 'Cattedrale di San Lorenzo',
+          category: 'chiese',
+          unesco: false,
+          zone: 'San Lorenzo & Ducale',
+          address: 'Piazza San Lorenzo',
+          lat: 44.4076, lon: 8.9315, elev: 14,
+          period: '1100–XVI secolo (Romanico, Gotico, Rinascimento)',
+          artists: 'Maestri Antelami, Galeazzo Alessi, Luca Cambiaso, Domenico Gagini, Franco Albini',
+          desc: 'Cuore spirituale e civico di Genova, consacrata nel 1118. Celebre per la facciata gotica a fasce bianche e nere in marmo e pietra di Promontorio, i tre portali scolpiti e l\'inconfondibile profilo asimmetrico con una sola torre campanaria completa.',
+          highlights: [
+            'Cappella di San Giovanni Battista con le reliquie del Santo Patrono',
+            'Museo del Tesoro sotterraneo (progetto Franco Albini) con il Sacro Catino',
+            'Cupola rinascimentale progettata da Galeazzo Alessi'
+          ],
+          curiosity: 'Nella navata destra è conservata una bomba inesplosa da 381 mm sparata dalla flotta inglese il 9 febbraio 1941, che sfondò il tetto senza detonare.'
+        },
+        {
+          id: 12,
+          name: 'Basilica della SS. Annunziata del Vastato',
+          category: 'chiese',
+          unesco: false,
+          zone: 'Via Balbi & Prè',
+          address: 'Piazza della Nunziata',
+          lat: 44.4140, lon: 8.9284, elev: 16,
+          period: '1520–1620 (facciata XIX sec.)',
+          artists: 'Taddeo Carlone, Andrea Ansaldo, Giovanni Battista Carlone, Giulio Cesare Procaccini, Carlo Barabino',
+          desc: 'Dietro la sobria facciata neoclassica ottocentesca si cela uno degli interni barocchi più spettacolari d\'Italia: un tripudio di marmi policromi, colonne scanalate, oro zecchino e affreschi illusionistici.',
+          highlights: [
+            'Cupola affrescata da Andrea Ansaldo con l\'Assunzione della Vergine',
+            'Ultima Cena di Giulio Cesare Procaccini nella controfacciata',
+            'Decorazione a stucchi dorati finanziata dalla famiglia Lomellini'
+          ],
+          curiosity: 'Il nome "Vastato" deriva dal latino "vastum", termine che indicava l\'area desolata e demolita fuori dalle mura medievali per ragioni difensive.'
+        },
+        {
+          id: 13,
+          name: 'Chiesa del Gesù e dei SS. Ambrogio e Andrea',
+          category: 'chiese',
+          unesco: false,
+          zone: 'San Lorenzo & Ducale',
+          address: 'Piazza Matteotti',
+          lat: 44.4072, lon: 8.9333, elev: 20,
+          period: '1589–1606',
+          artists: 'Giuseppe Valeriano, Peter Paul Rubens, Guido Reni, Simon Vouet, Giovanni Carlone',
+          desc: 'Eretta dai Gesuiti accanto a Palazzo Ducale, è uno scrigno di capolavori del Seicento europeo. L\'interno, rivestito di marmi rari e stucchi dorati, custodisce ben due tele originali di Rubens.',
+          highlights: [
+            'La Circoncisione (1605) e i Miracoli di Sant\'Ignazio di Peter Paul Rubens',
+            'L\'Assunzione della Vergine di Guido Reni',
+            'Volte affrescate dai fratelli Carlone'
+          ],
+          curiosity: 'Sul sito sorgeva fin dal VI secolo la chiesa fondata dal clero milanese in fuga dai Longobardi, dedicata a Sant\'Ambrogio.'
+        },
+        {
+          id: 14,
+          name: 'Chiesa di San Matteo',
+          category: 'chiese',
+          unesco: false,
+          zone: 'San Lorenzo & Ducale',
+          address: 'Piazza San Matteo',
+          lat: 44.4084, lon: 8.9331, elev: 19,
+          period: '1125 (rinnovata nel XVI sec.)',
+          artists: 'Giovanni Angelo Montorsoli, Luca Cambiaso, Giovanni Battista Castello',
+          desc: 'Chiesa gentilizia della potentissima famiglia Doria. La facciata a fasce bianche e nere reca incise le epigrafi delle vittorie navali della casata, mentre l\'interno rinascimentale custodisce la tomba di Andrea Doria.',
+          highlights: [
+            'Cripta con il sepolcro marmoreo dell\'ammiraglio Andrea Doria',
+            'Chiostro trecentesco ad archi ogivali su colonnine binate',
+            'Sarcofago romano tardoantico incastonato nella facciata'
+          ],
+          curiosity: 'Sotto l\'altare maggiore è custodita la spada benedetta che Papa Paolo III donò ad Andrea Doria per le sue imprese nel Mediterraneo.'
+        },
+        {
+          id: 15,
+          name: 'Basilica di San Siro',
+          category: 'chiese',
+          unesco: false,
+          zone: 'Maddalena & Banchi',
+          address: 'Via San Siro',
+          lat: 44.4112, lon: 8.9293, elev: 12,
+          period: 'IV secolo (ricostruita 1586–1619)',
+          artists: 'Andrea Vannone, Giovanni Battista Carlone, Pierre Puget, Orazio Gentileschi',
+          desc: 'Antichissima prima cattedrale di Genova (originariamente dedicata ai Dodici Apostoli), fu trasformata nel Seicento in un grandioso tempio barocco grazie ai Teatini e alle grandi famiglie patrizie.',
+          highlights: [
+            'Altare maggiore in marmo nero e bronzo progettato da Pierre Puget',
+            'Volta della navata centrale affrescata da G.B. Carlone',
+            'L\'Annunciazione di Orazio Gentileschi'
+          ],
+          curiosity: 'Nel 1339, davanti a questa chiesa, Simone Boccanegra fu acclamato dal popolo come primo Doge perpetuo della Repubblica di Genova.'
+        },
+        {
+          id: 16,
+          name: 'Chiesa di San Donato',
+          category: 'chiese',
+          unesco: false,
+          zone: 'Sarzano & Castello',
+          address: 'Piazza San Donato',
+          lat: 44.4063, lon: 8.9320, elev: 24,
+          period: 'XII secolo (Romanico)',
+          artists: 'Maestri Antelami, Joos van Cleve, Nicolò da Voltri',
+          desc: 'Uno dei più puri gioielli del Romanico ligure. Domina la piazzetta omonima con il suo celebre campanile ottagonale a bifore e trifore, vera icona dello skyline medievale di Genova.',
+          highlights: [
+            'Campanile ottagonale romanico del XII-XIII secolo',
+            'Trittico dell\'Adorazione dei Magi del maestro fiammingo Joos van Cleve (1515)',
+            'Colonne di spoglio di età romana nella navata interna'
+          ],
+          curiosity: 'Alcune colonne interne in granito provengono probabilmente da edifici pubblici romani della Genova antica.'
+        },
+        {
+          id: 17,
+          name: 'Santa Maria di Castello',
+          category: 'chiese',
+          unesco: false,
+          zone: 'Sarzano & Castello',
+          address: 'Salita Santa Maria di Castello',
+          lat: 44.4054, lon: 8.9301, elev: 36,
+          period: 'XI–XV secolo',
+          artists: 'Giusto di Ravensburg, Giovanni Mazone, Ludovico Brea, Alessandro Algardi',
+          desc: 'Sorge sull\'acropoli più antica della città, il Colle di Castello, dove aveva sede il primo insediamento preromano e poi il castello vescovile. Il complesso domenicano comprende chiesa, tre chiostri e un ricco museo.',
+          highlights: [
+            'Affresco dell\'Annunciazione di Giusto di Ravensburg (1451) nel chiostro',
+            'Loggia dell\'Annunciazione con panorama sul Porto Antico',
+            'Crocifisso ligneo miracoloso del XIV secolo'
+          ],
+          curiosity: 'Il colle su cui sorge è il nucleo originario di Genua: scavi archeologici hanno portato alla luce reperti etruschi e greci del V secolo a.C.'
+        },
+        {
+          id: 18,
+          name: 'Basilica di Santa Maria delle Vigne',
+          category: 'chiese',
+          unesco: false,
+          zone: 'Maddalena & Banchi',
+          address: 'Piazza delle Vigne',
+          lat: 44.4096, lon: 8.9310, elev: 12,
+          period: 'X–XI secolo (interno barocco XVII sec.)',
+          artists: 'Daniele Casella, Domenico Piola, Filippo Parodi, Bernardo Castello',
+          desc: 'Fondata fuori dalle mura altomedievali in mezzo ai vigneti (da cui il nome), è una delle chiese più amate dai genovesi. Affianca un poderoso campanile romanico a un interno barocco luminosissimo.',
+          highlights: [
+            'Campanile romanico del XII secolo con cuspide ottagonale',
+            'Altare della Madonna delle Vigne con gruppo scultoreo di Filippo Parodi',
+            'Chiostro dei Canonici dell\'XI secolo'
+          ],
+          curiosity: 'Qui, il 23 ottobre 1782, fu battezzato il celebre violinista Niccolò Paganini.'
+        },
+        {
+          id: 19,
+          name: 'Porta Soprana e Casa di Colombo',
+          category: 'fortificazioni',
+          unesco: false,
+          zone: 'Sarzano & Castello',
+          address: 'Piazza Dante / Piano di Sant\'Andrea',
+          lat: 44.4056, lon: 8.9344, elev: 32,
+          period: '1155–1161 (Mura del Barbarossa)',
+          artists: 'Maestri Antelami, architetti militari comunali',
+          desc: 'La più celebre porta delle mura medievali genovesi, eretta a tempo di record per difendere la città da Federico Barbarossa. Subito all\'esterno sorge la Casa di Colombo e il chiostro di Sant\'Andrea.',
+          highlights: [
+            'Due imponenti torri semicilindriche visitabili con camminamento di ronda',
+            'Iscrizioni latine medievali che ammoniscono chi entra in città',
+            'Casa dove visse il giovane Cristoforo Colombo e Chiostro di Sant\'Andrea'
+          ],
+          curiosity: 'Secondo gli annali di Caffaro, uomini, donne e bambini di Genova costruirono l\'intera cinta muraria di 3 km in soli 53 giorni.'
+        },
+        {
+          id: 20,
+          name: 'Torre degli Embriaci',
+          category: 'fortificazioni',
+          unesco: false,
+          zone: 'Sarzano & Castello',
+          address: 'Piazza Santa Maria di Castello',
+          lat: 44.4057, lon: 8.9304, elev: 34,
+          period: 'Inizio XII secolo',
+          artists: 'Maestranze medievali genovesi',
+          desc: 'Alta 41 metri, è l\'unica torre gentilizia medievale di Genova rimasta intatta alla sua altezza originaria. Fu costruita in bugnato rustico dalla famiglia di Guglielmo Embriaco, eroe della Prima Crociata.',
+          highlights: [
+            'Paramento murario in blocchi di pietra di Promontorio a bugnato',
+            'Coronamento con archetti pensili e merlatura guelfa',
+            'Posizione dominante sul colle di Castello'
+          ],
+          curiosity: 'Nel 1196 il Comune ordinò di mozzare tutte le torri nobiliari a 80 palmi per evitare guerre tra fazioni; solo quella degli Embriaci fu risparmiata per i meriti di Guglielmo a Gerusalemme.'
+        },
+        {
+          id: 21,
+          name: 'Commenda di San Giovanni di Prè',
+          category: 'fortificazioni',
+          unesco: false,
+          zone: 'Via Balbi & Prè',
+          address: 'Piazza della Commenda',
+          lat: 44.4148, lon: 8.9225, elev: 8,
+          period: '1180',
+          artists: 'Fra Guglielmo (Cavalieri Gerosolimitani)',
+          desc: 'Straordinario complesso medievale costruito dai Cavalieri di San Giovanni come ospitale per pellegrini e crociati diretti in Terrasanta. Comprende due chiese sovrapposte e il palazzo della Commenda.',
+          highlights: [
+            'Loggiato medievale a tre piani su Piazza della Commenda',
+            'Chiesa inferiore e chiesa superiore in stile romanico-gotico',
+            'Sede del Museo Nazionale dell\'Emigrazione Italiana (MEI)'
+          ],
+          curiosity: 'Nel Medioevo il mare lambiva direttamente la base della Commenda, permettendo alle galee dei crociati di imbarcare i pellegrini a pochi passi dall\'ospitale.'
+        },
+        {
+          id: 22,
+          name: 'Porta dei Vacca',
+          category: 'fortificazioni',
+          unesco: false,
+          zone: 'Via Balbi & Prè',
+          address: 'Via del Campo / Via di Prè',
+          lat: 44.4126, lon: 8.9267, elev: 10,
+          period: '1155–1161',
+          artists: 'Maestranze delle Mura del Barbarossa',
+          desc: 'Detta anche Porta di Santa Fede, era l\'accesso occidentale della cinta del Barbarossa. Simile a Porta Soprana, presenta due torri semicilindriche che segnano il passaggio tra Via di Prè e la celebre Via del Campo.',
+          highlights: [
+            'Arco a sesto acuto e doppie torri medievali',
+            'Affaccio diretto su Via del Campo, cantata da Fabrizio De André',
+            'Fontana seicentesca addossata al lato occidentale'
+          ],
+          curiosity: 'Sotto l\'arco pendeva anticamente una catena di ferro a memoria della vittoria navale di Genova contro Pisa alla Meloria (1284).'
+        },
+        {
+          id: 23,
+          name: 'Castello d\'Albertis',
+          category: 'fortificazioni',
+          unesco: false,
+          zone: 'Castelletto',
+          address: 'Corso Dogali 18',
+          lat: 44.4184, lon: 8.9248, elev: 102,
+          period: '1886–1892 (su bastioni del XVI sec.)',
+          artists: 'Alfredo d\'Andrade, Marco Aurelio Crotta',
+          desc: 'Dimora neogotica costruita dal capitano di mare Enrico Alberto d\'Albertis sui resti di un bastione cinquecentesco. Domina dall\'alto l\'intera città e ospita l\'affascinante Museo delle Culture del Mondo.',
+          highlights: [
+            'Architettura eclettica ispirata ai castelli valdostani e ai palazzi genovesi',
+            'Collezioni etnografiche raccolte dal capitano nei suoi viaggi intorno al mondo',
+            'Parco romantico con grotte, torrette e vista spettacolare sul porto'
+          ],
+          curiosity: 'D\'Albertis fece costruire una "cabina nautica" identica a quella del suo yacht Corsaro proprio all\'interno del castello, con oblò affacciati sul mare di Genova.'
+        },
+        {
+          id: 24,
+          name: 'Palazzo Ducale',
+          category: 'piazze',
+          unesco: false,
+          zone: 'San Lorenzo & Ducale',
+          address: 'Piazza Matteotti 9',
+          lat: 44.4075, lon: 8.9332, elev: 22,
+          period: '1298–XVIII secolo',
+          artists: 'Andrea Vannone, Simone Cantoni, Giovanni Battista Carlone',
+          desc: 'Storica sede del Dogato della Repubblica di Genova e oggi principale polo culturale della città. Racchiude sette secoli di storia tra la trecentesca Torre Grimaldina, i cortili porticati e i grandiosi saloni neoclassici.',
+          highlights: [
+            'Salone del Maggior Consiglio e del Minor Consiglio',
+            'Torre Grimaldina e antiche carceri storiche',
+            'Cappella Dogale affrescata da Giovanni Battista Carlone'
+          ],
+          curiosity: 'Il Doge eletto aveva l\'obbligo di risiedere stabilmente dentro Palazzo Ducale per tutti i due anni del suo mandato, quasi come un "prigioniero di lusso".'
+        },
+        {
+          id: 25,
+          name: 'Palazzo San Giorgio',
+          category: 'piazze',
+          unesco: false,
+          zone: 'Porto Antico & Molo',
+          address: 'Piazza Caricamento',
+          lat: 44.4092, lon: 8.9288, elev: 4,
+          period: '1260 (ampliato nel 1570)',
+          artists: 'Frate Oliviero, Lazzaro Tavarone',
+          desc: 'Nato come Palazzo del Comune per il Capitano del Popolo Guglielmo Boccanegra, divenne nel 1407 sede della Casa di San Giorgio, una delle prime banche moderne del mondo. Oggi ospita l\'Autorità Portuale.',
+          highlights: [
+            'Facciata medievale in mattoni verso Piazza Caricamento',
+            'Facciata rinascimentale affrescata verso il mare con San Giorgio e il Drago',
+            'Sala delle Compere con le statue dei benefattori del Banco'
+          ],
+          curiosity: 'Qui, tra il 1298 e il 1299, fu imprigionato Marco Polo, che dettò a Rustichello da Pisa il celebre resoconto "Il Milione".'
+        },
+        {
+          id: 26,
+          name: 'Loggia della Mercanzia e Piazza Banchi',
+          category: 'piazze',
+          unesco: false,
+          zone: 'Maddalena & Banchi',
+          address: 'Piazza Banchi',
+          lat: 44.4089, lon: 8.9298, elev: 6,
+          period: '1589–1595',
+          artists: 'Andrea Ceresola (il Vannone), Giovanni Ponzello',
+          desc: 'Cuore finanziario e commerciale della Genova rinascimentale, dove operavano cambiavalute ("banchi") e mercanti. La Loggia copre un ampio spazio rettangolare con un\'ardita volta a padiglione senza pilastri interni.',
+          highlights: [
+            'Elegante loggiato aperto con colonne binate in marmo',
+            'Chiesa di San Pietro in Banchi sopraelevata su botteghe commerciali',
+            'Antico crocevia tra il porto e i caruggi mercantili'
+          ],
+          curiosity: 'Nel 1855 la Loggia ospitò la prima Borsa Valori d\'Italia, prima del trasferimento nell\'edificio liberty di Piazza De Ferrari.'
+        },
+        {
+          id: 27,
+          name: 'Museo di Sant\'Agostino',
+          category: 'piazze',
+          unesco: false,
+          zone: 'Sarzano & Castello',
+          address: 'Piazza Sarzano 35r',
+          lat: 44.4048, lon: 8.9324, elev: 38,
+          period: 'XIII secolo (convento agostiniano)',
+          artists: 'Giovanni Pisano, Pierre Puget, Franco Albini, Franca Helg',
+          desc: 'Allestito nell\'antico complesso gotico di Sant\'Agostino sul colle di Sarzano, è il museo della scultura e dell\'architettura ligure dal X al XVIII secolo. Celebre per il campanile decorato con maioliche policrome.',
+          highlights: [
+            'Frammento del monumento funebre di Margherita di Brabante di Giovanni Pisano',
+            'Chiostro triangolare duecentesco e chiostro grande seicentesco',
+            'Affreschi staccati e portali marmorei salvati da edifici demoliti'
+          ],
+          curiosity: 'Piazza Sarzano, su cui affaccia il museo, era l\'unica grande piazza pubblica della Genova medievale, usata per giostre e tornei.'
+        },
+        {
+          id: 28,
+          name: 'Piazza San Matteo',
+          category: 'piazze',
+          unesco: false,
+          zone: 'San Lorenzo & Ducale',
+          address: 'Piazza San Matteo',
+          lat: 44.4082, lon: 8.9330, elev: 19,
+          period: 'XII–XVI secolo',
+          artists: 'Giovanni Angelo Montorsoli, maestranze medievali',
+          desc: 'Uno degli spazi urbani medievali meglio conservati d\'Europa: l\'intera piazza era il salotto privato della consorteria dei Doria, circondata dai loro palazzi a fasce bianche e nere.',
+          highlights: [
+            'Palazzo di Andrea Doria donatogli dalla Repubblica come "Pater Patriae"',
+            'Palazzo di Lamba Doria con loggia medievale',
+            'Armonia unica di portali in marmo, ardesia e archi ogivali'
+          ],
+          curiosity: 'Le fasce bianche e nere (marmo e pietra di Promontorio) erano un privilegio riservato nel Medioevo alle sole chiese e alle quattro grandi famiglie nobiliari genovesi.'
+        },
+        {
+          id: 29,
+          name: 'Spianata Castelletto',
+          category: 'belvedere',
+          unesco: false,
+          zone: 'Castelletto',
+          address: 'Belvedere Luigi Montaldo',
+          lat: 44.4133, lon: 8.9327, elev: 78,
+          period: 'XIX secolo (su antica fortezza del 1398)',
+          artists: 'Carlo Barabino, ingegneri municipali ottocenteschi',
+          desc: 'Il più celebre balcone panoramico sospeso sul Centro Storico di Genova. Sorge sulle fondamenta della smantellata fortezza di Castelletto e offre una vista mozzafiato dai tetti in ardesia fino alla Lanterna e al mare.',
+          highlights: [
+            'Panorama completo sull\'anfiteatro medievale, cupole, torri e Porto Antico',
+            'Ascensore pubblico in stile Liberty da Piazza Portello (1909)',
+            'Chioschi storici e pavimentazione in lastricato ligure'
+          ],
+          curiosity: 'Il poeta Giorgio Caproni dedicò all\'Ascensore di Castelletto una celebre poesia, immaginando di "andare in paradiso" prendendo proprio quell\'ascensore.'
+        },
+        {
+          id: 30,
+          name: 'Porto Antico e Bigo',
+          category: 'belvedere',
+          unesco: false,
+          zone: 'Porto Antico & Molo',
+          address: 'Calata Molo Vecchio / Ponte Spinola',
+          lat: 44.4098, lon: 8.9268, elev: 2,
+          period: '1992 (riqualificazione storica del porto millenario)',
+          artists: 'Renzo Piano',
+          desc: 'Cuore marittimo millenario della Superba, restituito alla città da Renzo Piano per le Colombiadi del 1992. Unisce moli storici, Magazzini del Cotone, Acquario e il Bigo, iconica gru panoramica ispirata alle antiche gru portuali.',
+          highlights: [
+            'Bigo: ascensore panoramico rotante a 40 metri sul bacino portuale',
+            'Acquario di Genova e Biosfera in vetro e acciaio di Renzo Piano',
+            'Molo Vecchio e Porta Siberia (Cibaria) di Galeazzo Alessi'
+          ],
+          curiosity: 'Il nome "Bigo" in dialetto genovese indica proprio i grandi bracci delle gru usate un tempo sulle navi per caricare e scaricare le merci.'
+        }
+      ];
+
+      // =========================================================================
+      // 2. GEOGRAPHIC PROJECTION & OROGRAPHIC ELEVATION MODEL
+      // =========================================================================
+      const GEO = {
+        latMin: 44.4020,
+        latMax: 44.4205,
+        lonMin: 8.9185,
+        lonMax: 8.9385,
+        worldWidth: 160,  // X span
+        worldDepth: 155,  // Z span
+        elevScale: 0.22   // Base meters -> world units at relief x1
+      };
+
+      function latLonToXZ(lat, lon) {
+        const u = (lon - GEO.lonMin) / (GEO.lonMax - GEO.lonMin);
+        const v = (GEO.latMax - lat) / (GEO.latMax - GEO.latMin);
+        return {
+          x: (u - 0.5) * GEO.worldWidth,
+          z: (v - 0.5) * GEO.worldDepth
+        };
+      }
+
+      function xzToLatLon(x, z) {
+        const u = x / GEO.worldWidth + 0.5;
+        const v = z / GEO.worldDepth + 0.5;
+        return {
+          lon: GEO.lonMin + u * (GEO.lonMax - GEO.lonMin),
+          lat: GEO.latMax - v * (GEO.latMax - GEO.latMin)
+        };
+      }
+
+      // Stylized coastline longitude as a function of latitude (west of this is sea)
+      function getCoastLon(lat) {
+        if (lat > 44.4145) {
+          // Prè / Principe harbor curve
+          return 8.9212 + (lat - 44.4145) * 0.25;
+        } else if (lat > 44.4095) {
+          // Darsena -> Porto Antico
+          const t = (lat - 44.4095) / 0.005;
+          return 8.9280 - t * 0.0068;
+        } else if (lat > 44.4055) {
+          // Caricamento -> Molo Vecchio
+          const t = (lat - 44.4055) / 0.004;
+          return 8.9268 + t * 0.0012;
+        } else {
+          // Molo / Carignano seafront
+          return 8.9268 + (44.4055 - lat) * 0.35;
+        }
+      }
+
+      function isSea(lat, lon) {
+        return lon < getCoastLon(lat);
+      }
+
+      // Realistic procedural elevation model (in meters) for Genoa's amphitheater
+      function getElevationMeters(lat, lon) {
+        const coast = getCoastLon(lat);
+        const distFromSea = lon - coast;
+        if (distFromSea <= 0) return 0;
+
+        // Smooth coastal ramp
+        const ramp = Math.min(1, distFromSea / 0.0022);
+        const smoothRamp = ramp * ramp * (3 - 2 * ramp);
+
+        // Base gentle slope rising inland (east) and north
+        let h = 4 + Math.max(0, distFromSea) * 1400 + Math.max(0, lat - 44.407) * 2600;
+
+        // Gaussian topographic features matching Genoa's real hills:
+        const gauss = (la, lo, amp, sLat, sLon) => {
+          const dLa = (lat - la) / sLat;
+          const dLo = (lon - lo) / sLon;
+          return amp * Math.exp(-0.5 * (dLa * dLa + dLo * dLo));
+        };
+
+        // Castello d'Albertis ridge (102m)
+        h += gauss(44.4188, 8.9248, 72, 0.0028, 0.0042);
+        // Spianata Castelletto / Righi amphitheater (78m+)
+        h += gauss(44.4148, 8.9332, 58, 0.0026, 0.0045);
+        // Northeast high hills behind Castelletto
+        h += gauss(44.4192, 8.9355, 85, 0.0038, 0.0055);
+        // Colle di Castello & Sarzano (36-38m)
+        h += gauss(44.4052, 8.9314, 24, 0.0019, 0.0026);
+        // Porta Soprana / Carignano ridge (32-38m)
+        h += gauss(44.4045, 8.9355, 22, 0.0024, 0.0030);
+        // Slight valley dip in the medieval caruggi (San Lorenzo / Banchi / Maddalena)
+        h -= gauss(44.4092, 8.9304, 8, 0.0020, 0.0020);
+
+        return Math.max(0.5, h * smoothRamp);
+      }
+
+      // Determine Sestiere / Zone from lat/lon for telemetry
+      function getZoneFromLatLon(lat, lon) {
+        if (isSea(lat, lon)) return 'Mar Ligure · Bacino Porto Antico';
+        if (lat > 44.4162 && lon < 8.9295) return 'Castelletto · Monte Galletto';
+        if (lat > 44.4126 && lon >= 8.9305) return 'Castelletto';
+        if (lat > 44.4122 && lon < 8.9295) return 'Via Balbi & Prè';
+        if (lat > 44.4104 && lat <= 44.4126 && lon >= 8.9312) return 'Strada Nuova';
+        if (lat <= 44.4068) return 'Sarzano & Colle di Castello';
+        if (lon < 8.9292) return 'Porto Antico & Molo';
+        if (lat > 44.4085 && lon >= 8.9292 && lon < 8.9322) return 'Maddalena & Banchi';
+        return 'San Lorenzo & Ducale';
+      }
+
+      // =========================================================================
+      // 3. STATE MANAGEMENT
+      // =========================================================================
+      const state = {
+        relief: 2,
+        activeCategory: 'all',
+        searchQuery: '',
+        selectedId: null,
+        hoveredId: null,
+        activeItinerary: null
+      };
+
+      // =========================================================================
+      // 4. THREE.JS SCENE SETUP
+      // =========================================================================
+      const container = document.getElementById('canvas-container');
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x0b1117);
+      scene.fog = new THREE.FogExp2(0x0b1117, 0.0032);
+
+      const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.5, 900);
+      camera.position.set(-48, 72, 92);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.12;
+      container.appendChild(renderer.domElement);
+
+      const controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.065;
+      controls.maxPolarAngle = Math.PI / 2 - 0.06;
+      controls.minDistance = 16;
+      controls.maxDistance = 240;
+      controls.target.set(6, 4, 2);
+
+      // Lighting
+      const hemiLight = new THREE.HemisphereLight(0x8fb4d8, 0x16202b, 0.72);
+      scene.add(hemiLight);
+
+      const dirLight = new THREE.DirectionalLight(0xfff1dc, 1.15);
+      dirLight.position.set(75, 115, 55);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.width = 2048;
+      dirLight.shadow.mapSize.height = 2048;
+      dirLight.shadow.camera.near = 20;
+      dirLight.shadow.camera.far = 320;
+      const d = 105;
+      dirLight.shadow.camera.left = -d;
+      dirLight.shadow.camera.right = d;
+      dirLight.shadow.camera.top = d;
+      dirLight.shadow.camera.bottom = -d;
+      dirLight.shadow.bias = -0.0005;
+      scene.add(dirLight);
+
+      const rimLight = new THREE.DirectionalLight(0x4da6ff, 0.35);
+      rimLight.position.set(-90, 45, -70);
+      scene.add(rimLight);
+
+      // =========================================================================
+      // 5. TOPOGRAPHIC TERRAIN WITH CONTOUR LINES (ISOIPSE)
+      // =========================================================================
+      const SEG_X = 160;
+      const SEG_Z = 160;
+      const terrainGeo = new THREE.PlaneGeometry(GEO.worldWidth, GEO.worldDepth, SEG_X, SEG_Z);
+      terrainGeo.rotateX(-Math.PI / 2);
+
+      // Store base elevations for fast relief scaling
+      const posAttr = terrainGeo.attributes.position;
+      const baseElevs = new Float32Array(posAttr.count);
+      for (let i = 0; i < posAttr.count; i++) {
+        const x = posAttr.getX(i);
+        const z = posAttr.getZ(i);
+        const { lat, lon } = xzToLatLon(x, z);
+        baseElevs[i] = getElevationMeters(lat, lon);
+      }
+
+      // Generate high-res cartographic texture with crisp isoipse (contour lines)
+      function createContourTexture() {
+        const size = 1024;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        const img = ctx.createImageData(size, size);
+        const data = img.data;
+
+        for (let py = 0; py < size; py++) {
+          const v = py / (size - 1);
+          const lat = GEO.latMax - v * (GEO.latMax - GEO.latMin);
+          for (let px = 0; px < size; px++) {
+            const u = px / (size - 1);
+            const lon = GEO.lonMin + u * (GEO.lonMax - GEO.lonMin);
+            const idx = (py * size + px) * 4;
+
+            if (isSea(lat, lon)) {
+              // Deep sea bed under water
+              data[idx] = 10;
+              data[idx + 1] = 20;
+              data[idx + 2] = 32;
+              data[idx + 3] = 255;
+              continue;
+            }
+
+            const elev = getElevationMeters(lat, lon);
+            // Hypsometric dark slate-to-olive/warm-stone cartographic gradient
+            const t = Math.min(1, elev / 115);
+            let r = 24 + t * 34;
+            let g = 33 + t * 38;
+            let b = 44 + t * 30;
+
+            // Subtle contour lines every 5m, bold every 20m
+            const mod5 = elev % 5;
+            const mod20 = elev % 20;
+            const isMajor = mod20 < 0.55 || mod20 > 19.45;
+            const isMinor = mod5 < 0.32 || mod5 > 4.68;
+
+            if (isMajor && elev > 2) {
+              r += 42; g += 46; b += 40;
+            } else if (isMinor && elev > 2) {
+              r += 16; g += 20; b += 22;
+            }
+
+            // Coastline highlight
+            const coastDist = lon - getCoastLon(lat);
+            if (coastDist > 0 && coastDist < 0.00018) {
+              r = 95; g = 145; b = 185;
+            }
+
+            data[idx] = Math.min(255, r);
+            data[idx + 1] = Math.min(255, g);
+            data[idx + 2] = Math.min(255, b);
+            data[idx + 3] = 255;
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        return tex;
+      }
+
+      const terrainMat = new THREE.MeshStandardMaterial({
+        map: createContourTexture(),
+        roughness: 0.88,
+        metalness: 0.08
+      });
+      const terrainMesh = new THREE.Mesh(terrainGeo, terrainMat);
+      terrainMesh.receiveShadow = true;
+      scene.add(terrainMesh);
+
+      // =========================================================================
+      // 6. LIGURIAN SEA & PORTO ANTICO PIERS
+      // =========================================================================
+      const seaGeo = new THREE.PlaneGeometry(GEO.worldWidth * 1.4, GEO.worldDepth * 1.4, 32, 32);
+      seaGeo.rotateX(-Math.PI / 2);
+      const seaMat = new THREE.MeshStandardMaterial({
+        color: 0x0c2238,
+        roughness: 0.25,
+        metalness: 0.55,
+        transparent: true,
+        opacity: 0.92
+      });
+      const seaMesh = new THREE.Mesh(seaGeo, seaMat);
+      seaMesh.position.y = 0.08;
+      seaMesh.receiveShadow = true;
+      scene.add(seaMesh);
+
+      // Stylized Porto Antico piers (Molo Vecchio, Ponte Spinola, Calata Mandraccio)
+      const pierGroup = new THREE.Group();
+      const pierMat = new THREE.MeshStandardMaterial({ color: 0x263445, roughness: 0.8, metalness: 0.1 });
+      const piers = [
+        { lat: 44.4070, lon: 8.9235, w: 26, d: 3.4, rot: 0.12 },  // Molo Vecchio
+        { lat: 44.4102, lon: 8.9255, w: 13, d: 3.8, rot: -0.05 }, // Ponte Spinola (Acquario)
+        { lat: 44.4123, lon: 8.9235, w: 14, d: 2.6, rot: 0.08 }   // Darsena pier
+      ];
+      piers.forEach(p => {
+        const { x, z } = latLonToXZ(p.lat, p.lon);
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(p.w, 0.55, p.d), pierMat);
+        mesh.position.set(x, 0.28, z);
+        mesh.rotation.y = p.rot;
+        mesh.receiveShadow = true;
+        mesh.castShadow = true;
+        pierGroup.add(mesh);
+      });
+      scene.add(pierGroup);
+
+      // =========================================================================
+      // 7. STYLIZED MAIN HISTORIC STREETS
+      // =========================================================================
+      const STREETS = [
+        { name: 'Via Garibaldi', color: 0xd4a84f, pts: [[44.4110, 8.9317], [44.4113, 8.9330], [44.4114, 8.9346]] },
+        { name: 'Via Balbi',     color: 0xd4a84f, pts: [[44.4142, 8.9281], [44.4150, 8.9265], [44.4162, 8.9242]] },
+        { name: 'Via San Lorenzo', color: 0x94a3b8, pts: [[44.4092, 8.9290], [44.4077, 8.9315], [44.4074, 8.9332]] },
+        { name: 'Via del Campo', color: 0x94a3b8, pts: [[44.4126, 8.9267], [44.4114, 8.9284], [44.4100, 8.9296]] },
+        { name: 'Corso Dogali',  color: 0x64748b, pts: [[44.4184, 8.9248], [44.4165, 8.9288], [44.4136, 8.9327]] }
+      ];
+      const streetMeshes = [];
+
+      function buildStreets() {
+        streetMeshes.forEach(m => scene.remove(m));
+        streetMeshes.length = 0;
+
+        STREETS.forEach(st => {
+          const curvePts = st.pts.map(([lat, lon]) => {
+            const { x, z } = latLonToXZ(lat, lon);
+            const y = getElevationMeters(lat, lon) * GEO.elevScale * state.relief + 0.25;
+            return new THREE.Vector3(x, y, z);
+          });
+          const curve = new THREE.CatmullRomCurve3(curvePts);
+          const tubeGeo = new THREE.TubeGeometry(curve, 24, 0.28, 6, false);
+          const tubeMat = new THREE.MeshBasicMaterial({
+            color: st.color,
+            transparent: true,
+            opacity: 0.45
+          });
+          const mesh = new THREE.Mesh(tubeGeo, tubeMat);
+          scene.add(mesh);
+          streetMeshes.push(mesh);
+        });
+      }
+
+      // =========================================================================
+      // 8. PROCEDURAL 3D URBAN FABRIC (CARUGGI)
+      // =========================================================================
+      const urbanData = [];
+      // Deterministic pseudo-random generator
+      let seed = 1339;
+      function rand() {
+        seed = (seed * 16807) % 2147483647;
+        return (seed - 1) / 2147483646;
+      }
+
+      for (let i = 0; i < 650; i++) {
+        const lat = 44.4038 + rand() * 0.0142;
+        const lon = 8.9220 + rand() * 0.0145;
+        if (isSea(lat, lon)) continue;
+        if (lon - getCoastLon(lat) < 0.0005) continue;
+
+        // Avoid overlapping directly with monuments
+        let tooClose = false;
+        for (let m of MONUMENTS) {
+          const dLat = lat - m.lat;
+          const dLon = lon - m.lon;
+          if (dLat * dLat + dLon * dLon < 0.00000038) {
+            tooClose = true;
+            break;
+          }
+        }
+        if (tooClose) continue;
+
+        const { x, z } = latLonToXZ(lat, lon);
+        const elev = getElevationMeters(lat, lon);
+        const w = 1.1 + rand() * 1.9;
+        const d = 1.1 + rand() * 1.9;
+        const h = 1.0 + rand() * 2.2;
+        const rot = (rand() - 0.5) * 0.6;
+        urbanData.push({ x, z, elev, w, d, h, rot });
+      }
+
+      const urbanGeo = new THREE.BoxGeometry(1, 1, 1);
+      const urbanMat = new THREE.MeshStandardMaterial({
+        color: 0x222e3c,
+        roughness: 0.85,
+        metalness: 0.12
+      });
+      const urbanInstanced = new THREE.InstancedMesh(urbanGeo, urbanMat, urbanData.length);
+      urbanInstanced.castShadow = true;
+      urbanInstanced.receiveShadow = true;
+      scene.add(urbanInstanced);
+
+      const dummy = new THREE.Object3D();
+      function updateUrbanFabric() {
+        urbanData.forEach((b, i) => {
+          const yBase = b.elev * GEO.elevScale * state.relief;
+          dummy.position.set(b.x, yBase + b.h * 0.45, b.z);
+          dummy.scale.set(b.w, b.h, b.d);
+          dummy.rotation.set(0, b.rot, 0);
+          dummy.updateMatrix();
+          urbanInstanced.setMatrixAt(i, dummy.matrix);
+        });
+        urbanInstanced.instanceMatrix.needsUpdate = true;
+      }
+
+      // =========================================================================
+      // 9. 30 STYLIZED 3D ARCHITECTURAL MONUMENTS
+      // =========================================================================
+      const monumentGroups = new Map();
+      const clickableMeshes = [];
+
+      function createMonumentMesh(m) {
+        const group = new THREE.Group();
+        const catColor = new THREE.Color(CATEGORIES[m.category].color);
+
+        const mainMat = new THREE.MeshStandardMaterial({
+          color: catColor,
+          roughness: 0.42,
+          metalness: 0.22,
+          emissive: catColor,
+          emissiveIntensity: 0.14
+        });
+
+        const accentMat = new THREE.MeshStandardMaterial({
+          color: 0xf1f5f9,
+          roughness: 0.5,
+          metalness: 0.1
+        });
+
+        if (m.category === 'rolli') {
+          // Renaissance/Baroque palace with central courtyard & cornice
+          const base = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.6, 2.8), mainMat);
+          base.position.y = 1.3;
+          base.castShadow = true;
+          group.add(base);
+
+          const cornice = new THREE.Mesh(new THREE.BoxGeometry(3.65, 0.25, 3.05), accentMat);
+          cornice.position.y = 2.65;
+          group.add(cornice);
+
+          // Courtyard dark recess
+          const court = new THREE.Mesh(
+            new THREE.BoxGeometry(1.4, 0.3, 1.2),
+            new THREE.MeshStandardMaterial({ color: 0x0f172a })
+          );
+          court.position.y = 2.7;
+          group.add(court);
+
+        } else if (m.category === 'chiese') {
+          // Church nave + dome + bell tower
+          const nave = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.2, 3.8), mainMat);
+          nave.position.y = 1.1;
+          nave.castShadow = true;
+          group.add(nave);
+
+          const dome = new THREE.Mesh(new THREE.SphereGeometry(1.15, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2), accentMat);
+          dome.position.set(0, 2.2, 0.2);
+          group.add(dome);
+
+          const tower = new THREE.Mesh(new THREE.BoxGeometry(0.85, 4.4, 0.85), mainMat);
+          tower.position.set(1.1, 2.2, -1.3);
+          tower.castShadow = true;
+          group.add(tower);
+
+        } else if (m.category === 'fortificazioni') {
+          if (m.id === 19 || m.id === 22) {
+            // Twin-tower medieval gate (Porta Soprana / Porta dei Vacca)
+            const t1 = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.95, 4.2, 12), mainMat);
+            t1.position.set(-1.1, 2.1, 0);
+            t1.castShadow = true;
+            group.add(t1);
+
+            const t2 = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.95, 4.2, 12), mainMat);
+            t2.position.set(1.1, 2.1, 0);
+            t2.castShadow = true;
+            group.add(t2);
+
+            const bridge = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.2, 0.9), accentMat);
+            bridge.position.set(0, 2.7, 0);
+            group.add(bridge);
+          } else if (m.id === 23) {
+            // Castello d'Albertis
+            const keep = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.8, 2.8), mainMat);
+            keep.position.y = 1.4;
+            keep.castShadow = true;
+            group.add(keep);
+
+            const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.75, 5.2, 10), mainMat);
+            spire.position.set(-1.1, 2.6, -0.8);
+            spire.castShadow = true;
+            group.add(spire);
+          } else {
+            // Tall medieval tower (Torre Embriaci / Commenda)
+            const tower = new THREE.Mesh(new THREE.BoxGeometry(1.4, 5.2, 1.4), mainMat);
+            tower.position.y = 2.6;
+            tower.castShadow = true;
+            group.add(tower);
+
+            const crown = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.35, 1.65), accentMat);
+            crown.position.y = 5.25;
+            group.add(crown);
+          }
+
+        } else if (m.category === 'piazze') {
+          // Civic palace / square platform
+          const plinth = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.3, 0.45, 24), accentMat);
+          plinth.position.y = 0.22;
+          group.add(plinth);
+
+          const hall = new THREE.Mesh(new THREE.BoxGeometry(2.8, 2.2, 2.2), mainMat);
+          hall.position.y = 1.4;
+          hall.castShadow = true;
+          group.add(hall);
+
+        } else {
+          // Belvedere / Porto Antico Bigo
+          const terrace = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 1.8, 0.6, 20), mainMat);
+          terrace.position.y = 0.3;
+          group.add(terrace);
+
+          const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.2, 4.4, 8), accentMat);
+          mast.position.y = 2.4;
+          mast.rotation.z = m.id === 30 ? 0.28 : 0;
+          group.add(mast);
+        }
+
+        // Hover/Select light beacon (hidden by default)
+        const beaconGeo = new THREE.CylinderGeometry(0.18, 0.85, 18, 12, 1, true);
+        const beaconMat = new THREE.MeshBasicMaterial({
+          color: catColor,
+          transparent: true,
+          opacity: 0.0,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        });
+        const beacon = new THREE.Mesh(beaconGeo, beaconMat);
+        beacon.position.y = 9.5;
+        group.add(beacon);
+
+        // Tag all child meshes for raycasting
+        group.traverse(child => {
+          if (child.isMesh && child !== beacon) {
+            child.userData.monumentId = m.id;
+            clickableMeshes.push(child);
+          }
+        });
+
+        const { x, z } = latLonToXZ(m.lat, m.lon);
+        group.position.set(x, 0, z);
+        scene.add(group);
+
+        monumentGroups.set(m.id, { group, mainMat, beacon, beaconMat, data: m });
+      }
+
+      MONUMENTS.forEach(createMonumentMesh);
+
+      // =========================================================================
+      // 10. ITINERARY 3D ANIMATED PATH
+      // =========================================================================
+      let itineraryMesh = null;
+      let itineraryPulseObj = null;
+      let itineraryCurve = null;
+
+      function updateItineraryPath() {
+        if (itineraryMesh) {
+          scene.remove(itineraryMesh);
+          itineraryMesh.geometry.dispose();
+          itineraryMesh = null;
+        }
+        if (itineraryPulseObj) {
+          scene.remove(itineraryPulseObj);
+          itineraryPulseObj = null;
+        }
+        itineraryCurve = null;
+
+        if (!state.activeItinerary) return;
+        const itin = ITINERARIES[state.activeItinerary];
+        const pts = itin.ids.map(id => {
+          const m = MONUMENTS.find(item => item.id === id);
+          const { x, z } = latLonToXZ(m.lat, m.lon);
+          const y = getElevationMeters(m.lat, m.lon) * GEO.elevScale * state.relief + 2.4;
+          return new THREE.Vector3(x, y, z);
+        });
+
+        itineraryCurve = new THREE.CatmullRomCurve3(pts);
+        const tubeGeo = new THREE.TubeGeometry(itineraryCurve, 120, 0.36, 8, false);
+        const tubeMat = new THREE.MeshBasicMaterial({
+          color: itin.color,
+          transparent: true,
+          opacity: 0.88
+        });
+        itineraryMesh = new THREE.Mesh(tubeGeo, tubeMat);
+        scene.add(itineraryMesh);
+
+        // Traveling glowing orb along the itinerary
+        const orbGeo = new THREE.SphereGeometry(0.95, 16, 16);
+        const orbMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        itineraryPulseObj = new THREE.Mesh(orbGeo, orbMat);
+        scene.add(itineraryPulseObj);
+      }
+
+      // =========================================================================
+      // 11. RELIEF UPDATE FUNCTION (×1, ×2, ×3)
+      // =========================================================================
+      function applyReliefExaggeration() {
+        const scale = GEO.elevScale * state.relief;
+        for (let i = 0; i < posAttr.count; i++) {
+          posAttr.setY(i, baseElevs[i] * scale);
+        }
+        posAttr.needsUpdate = true;
+        terrainGeo.computeVertexNormals();
+
+        // Update monuments Y
+        monumentGroups.forEach(({ group, data }) => {
+          const y = getElevationMeters(data.lat, data.lon) * scale;
+          group.position.y = y;
+        });
+
+        updateUrbanFabric();
+        buildStreets();
+        updateItineraryPath();
+      }
+
+      applyReliefExaggeration();
+
+      // =========================================================================
+      // 12. 2D PROJECTED FLOATING LABELS
+      // =========================================================================
+      const labelsLayer = document.getElementById('labels-layer');
+      const pinElements = new Map();
+
+      // Priority landmarks always show labels unless crowded
+      const PRIORITY_IDS = new Set([1, 3, 7, 11, 19, 23, 24, 25, 29, 30]);
+
+      MONUMENTS.forEach(m => {
+        const el = document.createElement('div');
+        const col = CATEGORIES[m.category].color;
+        el.className = 'map-pin' + (PRIORITY_IDS.has(m.id) ? '' : ' compact');
+        el.style.color = col;
+        el.innerHTML = `
+          <span class="map-pin-dot" style="background:${col};"></span>
+          <span class="map-pin-label">${m.name}</span>
+        `;
+        el.addEventListener('mouseenter', () => setHovered(m.id));
+        el.addEventListener('mouseleave', () => setHovered(null));
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectMonument(m.id, true);
+        });
+        labelsLayer.appendChild(el);
+        pinElements.set(m.id, el);
+      });
+
+      const projVec = new THREE.Vector3();
+      function updateProjectedLabels() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const camDist = camera.position.distanceTo(controls.target);
+        const showAllLabels = camDist < 58;
+
+        const filteredIds = new Set(getFilteredMonuments().map(m => m.id));
+        const itinIds = state.activeItinerary ? new Set(ITINERARIES[state.activeItinerary].ids) : null;
+
+        MONUMENTS.forEach(m => {
+          const el = pinElements.get(m.id);
+          const entry = monumentGroups.get(m.id);
+          if (!filteredIds.has(m.id)) {
+            el.style.display = 'none';
+            return;
+          }
+
+          projVec.copy(entry.group.position);
+          projVec.y += 4.2;
+          projVec.project(camera);
+
+          if (projVec.z > 1) {
+            el.style.display = 'none';
+            return;
+          }
+
+          const sx = (projVec.x * 0.5 + 0.5) * w;
+          const sy = (-projVec.y * 0.5 + 0.5) * h;
+
+          if (sx < -40 || sx > w + 40 || sy < -40 || sy > h + 40) {
+            el.style.display = 'none';
+            return;
+          }
+
+          el.style.display = 'flex';
+          el.style.left = sx.toFixed(1) + 'px';
+          el.style.top = sy.toFixed(1) + 'px';
+
+          const isSelected = state.selectedId === m.id;
+          const isHovered = state.hoveredId === m.id;
+          const isInItin = itinIds ? itinIds.has(m.id) : true;
+
+          el.classList.toggle('active', isSelected);
+          el.classList.toggle('hovered', isHovered);
+          el.classList.toggle('dimmed', itinIds ? !isInItin && !isSelected && !isHovered : false);
+
+          const shouldShowLabel = isSelected || isHovered || showAllLabels || PRIORITY_IDS.has(m.id) || (itinIds && isInItin);
+          el.classList.toggle('compact', !shouldShowLabel);
+        });
+      }
+
+      // =========================================================================
+      // 13. CAMERA FLY-TO & PRESET VIEWS
+      // =========================================================================
+      let flyAnim = null;
+
+      function flyTo(pos, target, duration = 950) {
+        flyAnim = {
+          startTime: performance.now(),
+          duration,
+          startPos: camera.position.clone(),
+          endPos: pos.clone(),
+          startTarget: controls.target.clone(),
+          endTarget: target.clone()
+        };
+      }
+
+      const CAMERA_PRESETS = {
+        panoramica:     { pos: new THREE.Vector3(-48, 72, 92),  target: new THREE.Vector3(6, 4, 2) },
+        'strada-nuova': { pos: new THREE.Vector3(14, 26, 26),   target: new THREE.Vector3(18, 12, 2) },
+        'porto-antico': { pos: new THREE.Vector3(-56, 24, 34),  target: new THREE.Vector3(-12, 3, 12) },
+        castelletto:    { pos: new THREE.Vector3(48, 56, -32),  target: new THREE.Vector3(12, 16, 4) },
+        reset:          { pos: new THREE.Vector3(-48, 72, 92),  target: new THREE.Vector3(6, 4, 2) }
+      };
+
+      document.querySelectorAll('.view-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.view;
+          const preset = CAMERA_PRESETS[key];
+          if (preset) {
+            flyTo(preset.pos, preset.target);
+            document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('bg-white/10', 'text-white'));
+            if (key !== 'reset') btn.classList.add('bg-white/10', 'text-white');
+          }
+        });
+      });
+
+      // Cancel fly-to if user drags manually
+      controls.addEventListener('start', () => { flyAnim = null; });
+
+      // =========================================================================
+      // 14. RAYCASTING (HOVER, CLICK & REAL-TIME TELEMETRY)
+      // =========================================================================
+      const raycaster = new THREE.Raycaster();
+      const mouse = new THREE.Vector2();
+      let pointerDownPos = { x: 0, y: 0 };
+
+      const telLat = document.getElementById('tel-lat');
+      const telLon = document.getElementById('tel-lon');
+      const telElev = document.getElementById('tel-elev');
+      const telZone = document.getElementById('tel-zone');
+
+      renderer.domElement.addEventListener('pointerdown', (e) => {
+        pointerDownPos = { x: e.clientX, y: e.clientY };
+      });
+
+      renderer.domElement.addEventListener('pointermove', (e) => {
+        const rect = renderer.domElement.getBoundingClientRect();
+        mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+        raycaster.setFromCamera(mouse, camera);
+
+        // 1. Check monument hover
+        const hits = raycaster.intersectObjects(clickableMeshes, false);
+        if (hits.length > 0) {
+          const id = hits[0].object.userData.monumentId;
+          setHovered(id);
+          renderer.domElement.style.cursor = 'pointer';
+        } else {
+          setHovered(null);
+          renderer.domElement.style.cursor = 'grab';
+        }
+
+        // 2. Telemetry on terrain / sea
+        const tHits = raycaster.intersectObject(terrainMesh, false);
+        if (tHits.length > 0) {
+          const pt = tHits[0].point;
+          const { lat, lon } = xzToLatLon(pt.x, pt.z);
+          if (lat >= GEO.latMin && lat <= GEO.latMax && lon >= GEO.lonMin && lon <= GEO.lonMax) {
+            const elev = Math.round(getElevationMeters(lat, lon));
+            telLat.textContent = lat.toFixed(4) + '° N';
+            telLon.textContent = lon.toFixed(4) + '° E';
+            telElev.textContent = elev + ' m s.l.m.';
+            telZone.textContent = getZoneFromLatLon(lat, lon);
+          }
+        }
+      });
+
+      renderer.domElement.addEventListener('pointerup', (e) => {
+        const dx = e.clientX - pointerDownPos.x;
+        const dy = e.clientY - pointerDownPos.y;
+        if (Math.hypot(dx, dy) > 6) return; // Was a drag, not a click
+
+        const rect = renderer.domElement.getBoundingClientRect();
+        mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(mouse, camera);
+
+        const hits = raycaster.intersectObjects(clickableMeshes, false);
+        if (hits.length > 0) {
+          const id = hits[0].object.userData.monumentId;
+          selectMonument(id, true);
+        }
+      });
+
+      // =========================================================================
+      // 15. REAL PHOTO FETCHER (MULTI-TIER WIKIPEDIA / COMMONS + JSONP FALLBACK)
+      // =========================================================================
+      const imageCache = new Map();
+      let currentPhotoRequestId = 0;
+      let activePhotoData = null;
+      let jsonpCounter = 0;
+
+      const photoSkeleton = document.getElementById('detail-photo-skeleton');
+      const photoImg = document.getElementById('detail-photo-img');
+      const photoFallback = document.getElementById('detail-photo-fallback');
+      const photoRetryBtn = document.getElementById('detail-photo-retry');
+      const photoFallbackWiki = document.getElementById('detail-photo-fallback-wiki');
+      const photoOverlay = document.getElementById('detail-photo-overlay');
+      const photoLink = document.getElementById('detail-photo-link');
+      const photoSource = document.getElementById('detail-photo-source');
+      const photoExpandBtn = document.getElementById('detail-photo-expand');
+
+      const lightbox = document.getElementById('photo-lightbox');
+      const lightboxImg = document.getElementById('lightbox-img');
+      const lightboxCaption = document.getElementById('lightbox-caption');
+      const lightboxAddress = document.getElementById('lightbox-address');
+      const lightboxLink = document.getElementById('lightbox-link');
+      const lightboxClose = document.getElementById('lightbox-close');
+
+      // Attach wikiTitle directly onto each monument object for clarity
+      MONUMENTS.forEach(m => {
+        m.wikiTitle = WIKI_TITLES[m.id] || m.name;
+      });
+
+      function buildQueryString(params) {
+        return Object.entries(params)
+          .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`)
+          .join('&');
+      }
+
+      function jsonpRequest(baseUrl, params, timeoutMs = 9000) {
+        return new Promise((resolve, reject) => {
+          const cbName = `__genovaWikiCb_${++jsonpCounter}_${Date.now()}`;
+          const script = document.createElement('script');
+          let settled = false;
+
+          const cleanup = () => {
+            if (script.parentNode) script.parentNode.removeChild(script);
+            try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+          };
+
+          const timer = setTimeout(() => {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            reject(new Error('JSONP timeout'));
+          }, timeoutMs);
+
+          window[cbName] = (data) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            cleanup();
+            resolve(data);
+          };
+
+          script.onerror = () => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            cleanup();
+            reject(new Error('JSONP network error'));
+          };
+
+          const qs = buildQueryString({ ...params, callback: cbName });
+          script.src = `${baseUrl}?${qs}`;
+          script.async = true;
+          document.head.appendChild(script);
+        });
+      }
+
+      // Tries fetch() with origin=* first, falls back to JSONP (works on file:// and sandboxed iframes)
+      async function wikiApiRequest(baseUrl, params) {
+        const qs = buildQueryString({ ...params, origin: '*' });
+        try {
+          const res = await fetch(`${baseUrl}?${qs}`);
+          if (res.ok) {
+            return await res.json();
+          }
+        } catch (_) {
+          // CORS / file:// / sandbox restriction -> fall back to JSONP
+        }
+        return await jsonpRequest(baseUrl, params);
+      }
+
+      async function resolveMonumentImageCandidates(m) {
+        if (imageCache.has(m.id)) {
+          return imageCache.get(m.id);
+        }
+
+        const wikiTitle = m.wikiTitle || WIKI_TITLES[m.id];
+        const wikiPageUrl = wikiTitle
+          ? `https://it.wikipedia.org/wiki/${encodeURIComponent(wikiTitle.replace(/ /g, '_'))}`
+          : `https://it.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(m.name + ' Genova')}`;
+
+        const candidates = [];
+        const addCandidate = (thumbUrl, fullUrl, sourceLabel) => {
+          if (!thumbUrl) return;
+          if (!candidates.some(c => c.thumbUrl === thumbUrl)) {
+            candidates.push({ thumbUrl, fullUrl: fullUrl || thumbUrl, sourceLabel });
+          }
+        };
+
+        // Step A: Direct Italian Wikipedia pageimages query
+        if (wikiTitle) {
+          try {
+            const dataA = await wikiApiRequest('https://it.wikipedia.org/w/api.php', {
+              action: 'query',
+              prop: 'pageimages',
+              redirects: 1,
+              piprop: 'thumbnail|original',
+              pithumbsize: 900,
+              format: 'json',
+              titles: wikiTitle
+            });
+            const pages = dataA && dataA.query && dataA.query.pages ? Object.values(dataA.query.pages) : [];
+            for (const p of pages) {
+              if (p.thumbnail && p.thumbnail.source) {
+                addCandidate(
+                  p.thumbnail.source,
+                  (p.original && p.original.source) || p.thumbnail.source,
+                  'Wikimedia / Wikipedia'
+                );
+              }
+            }
+          } catch (_) {}
+        }
+
+        // Step B: Italian Wikipedia search fallback if Step A found nothing
+        if (candidates.length === 0) {
+          try {
+            const dataB = await wikiApiRequest('https://it.wikipedia.org/w/api.php', {
+              action: 'query',
+              generator: 'search',
+              gsrsearch: `${m.name} Genova`,
+              gsrlimit: 3,
+              prop: 'pageimages',
+              piprop: 'thumbnail|original',
+              pithumbsize: 900,
+              format: 'json'
+            });
+            const pages = dataB && dataB.query && dataB.query.pages ? Object.values(dataB.query.pages) : [];
+            pages.sort((a, b) => (a.index || 99) - (b.index || 99));
+            for (const p of pages) {
+              if (p.thumbnail && p.thumbnail.source) {
+                addCandidate(
+                  p.thumbnail.source,
+                  (p.original && p.original.source) || p.thumbnail.source,
+                  'Wikimedia / Wikipedia'
+                );
+                break;
+              }
+            }
+          } catch (_) {}
+        }
+
+        // Step C: Wikimedia Commons direct file search fallback
+        if (candidates.length === 0) {
+          try {
+            const dataC = await wikiApiRequest('https://commons.wikimedia.org/w/api.php', {
+              action: 'query',
+              generator: 'search',
+              gsrnamespace: 6,
+              gsrsearch: `${m.name} Genova`,
+              gsrlimit: 5,
+              prop: 'imageinfo',
+              iiprop: 'url',
+              iiurlwidth: 900,
+              format: 'json'
+            });
+            const pages = dataC && dataC.query && dataC.query.pages ? Object.values(dataC.query.pages) : [];
+            for (const p of pages) {
+              const info = p.imageinfo && p.imageinfo[0];
+              if (!info) continue;
+              const rawUrl = (info.url || '').toLowerCase();
+              if (rawUrl.endsWith('.jpg') || rawUrl.endsWith('.jpeg') || rawUrl.endsWith('.png')) {
+                addCandidate(info.thumburl || info.url, info.url || info.thumburl, 'Wikimedia Commons');
+              }
+            }
+          } catch (_) {}
+        }
+
+        const result = { candidates, pageUrl: wikiPageUrl };
+        if (candidates.length > 0) {
+          imageCache.set(m.id, result);
+        }
+        return result;
+      }
+
+      function tryLoadCandidateList(candidates, index, reqId, m, pageUrl) {
+        if (reqId !== currentPhotoRequestId) return;
+
+        if (!candidates || index >= candidates.length) {
+          photoSkeleton.classList.add('hidden');
+          photoFallbackWiki.href = pageUrl;
+          photoFallback.classList.remove('hidden');
+          return;
+        }
+
+        const item = candidates[index];
+        photoImg.referrerPolicy = 'no-referrer';
+        photoImg.onload = () => {
+          if (reqId !== currentPhotoRequestId) return;
+          activePhotoData = {
+            thumbUrl: item.thumbUrl,
+            fullUrl: item.fullUrl,
+            pageUrl,
+            title: m.name,
+            address: `${m.zone} · ${m.address}`
+          };
+          photoSkeleton.classList.add('hidden');
+          photoFallback.classList.add('hidden');
+          photoImg.classList.remove('opacity-0');
+          photoImg.classList.add('opacity-100');
+          photoSource.textContent = item.sourceLabel;
+          photoLink.href = pageUrl;
+          photoOverlay.classList.remove('hidden');
+        };
+        photoImg.onerror = () => {
+          if (reqId !== currentPhotoRequestId) return;
+          tryLoadCandidateList(candidates, index + 1, reqId, m, pageUrl);
+        };
+        photoImg.alt = m.name;
+        photoImg.src = item.thumbUrl;
+      }
+
+      async function loadDetailPhoto(m, forceRefresh = false) {
+        const reqId = ++currentPhotoRequestId;
+        activePhotoData = null;
+
+        if (forceRefresh) {
+          imageCache.delete(m.id);
+        }
+
+        // Reset UI to loading shimmer
+        photoImg.onload = null;
+        photoImg.onerror = null;
+        photoSkeleton.classList.remove('hidden');
+        photoFallback.classList.add('hidden');
+        photoOverlay.classList.add('hidden');
+        photoImg.classList.remove('opacity-100');
+        photoImg.classList.add('opacity-0');
+        photoImg.removeAttribute('src');
+        photoImg.alt = m.name;
+
+        const { candidates, pageUrl } = await resolveMonumentImageCandidates(m);
+        if (reqId !== currentPhotoRequestId) return;
+
+        tryLoadCandidateList(candidates, 0, reqId, m, pageUrl);
+      }
+
+      function openLightbox() {
+        if (!activePhotoData || !activePhotoData.fullUrl) return;
+        lightboxImg.referrerPolicy = 'no-referrer';
+        lightboxImg.src = activePhotoData.fullUrl;
+        lightboxImg.alt = activePhotoData.title || '';
+        lightboxCaption.textContent = activePhotoData.title || '';
+        lightboxAddress.textContent = activePhotoData.address || '';
+        lightboxLink.href = activePhotoData.pageUrl || '#';
+        lightbox.classList.remove('hidden');
+      }
+
+      function closeLightbox() {
+        lightbox.classList.add('hidden');
+        lightboxImg.removeAttribute('src');
+      }
+
+      photoRetryBtn.addEventListener('click', () => {
+        const m = MONUMENTS.find(item => item.id === state.selectedId);
+        if (m) loadDetailPhoto(m, true);
+      });
+      photoExpandBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openLightbox();
+      });
+      photoImg.addEventListener('click', openLightbox);
+      lightboxClose.addEventListener('click', closeLightbox);
+      lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox) closeLightbox();
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !lightbox.classList.contains('hidden')) {
+          closeLightbox();
+        }
+      });
+
+      // =========================================================================
+      // 16. INTERACTION: HOVER, SELECT, FILTER, SEARCH, DRAWER
+      // =========================================================================
+      function setHovered(id) {
+        if (state.hoveredId === id) return;
+        state.hoveredId = id;
+        updateMonumentVisuals();
+      }
+
+      function updateMonumentVisuals() {
+        const filteredIds = new Set(getFilteredMonuments().map(m => m.id));
+        const itinIds = state.activeItinerary ? new Set(ITINERARIES[state.activeItinerary].ids) : null;
+
+        monumentGroups.forEach(({ group, mainMat, beaconMat }, id) => {
+          const visible = filteredIds.has(id);
+          group.visible = visible;
+          if (!visible) return;
+
+          const isSelected = state.selectedId === id;
+          const isHovered = state.hoveredId === id;
+          const isInItin = itinIds ? itinIds.has(id) : true;
+
+          if (isSelected) {
+            mainMat.emissiveIntensity = 0.65;
+            beaconMat.opacity = 0.42;
+            group.scale.setScalar(1.22);
+          } else if (isHovered) {
+            mainMat.emissiveIntensity = 0.5;
+            beaconMat.opacity = 0.30;
+            group.scale.setScalar(1.15);
+          } else if (itinIds && !isInItin) {
+            mainMat.emissiveIntensity = 0.02;
+            beaconMat.opacity = 0;
+            group.scale.setScalar(0.85);
+          } else {
+            mainMat.emissiveIntensity = 0.16;
+            beaconMat.opacity = 0;
+            group.scale.setScalar(1.0);
+          }
+        });
+      }
+
+      function selectMonument(id, shouldFly = true) {
+        state.selectedId = id;
+        const m = MONUMENTS.find(item => item.id === id);
+        if (!m) return;
+
+        // Open right detail drawer
+        const drawer = document.getElementById('detail-drawer');
+        drawer.classList.remove('closed');
+
+        // Load real photo dynamically
+        loadDetailPhoto(m);
+
+        const cat = CATEGORIES[m.category];
+        const catBadge = document.getElementById('detail-cat-badge');
+        catBadge.textContent = cat.label;
+        catBadge.style.color = cat.color;
+        catBadge.style.borderColor = cat.color + '66';
+        catBadge.style.backgroundColor = cat.color + '1a';
+
+        document.getElementById('detail-unesco-badge').classList.toggle('hidden', !m.unesco);
+        document.getElementById('detail-title').textContent = m.name;
+        document.getElementById('detail-address').textContent = `${m.zone} · ${m.address}`;
+        document.getElementById('detail-elev').textContent = `${m.elev} m`;
+        document.getElementById('detail-period').textContent = m.period;
+        document.getElementById('detail-coords').textContent = `${m.lat.toFixed(4)}° N, ${m.lon.toFixed(4)}° E`;
+        document.getElementById('detail-artists').textContent = m.artists;
+        document.getElementById('detail-desc').textContent = m.desc;
+        document.getElementById('detail-curiosity').textContent = m.curiosity;
+
+        const hlList = document.getElementById('detail-highlights');
+        hlList.innerHTML = m.highlights.map(h => `
+          <li class="flex items-start gap-2">
+            <span class="w-1.5 h-1.5 rounded-full mt-1.5 flex-shrink-0" style="background:${cat.color}"></span>
+            <span>${h}</span>
+          </li>
+        `).join('');
+
+        // Highlight active item in sidebar
+        document.querySelectorAll('.monument-item').forEach(el => {
+          const active = Number(el.dataset.id) === id;
+          el.classList.toggle('bg-white/10', active);
+          el.classList.toggle('border-white/20', active);
+        });
+
+        // Close mobile sidebar if open
+        document.getElementById('left-sidebar').classList.add('mobile-closed');
+
+        if (shouldFly) {
+          const entry = monumentGroups.get(id);
+          const target = entry.group.position.clone();
+          target.y += 1.5;
+          const offset = new THREE.Vector3(-18, 22, 26);
+          flyTo(target.clone().add(offset), target, 900);
+        }
+
+        updateMonumentVisuals();
+      }
+
+      document.getElementById('close-drawer').addEventListener('click', () => {
+        document.getElementById('detail-drawer').classList.add('closed');
+        state.selectedId = null;
+        updateMonumentVisuals();
+        document.querySelectorAll('.monument-item').forEach(el => {
+          el.classList.remove('bg-white/10', 'border-white/20');
+        });
+      });
+
+      document.getElementById('btn-prev').addEventListener('click', () => {
+        const list = getFilteredMonuments();
+        if (!list.length) return;
+        const idx = list.findIndex(m => m.id === state.selectedId);
+        const prev = list[(idx - 1 + list.length) % list.length];
+        selectMonument(prev.id, true);
+      });
+
+      document.getElementById('btn-next').addEventListener('click', () => {
+        const list = getFilteredMonuments();
+        if (!list.length) return;
+        const idx = list.findIndex(m => m.id === state.selectedId);
+        const next = list[(idx + 1) % list.length];
+        selectMonument(next.id, true);
+      });
+
+      // =========================================================================
+      // 17. SIDEBAR CATALOG & FILTERS
+      // =========================================================================
+      function getFilteredMonuments() {
+        const q = state.searchQuery.trim().toLowerCase();
+        return MONUMENTS.filter(m => {
+          if (state.activeCategory !== 'all' && m.category !== state.activeCategory) return false;
+          if (!q) return true;
+          return (
+            m.name.toLowerCase().includes(q) ||
+            m.artists.toLowerCase().includes(q) ||
+            m.address.toLowerCase().includes(q) ||
+            m.zone.toLowerCase().includes(q)
+          );
+        });
+      }
+
+      function renderCategoryFilters() {
+        const container = document.getElementById('category-filters');
+        container.innerHTML = '';
+
+        Object.entries(CATEGORIES).forEach(([key, cfg]) => {
+          const count = key === 'all'
+            ? MONUMENTS.length
+            : MONUMENTS.filter(m => m.category === key).length;
+          const isActive = state.activeCategory === key;
+
+          const btn = document.createElement('button');
+          btn.className = `px-2 py-1 rounded-lg text-[11px] font-medium flex items-center gap-1.5 border transition ${
+            isActive
+              ? 'bg-white/15 text-white border-white/25'
+              : 'bg-white/[0.03] text-slate-400 border-white/[0.06] hover:text-slate-200 hover:bg-white/[0.08]'
+          }`;
+          btn.innerHTML = `
+            ${key !== 'all' ? `<span class="w-2 h-2 rounded-full" style="background:${cfg.color}"></span>` : ''}
+            <span>${cfg.label}</span>
+            <span class="font-mono text-[10px] opacity-65">${count}</span>
+          `;
+          btn.addEventListener('click', () => {
+            state.activeCategory = key;
+            renderCategoryFilters();
+            renderMonumentList();
+            updateMonumentVisuals();
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      function renderMonumentList() {
+        const listEl = document.getElementById('monument-list');
+        const filtered = getFilteredMonuments();
+        document.getElementById('visible-count').textContent = `${filtered.length}/${MONUMENTS.length}`;
+
+        if (!filtered.length) {
+          listEl.innerHTML = `<div class="text-center py-10 text-xs text-slate-500">Nessun luogo trovato per "${state.searchQuery}".</div>`;
+          return;
+        }
+
+        listEl.innerHTML = '';
+        ZONE_ORDER.forEach(zone => {
+          const items = filtered.filter(m => m.zone === zone);
+          if (!items.length) return;
+
+          const section = document.createElement('div');
+          section.innerHTML = `
+            <div class="px-2 py-1 text-[10px] font-semibold uppercase tracking-widest text-slate-400 flex items-center justify-between">
+              <span>${zone}</span>
+              <span class="font-mono text-slate-500">${items.length}</span>
+            </div>
+          `;
+
+          const groupDiv = document.createElement('div');
+          groupDiv.className = 'space-y-1 mt-0.5';
+
+          items.forEach(m => {
+            const col = CATEGORIES[m.category].color;
+            const isActive = state.selectedId === m.id;
+            const itemBtn = document.createElement('button');
+            itemBtn.dataset.id = m.id;
+            itemBtn.className = `monument-item w-full text-left px-2.5 py-2 rounded-xl border border-transparent hover:bg-white/[0.07] transition flex items-center justify-between gap-2 ${
+              isActive ? 'bg-white/10 border-white/20' : ''
+            }`;
+            itemBtn.innerHTML = `
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-2 h-2 rounded-full flex-shrink-0" style="background:${col}; box-shadow:0 0 8px ${col}88"></span>
+                <div class="min-w-0">
+                  <div class="text-xs font-medium text-slate-100 truncate">${m.name}</div>
+                  <div class="text-[10px] text-slate-400 truncate">${m.address}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 flex-shrink-0">
+                ${m.unesco ? '<span class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-[#d4a84f]/20 text-[#e8c67a] border border-[#d4a84f]/30">UNESCO</span>' : ''}
+                <span class="font-mono text-[10px] text-slate-400">${m.elev}m</span>
+              </div>
+            `;
+            itemBtn.addEventListener('mouseenter', () => setHovered(m.id));
+            itemBtn.addEventListener('mouseleave', () => setHovered(null));
+            itemBtn.addEventListener('click', () => selectMonument(m.id, true));
+            groupDiv.appendChild(itemBtn);
+          });
+
+          section.appendChild(groupDiv);
+          listEl.appendChild(section);
+        });
+      }
+
+      // Search Input
+      const searchInput = document.getElementById('search-input');
+      const clearSearch = document.getElementById('clear-search');
+      searchInput.addEventListener('input', () => {
+        state.searchQuery = searchInput.value;
+        clearSearch.classList.toggle('hidden', !state.searchQuery);
+        renderMonumentList();
+        updateMonumentVisuals();
+      });
+      clearSearch.addEventListener('click', () => {
+        searchInput.value = '';
+        state.searchQuery = '';
+        clearSearch.classList.add('hidden');
+        renderMonumentList();
+        updateMonumentVisuals();
+      });
+
+      // Relief Buttons
+      document.querySelectorAll('.relief-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.relief = Number(btn.dataset.relief);
+          document.querySelectorAll('.relief-btn').forEach(b => {
+            b.className = 'relief-btn px-2 py-1 rounded-lg text-[11px] font-mono text-slate-300 hover:bg-white/10 transition';
+          });
+          btn.className = 'relief-btn px-2 py-1 rounded-lg text-[11px] font-mono bg-[#d4a84f]/25 text-[#f0cf85] border border-[#d4a84f]/40 transition';
+          applyReliefExaggeration();
+        });
+      });
+
+      // Itinerary Buttons
+      document.querySelectorAll('.itin-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.itinerary;
+          state.activeItinerary = state.activeItinerary === key ? null : key;
+
+          document.querySelectorAll('.itin-btn').forEach(b => {
+            b.classList.remove('bg-white/15', 'text-white', 'border', 'border-white/25');
+            b.classList.add('text-slate-300');
+          });
+          if (state.activeItinerary) {
+            btn.classList.add('bg-white/15', 'text-white', 'border', 'border-white/25');
+            btn.classList.remove('text-slate-300');
+          }
+
+          updateItineraryPath();
+          updateMonumentVisuals();
+        });
+      });
+
+      // Mobile Sidebar Toggle
+      document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+        document.getElementById('left-sidebar').classList.remove('mobile-closed');
+      });
+      document.getElementById('close-mobile-sidebar').addEventListener('click', () => {
+        document.getElementById('left-sidebar').classList.add('mobile-closed');
+      });
+
+      renderCategoryFilters();
+      renderMonumentList();
+
+      // =========================================================================
+      // 18. ANIMATION LOOP & RESIZE HANDLER
+      // =========================================================================
+      function animate(now) {
+        requestAnimationFrame(animate);
+
+        // Smooth camera fly-to
+        if (flyAnim) {
+          const elapsed = now - flyAnim.startTime;
+          const t = Math.min(1, elapsed / flyAnim.duration);
+          const ease = 1 - Math.pow(1 - t, 3);
+          camera.position.lerpVectors(flyAnim.startPos, flyAnim.endPos, ease);
+          controls.target.lerpVectors(flyAnim.startTarget, flyAnim.endTarget, ease);
+          if (t >= 1) flyAnim = null;
+        }
+
+        // Subtle water shimmer
+        seaMat.emissive = new THREE.Color(0x071a2c);
+        seaMat.emissiveIntensity = 0.25 + Math.sin(now * 0.0014) * 0.08;
+
+        // Traveling orb on active itinerary
+        if (itineraryPulseObj && itineraryCurve) {
+          const u = (now * 0.00012) % 1;
+          itineraryPulseObj.position.copy(itineraryCurve.getPointAt(u));
+        }
+
+        controls.update();
+        renderer.render(scene, camera);
+        updateProjectedLabels();
+      }
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      window.onload = function () {
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>
