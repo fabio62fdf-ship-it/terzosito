@@ -1,0 +1,3081 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LipidLab 2.0 — Laboratorio Interattivo sui Lipidi</title>
+  <style>
+    /* =========================================================================
+       VARIABILI DI DESIGN & PALETTE SCIENTIFICA (Blu Notte / Verde Acqua / Ambra)
+       ========================================================================= */
+    :root {
+      --bg-app: #f0f4f8;
+      --bg-card: #ffffff;
+      --bg-subtle: #e6eef5;
+      --navy-900: #0a192f;
+      --navy-800: #112240;
+      --navy-700: #1d3557;
+      --teal-600: #0d9488;
+      --teal-500: #14b8a6;
+      --teal-100: #ccfbf1;
+      --amber-600: #d97706;
+      --amber-500: #f59e0b;
+      --amber-100: #fef3c7;
+      --rose-600: #e11d48;
+      --rose-100: #ffe4e6;
+      --indigo-600: #4f46e5;
+      --indigo-100: #e0e7ff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-light: #cbd5e1;
+      --shadow-sm: 0 2px 6px rgba(10, 25, 47, 0.08);
+      --shadow-md: 0 8px 20px rgba(10, 25, 47, 0.12);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.55;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =========================================================================
+       HEADER FISSO & NAVIGAZIONE MODULI (OTTIMIZZATO PER LIM)
+       ========================================================================= */
+    header.app-header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-700) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+      border-bottom: 3px solid var(--teal-500);
+    }
+
+    .header-top {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--teal-500), var(--amber-500));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.35rem;
+      color: var(--navy-900);
+      box-shadow: 0 2px 10px rgba(20, 184, 166, 0.4);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .brand-text h1 span {
+      color: var(--amber-500);
+    }
+
+    .brand-text p {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+
+    /* Switch Modalità Docente */
+    .teacher-toggle-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s ease;
+    }
+
+    .teacher-toggle-wrap:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .teacher-toggle-wrap.active {
+      background: var(--amber-500);
+      color: var(--navy-900);
+      border-color: #fde68a;
+      font-weight: 700;
+    }
+
+    .switch-pill {
+      width: 44px;
+      height: 24px;
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 999px;
+      position: relative;
+      transition: background 0.25s;
+    }
+
+    .teacher-toggle-wrap.active .switch-pill {
+      background: var(--navy-900);
+    }
+
+    .switch-knob {
+      width: 18px;
+      height: 18px;
+      background: #ffffff;
+      border-radius: 50%;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      transition: transform 0.25s;
+    }
+
+    .teacher-toggle-wrap.active .switch-knob {
+      transform: translateX(20px);
+      background: var(--amber-500);
+    }
+
+    /* Barra dei 6 Moduli */
+    nav.module-nav {
+      background: var(--navy-800);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      overflow-x: auto;
+    }
+
+    .nav-container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 8px 16px;
+      display: flex;
+      gap: 8px;
+      min-width: max-content;
+    }
+
+    .nav-btn {
+      background: transparent;
+      color: #e2e8f0;
+      border: 2px solid transparent;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+    }
+
+    .nav-btn.active {
+      background: var(--teal-600);
+      color: #ffffff;
+      border-color: var(--teal-100);
+      box-shadow: 0 2px 8px rgba(13, 148, 136, 0.45);
+    }
+
+    .nav-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.25);
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    /* =========================================================================
+       CONTENITORE PRINCIPALE & RIQUADRO MODALITÀ DOCENTE
+       ========================================================================= */
+    main.container {
+      max-width: 1440px;
+      margin: 20px auto;
+      padding: 0 18px 48px;
+    }
+
+    .module-section {
+      display: none;
+      animation: fadeIn 0.28s ease-out;
+    }
+
+    .module-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .module-header {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+      border-left: 6px solid var(--teal-600);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .module-header h2 {
+      font-size: 1.55rem;
+      color: var(--navy-900);
+      margin-bottom: 4px;
+    }
+
+    .module-header p {
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    /* Box Docente (visibile solo se body.teacher-mode) */
+    .teacher-box {
+      display: none;
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 2px solid var(--amber-500);
+      border-left: 8px solid var(--amber-600);
+      border-radius: var(--radius-md);
+      padding: 18px 22px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    body.teacher-mode .teacher-box {
+      display: block;
+    }
+
+    .teacher-box-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      color: #92400e;
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .teacher-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      font-size: 0.94rem;
+      color: #451a03;
+    }
+
+    .teacher-item {
+      background: rgba(255, 255, 255, 0.7);
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid #fcd34d;
+    }
+
+    .teacher-item strong {
+      color: #78350f;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    /* Componenti Comuni: Card, Bottoni, Badge */
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-light);
+    }
+
+    .btn {
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--navy-700);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--navy-900); }
+
+    .btn-teal {
+      background: var(--teal-600);
+      color: #ffffff;
+    }
+    .btn-teal:hover { background: #0f766e; }
+
+    .btn-amber {
+      background: var(--amber-500);
+      color: var(--navy-900);
+    }
+    .btn-amber:hover { background: var(--amber-600); color: #fff; }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--navy-800);
+      border-color: var(--border-light);
+    }
+    .btn-outline:hover {
+      border-color: var(--teal-600);
+      background: var(--teal-100);
+    }
+    .btn-outline.active {
+      background: var(--navy-800);
+      color: #ffffff;
+      border-color: var(--navy-800);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .badge-sap { background: var(--teal-100); color: #0f766e; }
+    .badge-insap { background: var(--amber-100); color: #92400e; }
+    .badge-sat { background: #e2e8f0; color: #1e293b; }
+    .badge-unsat { background: var(--indigo-100); color: #3730a3; }
+
+    /* =========================================================================
+       MODULO 1: ESPLORA & CLASSIFICA
+       ========================================================================= */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+      background: var(--bg-card);
+      padding: 14px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .m1-layout {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .m1-layout { grid-template-columns: 1fr; }
+    }
+
+    .mol-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
+    }
+
+    .mol-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .mol-card:hover {
+      border-color: var(--teal-500);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .mol-card.selected {
+      border-color: var(--navy-700);
+      background: #f0fdfa;
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.25);
+    }
+
+    .mol-card h3 {
+      font-size: 1.08rem;
+      color: var(--navy-900);
+      margin-top: 6px;
+    }
+
+    .mol-card .formula-tag {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      padding: 3px 8px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    .detail-panel {
+      position: sticky;
+      top: 135px;
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      border: 2px solid var(--navy-700);
+      padding: 22px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .detail-header {
+      border-bottom: 2px solid var(--bg-subtle);
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+    }
+
+    .detail-header h3 {
+      font-size: 1.4rem;
+      color: var(--navy-900);
+      margin: 6px 0;
+    }
+
+    .prop-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .prop-box {
+      background: var(--bg-subtle);
+      padding: 10px 12px;
+      border-radius: 8px;
+    }
+
+    .prop-box span {
+      display: block;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .prop-box strong {
+      font-size: 1rem;
+      color: var(--navy-900);
+    }
+
+    .detail-block {
+      margin-bottom: 14px;
+    }
+
+    .detail-block h4 {
+      font-size: 0.95rem;
+      color: var(--teal-600);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 4px;
+    }
+
+    /* =========================================================================
+       MODULO 2: ACIDI GRASSI, ISOMERIA CIS/TRANS & PUNTO DI FUSIONE
+       ========================================================================= */
+    .m2-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 1024px) {
+      .m2-grid { grid-template-columns: 1fr; }
+    }
+
+    .svg-stage {
+      background: #ffffff;
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin: 14px 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 290px;
+      overflow-x: auto;
+    }
+
+    .highlight-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .thermo-container {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      background: var(--bg-subtle);
+      padding: 16px;
+      border-radius: var(--radius-md);
+      margin-top: 14px;
+    }
+
+    .thermo-bar-wrap {
+      width: 36px;
+      height: 190px;
+      background: #cbd5e1;
+      border-radius: 18px;
+      padding: 4px;
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      border: 2px solid var(--navy-700);
+      flex-shrink: 0;
+    }
+
+    .thermo-fill {
+      width: 100%;
+      border-radius: 14px;
+      transition: height 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.4s;
+    }
+
+    .packing-canvas-box {
+      background: #0f172a;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      color: #f8fafc;
+      margin-top: 14px;
+    }
+
+    /* =========================================================================
+       MODULO 3: REAZIONI & MEMBRANE BIOLOGICHE
+       ========================================================================= */
+    .sub-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .reaction-stage {
+      background: #ffffff;
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin: 14px 0;
+      text-align: center;
+    }
+
+    .membrane-layout {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .membrane-layout { grid-template-columns: 1fr; }
+    }
+
+    .slider-group {
+      background: var(--bg-subtle);
+      padding: 14px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+
+    .slider-group label {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--navy-900);
+    }
+
+    .slider-group input[type="range"] {
+      width: 100%;
+      accent-color: var(--teal-600);
+      height: 8px;
+      cursor: pointer;
+    }
+
+    /* =========================================================================
+       MODULO 4: STUDIO 3D & TAVOLE HD PER LIM
+       ========================================================================= */
+    .m4-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 1100px) {
+      .m4-grid { grid-template-columns: 1fr; }
+    }
+
+    #canvas3d {
+      width: 100%;
+      height: 390px;
+      background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
+      border-radius: var(--radius-md);
+      cursor: grab;
+      touch-action: none;
+      display: block;
+    }
+
+    #canvas3d:active { cursor: grabbing; }
+
+    .lim-board-wrap {
+      position: relative;
+      width: 100%;
+      border: 3px solid var(--navy-800);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    #limBaseCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    #limDrawCanvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .lim-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+      background: var(--bg-subtle);
+      padding: 10px;
+      border-radius: 10px;
+    }
+
+    .color-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 3px solid #ffffff;
+      box-shadow: 0 0 0 2px #94a3b8;
+      cursor: pointer;
+    }
+
+    .color-dot.active {
+      box-shadow: 0 0 0 3px var(--navy-900);
+      transform: scale(1.12);
+    }
+
+    /* =========================================================================
+       MODULO 5: BANCO DI LABORATORIO VIRTUALE
+       ========================================================================= */
+    .lab-bench {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 1024px) {
+      .lab-bench { grid-template-columns: 1fr; }
+    }
+
+    .sample-rack {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .sample-vial {
+      background: var(--bg-subtle);
+      border: 2px solid var(--border-light);
+      border-radius: 12px;
+      padding: 12px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .sample-vial.active {
+      background: var(--navy-800);
+      color: #ffffff;
+      border-color: var(--teal-500);
+      transform: translateY(-3px);
+    }
+
+    .test-visual-stage {
+      background: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      min-height: 250px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #94a3b8;
+      margin: 14px 0;
+    }
+
+    .lab-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin-top: 10px;
+    }
+
+    .lab-table th, .lab-table td {
+      border: 1px solid var(--border-light);
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .lab-table th {
+      background: var(--navy-800);
+      color: #ffffff;
+    }
+
+    .lab-table tr:nth-child(even) {
+      background: var(--bg-subtle);
+    }
+
+    .id-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      background: var(--bg-subtle);
+      border-radius: 8px;
+      margin-bottom: 8px;
+    }
+
+    .id-row select {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-light);
+      font-weight: 600;
+      font-size: 0.92rem;
+      max-width: 240px;
+    }
+
+    /* =========================================================================
+       MODULO 6: VERIFICA & SFIDA
+       ========================================================================= */
+    .quiz-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .quiz-options { grid-template-columns: 1fr; }
+    }
+
+    .quiz-opt {
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 2px solid var(--border-light);
+      background: #ffffff;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+
+    .quiz-opt:hover:not(:disabled) {
+      border-color: var(--teal-600);
+      background: #f0fdfa;
+    }
+
+    .quiz-opt.correct {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #14532d;
+      font-weight: 700;
+    }
+
+    .quiz-opt.wrong {
+      background: #ffe4e6;
+      border-color: #e11d48;
+      color: #881337;
+    }
+
+    .feedback-msg {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      display: none;
+    }
+
+    .feedback-msg.show { display: block; }
+    .feedback-msg.ok { background: #dcfce7; color: #14532d; border-left: 4px solid #16a34a; }
+    .feedback-msg.ko { background: #ffe4e6; color: #881337; border-left: 4px solid #e11d48; }
+
+    .challenge-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 16px;
+    }
+
+    .score-banner {
+      background: linear-gradient(135deg, var(--navy-900), var(--teal-600));
+      color: #ffffff;
+      padding: 20px;
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    /* Messaggio Toast non bloccante (sostituisce alert) */
+    #toastBox {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--navy-900);
+      color: #ffffff;
+      padding: 14px 20px;
+      border-radius: 12px;
+      border-left: 5px solid var(--amber-500);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+      z-index: 9999;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(15px);
+      transition: all 0.25s ease;
+    }
+
+    #toastBox.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =======================================================================
+       HEADER FISSO CON TITOLO, MODALITÀ DOCENTE E NAVIGAZIONE 6 MODULI
+       ======================================================================= -->
+  <header class="app-header">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-icon">CH₂</div>
+        <div class="brand-text">
+          <h1>LipidLab <span>2.0</span></h1>
+          <p>Laboratorio Interattivo sui Lipidi — Chimica Organica &amp; Biochimica (LIM Edition)</p>
+        </div>
+      </div>
+
+      <div id="teacherToggle" class="teacher-toggle-wrap" role="button" tabindex="0" aria-pressed="false">
+        <span>🎓 Modalità Docente</span>
+        <div class="switch-pill"><div class="switch-knob"></div></div>
+      </div>
+    </div>
+
+    <nav class="module-nav" aria-label="Moduli didattici">
+      <div class="nav-container">
+        <button class="nav-btn active" data-target="mod1"><span class="nav-num">1</span> Esplora &amp; Classifica</button>
+        <button class="nav-btn" data-target="mod2"><span class="nav-num">2</span> Acidi Grassi &amp; Isomeria</button>
+        <button class="nav-btn" data-target="mod3"><span class="nav-num">3</span> Reazioni &amp; Membrane</button>
+        <button class="nav-btn" data-target="mod4"><span class="nav-num">4</span> Studio 3D &amp; Tavole LIM</button>
+        <button class="nav-btn" data-target="mod5"><span class="nav-num">5</span> Banco di Laboratorio</button>
+        <button class="nav-btn" data-target="mod6"><span class="nav-num">6</span> Verifica &amp; Sfida</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+
+    <!-- =====================================================================
+         MODULO 1: ESPLORA & CLASSIFICA
+         ===================================================================== -->
+    <section id="mod1" class="module-section active">
+      <div class="module-header">
+        <div>
+          <h2>Modulo 1 — Esplora &amp; Classifica i Lipidi</h2>
+          <p>Distinzione tra lipidi saponificabili (idrolizzabili) e insaponificabili, proprietà fisiche e funzioni biologiche.</p>
+        </div>
+        <span class="badge badge-sap">10 Molecole Chiave</span>
+      </div>
+
+      <div class="teacher-box">
+        <div class="teacher-box-title">📋 Guida Metodologica Docente — Modulo 1 (Tempo consigliato: 20 min)</div>
+        <div class="teacher-grid">
+          <div class="teacher-item">
+            <strong>Concetto cardine:</strong>
+            I lipidi non sono definiti da un unico gruppo funzionale (a differenza dei glucidi), ma dalla loro <em>insolubilità in acqua</em> e solubilità in solventi organici apolari.
+          </div>
+          <div class="teacher-item">
+            <strong>Errore frequente degli studenti:</strong>
+            Confondere gli acidi grassi con i trigliceridi o pensare che i lipidi insaponificabili siano "privi di ossigeno" (il colesterolo e la vitamina D3 hanno gruppi -OH!). Il discrimine è la presenza di <em>legami esterei/ammidici idrolizzabili</em>.
+          </div>
+          <div class="teacher-item">
+            <strong>Spunto per la LIM:</strong>
+            Confronta la scheda 6 (Tristearina vs Trioleina) chiedendo alla classe perché a 25°C il sego/burro è solido mentre l'olio d'oliva è liquido.
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-bar" id="m1Filters">
+        <button class="btn btn-outline active" data-filter="all">Tutti (10)</button>
+        <button class="btn btn-outline" data-filter="saponificabili">Lipidi Saponificabili</button>
+        <button class="btn btn-outline" data-filter="insaponificabili">Lipidi Insaponificabili</button>
+        <button class="btn btn-outline" data-filter="acidi_grassi">Acidi Grassi</button>
+        <button class="btn btn-outline" data-filter="complessi">Trigliceridi, Fosfolipidi &amp; Cere</button>
+        <button class="btn btn-outline" data-filter="steroidi_terpeni">Steroidi &amp; Terpeni</button>
+      </div>
+
+      <div class="m1-layout">
+        <div class="mol-grid" id="m1Grid"></div>
+        <aside class="detail-panel" id="m1Detail"></aside>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODULO 2: ACIDI GRASSI, ISOMERIA CIS/TRANS & PUNTO DI FUSIONE
+         ===================================================================== -->
+    <section id="mod2" class="module-section">
+      <div class="module-header">
+        <div>
+          <h2>Modulo 2 — Acidi Grassi, Isomeria Cis/Trans &amp; Punto di Fusione</h2>
+          <p>Analisi strutturale delle catene aciliche, nomenclatura Δ e ω, geometria dei doppi legami e forze di London.</p>
+        </div>
+        <span class="badge badge-unsat">Geometria Molecolare 2D</span>
+      </div>
+
+      <div class="teacher-box">
+        <div class="teacher-box-title">📋 Guida Metodologica Docente — Modulo 2 (Tempo consigliato: 25 min)</div>
+        <div class="teacher-grid">
+          <div class="teacher-item">
+            <strong>Focus isomeria cis/trans:</strong>
+            Confronta l'acido oleico (<em>cis</em>-Δ9, p.f. +13°C) con il suo isomero geometrico acido elaidinico (<em>trans</em>-Δ9, p.f. +45°C). Stessa formula bruta C₁₈H₃₄O₂, ma l'isomero <em>trans</em> ha catena quasi lineare e si impacchetta come un saturo!
+          </div>
+          <div class="teacher-item">
+            <strong>Nomenclatura Δ vs ω:</strong>
+            Attiva il pulsante di numerazione: in chimica organica si conta dal carbonio carbossilico (C1 = Δ), in biochimica/nutrizione dal metile terminale (ω). L'acido α-linolenico (C18:3 Δ9,12,15) è un ω-3 perché 18 - 15 = 3.
+          </div>
+          <div class="teacher-item">
+            <strong>Collegamento interdisciplinare:</strong>
+            Acidi grassi essenziali (AGE): l'uomo non possiede desaturasi oltre il C9 (Δ9), perciò acido linoleico (ω-6) e α-linolenico (ω-3) vanno assunti con la dieta.
+          </div>
+        </div>
+      </div>
+
+      <div class="m2-grid">
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;" id="faSelector">
+            <button class="btn btn-outline active" data-fa="stearic">Acido Stearico (C18:0)</button>
+            <button class="btn btn-outline" data-fa="oleic">Acido Oleico (C18:1 cis-Δ9)</button>
+            <button class="btn btn-outline" data-fa="elaidic">Acido Elaidinico (C18:1 trans-Δ9)</button>
+            <button class="btn btn-outline" data-fa="linoleic">Acido Linoleico (C18:2 ω-6)</button>
+            <button class="btn btn-outline" data-fa="linolenic">Acido α-Linolenico (C18:3 ω-3)</button>
+          </div>
+
+          <div class="svg-stage" id="faSvgContainer"></div>
+
+          <div>
+            <strong style="font-size:0.9rem; color:var(--navy-800);">Evidenziazioni didattiche sulla struttura:</strong>
+            <div class="highlight-controls" id="faHighlights">
+              <button class="btn btn-outline" data-hl="cooh">🔴 Gruppo -COOH (Testa polare)</button>
+              <button class="btn btn-outline" data-hl="tail">🟡 Coda apolare idrofobica</button>
+              <button class="btn btn-outline" data-hl="db">🔵 Doppi legami C=C (cis/trans)</button>
+              <button class="btn btn-outline" data-hl="num">🔢 Numerazione Δ e ω</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 id="faTitle" style="color:var(--navy-900); font-size:1.25rem;">Acido Stearico (C18:0)</h3>
+          <p id="faSubtitle" style="color:var(--text-muted); font-size:0.92rem; margin-bottom:10px;"></p>
+
+          <div class="thermo-container">
+            <div class="thermo-bar-wrap" title="Scala termometro da -20°C a +80°C">
+              <div class="thermo-fill" id="thermoFill" style="height:85%; background:#ef4444;"></div>
+            </div>
+            <div>
+              <div style="font-size:0.82rem; font-weight:700; text-transform:uppercase; color:var(--text-muted);">Punto di fusione sperimentale</div>
+              <div id="faMpValue" style="font-size:2rem; font-weight:900; color:var(--navy-900);">+69,3 °C</div>
+              <div id="faStateBadge" style="margin-top:4px;"></div>
+              <p id="faMpExplain" style="font-size:0.9rem; margin-top:8px; color:var(--text-main);"></p>
+            </div>
+          </div>
+
+          <div class="packing-canvas-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <strong style="font-size:0.92rem; color:#38bdf8;">Simulazione Impacchettamento &amp; Forze di London</strong>
+              <span id="vdwLabel" style="font-size:0.8rem; background:rgba(255,255,255,0.15); padding:2px 8px; border-radius:6px;">Interazioni Massime</span>
+            </div>
+            <svg id="packingSvg" width="100%" height="150" viewBox="0 0 380 150"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODULO 3: REAZIONI DEI LIPIDI & MEMBRANE BIOLOGICHE
+         ===================================================================== -->
+    <section id="mod3" class="module-section">
+      <div class="module-header">
+        <div>
+          <h2>Modulo 3 — Reazioni dei Lipidi &amp; Membrane Biologiche</h2>
+          <p>Esterificazione, saponificazione, idrogenazione catalitica e auto-assemblaggio anfipatico in ambiente acquoso.</p>
+        </div>
+        <span class="badge badge-sap">Reattività &amp; Biofisica</span>
+      </div>
+
+      <div class="teacher-box">
+        <div class="teacher-box-title">📋 Guida Metodologica Docente — Modulo 3 (Tempo consigliato: 25 min)</div>
+        <div class="teacher-grid">
+          <div class="teacher-item">
+            <strong>Esterificazione vs Saponificazione:</strong>
+            Sottolinea che l'esterificazione è una reazione di equilibrio (catalisi acida), mentre la saponificazione con NaOH/KOH è irreversibile perché lo ione carbossilato R-COO⁻ è stabilizzato per risonanza e non subisce attacco nucleofilo dall'alcol.
+          </div>
+          <div class="teacher-item">
+            <strong>Idrogenazione industriale:</strong>
+            Spiega il passaggio dagli oli vegetali alle margarine e il rischio di formazione di acidi grassi <em>trans</em> in caso di idrogenazione parziale.
+          </div>
+          <div class="teacher-item">
+            <strong>Ruolo tampone del Colesterolo:</strong>
+            Usa gli slider nella Scheda B: ad alte temperature il colesterolo limita l'eccessiva fluidità delle code; a basse temperature impedisce l'impacchettamento cristallino mantenendo fluida la membrana.
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-tabs">
+        <button class="btn btn-primary" id="tabReactionsBtn">⚗️ Scheda A: Simulatore Reazioni Chimiche</button>
+        <button class="btn btn-outline" id="tabMembraneBtn">🧬 Scheda B: Micelle, Doppio Strato &amp; Fluidità</button>
+      </div>
+
+      <!-- SCHEDA A: REAZIONI -->
+      <div id="m3ReactionsPane" class="card">
+        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px;" id="rxSelector">
+          <button class="btn btn-teal" data-rx="ester">1. Esterificazione (Sintesi Trigliceride)</button>
+          <button class="btn btn-outline" data-rx="sapon">2. Saponificazione (Idrolisi Basica)</button>
+          <button class="btn btn-outline" data-rx="hydro">3. Idrogenazione Catalitica (Olio → Grasso)</button>
+        </div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; background:var(--bg-subtle); padding:12px 16px; border-radius:10px;">
+          <div>
+            <strong id="rxEqTitle" style="font-size:1.1rem; color:var(--navy-900);"></strong>
+            <div id="rxConditions" style="font-size:0.88rem; color:var(--teal-600); font-weight:700;"></div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-outline" id="rxStep0Btn">Stato 1: Reagenti</button>
+            <button class="btn btn-amber" id="rxStep1Btn">Avvia Reazione → Prodotti</button>
+          </div>
+        </div>
+
+        <div class="reaction-stage" id="rxSvgStage"></div>
+        <div id="rxExplanation" style="background:#f8fafc; padding:14px; border-radius:10px; border-left:4px solid var(--navy-700); font-size:0.96rem;"></div>
+      </div>
+
+      <!-- SCHEDA B: MEMBRANE -->
+      <div id="m3MembranePane" class="card" style="display:none;">
+        <div class="membrane-layout">
+          <div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;" id="memModeSelector">
+              <button class="btn btn-teal" data-mem="micelle">Micella (Azione Detergente Sapone)</button>
+              <button class="btn btn-outline" data-mem="bilayer">Doppio Strato Fosfolipidico</button>
+              <button class="btn btn-outline" data-mem="liposome">Liposoma (Vescicola Acquosa)</button>
+            </div>
+            <div class="svg-stage" style="min-height:330px; background:#0f172a;" id="memSvgStage"></div>
+          </div>
+
+          <div>
+            <h3 style="color:var(--navy-900); margin-bottom:10px;">Controllo Parametri Biofisici</h3>
+            <div class="slider-group">
+              <label for="tempSlider"><span>🌡️ Temperatura:</span> <span id="tempVal">37 °C</span></label>
+              <input type="range" id="tempSlider" min="5" max="65" value="37" />
+              <small style="color:var(--text-muted);">Aumenta l'agitazione termica delle code idrofobiche.</small>
+            </div>
+
+            <div class="slider-group">
+              <label for="cholSlider"><span>🟡 Concentrazione Colesterolo:</span> <span id="cholVal">25 %</span></label>
+              <input type="range" id="cholSlider" min="0" max="50" value="25" />
+              <small style="color:var(--text-muted);">Regolatore bidirezionale (effetto tampone sulla fluidità).</small>
+            </div>
+
+            <div id="memStatusBox" style="background:var(--teal-100); border:1px solid var(--teal-600); padding:14px; border-radius:10px; color:#0f766e; font-size:0.94rem;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODULO 4: STUDIO 3D & TAVOLE HD PER LIM
+         ===================================================================== -->
+    <section id="mod4" class="module-section">
+      <div class="module-header">
+        <div>
+          <h2>Modulo 4 — Studio Molecolare 3D &amp; Tavole Didattiche LIM</h2>
+          <p>Motore 3D offline interattivo (trascina per ruotare, rotella/pulsanti per zoom) e tavole HD annotabili sulla lavagna.</p>
+        </div>
+        <span class="badge badge-insap">100% Offline Canvas Engine</span>
+      </div>
+
+      <div class="teacher-box">
+        <div class="teacher-box-title">📋 Guida Metodologica Docente — Modulo 4 (Tempo consigliato: 20 min)</div>
+        <div class="teacher-grid">
+          <div class="teacher-item">
+            <strong>Esplorazione 3D in classe:</strong>
+            Ruota il modello dell'Acido Oleico (modello 2) per mostrare in prospettiva la piega rigida di ~30° dovuta al doppio legame <em>cis</em>, poi passa al Colesterolo (modello 5) per evidenziare la planarità rigida dei 4 anelli condensati.
+          </div>
+          <div class="teacher-item">
+            <strong>Uso della Lavagna LIM:</strong>
+            Seleziona una delle 4 tavole vettoriali a destra, usa i pennelli colorati per evidenziare gruppi o passaggi durante la spiegazione e clicca su "Esporta PNG" per condividere la tavola annotata con gli studenti.
+          </div>
+        </div>
+      </div>
+
+      <div class="m4-grid">
+        <!-- SEZIONE 3D NATIVA -->
+        <div class="card">
+          <h3 style="color:var(--navy-900); margin-bottom:10px;">Visualizzatore Molecolare 3D Interattivo</h3>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;" id="model3dSelector">
+            <button class="btn btn-teal" data-m3d="stearic">1. Acido Stearico</button>
+            <button class="btn btn-outline" data-m3d="oleic">2. Acido Oleico (cis)</button>
+            <button class="btn btn-outline" data-m3d="triglyceride">3. Trigliceride</button>
+            <button class="btn btn-outline" data-m3d="phospholipid">4. Fosfolipide</button>
+            <button class="btn btn-outline" data-m3d="cholesterol">5. Colesterolo</button>
+          </div>
+
+          <canvas id="canvas3d" width="600" height="390"></canvas>
+
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-top:10px;">
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-outline" id="toggleStyle3d">Stile: Ball &amp; Stick</button>
+              <button class="btn btn-outline" id="toggleSpin3d">Auto-rotazione: ON</button>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-outline" id="zoomIn3d">➕ Zoom</button>
+              <button class="btn btn-outline" id="zoomOut3d">➖ Zoom</button>
+              <button class="btn btn-outline" id="reset3d">↺ Reset</button>
+            </div>
+          </div>
+          <p id="desc3d" style="margin-top:10px; font-size:0.9rem; color:var(--text-muted);"></p>
+        </div>
+
+        <!-- SEZIONE TAVOLE HD LIM -->
+        <div class="card">
+          <h3 style="color:var(--navy-900); margin-bottom:10px;">Tavole Didattiche HD con Lavagna LIM</h3>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;" id="boardSelector">
+            <button class="btn btn-primary" data-board="0">Tavola 1: Mappa Lipidi</button>
+            <button class="btn btn-outline" data-board="1">Tavola 2: Saturi vs Cis/Trans</button>
+            <button class="btn btn-outline" data-board="2">Tavola 3: Saponificazione</button>
+            <button class="btn btn-outline" data-board="3">Tavola 4: Mosaico Fluido</button>
+          </div>
+
+          <div class="lim-toolbar">
+            <span style="font-weight:700; font-size:0.85rem;">Strumenti LIM:</span>
+            <button class="color-dot active" data-color="#e11d48" style="background:#e11d48;" title="Pennello Rosso"></button>
+            <button class="color-dot" data-color="#2563eb" style="background:#2563eb;" title="Pennello Blu"></button>
+            <button class="color-dot" data-color="#059669" style="background:#059669;" title="Pennello Verde"></button>
+            <button class="color-dot" data-color="#d97706" style="background:#d97706;" title="Pennello Ambra"></button>
+            <button class="btn btn-outline" id="limHighlighter" style="padding:6px 10px; font-size:0.84rem;">🖍️ Evidenziatore</button>
+            <button class="btn btn-outline" id="limEraser" style="padding:6px 10px; font-size:0.84rem;">🧽 Gomma</button>
+            <button class="btn btn-outline" id="limClear" style="padding:6px 10px; font-size:0.84rem;">🗑️ Pulisci</button>
+            <button class="btn btn-amber" id="limExport" style="padding:6px 12px; font-size:0.84rem;">💾 Esporta PNG</button>
+          </div>
+
+          <div class="lim-board-wrap">
+            <canvas id="limBaseCanvas" width="800" height="520"></canvas>
+            <canvas id="limDrawCanvas" width="800" height="520"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODULO 5: BANCO DI LABORATORIO VIRTUALE
+         ===================================================================== -->
+    <section id="mod5" class="module-section">
+      <div class="module-header">
+        <div>
+          <h2>Modulo 5 — Banco di Laboratorio Virtuale (Analisi Qualitativa)</h2>
+          <p>Esegui 5 saggi sperimentali su 5 campioni incogniti (A–E), registra i risultati nel quaderno e identifica ogni sostanza.</p>
+        </div>
+        <span class="badge badge-sap">Analisi Biochimica</span>
+      </div>
+
+      <div class="teacher-box">
+        <div class="teacher-box-title">📋 Guida Metodologica Docente — Modulo 5 (Tempo consigliato: 30 min)</div>
+        <div class="teacher-grid">
+          <div class="teacher-item">
+            <strong>Soluzioni Campioni Incogniti (Chiave Docente):</strong>
+            <strong>A:</strong> Olio extravergine d'oliva | <strong>B:</strong> Burro fuso | <strong>C:</strong> Soluzione acquosa di glucosio | <strong>D:</strong> Sospensione di lecitina/tuorlo | <strong>E:</strong> Acqua distillata.
+          </div>
+          <div class="teacher-item">
+            <strong>Logica diagnostica:</strong>
+            1) Solubilità e Sudan III separano i lipidi (A, B, D) dalle soluzioni acquose (C, E). 2) Il saggio del Bromo (Br₂) distingue i lipidi insaturi (A decolora subito, D parzialmente) dai grassi prevalentemente saturi (B). 3) La saponificazione distingue i lipidi saponificabili dall'acqua/glucosio.
+          </div>
+        </div>
+      </div>
+
+      <div class="lab-bench">
+        <!-- BANCO OPERATIVO -->
+        <div class="card">
+          <h3 style="color:var(--navy-900); margin-bottom:10px;">1. Seleziona il Campione Incognito</h3>
+          <div class="sample-rack" id="sampleRack">
+            <div class="sample-vial active" data-sample="A">
+              <div style="font-size:1.5rem;">🧪</div>
+              <strong>Campione A</strong>
+              <div style="font-size:0.78rem; opacity:0.85;">Liquido giallo</div>
+            </div>
+            <div class="sample-vial" data-sample="B">
+              <div style="font-size:1.5rem;">🧪</div>
+              <strong>Campione B</strong>
+              <div style="font-size:0.78rem; opacity:0.85;">Liquido opaco</div>
+            </div>
+            <div class="sample-vial" data-sample="C">
+              <div style="font-size:1.5rem;">🧪</div>
+              <strong>Campione C</strong>
+              <div style="font-size:0.78rem; opacity:0.85;">Incolore limpido</div>
+            </div>
+            <div class="sample-vial" data-sample="D">
+              <div style="font-size:1.5rem;">🧪</div>
+              <strong>Campione D</strong>
+              <div style="font-size:0.78rem; opacity:0.85;">Emulsione densa</div>
+            </div>
+            <div class="sample-vial" data-sample="E">
+              <div style="font-size:1.5rem;">🧪</div>
+              <strong>Campione E</strong>
+              <div style="font-size:0.78rem; opacity:0.85;">Incolore limpido</div>
+            </div>
+          </div>
+
+          <h3 style="color:var(--navy-900); margin-bottom:8px;">2. Esegui un Saggio Sperimentale</h3>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;" id="testButtons">
+            <button class="btn btn-outline" data-test="solubility">💧 Solubilità (H₂O / Esano)</button>
+            <button class="btn btn-outline" data-test="sudan">🔴 Saggio del Sudan III</button>
+            <button class="btn btn-outline" data-test="grease">📄 Macchia su Carta</button>
+            <button class="btn btn-outline" data-test="bromine">🟤 Saggio del Bromo (Br₂)</button>
+            <button class="btn btn-outline" data-test="sapon">🧼 Saponificazione + Schiuma</button>
+          </div>
+
+          <div class="test-visual-stage" id="labVisualStage">
+            <div style="font-size:2.4rem; margin-bottom:8px;">🔬</div>
+            <strong>Seleziona un campione e clicca su uno dei 5 saggi sopra per osservare la reazione.</strong>
+          </div>
+        </div>
+
+        <!-- QUADERNO & IDENTIFICAZIONE -->
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3 style="color:var(--navy-900);">3. Quaderno di Laboratorio</h3>
+            <button class="btn btn-outline" id="resetLabBtn" style="padding:5px 10px; font-size:0.82rem;">Azzera Quaderno</button>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="lab-table" id="labNotebookTable">
+              <thead>
+                <tr>
+                  <th>Camp.</th>
+                  <th>Solubilità</th>
+                  <th>Sudan III</th>
+                  <th>Carta</th>
+                  <th>Bromo (Br₂)</th>
+                  <th>Sapone</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <h3 style="color:var(--navy-900); margin:16px 0 10px;">4. Identificazione Finale dei Campioni</h3>
+          <div id="identificationForm"></div>
+          <button class="btn btn-teal" id="checkLabIdBtn" style="width:100%; margin-top:8px;">Verifica Identificazione Campioni</button>
+          <div id="labIdResult" class="feedback-msg"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODULO 6: VERIFICA & SFIDA
+         ===================================================================== -->
+    <section id="mod6" class="module-section">
+      <div class="module-header">
+        <div>
+          <h2>Modulo 6 — Verifica Formativa &amp; Casi Sfida Applicativi</h2>
+          <p>Metti alla prova le competenze acquisite con 12 quesiti a risposta multipla e 4 problemi reali di biochimica e nutrizione.</p>
+        </div>
+        <span class="badge badge-insap">Valutazione Competenze</span>
+      </div>
+
+      <div class="teacher-box">
+        <div class="teacher-box-title">📋 Guida Metodologica Docente — Modulo 6 (Tempo consigliato: 25 min)</div>
+        <div class="teacher-grid">
+          <div class="teacher-item">
+            <strong>Uso sommativo o formativo:</strong>
+            Ideale come verifica rapida alla LIM a squadre oppure come autovalutazione individuale. Ogni risposta fornisce subito il feedback chimico-biochimico ragionato.
+          </div>
+          <div class="teacher-item">
+            <strong>Temi dei 4 Casi Sfida:</strong>
+            1) Punto di fumo e stabilità termica in frittura; 2) Calcolo stechiometrico dell'indice di saponificazione; 3) Interpretazione clinica del profilo lipidico (LDL, HDL, trigliceridi); 4) Effetto dei grassi <em>trans</em> sulla fluidità di membrana.
+          </div>
+        </div>
+      </div>
+
+      <div class="score-banner">
+        <div>
+          <h3 style="font-size:1.3rem;">Punteggio Complessivo Sessione</h3>
+          <p style="opacity:0.9; font-size:0.92rem;">Quiz (12 pt) + Casi Sfida (4 pt) = Massimo 16 punti</p>
+        </div>
+        <div style="display:flex; align-items:center; gap:16px;">
+          <div style="font-size:2rem; font-weight:900;"><span id="totalScore">0</span> / 16</div>
+          <button class="btn btn-amber" id="resetQuizBtn">↺ Ricomincia Verifica</button>
+        </div>
+      </div>
+
+      <h3 style="color:var(--navy-900); margin-bottom:12px; font-size:1.25rem;">Parte 1 — Quiz a Scelta Multipla (12 Quesiti)</h3>
+      <div id="quizContainer"></div>
+
+      <h3 style="color:var(--navy-900); margin:24px 0 12px; font-size:1.25rem;">Parte 2 — 4 Casi Sfida Applicativi</h3>
+      <div class="challenge-grid" id="challengeContainer"></div>
+    </section>
+
+  </main>
+
+  <div id="toastBox" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =========================================================================
+       GESTIONE NAVIGAZIONE, MODALITÀ DOCENTE & NOTIFICHE TOAST
+       ========================================================================= */
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.add('visible');
+      clearTimeout(box._timer);
+      box._timer = setTimeout(() => box.classList.remove('visible'), 3000);
+    }
+
+    // Toggle Modalità Docente
+    const teacherToggle = document.getElementById('teacherToggle');
+    teacherToggle.addEventListener('click', () => {
+      const active = document.body.classList.toggle('teacher-mode');
+      teacherToggle.classList.toggle('active', active);
+      teacherToggle.setAttribute('aria-pressed', active);
+      showToast(active ? 'Modalità Docente ATTIVATA: visibili note e soluzioni.' : 'Modalità Docente disattivata.');
+    });
+
+    // Navigazione tra i 6 Moduli
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.module-section').forEach(s => s.classList.remove('active'));
+        btn.classList.add('active');
+        const target = document.getElementById(btn.dataset.target);
+        if (target) target.classList.add('active');
+        if (btn.dataset.target === 'mod4') {
+          drawLimBoard();
+        }
+      });
+    });
+
+    /* =========================================================================
+       MODULO 1: DATABASE DELLE 10 MOLECOLE LIPIDICHE & RENDERING
+       ========================================================================= */
+    const LIPIDS_DATA = [
+      {
+        id: 'palmitic',
+        name: 'Acido palmitico',
+        formula: 'C₁₆H₃₂O₂ (C16:0)',
+        category: 'saponificabili',
+        subcat: 'acidi_grassi',
+        classLabel: 'Acido grasso saturo',
+        state25: 'Solido ceroso bianco',
+        mp: '+62,9 °C',
+        structure: 'Catena lineare satura a 16 atomi di carbonio priva di doppi legami C=C, con gruppo carbossilico terminale (-COOH).',
+        function: 'È l’acido grasso saturo più abbondante negli organismi animali e vegetali (olio di palma, burro, carni). Costituisce una riserva energetica primaria e un componente chiave dei fosfolipidi di membrana.'
+      },
+      {
+        id: 'stearic',
+        name: 'Acido stearico',
+        formula: 'C₁₈H₃₆O₂ (C18:0)',
+        category: 'saponificabili',
+        subcat: 'acidi_grassi',
+        classLabel: 'Acido grasso saturo',
+        state25: 'Solido bianco',
+        mp: '+69,3 °C',
+        structure: 'Catena lineare satura a 18 atomi di carbonio. L’elevata simmetria consente un forte impacchettamento tramite forze di London.',
+        function: 'Presente nei grassi animali (sego, strutto) e nel burro di cacao. Utilizzato nell’industria cosmetica e nella produzione di saponi e candele.'
+      },
+      {
+        id: 'oleic',
+        name: 'Acido oleico',
+        formula: 'C₁₈H₃₄O₂ (C18:1 cis-Δ9)',
+        category: 'saponificabili',
+        subcat: 'acidi_grassi',
+        classLabel: 'Acido grasso monoinsaturo (ω-9)',
+        state25: 'Liquido oleoso',
+        mp: '+13,4 °C',
+        structure: 'Catena a 18 atomi di carbonio con un singolo doppio legame in configurazione cis tra C9 e C10, che introduce un ripiegamento rigido di ~30°.',
+        function: 'Componente principale dell’olio extravergine d’oliva (70–80%). Contribuisce al controllo del colesterolo LDL mantenendo ottimali i livelli di HDL.'
+      },
+      {
+        id: 'linoleic',
+        name: 'Acido linoleico',
+        formula: 'C₁₈H₃₂O₂ (C18:2 cis-Δ9,12)',
+        category: 'saponificabili',
+        subcat: 'acidi_grassi',
+        classLabel: 'Acido grasso polinsaturo essenziale (ω-6)',
+        state25: 'Liquido fluido',
+        mp: '-5,0 °C',
+        structure: 'Catena a 18 atomi di carbonio con due doppi legami cis (C9 e C12) separati da un gruppo metilenico (-CH₂-).',
+        function: 'Acido grasso essenziale (AGE) della serie ω-6: non sintetizzabile dall’uomo, va introdotto con oli vegetali (girasole, mais, noci). Precursore dell’acido arachidonico e degli eicosanoidi.'
+      },
+      {
+        id: 'linolenic',
+        name: 'Acido α-linolenico (ALA)',
+        formula: 'C₁₈H₃₀O₂ (C18:3 cis-Δ9,12,15)',
+        category: 'saponificabili',
+        subcat: 'acidi_grassi',
+        classLabel: 'Acido grasso polinsaturo essenziale (ω-3)',
+        state25: 'Liquido molto fluido',
+        mp: '-11,0 °C',
+        structure: 'Catena a 18 atomi di carbonio con tre doppi legami cis (Δ9, Δ12, Δ15) che conferiscono una curvatura pronunciata e bassissimo impacchettamento.',
+        function: 'Acido grasso essenziale capostipite della serie ω-3 (presente in semi di lino, chia, noci). Precursore di EPA e DHA, fondamentali per retina, sistema nervoso e protezione cardiovascolare.'
+      },
+      {
+        id: 'triglyceride_comp',
+        name: 'Tristearina vs Trioleina',
+        formula: 'C₅₇H₁₁₀O₆ vs C₅₇H₁₀₄O₆',
+        category: 'saponificabili',
+        subcat: 'complessi',
+        classLabel: 'Trigliceridi (Triacilgliceroli)',
+        state25: 'Tristearina: Solida | Trioleina: Liquida',
+        mp: '+72 °C vs +5 °C',
+        structure: 'Triesteri del glicerolo con tre molecole di acido stearico (tristearina, grasso) oppure tre di acido oleico (trioleina, olio). Molecole totalmente apolari.',
+        function: 'Principale forma di deposito energetico negli adipociti (9 kcal/g, più del doppio dei carboidrati), isolante termico e ammortizzatore meccanico.'
+      },
+      {
+        id: 'lecithin',
+        name: 'Fosfatidilcolina (Lecitina)',
+        formula: 'C₄₂H₈₂NO₈P (es. palmitoil-oleoil)',
+        category: 'saponificabili',
+        subcat: 'complessi',
+        classLabel: 'Glicerofosfolipide anfipatico',
+        state25: 'Solido ceroso igroscopico',
+        mp: '~ +235 °C (decomp.)',
+        structure: 'Glicerolo esterificato in C1 e C2 con due acidi grassi (code idrofobiche) e in C3 con un gruppo fosfato legato alla colina (testa polare zwitterionica).',
+        function: 'Costituente strutturale fondamentale del doppio strato delle membrane biologiche e agente emulsionante naturale (presente nel tuorlo d’uovo e nella soia).'
+      },
+      {
+        id: 'cholesterol',
+        name: 'Colesterolo',
+        formula: 'C₂₇H₄₆O',
+        category: 'insaponificabili',
+        subcat: 'steroidi_terpeni',
+        classLabel: 'Steroide (Lipide insaponificabile)',
+        state25: 'Solido cristallino bianco',
+        mp: '+148,5 °C',
+        structure: 'Nucleo tetraciclico rigido del ciclopentanoperidrofenantrene (3 anelli a 6C + 1 anello a 5C), gruppo -OH polare in C3, doppio legame in C5-C6 e catena alifatica in C17.',
+        function: 'Modula la fluidità delle membrane cellulari animali ed è il precursore biosintetico di ormoni steroidei (testosterone, estradiolo, cortisolo), acidi biliari e vitamina D.'
+      },
+      {
+        id: 'beeswax',
+        name: 'Palmitato di miricile (Cera d’api)',
+        formula: 'C₄₆H₉₂O₂ (C₁₅H₃₁COO-C₃₀H₆₁)',
+        category: 'saponificabili',
+        subcat: 'complessi',
+        classLabel: 'Cera (Estere ad alto peso molecolare)',
+        state25: 'Solido plastico idrorepellente',
+        mp: '+63 °C',
+        structure: 'Estere formato da un acido grasso a lunga catena (acido palmitico, C16) e un alcol monovalente a catena molto lunga (alcol miricilico, C30).',
+        function: 'Rivestimento impermeabilizzante e protettivo: negli alveari forma le cellette, sulle foglie (cuticola) evita la disidratazione, sul piumaggio degli uccelli acquatici impedisce l’inzuppamento.'
+      },
+      {
+        id: 'carotene_vitd',
+        name: 'β-Carotene e Vitamina D₃',
+        formula: 'C₄₀H₅₆ (β-Carotene) | C₂₇H₄₄O (Vit. D₃)',
+        category: 'insaponificabili',
+        subcat: 'steroidi_terpeni',
+        classLabel: 'Terpeni e Secosteroidi (Vitamine liposolubili)',
+        state25: 'Solidi cristallini',
+        mp: '+180 °C / +84 °C',
+        structure: 'Il β-carotene è un tetraterpene costituito da 8 unità isopreniche (C₅H₈) con sistema di 11 doppi legami coniugati; la Vitamina D₃ deriva dall’apertura fotochimica dell’anello B del 7-deidrocolesterolo.',
+        function: 'Il β-carotene è un pigmento fotosintetico antiossidante e provitamina A (visione); la Vitamina D₃ (colecalciferolo) regola l’assorbimento intestinale di calcio e fosforo.'
+      }
+    ];
+
+    let selectedLipidId = 'palmitic';
+    let currentFilter = 'all';
+
+    function renderM1() {
+      const grid = document.getElementById('m1Grid');
+      const filtered = LIPIDS_DATA.filter(item => {
+        if (currentFilter === 'all') return true;
+        if (currentFilter === 'saponificabili' || currentFilter === 'insaponificabili') {
+          return item.category === currentFilter;
+        }
+        return item.subcat === currentFilter;
+      });
+
+      grid.innerHTML = filtered.map(item => `
+        <div class="mol-card ${item.id === selectedLipidId ? 'selected' : ''}" data-id="${item.id}">
+          <div>
+            <span class="badge ${item.category === 'saponificabili' ? 'badge-sap' : 'badge-insap'}">
+              ${item.category === 'saponificabili' ? 'Saponificabile' : 'Insaponificabile'}
+            </span>
+            <h3>${item.name}</h3>
+          </div>
+          <div>
+            <div class="formula-tag">${item.formula}</div>
+            <div style="font-size:0.82rem; color:var(--text-muted); margin-top:6px;">${item.classLabel}</div>
+          </div>
+        </div>
+      `).join('');
+
+      grid.querySelectorAll('.mol-card').forEach(card => {
+        card.addEventListener('click', () => {
+          selectedLipidId = card.dataset.id;
+          renderM1();
+        });
+      });
+
+      const current = LIPIDS_DATA.find(x => x.id === selectedLipidId) || filtered[0];
+      if (current) {
+        document.getElementById('m1Detail').innerHTML = `
+          <div class="detail-header">
+            <span class="badge ${current.category === 'saponificabili' ? 'badge-sap' : 'badge-insap'}">
+              ${current.classLabel}
+            </span>
+            <h3>${current.name}</h3>
+            <div class="formula-tag">${current.formula}</div>
+          </div>
+          <div class="prop-grid">
+            <div class="prop-box">
+              <span>Stato fisico (25 °C)</span>
+              <strong>${current.state25}</strong>
+            </div>
+            <div class="prop-box">
+              <span>Punto di fusione</span>
+              <strong>${current.mp}</strong>
+            </div>
+          </div>
+          <div class="detail-block">
+            <h4>Struttura &amp; Caratteristiche Chimiche</h4>
+            <p>${current.structure}</p>
+          </div>
+          <div class="detail-block">
+            <h4>Ruolo Biologico &amp; Alimentare</h4>
+            <p>${current.function}</p>
+          </div>
+        `;
+      }
+    }
+
+    document.getElementById('m1Filters').addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      document.querySelectorAll('#m1Filters button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentFilter = btn.dataset.filter;
+      renderM1();
+    });
+
+    /* =========================================================================
+       MODULO 2: VISUALIZZATORE SVG ACIDI GRASSI, CIS/TRANS & IMPACCHETTAMENTO
+       ========================================================================= */
+    const FA_DATA = {
+      stearic: {
+        name: 'Acido Stearico (C18:0)',
+        subtitle: 'Acido grasso saturo a 18 atomi di carbonio — nessun doppio legame C=C.',
+        mp: 69.3,
+        mpText: '+69,3 °C',
+        state: 'Solido a 25°C',
+        isSolid: true,
+        vdw: 'Forze di London Massime (catene lineari affiancate)',
+        explain: 'La catena idrocarburica saturata a zig-zag è regolare e lineare: le molecole si impacchettano strettamente massimizzando le interazioni dipolo istantaneo-dipolo indotto (forze di London). Serve molta energia termica per fonderlo.',
+        bends: [] // nessuna piega
+      },
+      oleic: {
+        name: 'Acido Oleico (C18:1 cis-Δ9)',
+        subtitle: 'Acido grasso monoinsaturo ω-9 — doppio legame cis tra C9 e C10.',
+        mp: 13.4,
+        mpText: '+13,4 °C',
+        state: 'Liquido a 25°C',
+        isSolid: false,
+        vdw: 'Forze di London Ridotte (ingombro sterico dalla piega cis)',
+        explain: 'Il doppio legame cis-Δ9 blocca la rotazione e crea un angolo rigido di circa 30°. Le catene non riescono ad avvicinarsi in modo ordinato, riducendo l’efficacia delle forze di Van der Waals e abbassando il punto di fusione di oltre 55°C rispetto allo stearico!',
+        bends: [{ index: 8, type: 'cis' }]
+      },
+      elaidic: {
+        name: 'Acido Elaidinico (C18:1 trans-Δ9)',
+        subtitle: 'Isomero geometrico trans dell’acido oleico — tipico dei grassi idrogenati.',
+        mp: 45.0,
+        mpText: '+45,0 °C',
+        state: 'Solido a 25°C',
+        isSolid: true,
+        vdw: 'Forze di London Elevate (geometria trans quasi lineare)',
+        explain: 'Pur avendo un doppio legame C=C come l’acido oleico, la configurazione trans mantiene i due tronconi della catena su lati opposti del doppio legame: la molecola resta quasi dritta, si impacchetta bene e risulta solida a temperatura ambiente.',
+        bends: [{ index: 8, type: 'trans' }]
+      },
+      linoleic: {
+        name: 'Acido Linoleico (C18:2 cis,cis-Δ9,12)',
+        subtitle: 'Acido grasso polinsaturo essenziale ω-6 — due doppi legami cis.',
+        mp: -5.0,
+        mpText: '-5,0 °C',
+        state: 'Liquido a 25°C',
+        isSolid: false,
+        vdw: 'Forze di London Molto Deboli (doppia curvatura)',
+        explain: 'I due doppi legami cis in Δ9 e Δ12 producono due curvature consecutive che ostacolano fortemente l’avvicinamento intermolecolare: rimane liquido anche in frigorifero.',
+        bends: [{ index: 8, type: 'cis' }, { index: 11, type: 'cis' }]
+      },
+      linolenic: {
+        name: 'Acido α-Linolenico (C18:3 cis,cis,cis-Δ9,12,15)',
+        subtitle: 'Acido grasso polinsaturo essenziale ω-3 — tre doppi legami cis.',
+        mp: -11.0,
+        mpText: '-11,0 °C',
+        state: 'Liquido anche sottozero',
+        isSolid: false,
+        vdw: 'Forze di London Minime (catena fortemente ripiegata)',
+        explain: 'Con tre doppi legami cis (Δ9, Δ12, Δ15, cioè ω-3), la catena assume una conformazione altamente ripiegata che impedisce la cristallizzazione fino a -11°C, garantendo fluidità alle membrane anche a basse temperature.',
+        bends: [{ index: 8, type: 'cis' }, { index: 11, type: 'cis' }, { index: 14, type: 'cis' }]
+      }
+    };
+
+    let currentFaKey = 'stearic';
+    let faHighlights = { cooh: false, tail: false, db: false, num: false };
+
+    function renderFattyAcid() {
+      const fa = FA_DATA[currentFaKey];
+      document.getElementById('faTitle').textContent = fa.name;
+      document.getElementById('faSubtitle').textContent = fa.subtitle;
+      document.getElementById('faMpValue').textContent = fa.mpText;
+      document.getElementById('faMpExplain').textContent = fa.explain;
+      document.getElementById('vdwLabel').textContent = fa.vdw;
+
+      const badgeEl = document.getElementById('faStateBadge');
+      badgeEl.innerHTML = `<span class="badge ${fa.isSolid ? 'badge-sat' : 'badge-unsat'}">${fa.state}</span>`;
+
+      // Termometro (-20°C -> 0%, +80°C -> 100%)
+      const pct = Math.max(8, Math.min(100, ((fa.mp + 20) / 100) * 100));
+      const fill = document.getElementById('thermoFill');
+      fill.style.height = pct + '%';
+      fill.style.backgroundColor = fa.isSolid ? '#e11d48' : '#0284c7';
+
+      // Costruzione coordinate 18 atomi di carbonio (C1 = COOH a sinistra, C18 = CH3 a destra)
+      const pts = [];
+      let x = 75, y = 105;
+      let baseAngle = 0; // radianti
+      const step = 30;
+
+      for (let i = 0; i < 18; i++) {
+        pts.push({ x, y, cNum: i + 1, wNum: 18 - i });
+        const bend = fa.bends.find(b => b.index === i);
+        if (bend) {
+          if (bend.type === 'cis') {
+            baseAngle += 0.48; // piega cis ~28°
+          }
+          // il trans prosegue lungo lo stesso asse con doppio legame
+        }
+        const zig = (i % 2 === 0 ? -0.46 : 0.46) + baseAngle;
+        x += Math.cos(zig) * step;
+        y += Math.sin(zig) * step;
+      }
+
+      // Costruzione SVG
+      let svg = `<svg width="640" height="295" viewBox="0 0 640 295" xmlns="http://www.w3.org/2000/svg">`;
+
+      // Evidenziazione coda apolare
+      if (faHighlights.tail) {
+        const tailPts = pts.slice(1).map(p => `${p.x},${p.y}`).join(' ');
+        svg += `<polyline points="${tailPts}" fill="none" stroke="#fef08a" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>`;
+      }
+
+      // Evidenziazione testa -COOH
+      if (faHighlights.cooh) {
+        svg += `<circle cx="${pts[0].x - 16}" cy="${pts[0].y}" r="42" fill="#ffe4e6" stroke="#e11d48" stroke-width="2.5" stroke-dasharray="5,3"/>`;
+        svg += `<text x="${pts[0].x - 52}" y="${pts[0].y - 48}" font-size="11" font-weight="bold" fill="#be123c">Testa Polare (-COOH)</text>`;
+      }
+
+      // Legami C-C e C=C
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p1 = pts[i], p2 = pts[i + 1];
+        const bend = fa.bends.find(b => b.index === i);
+        const strokeColor = faHighlights.tail ? '#b45309' : '#1e293b';
+
+        if (bend) {
+          // Doppio legame C=C
+          const dx = p2.x - p1.x, dy = p2.y - p1.y;
+          const len = Math.hypot(dx, dy);
+          const nx = -dy / len * 3.5, ny = dx / len * 3.5;
+          const dbColor = faHighlights.db ? '#2563eb' : strokeColor;
+          svg += `<line x1="${p1.x + nx}" y1="${p1.y + ny}" x2="${p2.x + nx}" y2="${p2.y + ny}" stroke="${dbColor}" stroke-width="3.2"/>`;
+          svg += `<line x1="${p1.x - nx}" y1="${p1.y - ny}" x2="${p2.x - nx}" y2="${p2.y - ny}" stroke="${dbColor}" stroke-width="3.2"/>`;
+          if (faHighlights.db) {
+            svg += `<circle cx="${(p1.x+p2.x)/2}" cy="${(p1.y+p2.y)/2}" r="18" fill="rgba(37,99,235,0.14)" stroke="#2563eb" stroke-width="2"/>`;
+            svg += `<text x="${(p1.x+p2.x)/2 - 14}" y="${(p1.y+p2.y)/2 - 22}" font-size="11" font-weight="bold" fill="#1d4ed8">${bend.type.toUpperCase()} Δ${i+1}</text>`;
+          }
+        } else {
+          svg += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="${strokeColor}" stroke-width="3"/>`;
+        }
+      }
+
+      // Gruppo carbossilico C1 (=O e -OH)
+      const c1 = pts[0];
+      svg += `<line x1="${c1.x - 2}" y1="${c1.y}" x2="${c1.x - 22}" y2="${c1.y - 26}" stroke="#dc2626" stroke-width="2.5"/>`;
+      svg += `<line x1="${c1.x + 3}" y1="${c1.y - 2}" x2="${c1.x - 17}" y2="${c1.y - 28}" stroke="#dc2626" stroke-width="2.5"/>`;
+      svg += `<text x="${c1.x - 32}" y="${c1.y - 31}" font-size="14" font-weight="bold" fill="#dc2626">O</text>`;
+
+      svg += `<line x1="${c1.x}" y1="${c1.y}" x2="${c1.x - 24}" y2="${c1.y + 24}" stroke="#dc2626" stroke-width="2.5"/>`;
+      svg += `<text x="${c1.x - 48}" y="${c1.y + 34}" font-size="14" font-weight="bold" fill="#dc2626">HO</text>`;
+
+      // Metile terminale C18
+      const c18 = pts[17];
+      svg += `<text x="${c18.x + 8}" y="${c18.y + 5}" font-size="13" font-weight="bold" fill="#0f172a">CH₃</text>`;
+
+      // Nodi e numerazione Δ / ω
+      pts.forEach((p, idx) => {
+        svg += `<circle cx="${p.x}" cy="${p.y}" r="3.5" fill="#0f172a"/>`;
+        if (faHighlights.num) {
+          const offsetY = idx % 2 === 0 ? -10 : 16;
+          svg += `<text x="${p.x - 7}" y="${p.y + offsetY}" font-size="9.5" font-weight="bold" fill="#0d9488">Δ${p.cNum}</text>`;
+          if (p.wNum <= 4 || p.wNum === 18) {
+            svg += `<text x="${p.x - 8}" y="${p.y + offsetY + (idx % 2 === 0 ? -10 : 11)}" font-size="9" font-weight="bold" fill="#d97706">ω${p.wNum}</text>`;
+          }
+        }
+      });
+
+      if (faHighlights.tail) {
+        svg += `<text x="230" y="34" font-size="12" font-weight="bold" fill="#92400e">Coda idrocarburica apolare (idrofobica)</text>`;
+      }
+
+      svg += `</svg>`;
+      document.getElementById('faSvgContainer').innerHTML = svg;
+
+      renderPackingDiagram(fa);
+    }
+
+    function renderPackingDiagram(fa) {
+      const svg = document.getElementById('packingSvg');
+      let out = '';
+      if (fa.bends.length === 0 || fa.bends[0].type === 'trans') {
+        // Catene ordinate affiancate
+        for (let row = 0; row < 4; row++) {
+          const y = 26 + row * 32;
+          out += `<circle cx="32" cy="${y}" r="9" fill="#ef4444"/>`;
+          out += `<polyline points="42,${y} 70,${y-6} 100,${y+6} 130,${y-6} 160,${y+6} 190,${y-6} 220,${y+6} 250,${y-6} 280,${y+6} 310,${y-6} 340,${y}" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>`;
+          if (row < 3) {
+            for (let x = 75; x <= 315; x += 40) {
+              out += `<line x1="${x}" y1="${y+7}" x2="${x}" y2="${y+25}" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="3,2"/>`;
+            }
+          }
+        }
+        out += `<text x="190" y="145" text-anchor="middle" font-size="11" fill="#fde68a">Tratteggio giallo = numerose interazioni di London → struttura compatta</text>`;
+      } else {
+        // Catene cis disordinate
+        const configs = [
+          { x: 25, y: 28, rot: -6 },
+          { x: 40, y: 74, rot: 14 },
+          { x: 22, y: 115, rot: -12 }
+        ];
+        configs.forEach(c => {
+          out += `<g transform="translate(${c.x},${c.y}) rotate(${c.rot})">`;
+          out += `<circle cx="0" cy="0" r="9" fill="#ef4444"/>`;
+          out += `<polyline points="10,0 45,-5 80,5 115,-5 150,5 180,22 215,35 250,48" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round"/>`;
+          out += `</g>`;
+        });
+        out += `<text x="190" y="145" text-anchor="middle" font-size="11" fill="#a7f3d0">Gomiti cis → distanze elevate tra catene → poche forze di London (liquido)</text>`;
+      }
+      svg.innerHTML = out;
+    }
+
+    document.getElementById('faSelector').addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      document.querySelectorAll('#faSelector button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentFaKey = btn.dataset.fa;
+      renderFattyAcid();
+    });
+
+    document.getElementById('faHighlights').addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      const key = btn.dataset.hl;
+      faHighlights[key] = !faHighlights[key];
+      btn.classList.toggle('active', faHighlights[key]);
+      renderFattyAcid();
+    });
+
+    /* =========================================================================
+       MODULO 3: SIMULATORE REAZIONI & MEMBRANE BIOLOGICHE
+       ========================================================================= */
+    const REACTIONS_DATA = {
+      ester: {
+        title: 'Glicerolo + 3 Acidi Grassi  ⇌  Trigliceride + 3 H₂O',
+        cond: 'Reazione di Condensazione (Esterificazione di Fischer) — Catalisi acida (H⁺) o enzimatica (aciltransferasi)',
+        desc: 'Ciascuno dei tre gruppi ossidrilici (-OH) del glicerolo reagisce con il gruppo carbossilico (-COOH) di un acido grasso formando tre legami esterei (-COO-) con eliminazione di 3 molecole di acqua.'
+      },
+      sapon: {
+        title: 'Trigliceride + 3 NaOH  →  Glicerolo + 3 R-COO⁻Na⁺ (Sapone)',
+        cond: 'Idrolisi Basica Irreversibile (Saponificazione) — A caldo con soda caustica (NaOH) o potassa (KOH)',
+        desc: 'Gli ioni idrossido (OH⁻) attaccano i carboni carbonilici dei tre legami esterei liberando glicerolo e tre molecole di sali sodici degli acidi grassi (saponi), molecole anfipatiche dotate di potere detergente.'
+      },
+      hydro: {
+        title: 'Trioleina (Olio insaturo) + 3 H₂  →  Tristearina (Grasso saturo)',
+        cond: 'Addizione Elettrofila / Riduzione Catalitica — Catalizzatore metallico (Ni, Pd o Pt), alta pressione',
+        desc: 'L’idrogeno si addiziona ai doppi legami C=C trasformandoli in legami semplici C-C. Il punto di fusione aumenta e l’olio liquido diventa un grasso solido o semisolido (margarina). Se incompleta, può generare isomeri trans.'
+      }
+    };
+
+    let currentRx = 'ester';
+    let rxStep = 0; // 0 = reagenti, 1 = prodotti
+
+    function renderReaction() {
+      const rx = REACTIONS_DATA[currentRx];
+      document.getElementById('rxEqTitle').textContent = rx.title;
+      document.getElementById('rxConditions').textContent = rx.cond;
+      document.getElementById('rxExplanation').textContent = rx.desc;
+
+      document.getElementById('rxStep0Btn').classList.toggle('active', rxStep === 0);
+      document.getElementById('rxStep1Btn').classList.toggle('btn-amber', true);
+
+      let svg = `<svg width="680" height="235" viewBox="0 0 680 235" xmlns="http://www.w3.org/2000/svg">`;
+
+      if (currentRx === 'ester') {
+        if (rxStep === 0) {
+          // Glicerolo + 3 Acidi grassi
+          svg += `<rect x="30" y="30" width="110" height="170" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5"/>`;
+          svg += `<text x="85" y="22" text-anchor="middle" font-size="13" font-weight="bold" fill="#0369a1">GLICEROLO</text>`;
+          [65, 115, 165].forEach(y => {
+            svg += `<text x="55" y="${y+5}" font-size="14" font-weight="bold" fill="#0f172a">CH₂—</text>`;
+            svg += `<rect x="98" y="${y-13}" width="36" height="24" rx="6" fill="#fecdd3" stroke="#e11d48"/>`;
+            svg += `<text x="116" y="${y+4}" text-anchor="middle" font-size="13" font-weight="bold" fill="#be123c">OH</text>`;
+          });
+          svg += `<text x="175" y="122" font-size="26" font-weight="bold" fill="#0f172a">+</text>`;
+          // 3 Acidi grassi
+          [65, 115, 165].forEach((y, i) => {
+            svg += `<rect x="210" y="${y-13}" width="22" height="24" rx="6" fill="#fecdd3" stroke="#e11d48"/>`;
+            svg += `<text x="221" y="${y+4}" text-anchor="middle" font-size="13" font-weight="bold" fill="#be123c">H</text>`;
+            svg += `<text x="236" y="${y+4}" font-size="14" font-weight="bold" fill="#0f172a">O—CO—(CH₂)₁₄CH₃</text>`;
+          });
+          svg += `<text x="315" y="22" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f766e">3 ACIDI GRASSI</text>`;
+          svg += `<text x="540" y="110" text-anchor="middle" font-size="13" fill="#475569">Premi "Avvia Reazione → Prodotti"</text>`;
+          svg += `<text x="540" y="130" text-anchor="middle" font-size="12" fill="#e11d48">I gruppi evidenziati in rosa formano 3 H₂O</text>`;
+        } else {
+          // Trigliceride + 3 H2O
+          svg += `<rect x="40" y="30" width="380" height="170" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>`;
+          svg += `<text x="230" y="22" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f766e">TRIGLICERIDE (TRIACILGLICEROLO)</text>`;
+          [65, 115, 165].forEach(y => {
+            svg += `<text x="65" y="${y+5}" font-size="14" font-weight="bold" fill="#0f172a">CH₂ —</text>`;
+            svg += `<rect x="115" y="${y-14}" width="62" height="25" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>`;
+            svg += `<text x="146" y="${y+4}" text-anchor="middle" font-size="13" font-weight="bold" fill="#b45309">O—CO</text>`;
+            svg += `<text x="184" y="${y+5}" font-size="14" font-weight="bold" fill="#0f172a">— (CH₂)₁₄CH₃</text>`;
+          });
+          svg += `<text x="450" y="122" font-size="26" font-weight="bold" fill="#0f172a">+</text>`;
+          svg += `<rect x="490" y="75" width="140" height="80" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>`;
+          svg += `<text x="560" y="112" text-anchor="middle" font-size="20" font-weight="bold" fill="#0369a1">3 H₂O</text>`;
+          svg += `<text x="560" y="135" text-anchor="middle" font-size="12" fill="#0369a1">(Condensazione)</text>`;
+        }
+      } else if (currentRx === 'sapon') {
+        if (rxStep === 0) {
+          svg += `<rect x="30" y="35" width="320" height="165" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>`;
+          svg += `<text x="190" y="25" text-anchor="middle" font-size="13" font-weight="bold" fill="#92400e">TRIGLICERIDE</text>`;
+          [68, 118, 168].forEach(y => {
+            svg += `<text x="50" y="${y+4}" font-size="14" font-weight="bold" fill="#0f172a">CH₂—O—CO—R</text>`;
+          });
+          svg += `<text x="380" y="122" font-size="26" font-weight="bold">+</text>`;
+          svg += `<rect x="420" y="55" width="210" height="125" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>`;
+          svg += `<text x="525" y="105" text-anchor="middle" font-size="20" font-weight="bold" fill="#5b21b6">3 Na⁺OH⁻</text>`;
+          svg += `<text x="525" y="135" text-anchor="middle" font-size="12" fill="#5b21b6">Idrossido di sodio (Δ, H₂O)</text>`;
+        } else {
+          svg += `<rect x="30" y="35" width="165" height="165" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>`;
+          svg += `<text x="112" y="25" text-anchor="middle" font-size="13" font-weight="bold" fill="#0369a1">GLICEROLO</text>`;
+          [68, 118, 168].forEach(y => {
+            svg += `<text x="65" y="${y+4}" font-size="14" font-weight="bold" fill="#0369a1">CH₂—OH</text>`;
+          });
+          svg += `<text x="215" y="122" font-size="26" font-weight="bold">+</text>`;
+          svg += `<rect x="250" y="35" width="390" height="165" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2.5"/>`;
+          svg += `<text x="445" y="25" text-anchor="middle" font-size="13" font-weight="bold" fill="#15803d">3 MOLECOLE DI SAPONE (ANFIPATICHE)</text>`;
+          [68, 118, 168].forEach(y => {
+            svg += `<circle cx="290" cy="${y}" r="14" fill="#ef4444"/>`;
+            svg += `<text x="290" y="${y+4}" text-anchor="middle" font-size="11" font-weight="bold" fill="#fff">COO⁻</text>`;
+            svg += `<text x="315" y="${y+4}" font-size="13" font-weight="bold" fill="#14532d">Na⁺  + Coda idrofobica (R)</text>`;
+          });
+        }
+      } else {
+        // Idrogenazione
+        if (rxStep === 0) {
+          svg += `<rect x="30" y="45" width="350" height="145" rx="12" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>`;
+          svg += `<text x="205" y="35" text-anchor="middle" font-size="13" font-weight="bold" fill="#3730a3">OLIO INSATURO (Legami C=C cis)</text>`;
+          svg += `<polyline points="60,115 110,95 160,115 210,95 260,125 305,155 350,175" fill="none" stroke="#4f46e5" stroke-width="4"/>`;
+          svg += `<line x1="210" y1="103" x2="260" y2="133" stroke="#e11d48" stroke-width="3.5"/>`;
+          svg += `<text x="235" y="88" font-size="12" font-weight="bold" fill="#e11d48">Doppio legame C=C</text>`;
+          svg += `<text x="415" y="122" font-size="24" font-weight="bold">+ 3 H₂ (Ni)</text>`;
+        } else {
+          svg += `<rect x="60" y="45" width="560" height="145" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>`;
+          svg += `<text x="340" y="35" text-anchor="middle" font-size="13" font-weight="bold" fill="#92400e">GRASSO SATURO (Margarina — Catene lineari CH₂—CH₂)</text>`;
+          svg += `<polyline points="90,120 140,95 190,120 240,95 290,120 340,95 390,120 440,95 490,120 540,95 590,120" fill="none" stroke="#b45309" stroke-width="4.5"/>`;
+          svg += `<text x="340" y="160" text-anchor="middle" font-size="13" font-weight="bold" fill="#78350f">Addizione di H₂ completata → aumento punto di fusione</text>`;
+        }
+      }
+
+      svg += `</svg>`;
+      document.getElementById('rxSvgStage').innerHTML = svg;
+    }
+
+    document.getElementById('rxSelector').addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      document.querySelectorAll('#rxSelector button').forEach(b => {
+        b.classList.remove('btn-teal');
+        b.classList.add('btn-outline');
+      });
+      btn.classList.remove('btn-outline');
+      btn.classList.add('btn-teal');
+      currentRx = btn.dataset.rx;
+      rxStep = 0;
+      renderReaction();
+    });
+
+    document.getElementById('rxStep0Btn').addEventListener('click', () => { rxStep = 0; renderReaction(); });
+    document.getElementById('rxStep1Btn').addEventListener('click', () => { rxStep = 1; renderReaction(); });
+
+    // Switch Scheda A / Scheda B nel Modulo 3
+    document.getElementById('tabReactionsBtn').addEventListener('click', () => {
+      document.getElementById('m3ReactionsPane').style.display = 'block';
+      document.getElementById('m3MembranePane').style.display = 'none';
+      document.getElementById('tabReactionsBtn').className = 'btn btn-primary';
+      document.getElementById('tabMembraneBtn').className = 'btn btn-outline';
+    });
+
+    document.getElementById('tabMembraneBtn').addEventListener('click', () => {
+      document.getElementById('m3ReactionsPane').style.display = 'none';
+      document.getElementById('m3MembranePane').style.display = 'block';
+      document.getElementById('tabMembraneBtn').className = 'btn btn-primary';
+      document.getElementById('tabReactionsBtn').className = 'btn btn-outline';
+      renderMembrane();
+    });
+
+    // Visualizzatore Membrane, Micelle e Liposomi
+    let currentMemMode = 'micelle';
+
+    function renderMembrane() {
+      const temp = parseInt(document.getElementById('tempSlider').value, 10);
+      const chol = parseInt(document.getElementById('cholSlider').value, 10);
+      document.getElementById('tempVal').textContent = temp + ' °C';
+      document.getElementById('cholVal').textContent = chol + ' %';
+
+      // Calcolo fluidità efficace
+      let fluidityMsg = '';
+      if (temp < 18 && chol < 15) {
+        fluidityMsg = '⚠️ Stato Gel/Viscoso: bassa temperatura e poco colesterolo irrigidiscono le code fosfolipidiche.';
+      } else if (temp > 48 && chol < 15) {
+        fluidityMsg = '⚠️ Eccessiva Fluidità: le code si disordinano troppo, aumentando la permeabilità agli ioni.';
+      } else {
+        fluidityMsg = '✅ Fluidità Fisiologica Ottimale: l’effetto tampone del colesterolo stabilizza il doppio strato.';
+      }
+      document.getElementById('memStatusBox').textContent = fluidityMsg;
+
+      let svg = `<svg width="560" height="320" viewBox="0 0 560 320" xmlns="http://www.w3.org/2000/svg">`;
+      svg += `<text x="280" y="24" text-anchor="middle" font-size="13" font-weight="bold" fill="#38bdf8">AMBIENTE ACQUOSO POLARE (H₂O)</text>`;
+
+      if (currentMemMode === 'micelle') {
+        const cx = 280, cy = 168;
+        // Nucleo idrofobico (goccia di grasso/olio)
+        svg += `<circle cx="${cx}" cy="${cy}" r="54" fill="#f59e0b" opacity="0.85"/>`;
+        svg += `<text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a">Goccia di Grasso</text>`;
+        svg += `<text x="${cx}" y="${cy + 11}" text-anchor="middle" font-size="10" fill="#0f172a">(Apolare)</text>`;
+
+        const count = 18;
+        for (let i = 0; i < count; i++) {
+          const ang = (i / count) * Math.PI * 2;
+          const rHead = 104;
+          const hx = cx + Math.cos(ang) * rHead;
+          const hy = cy + Math.sin(ang) * rHead;
+          const tx = cx + Math.cos(ang) * 44;
+          const ty = cy + Math.sin(ang) * 44;
+          svg += `<line x1="${hx}" y1="${hy}" x2="${tx}" y2="${ty}" stroke="#fde047" stroke-width="3"/>`;
+          svg += `<circle cx="${hx}" cy="${hy}" r="9" fill="#14b8a6" stroke="#ffffff" stroke-width="1.5"/>`;
+        }
+        svg += `<text x="280" y="305" text-anchor="middle" font-size="11.5" fill="#cbd5e1">Teste polari (-COO⁻) verso l’acqua; code apolari intrappolano lo sporco lipidico</text>`;
+      } else if (currentMemMode === 'bilayer') {
+        const spread = 18 + (temp - 5) * 0.22 - (chol * 0.12);
+        const wobble = (temp - 5) * 0.14 * (1 - chol / 80);
+        const cols = 14;
+        for (let i = 0; i < cols; i++) {
+          const x = 45 + i * spread;
+          if (x > 525) break;
+          const dx = Math.sin(i * 1.7 + temp * 0.2) * wobble;
+          // Foglio superiore
+          svg += `<line x1="${x-3}" y1="95" x2="${x-4+dx}" y2="152" stroke="#fde047" stroke-width="2.5"/>`;
+          svg += `<line x1="${x+3}" y1="95" x2="${x+4-dx}" y2="152" stroke="#fde047" stroke-width="2.5"/>`;
+          svg += `<circle cx="${x}" cy="88" r="9" fill="#14b8a6" stroke="#fff" stroke-width="1.2"/>`;
+
+          // Foglio inferiore
+          svg += `<line x1="${x-3}" y1="230" x2="${x-4-dx}" y2="173" stroke="#fde047" stroke-width="2.5"/>`;
+          svg += `<line x1="${x+3}" y1="230" x2="${x+4+dx}" y2="173" stroke="#fde047" stroke-width="2.5"/>`;
+          svg += `<circle cx="${x}" cy="237" r="9" fill="#14b8a6" stroke="#fff" stroke-width="1.2"/>`;
+
+          // Molecole di colesterolo intercalate
+          if (chol > 0 && i % Math.max(2, Math.round(12 - chol / 5)) === 1) {
+            svg += `<rect x="${x + spread/2 - 4}" y="102" width="8" height="36" rx="3" fill="#f97316" stroke="#fff" stroke-width="1"/>`;
+            svg += `<rect x="${x + spread/2 - 4}" y="187" width="8" height="36" rx="3" fill="#f97316" stroke="#fff" stroke-width="1"/>`;
+          }
+        }
+        svg += `<text x="280" y="280" text-anchor="middle" font-size="13" font-weight="bold" fill="#38bdf8">AMBIENTE ACQUOSO INTRACELLULARE (CITOSOL)</text>`;
+        svg += `<text x="280" y="305" text-anchor="middle" font-size="11" fill="#fdba74">Cilindri arancioni = Colesterolo intercalato tra le code idrofobiche</text>`;
+      } else {
+        // Liposoma
+        const cx = 280, cy = 165;
+        svg += `<circle cx="${cx}" cy="${cy}" r="42" fill="#0284c7" opacity="0.45"/>`;
+        svg += `<text x="${cx}" y="${cy+4}" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#e0f2fe">Cavità Acquosa</text>`;
+        const n = 22;
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * Math.PI * 2;
+          // Anello esterno
+          svg += `<line x1="${cx+Math.cos(a)*112}" y1="${cy+Math.sin(a)*112}" x2="${cx+Math.cos(a)*84}" y2="${cy+Math.sin(a)*84}" stroke="#fde047" stroke-width="2.5"/>`;
+          svg += `<circle cx="${cx+Math.cos(a)*115}" cy="${cy+Math.sin(a)*115}" r="6.5" fill="#14b8a6"/>`;
+          // Anello interno
+          svg += `<line x1="${cx+Math.cos(a)*52}" y1="${cy+Math.sin(a)*52}" x2="${cx+Math.cos(a)*80}" y2="${cy+Math.sin(a)*80}" stroke="#fde047" stroke-width="2.5"/>`;
+          svg += `<circle cx="${cx+Math.cos(a)*49}" cy="${cy+Math.sin(a)*49}" r="6.5" fill="#14b8a6"/>`;
+        }
+        svg += `<text x="280" y="305" text-anchor="middle" font-size="11.5" fill="#cbd5e1">Liposoma: vescicola sferica a doppio strato usata per il trasporto di farmaci e mRNA</text>`;
+      }
+
+      svg += `</svg>`;
+      document.getElementById('memSvgStage').innerHTML = svg;
+    }
+
+    document.getElementById('memModeSelector').addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      document.querySelectorAll('#memModeSelector button').forEach(b => {
+        b.classList.remove('btn-teal');
+        b.classList.add('btn-outline');
+      });
+      btn.classList.remove('btn-outline');
+      btn.classList.add('btn-teal');
+      currentMemMode = btn.dataset.mem;
+      renderMembrane();
+    });
+
+    document.getElementById('tempSlider').addEventListener('input', renderMembrane);
+    document.getElementById('cholSlider').addEventListener('input', renderMembrane);
+
+    /* =========================================================================
+       MODULO 4: MOTORE MOLECOLARE 3D NATIVO & TAVOLE DIDATTICHE HD LIM
+       ========================================================================= */
+    const canvas3d = document.getElementById('canvas3d');
+    const ctx3d = canvas3d.getContext('2d');
+
+    const ATOM_STYLES = {
+      C: { color: '#64748b', r: 9 },
+      O: { color: '#ef4444', r: 10 },
+      H: { color: '#f8fafc', r: 5.5 },
+      P: { color: '#f59e0b', r: 12 },
+      N: { color: '#3b82f6', r: 10 }
+    };
+
+    function build3DModels() {
+      const models = {};
+
+      // 1. Acido Stearico
+      {
+        const atoms = [], bonds = [];
+        atoms.push({ x: -8.5, y: 1.2, z: 0, el: 'O' }); // =O
+        atoms.push({ x: -8.5, y: -1.2, z: 0, el: 'O' }); // -OH
+        bonds.push([0, 2], [1, 2]);
+        for (let i = 0; i < 18; i++) {
+          const x = -7.2 + i * 0.85;
+          const y = (i % 2 === 0 ? 0.38 : -0.38);
+          const z = (i % 3 - 1) * 0.15;
+          const idx = atoms.length;
+          atoms.push({ x, y, z, el: 'C' });
+          if (i > 0) bonds.push([idx - 1, idx]);
+        }
+        models.stearic = {
+          atoms, bonds,
+          desc: 'Acido Stearico (C18:0): catena lineare satura. Grigio = Carbonio, Rosso = Ossigeno carbossilico.'
+        };
+      }
+
+      // 2. Acido Oleico (piega cis)
+      {
+        const atoms = [], bonds = [];
+        atoms.push({ x: -8.2, y: 1.4, z: 0, el: 'O' });
+        atoms.push({ x: -8.2, y: -1.0, z: 0, el: 'O' });
+        bonds.push([0, 2], [1, 2]);
+        let x = -7.0, y = 0.4, z = 0;
+        for (let i = 0; i < 18; i++) {
+          const idx = atoms.length;
+          atoms.push({ x, y, z, el: 'C' });
+          if (i > 0) bonds.push([idx - 1, idx]);
+          if (i < 8) {
+            x += 0.85;
+            y = (i % 2 === 0 ? -0.38 : 0.38);
+          } else {
+            x += 0.72;
+            y += 0.45 + (i % 2 === 0 ? -0.32 : 0.32);
+            z += 0.18;
+          }
+        }
+        models.oleic = {
+          atoms, bonds,
+          desc: 'Acido Oleico (C18:1 cis-Δ9): osserva il netto gomito tridimensionale in corrispondenza del doppio legame C9=C10.'
+        };
+      }
+
+      // 3. Trigliceride
+      {
+        const atoms = [], bonds = [];
+        const gy = [-2.2, 0, 2.2];
+        for (let g = 0; g < 3; g++) {
+          const cIdx = atoms.length;
+          atoms.push({ x: -5.5, y: gy[g], z: 0, el: 'C' }); // glicerolo C
+          if (g > 0) bonds.push([cIdx - 11, cIdx]);
+          const oIdx = atoms.length;
+          atoms.push({ x: -4.1, y: gy[g], z: 0.3, el: 'O' });
+          bonds.push([cIdx, oIdx]);
+          for (let k = 0; k < 9; k++) {
+            const idx = atoms.length;
+            const bend = (g === 1 && k > 4) ? 0.45 : 0;
+            atoms.push({
+              x: -3.0 + k * 0.9,
+              y: gy[g] + (k % 2 === 0 ? 0.3 : -0.3) + bend * (k - 4),
+              z: (g - 1) * 0.4,
+              el: 'C'
+            });
+            bonds.push([idx - 1, idx]);
+          }
+        }
+        models.triglyceride = {
+          atoms, bonds,
+          desc: 'Trigliceride: scheletro verticalizzato del glicerolo (sinistra) legato tramite 3 ossigeni esterei alle 3 catene aciliche.'
+        };
+      }
+
+      // 4. Fosfolipide
+      {
+        const atoms = [], bonds = [];
+        atoms.push({ x: -6.8, y: 0.8, z: 0.4, el: 'N' }); // Colina N
+        atoms.push({ x: -5.3, y: 0.2, z: 0, el: 'P' });   // Fosfato P
+        atoms.push({ x: -4.0, y: 0.2, z: 0, el: 'O' });
+        bonds.push([0, 1], [1, 2]);
+        // Glicerolo + 2 code
+        atoms.push({ x: -2.8, y: 0.6, z: 0, el: 'C' });
+        atoms.push({ x: -2.8, y: -0.8, z: 0, el: 'C' });
+        bonds.push([2, 3], [3, 4]);
+        for (let k = 0; k < 10; k++) {
+          const idx = atoms.length;
+          atoms.push({ x: -1.6 + k * 0.85, y: 1.0 + (k % 2 ? 0.3 : -0.3), z: 0.3, el: 'C' });
+          bonds.push([k === 0 ? 3 : idx - 1, idx]);
+        }
+        for (let k = 0; k < 10; k++) {
+          const idx = atoms.length;
+          atoms.push({ x: -1.6 + k * 0.8, y: -1.1 - (k > 4 ? (k - 4) * 0.35 : 0) + (k % 2 ? 0.3 : -0.3), z: -0.3, el: 'C' });
+          bonds.push([k === 0 ? 4 : idx - 1, idx]);
+        }
+        models.phospholipid = {
+          atoms, bonds,
+          desc: 'Fosfolipide (Fosfatidilcolina): testa polare con Azoto (blu) e Fosforo (ambra) a sinistra; due code apolari a destra.'
+        };
+      }
+
+      // 5. Colesterolo (4 anelli condensati + catena + -OH)
+      {
+        const atoms = [], bonds = [];
+        // Anello A (esagono)
+        const ringA = [
+          [-5.2, 0.8, 0], [-4.0, 1.5, 0.2], [-2.8, 0.8, 0],
+          [-2.8, -0.6, 0], [-4.0, -1.3, -0.2], [-5.2, -0.6, 0]
+        ];
+        ringA.forEach(p => atoms.push({ x: p[0], y: p[1], z: p[2], el: 'C' }));
+        bonds.push([0,1],[1,2],[2,3],[3,4],[4,5],[5,0]);
+        // Gruppo -OH in C3
+        atoms.push({ x: -6.4, y: -1.1, z: 0, el: 'O' });
+        bonds.push([5, 6]);
+        // Anello B
+        atoms.push({ x: -1.6, y: 1.5, z: 0.1, el: 'C' }); // 7
+        atoms.push({ x: -0.4, y: 0.8, z: 0, el: 'C' });   // 8
+        atoms.push({ x: -0.4, y: -0.6, z: 0, el: 'C' });  // 9
+        atoms.push({ x: -1.6, y: -1.3, z: -0.1, el: 'C' });// 10
+        bonds.push([2,7],[7,8],[8,9],[9,10],[10,3]);
+        // Anello C
+        atoms.push({ x: 0.8, y: 1.5, z: 0.1, el: 'C' });  // 11
+        atoms.push({ x: 2.0, y: 0.8, z: 0, el: 'C' });    // 12
+        atoms.push({ x: 2.0, y: -0.6, z: 0, el: 'C' });   // 13
+        atoms.push({ x: 0.8, y: -1.3, z: 0, el: 'C' });   // 14
+        bonds.push([8,11],[11,12],[12,13],[13,14],[14,9]);
+        // Anello D (pentagono)
+        atoms.push({ x: 3.3, y: 0.4, z: 0, el: 'C' });    // 15
+        atoms.push({ x: 3.3, y: -0.9, z: 0, el: 'C' });   // 16
+        bonds.push([12,15],[15,16],[16,13]);
+        // Catena alifatica in C17
+        const tail = [[4.5, 0.9, 0.2], [5.6, 0.3, -0.2], [6.7, 0.9, 0.2], [7.8, 0.3, 0]];
+        tail.forEach((p, idx) => {
+          const id = atoms.length;
+          atoms.push({ x: p[0], y: p[1], z: p[2], el: 'C' });
+          bonds.push([idx === 0 ? 15 : id - 1, id]);
+        });
+        models.cholesterol = {
+          atoms, bonds,
+          desc: 'Colesterolo (C₂₇H₄₆O): nucleo steroideo planare a 4 anelli fusi (A, B, C, D), ossidrile polare (-OH, rosso) a sinistra e coda alifatica a destra.'
+        };
+      }
+
+      return models;
+    }
+
+    const MODELS_3D = build3DModels();
+    let current3DKey = 'stearic';
+    let rotX = 0.25, rotY = 0.4, zoom3D = 28;
+    let autoSpin = true, spaceFilling = false;
+    let dragging3D = false, lastX = 0, lastY = 0;
+
+    function render3DScene() {
+      const w = canvas3d.width, h = canvas3d.height;
+      ctx3d.clearRect(0, 0, w, h);
+
+      if (autoSpin && !dragging3D) {
+        rotY += 0.012;
+      }
+
+      const model = MODELS_3D[current3DKey];
+      const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+      const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+
+      // Proiezione 3D -> 2D con Z-sorting
+      const projected = model.atoms.map((a, idx) => {
+        // Rotazione Y
+        let x1 = a.x * cosY - a.z * sinY;
+        let z1 = a.x * sinY + a.z * cosY;
+        // Rotazione X
+        let y2 = a.y * cosX - z1 * sinX;
+        let z2 = a.y * sinX + z1 * cosX;
+
+        const fov = 26;
+        const scale = (fov / (fov + z2)) * zoom3D;
+        return {
+          idx,
+          el: a.el,
+          sx: w / 2 + x1 * scale,
+          sy: h / 2 - y2 * scale,
+          z: z2,
+          scale
+        };
+      });
+
+      // Disegno legami
+      if (!spaceFilling) {
+        ctx3d.lineWidth = 4;
+        ctx3d.strokeStyle = '#94a3b8';
+        model.bonds.forEach(([i, j]) => {
+          const p1 = projected[i], p2 = projected[j];
+          ctx3d.beginPath();
+          ctx3d.moveTo(p1.sx, p1.sy);
+          ctx3d.lineTo(p2.sx, p2.sy);
+          ctx3d.stroke();
+        });
+      }
+
+      // Ordina atomi dal più lontano al più vicino (painter's algorithm)
+      const sorted = [...projected].sort((a, b) => b.z - a.z);
+      sorted.forEach(p => {
+        const st = ATOM_STYLES[p.el] || ATOM_STYLES.C;
+        const radius = st.r * (p.scale / 28) * (spaceFilling ? 2.15 : 1);
+        const grad = ctx3d.createRadialGradient(
+          p.sx - radius * 0.3, p.sy - radius * 0.3, radius * 0.1,
+          p.sx, p.sy, radius
+        );
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.35, st.color);
+        grad.addColorStop(1, '#090d16');
+
+        ctx3d.beginPath();
+        ctx3d.arc(p.sx, p.sy, Math.max(3, radius), 0, Math.PI * 2);
+        ctx3d.fillStyle = grad;
+        ctx3d.fill();
+      });
+
+      // Legenda in sovrimpressione
+      ctx3d.fillStyle = 'rgba(255,255,255,0.75)';
+      ctx3d.font = 'bold 12px sans-serif';
+      ctx3d.fillText('Trascina con mouse/dito per ruotare • C (grigio)  O (rosso)  P (ambra)  N (blu)', 14, h - 14);
+
+      requestAnimationFrame(render3DScene);
+    }
+
+    // Eventi Mouse & Touch per rotazione 3D
+    canvas3d.addEventListener('pointerdown', e => {
+      dragging3D = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+    window.addEventListener('pointermove', e => {
+      if (!dragging3D) return;
+      rotY += (e.clientX - lastX) * 0.012;
+      rotX += (e.clientY - lastY) * 0.012;
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+    window.addEventListener('pointerup', () => { dragging3D = false; });
+
+    document.getElementById('model3dSelector').addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      document.querySelectorAll('#model3dSelector button').forEach(b => {
+        b.classList.remove('btn-teal');
+        b.classList.add('btn-outline');
+      });
+      btn.classList.remove('btn-outline');
+      btn.classList.add('btn-teal');
+      current3DKey = btn.dataset.m3d;
+      document.getElementById('desc3d').textContent = MODELS_3D[current3DKey].desc;
+    });
+
+    document.getElementById('toggleStyle3d').addEventListener('click', e => {
+      spaceFilling = !spaceFilling;
+      e.target.textContent = spaceFilling ? 'Stile: Space-Filling' : 'Stile: Ball & Stick';
+    });
+    document.getElementById('toggleSpin3d').addEventListener('click', e => {
+      autoSpin = !autoSpin;
+      e.target.textContent = autoSpin ? 'Auto-rotazione: ON' : 'Auto-rotazione: OFF';
+    });
+    document.getElementById('zoomIn3d').addEventListener('click', () => { zoom3D = Math.min(48, zoom3D + 4); });
+    document.getElementById('zoomOut3d').addEventListener('click', () => { zoom3D = Math.max(14, zoom3D - 4); });
+    document.getElementById('reset3d').addEventListener('click', () => { rotX = 0.25; rotY = 0.4; zoom3D = 28; });
+
+    // TAVOLE DIDATTICHE HD & LAVAGNA LIM
+    const limBase = document.getElementById('limBaseCanvas');
+    const ctxBase = limBase.getContext('2d');
+    const limDraw = document.getElementById('limDrawCanvas');
+    const ctxDraw = limDraw.getContext('2d');
+
+    let currentBoardIdx = 0;
+    let limColor = '#e11d48';
+    let limMode = 'pen'; // pen | highlighter | eraser
+    let isDrawingLim = false;
+
+    function drawRoundedRect(ctx, x, y, w, h, r, fill, stroke) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2.5; ctx.stroke(); }
+    }
+
+    function drawLimBoard() {
+      const W = limBase.width, H = limBase.height;
+      ctxBase.fillStyle = '#ffffff';
+      ctxBase.fillRect(0, 0, W, H);
+
+      // Intestazione tavola
+      ctxBase.fillStyle = '#0a192f';
+      ctxBase.fillRect(0, 0, W, 56);
+      ctxBase.fillStyle = '#ffffff';
+      ctxBase.font = 'bold 20px sans-serif';
+
+      if (currentBoardIdx === 0) {
+        ctxBase.fillText('TAVOLA 1 — CLASSIFICAZIONE GENERALE DEI LIPIDI', 24, 36);
+        drawRoundedRect(ctxBase, 260, 78, 280, 44, 10, '#1d3557');
+        ctxBase.fillStyle = '#fff'; ctxBase.font = 'bold 17px sans-serif';
+        ctxBase.fillText('LIPIDI (Idrofobici / Anfipatici)', 282, 106);
+
+        // Rami
+        ctxBase.strokeStyle = '#64748b'; ctxBase.lineWidth = 3;
+        ctxBase.beginPath();
+        ctxBase.moveTo(400, 122); ctxBase.lineTo(200, 165);
+        ctxBase.moveTo(400, 122); ctxBase.lineTo(600, 165);
+        ctxBase.stroke();
+
+        // Saponificabili
+        drawRoundedRect(ctxBase, 40, 165, 320, 46, 10, '#0d9488');
+        ctxBase.fillStyle = '#fff'; ctxBase.fillText('LIPIDI SAPONIFICABILI (Idrolizzabili)', 56, 194);
+        const sapItems = [
+          '• Acidi Grassi (Saturi e Insaturi)',
+          '• Trigliceridi (Grassi e Oli)',
+          '• Fosfolipidi & Glicolipidi (Membrane)',
+          '• Cere (Rivestimenti idrorepellenti)'
+        ];
+        drawRoundedRect(ctxBase, 40, 224, 320, 240, 12, '#f0fdfa', '#0d9488');
+        ctxBase.fillStyle = '#0f172a'; ctxBase.font = '15px sans-serif';
+        sapItems.forEach((t, i) => ctxBase.fillText(t, 58, 265 + i * 48));
+
+        // Insaponificabili
+        drawRoundedRect(ctxBase, 440, 165, 320, 46, 10, '#d97706');
+        ctxBase.fillStyle = '#fff'; ctxBase.font = 'bold 17px sans-serif';
+        ctxBase.fillText('LIPIDI INSAPONIFICABILI', 490, 194);
+        const insapItems = [
+          '• Steroidi (Colesterolo, Ormoni, Sali biliari)',
+          '• Terpeni (Carotenoidi, Oli essenziali)',
+          '• Vitamine Liposolubili (A, D, E, K)',
+          '• Eicosanoidi (Prostaglandine)'
+        ];
+        drawRoundedRect(ctxBase, 440, 224, 320, 240, 12, '#fffbeb', '#d97706');
+        ctxBase.fillStyle = '#0f172a'; ctxBase.font = '15px sans-serif';
+        insapItems.forEach((t, i) => ctxBase.fillText(t, 458, 265 + i * 48));
+
+      } else if (currentBoardIdx === 1) {
+        ctxBase.fillText('TAVOLA 2 — ACIDI GRASSI SATURI, CIS-INSATURI E TRANS', 24, 36);
+        const cols = [
+          { title: 'SATURO (es. Stearico)', mp: 'p.f. +69 °C (Solido)', color: '#e2e8f0', border: '#475569', note: 'Catene lineari, forte impacchettamento' },
+          { title: 'CIS-INSATURO (es. Oleico)', mp: 'p.f. +13 °C (Liquido)', color: '#e0f2fe', border: '#0284c7', note: 'Piega ~30°, scarso impacchettamento' },
+          { title: 'TRANS-INSATURO (es. Elaidinico)', mp: 'p.f. +45 °C (Solido)', color: '#ffe4e6', border: '#e11d48', note: 'Catena quasi dritta (da idrogenazione)' }
+        ];
+        cols.forEach((c, idx) => {
+          const x = 28 + idx * 254;
+          drawRoundedRect(ctxBase, x, 80, 236, 405, 12, c.color, c.border);
+          ctxBase.fillStyle = '#0f172a'; ctxBase.font = 'bold 14px sans-serif';
+          ctxBase.fillText(c.title, x + 14, 110);
+          ctxBase.fillStyle = c.border; ctxBase.font = 'bold 15px sans-serif';
+          ctxBase.fillText(c.mp, x + 14, 136);
+
+          // Disegno schematico catena
+          ctxBase.strokeStyle = '#0f172a'; ctxBase.lineWidth = 4;
+          ctxBase.beginPath();
+          if (idx === 0) {
+            ctxBase.moveTo(x+40, 180); ctxBase.lineTo(x+70, 210); ctxBase.lineTo(x+40, 240); ctxBase.lineTo(x+70, 270); ctxBase.lineTo(x+40, 300); ctxBase.lineTo(x+70, 330);
+          } else if (idx === 1) {
+            ctxBase.moveTo(x+40, 180); ctxBase.lineTo(x+70, 210); ctxBase.lineTo(x+40, 240); ctxBase.lineTo(x+110, 270); ctxBase.lineTo(x+160, 295); ctxBase.lineTo(x+200, 320);
+          } else {
+            ctxBase.moveTo(x+40, 180); ctxBase.lineTo(x+70, 210); ctxBase.lineTo(x+40, 240); ctxBase.lineTo(x+75, 270); ctxBase.lineTo(x+50, 300); ctxBase.lineTo(x+80, 330);
+          }
+          ctxBase.stroke();
+
+          ctxBase.fillStyle = '#1e293b'; ctxBase.font = '13px sans-serif';
+          ctxBase.fillText(c.note.slice(0, 28), x + 12, 395);
+          ctxBase.fillText(c.note.slice(28), x + 12, 415);
+        });
+
+      } else if (currentBoardIdx === 2) {
+        ctxBase.fillText('TAVOLA 3 — SAPONIFICAZIONE E MECCANISMO DETERGENTE', 24, 36);
+        drawRoundedRect(ctxBase, 30, 80, 740, 140, 12, '#f8fafc', '#1d3557');
+        ctxBase.fillStyle = '#0f172a'; ctxBase.font = 'bold 17px sans-serif';
+        ctxBase.fillText('1. Reazione:  Trigliceride + 3 NaOH  →  Glicerolo + 3 R-COO⁻Na⁺ (Sapone)', 55, 125);
+        ctxBase.font = '15px sans-serif'; ctxBase.fillStyle = '#334155';
+        ctxBase.fillText('• Testa idrofila (-COO⁻): instaura legami ione-dipolo con le molecole d’acqua.', 55, 162);
+        ctxBase.fillText('• Coda idrofobica (catena alchilica): penetra nella goccia di grasso apolare.', 55, 190);
+
+        drawRoundedRect(ctxBase, 30, 240, 740, 245, 12, '#ecfeff', '#0d9488');
+        ctxBase.fillStyle = '#0f766e'; ctxBase.font = 'bold 17px sans-serif';
+        ctxBase.fillText('2. Formazione della Micella e Rimozione dello Sporco', 55, 275);
+        // Micella schematica
+        ctxBase.beginPath(); ctxBase.arc(400, 375, 42, 0, Math.PI * 2);
+        ctxBase.fillStyle = '#f59e0b'; ctxBase.fill();
+        ctxBase.fillStyle = '#0f172a'; ctxBase.font = 'bold 12px sans-serif'; ctxBase.fillText('GRASSO', 375, 380);
+        for (let i = 0; i < 16; i++) {
+          const a = (i / 16) * Math.PI * 2;
+          ctxBase.strokeStyle = '#0f172a'; ctxBase.lineWidth = 2.5;
+          ctxBase.beginPath();
+          ctxBase.moveTo(400 + Math.cos(a)*40, 375 + Math.sin(a)*40);
+          ctxBase.lineTo(400 + Math.cos(a)*78, 375 + Math.sin(a)*78);
+          ctxBase.stroke();
+          ctxBase.beginPath();
+          ctxBase.arc(400 + Math.cos(a)*82, 375 + Math.sin(a)*82, 7, 0, Math.PI * 2);
+          ctxBase.fillStyle = '#0d9488'; ctxBase.fill();
+        }
+      } else {
+        ctxBase.fillText('TAVOLA 4 — MEMBRANA A MOSAICO FLUIDO (SINGER & NICOLSON)', 24, 36);
+        drawRoundedRect(ctxBase, 30, 80, 740, 405, 12, '#0f172a');
+        ctxBase.fillStyle = '#38bdf8'; ctxBase.font = 'bold 15px sans-serif';
+        ctxBase.fillText('AMBIENTE EXTRACELLULARE (Acquoso)', 260, 115);
+        ctxBase.fillText('AMBIENTE INTRACELLULARE / CITOSOL (Acquoso)', 230, 455);
+
+        for (let i = 0; i < 20; i++) {
+          const x = 65 + i * 34;
+          if (i === 7 || i === 8 || i === 14) continue; // spazio per proteine
+          ctxBase.strokeStyle = '#fde047'; ctxBase.lineWidth = 2.5;
+          ctxBase.beginPath(); ctxBase.moveTo(x, 165); ctxBase.lineTo(x, 260); ctxBase.stroke();
+          ctxBase.beginPath(); ctxBase.moveTo(x, 385); ctxBase.lineTo(x, 290); ctxBase.stroke();
+          ctxBase.fillStyle = '#14b8a6';
+          ctxBase.beginPath(); ctxBase.arc(x, 160, 10, 0, Math.PI * 2); ctxBase.fill();
+          ctxBase.beginPath(); ctxBase.arc(x, 390, 10, 0, Math.PI * 2); ctxBase.fill();
+        }
+        // Proteina integrale transmembrana
+        drawRoundedRect(ctxBase, 290, 135, 65, 280, 24, '#8b5cf6', '#ddd6fe');
+        ctxBase.fillStyle = '#ffffff'; ctxBase.font = 'bold 13px sans-serif';
+        ctxBase.fillText('Proteina', 296, 270);
+        ctxBase.fillText('Canale', 300, 290);
+
+        // Colesterolo
+        drawRoundedRect(ctxBase, 535, 180, 14, 70, 5, '#f97316');
+        ctxBase.fillStyle = '#fdba74'; ctxBase.font = 'bold 13px sans-serif';
+        ctxBase.fillText('← Colesterolo (regolatore fluidità)', 558, 220);
+      }
+    }
+
+    function getLimCoords(e) {
+      const rect = limDraw.getBoundingClientRect();
+      const scaleX = limDraw.width / rect.width;
+      const scaleY = limDraw.height / rect.height;
+      return {
+        x: (e.clientX - rect.left) * scaleX,
+        y: (e.clientY - rect.top) * scaleY
+      };
+    }
+
+    limDraw.addEventListener('pointerdown', e => {
+      isDrawingLim = true;
+      const { x, y } = getLimCoords(e);
+      ctxDraw.beginPath();
+      ctxDraw.moveTo(x, y);
+    });
+
+    limDraw.addEventListener('pointermove', e => {
+      if (!isDrawingLim) return;
+      const { x, y } = getLimCoords(e);
+      ctxDraw.lineCap = 'round';
+      ctxDraw.lineJoin = 'round';
+
+      if (limMode === 'eraser') {
+        ctxDraw.globalCompositeOperation = 'destination-out';
+        ctxDraw.lineWidth = 26;
+      } else if (limMode === 'highlighter') {
+        ctxDraw.globalCompositeOperation = 'source-over';
+        ctxDraw.strokeStyle = 'rgba(250, 204, 21, 0.35)';
+        ctxDraw.lineWidth = 22;
+      } else {
+        ctxDraw.globalCompositeOperation = 'source-over';
+        ctxDraw.strokeStyle = limColor;
+        ctxDraw.lineWidth = 4;
+      }
+      ctxDraw.lineTo(x, y);
+      ctxDraw.stroke();
+    });
+
+    window.addEventListener('pointerup', () => { isDrawingLim = false; });
+
+    document.getElementById('boardSelector').addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      document.querySelectorAll('#boardSelector button').forEach(b => {
+        b.classList.remove('btn-primary');
+        b.classList.add('btn-outline');
+      });
+      btn.classList.remove('btn-outline');
+      btn.classList.add('btn-primary');
+      currentBoardIdx = parseInt(btn.dataset.board, 10);
+      ctxDraw.clearRect(0, 0, limDraw.width, limDraw.height);
+      drawLimBoard();
+    });
+
+    document.querySelectorAll('.color-dot').forEach(dot => {
+      dot.addEventListener('click', () => {
+        document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+        dot.classList.add('active');
+        limColor = dot.dataset.color;
+        limMode = 'pen';
+      });
+    });
+
+    document.getElementById('limHighlighter').addEventListener('click', () => {
+      limMode = 'highlighter';
+      showToast('Evidenziatore giallo attivato sulla tavola LIM.');
+    });
+    document.getElementById('limEraser').addEventListener('click', () => {
+      limMode = 'eraser';
+      showToast('Gomma attivata.');
+    });
+    document.getElementById('limClear').addEventListener('click', () => {
+      ctxDraw.clearRect(0, 0, limDraw.width, limDraw.height);
+      showToast('Annotazioni cancellate.');
+    });
+    document.getElementById('limExport').addEventListener('click', () => {
+      const merged = document.createElement('canvas');
+      merged.width = limBase.width;
+      merged.height = limBase.height;
+      const mCtx = merged.getContext('2d');
+      mCtx.drawImage(limBase, 0, 0);
+      mCtx.drawImage(limDraw, 0, 0);
+      const link = document.createElement('a');
+      link.download = `LipidLab_Tavola_${currentBoardIdx + 1}.png`;
+      link.href = merged.toDataURL('image/png');
+      link.click();
+      showToast('Tavola annotata esportata in PNG!');
+    });
+
+    /* =========================================================================
+       MODULO 5: BANCO DI LABORATORIO VIRTUALE (5 CAMPIONI & 5 SAGGI)
+       ========================================================================= */
+    const LAB_SAMPLES = {
+      A: {
+        real: 'Olio extravergine d’oliva',
+        solubility: { short: 'Insolubile H₂O / Solubile Esano', color: '#eab308', text: 'Galleggia sull’acqua (densità ~0,91 g/cm³); si scioglie completamente in esano.' },
+        sudan: { short: 'Positivo (Rosso intenso)', color: '#dc2626', text: 'Il colorante lipofilo Sudan III colora intensamente di rosso-arancio lo strato lipidico.' },
+        grease: { short: 'Macchia traslucida permanente', color: '#f59e0b', text: 'Lascia una macchia untuosa che non evapora dopo asciugatura.' },
+        bromine: { short: 'Decolora subito (Insaturi)', color: '#fef9c3', text: 'L’acqua di bromo bruno-arancio si decolora istantaneamente per addizione elettrofila ai doppi legami C=C!' },
+        sapon: { short: 'Saponifica (Schiuma abbondante)', color: '#f8fafc', text: 'Con NaOH a caldo forma sapone sodico: agitando con acqua produce schiuma persistente.' }
+      },
+      B: {
+        real: 'Burro fuso',
+        solubility: { short: 'Insolubile H₂O / Solubile Esano', color: '#fef08a', text: 'Immiscibile con acqua (tende a solidificare raffreddandosi); solubile in esano.' },
+        sudan: { short: 'Positivo (Rosso-arancio)', color: '#ea580c', text: 'Colorazione rosso-arancio netta dello strato grasso.' },
+        grease: { short: 'Macchia traslucida permanente', color: '#fbbf24', text: 'Macchia grassa persistente sulla carta da filtro.' },
+        bromine: { short: 'Decolorazione lenta/scarsa (Saturo)', color: '#c2410c', text: 'Prevalenza di acidi grassi saturi (palmitico, stearico): il colore bruno del bromo persiste a lungo.' },
+        sapon: { short: 'Saponifica (Schiuma abbondante)', color: '#f8fafc', text: 'Trigliceridi idrolizzati da NaOH con formazione di sapone e schiuma.' }
+      },
+      C: {
+        real: 'Soluzione acquosa di glucosio',
+        solubility: { short: 'Miscibile con H₂O / Insol. Esano', color: '#e0f2fe', text: 'Forma un’unica fase omogenea con l’acqua (idrofilo); non si scioglie in esano.' },
+        sudan: { short: 'Negativo (Sospensione torbida)', color: '#94a3b8', text: 'Il Sudan III non si scioglie e precipita in granuli scuri sul fondo.' },
+        grease: { short: 'Nessuna macchia (Evapora)', color: '#ffffff', text: 'Dopo evaporazione dell’acqua la carta torna completamente opaca.' },
+        bromine: { short: 'Nessuna decolorazione', color: '#b45309', text: 'Assenza di doppi legami C=C: la soluzione rimane bruno-arancio.' },
+        sapon: { short: 'Negativo (Nessuna schiuma)', color: '#e2e8f0', text: 'Non contiene legami esterei di acidi grassi: non forma sapone.' }
+      },
+      D: {
+        real: 'Sospensione di lecitina / tuorlo',
+        solubility: { short: 'Emulsione in H₂O (Anfipatico)', color: '#fde047', text: 'I fosfolipidi anfipatici formano un’emulsione stabile torbida in acqua.' },
+        sudan: { short: 'Positivo (Arancio-rosso)', color: '#f97316', text: 'Le code idrofobiche dei fosfolipidi trattengono il Sudan III.' },
+        grease: { short: 'Macchia traslucida', color: '#fcd34d', text: 'Lascia alone untuoso sulla carta dopo asciugatura.' },
+        bromine: { short: 'Decolorazione parziale', color: '#fed7aa', text: 'Presenza di code insature nei fosfolipidi: attenuazione parziale del colore del bromo.' },
+        sapon: { short: 'Saponifica (Schiuma moderata)', color: '#f8fafc', text: 'I legami esterei dei glicerofosfolipidi vengono idrolizzati da NaOH formando saponi.' }
+      },
+      E: {
+        real: 'Acqua distillata',
+        solubility: { short: 'Miscibile con H₂O / Insol. Esano', color: '#bae6fd', text: 'Completamente miscibile con acqua; separa una fase netta sotto l’esano.' },
+        sudan: { short: 'Negativo', color: '#94a3b8', text: 'Nessuna colorazione lipidica.' },
+        grease: { short: 'Nessuna macchia (Evapora)', color: '#ffffff', text: 'Evapora completamente senza lasciare residui.' },
+        bromine: { short: 'Nessuna decolorazione', color: '#b45309', text: 'Diluizione semplice del bromo: permane la colorazione arancio-bruna.' },
+        sapon: { short: 'Negativo (Nessuna schiuma)', color: '#e0f2fe', text: 'Nessuna reazione con NaOH.' }
+      }
+    };
+
+    let selectedSample = 'A';
+    let labRecords = { A: {}, B: {}, C: {}, D: {}, E: {} };
+
+    function renderLabNotebook() {
+      const tbody = document.querySelector('#labNotebookTable tbody');
+      tbody.innerHTML = ['A', 'B', 'C', 'D', 'E'].map(s => `
+        <tr>
+          <td><strong>${s}</strong></td>
+          <td>${labRecords[s].solubility || '—'}</td>
+          <td>${labRecords[s].sudan || '—'}</td>
+          <td>${labRecords[s].grease || '—'}</td>
+          <td>${labRecords[s].bromine || '—'}</td>
+          <td>${labRecords[s].sapon || '—'}</td>
+        </tr>
+      `).join('');
+    }
+
+    function runLabTest(testKey) {
+      const sample = LAB_SAMPLES[selectedSample];
+      const res = sample[testKey];
+      labRecords[selectedSample][testKey] = res.short;
+      renderLabNotebook();
+
+      const stage = document.getElementById('labVisualStage');
+      stage.innerHTML = `
+        <div style="width:76px; height:130px; border:3px solid #1e293b; border-top:none; border-radius:0 0 38px 38px; background:${res.color}; position:relative; box-shadow:inset 0 -10px 20px rgba(0,0,0,0.12); margin-bottom:12px;">
+          <div style="position:absolute; top:12px; width:100%; text-align:center; font-weight:900; color:#0f172a; font-size:0.85rem;">${selectedSample}</div>
+        </div>
+        <div style="font-size:1.05rem; font-weight:800; color:var(--navy-900); margin-bottom:4px;">Risultato: ${res.short}</div>
+        <p style="text-align:center; max-width:480px; font-size:0.92rem; color:var(--text-main);">${res.text}</p>
+      `;
+    }
+
+    document.getElementById('sampleRack').addEventListener('click', e => {
+      const vial = e.target.closest('.sample-vial');
+      if (!vial) return;
+      document.querySelectorAll('.sample-vial').forEach(v => v.classList.remove('active'));
+      vial.classList.add('active');
+      selectedSample = vial.dataset.sample;
+    });
+
+    document.getElementById('testButtons').addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      runLabTest(btn.dataset.test);
+    });
+
+    document.getElementById('resetLabBtn').addEventListener('click', () => {
+      labRecords = { A: {}, B: {}, C: {}, D: {}, E: {} };
+      renderLabNotebook();
+      document.getElementById('labIdResult').className = 'feedback-msg';
+      showToast('Quaderno di laboratorio azzerato.');
+    });
+
+    function buildIdentificationForm() {
+      const options = [
+        'Olio extravergine d’oliva',
+        'Burro fuso',
+        'Soluzione acquosa di glucosio',
+        'Sospensione di lecitina / tuorlo',
+        'Acqua distillata'
+      ];
+      const form = document.getElementById('identificationForm');
+      form.innerHTML = ['A', 'B', 'C', 'D', 'E'].map(s => `
+        <div class="id-row">
+          <strong>Campione ${s}:</strong>
+          <select id="idSelect_${s}">
+            <option value="">-- Seleziona sostanza --</option>
+            ${options.map(o => `<option value="${o}">${o}</option>`).join('')}
+          </select>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('checkLabIdBtn').addEventListener('click', () => {
+      let ok = 0;
+      ['A', 'B', 'C', 'D', 'E'].forEach(s => {
+        const val = document.getElementById(`idSelect_${s}`).value;
+        if (val === LAB_SAMPLES[s].real) ok++;
+      });
+      const box = document.getElementById('labIdResult');
+      if (ok === 5) {
+        box.className = 'feedback-msg show ok';
+        box.textContent = '🎉 Eccellente! Hai identificato correttamente tutti e 5 i campioni incogniti (5/5).';
+      } else {
+        box.className = 'feedback-msg show ko';
+        box.textContent = `Hai identificato ${ok} campioni su 5. Controlla i risultati del saggio del Sudan III, del Bromo (insaturazione) e della saponificazione nel quaderno!`;
+      }
+    });
+
+    /* =========================================================================
+       MODULO 6: VERIFICA FORMATIVA (12 QUIZ) & 4 CASI SFIDA APPLICATIVI
+       ========================================================================= */
+    const QUIZ_QUESTIONS = [
+      {
+        q: '1. Quale proprietà accomuna tutti i lipidi dal punto di vista chimico-fisico?',
+        opts: [
+          'La presenza di almeno un legame estereo',
+          'L’insolubilità in acqua e la solubilità in solventi organici apolari',
+          'La presenza di un gruppo aldeidico o chetonico',
+          'L’essere polimeri costituiti da monomeri identici'
+        ],
+        ans: 1,
+        exp: 'I lipidi sono una classe eterogenea accomunata dall’idrofobicità (o carattere anfipatico), non da un unico gruppo funzionale.'
+      },
+      {
+        q: '2. Quale tra i seguenti lipidi appartiene alla categoria dei lipidi INSAPONIFICABILI?',
+        opts: ['Tristearina', 'Fosfatidilcolina', 'Colesterolo', 'Palmitato di miricile (cera d’api)'],
+        ans: 2,
+        exp: 'Il colesterolo è uno steroide privo di acidi grassi esterificati: non subisce idrolisi basica (saponificazione).'
+      },
+      {
+        q: '3. Perché l’acido oleico (C18:1 cis-Δ9) è liquido a temperatura ambiente mentre l’acido stearico (C18:0) è solido?',
+        opts: [
+          'L’acido oleico ha peso molecolare molto inferiore',
+          'Il doppio legame cis introduce una piega rigida che ostacola l’impacchettamento e riduce le forze di London',
+          'L’acido stearico forma legami a idrogeno tra le code',
+          'L’acido oleico è idrosolubile'
+        ],
+        ans: 1,
+        exp: 'La geometria cis curva la catena di ~30°, impedendo alle catene adiacenti di avvicinarsi e abbassando il punto di fusione.'
+      },
+      {
+        q: '4. Un acido grasso indicato come C18:3 Δ9,12,15 appartiene alla serie nutrizionale:',
+        opts: ['Omega-3 (ω-3)', 'Omega-6 (ω-6)', 'Omega-9 (ω-9)', 'Acidi grassi saturi'],
+        ans: 0,
+        exp: 'Contando dal carbonio metilico terminale (C18), il primo doppio legame si trova a distanza 18 - 15 = 3 atomi di carbonio (ω-3).'
+      },
+      {
+        q: '5. Quali sono i prodotti della saponificazione completa di 1 mole di trigliceride con 3 moli di NaOH?',
+        opts: [
+          '3 moli di glicerolo e 1 mole di sapone',
+          '1 mole di glicerolo e 3 moli di sali sodici degli acidi grassi (sapone)',
+          '1 mole di acido fosfatidico e 3 moli di acqua',
+          '1 mole di colesterolo e 3 moli di acidi grassi liberi'
+        ],
+        ans: 1,
+        exp: 'L’idrolisi alcalina rompe i 3 legami esterei liberando 1 molecola di glicerolo e 3 carbossilati sodici (R-COO⁻Na⁺).'
+      },
+      {
+        q: '6. Cosa distingue strutturalmente un glicerofosfolipide da un trigliceride?',
+        opts: [
+          'La presenza di uno scheletro a 4 anelli condensati',
+          'La sostituzione di un acido grasso con un gruppo fosfato legato a un amminoalcol polare',
+          'L’assenza di glicerolo',
+          'La presenza di soli acidi grassi trans'
+        ],
+        ans: 1,
+        exp: 'Nei glicerofosfolipidi il C3 del glicerolo è esterificato con acido fosforico e una testa polare (es. colina), rendendo la molecola anfipatica.'
+      },
+      {
+        q: '7. Qual è il nucleo strutturale caratteristico di tutti gli steroidi?',
+        opts: [
+          'L’anello β-iononico',
+          'Il ciclopentanoperidrofenantrene (4 anelli condensati)',
+          'Il glicerolo triesterificato',
+          'L’unità isoprenica a 5 atomi di carbonio'
+        ],
+        ans: 1,
+        exp: 'Tutti gli steroidi (colesterolo, ormoni sessuali, cortisolo, acidi biliari) condividono il sistema tetraciclico del ciclopentanoperidrofenantrene.'
+      },
+      {
+        q: '8. Quale effetto esercita il colesterolo sulle membrane biologiche animali?',
+        opts: [
+          'Distrugge il doppio strato fosfolipidico',
+          'Agisce da tampone della fluidità, stabilizzando la membrana sia ad alte che a basse temperature',
+          'Rende la membrana completamente permeabile agli ioni Na⁺',
+          'Sostituisce completamente i fosfolipidi'
+        ],
+        ans: 1,
+        exp: 'Il nucleo rigido del colesterolo limita il movimento eccessivo delle code a caldo e impedisce la cristallizzazione a freddo.'
+      },
+      {
+        q: '9. Quale saggio di laboratorio permette di distinguere rapidamente un olio insaturo da un grasso saturo?',
+        opts: [
+          'Saggio del Sudan III',
+          'Saggio di decolorazione dell’acqua di bromo (Br₂)',
+          'Test di solubilità in esano',
+          'Saggio di Benedict'
+        ],
+        ans: 1,
+        exp: 'Il bromo molecolare (Br₂) si addiziona ai doppi legami C=C decolorandosi istantaneamente in presenza di acidi grassi insaturi.'
+      },
+      {
+        q: '10. Quale vitamina liposolubile viene sintetizzata nella cute per azione dei raggi UVB a partire da un derivato del colesterolo?',
+        opts: ['Vitamina C', 'Vitamina D₃ (colecalciferolo)', 'Vitamina B12', 'Vitamina K₁'],
+        ans: 1,
+        exp: 'I raggi UVB aprono l’anello B del 7-deidrocolesterolo formando la previtamina D₃, che isomerizza termicamente in vitamina D₃.'
+      },
+      {
+        q: '11. Perché gli acidi grassi trans prodotti dall’idrogenazione parziale industriale sono sconsigliati nella dieta?',
+        opts: [
+          'Perché hanno geometria quasi lineare simile ai saturi, innalzano il colesterolo LDL e abbassano l’HDL',
+          'Perché non forniscono energia',
+          'Perché sono idrosolubili e vengono eliminati subito',
+          'Perché contengono azoto'
+        ],
+        ans: 0,
+        exp: 'Gli acidi grassi trans si impacchettano come i saturi e alterano negativamente il metabolismo lipoproteico aumentando il rischio cardiovascolare.'
+      },
+      {
+        q: '12. Chimicamente, le cere naturali (come la cera d’api) sono:',
+        opts: [
+          'Polimeri del glucosio',
+          'Esteri di acidi grassi a lunga catena con alcoli monovalenti ad alto peso molecolare',
+          'Sali di sodio di acidi grassi',
+          'Steroidi policiclici'
+        ],
+        ans: 1,
+        exp: 'Le cere sono monoesteri tra un acido grasso a lunga catena e un alcol grasso monovalente a catena molto lunga (es. palmitato di miricile).'
+      }
+    ];
+
+    const CHALLENGES_DATA = [
+      {
+        id: 'ch1',
+        title: 'Caso Sfida 1 — Scelta dell’Olio per Frittura',
+        text: 'Devi friggere a 180 °C. Hai a disposizione Olio di Lino (ricco di acido α-linolenico C18:3) e Olio Extravergine d’Oliva (ricco di acido oleico C18:1). Quale scegli per evitare ossidazione e formazione di acroleina?',
+        opts: [
+          'Olio di Lino, perché ha più doppi legami',
+          'Olio Extravergine d’Oliva, perché i polinsaturi ω-3 sono termolabili e si ossidano rapidamente ad alte temperature',
+          'Sono identici per resistenza termica'
+        ],
+        ans: 1,
+        exp: 'Corretto! I gruppi metilenici bis-allilici degli acidi polinsaturi (C18:2, C18:3) subiscono perossidazione radicalica molto più velocemente dei monoinsaturi (acido oleico).'
+      },
+      {
+        id: 'ch2',
+        title: 'Caso Sfida 2 — Stechiometria della Saponificazione',
+        text: 'Quante moli di NaOH sono necessarie per saponificare completamente 2,5 moli di un trigliceride puro?',
+        opts: [
+          '2,5 moli di NaOH',
+          '5,0 moli di NaOH',
+          '7,5 moli di NaOH (rapporto stechiometrico 1 : 3)'
+        ],
+        ans: 2,
+        exp: 'Esatto! Ogni molecola di trigliceride possiede 3 legami esterei, quindi 2,5 mol × 3 = 7,5 mol di NaOH.'
+      },
+      {
+        id: 'ch3',
+        title: 'Caso Sfida 3 — Profilo Lipidico Clinico',
+        text: 'Un paziente presenta valori elevati di lipoproteine LDL ("colesterolo cattivo") e bassi valori di HDL. Qual è il ruolo fisiologico delle HDL?',
+        opts: [
+          'Trasportano il colesterolo dal fegato verso le arterie',
+          'Operano il trasporto inverso del colesterolo, rimuovendolo dai tessuti periferici verso il fegato',
+          'Idrolizzano i trigliceridi nel sangue'
+        ],
+        ans: 1,
+        exp: 'Ottimo! Le HDL (High Density Lipoproteins) recuperano il colesterolo in eccesso dai tessuti riportandolo al fegato per l’escrezione biliare.'
+      },
+      {
+        id: 'ch4',
+        title: 'Caso Sfida 4 — Adattamento Termico delle Membrane',
+        text: 'Un pesce che vive nelle acque gelide dell’Artico deve evitare che le sue membrane cellulari solidifichino. Quale adattamento lipidico prevale nei suoi fosfolipidi?',
+        opts: [
+          'Aumento di acidi grassi saturi a catena molto lunga',
+          'Aumento della percentuale di acidi grassi polinsaturi cis (come EPA e DHA ω-3)',
+          'Eliminazione totale dei fosfolipidi'
+        ],
+        ans: 1,
+        exp: 'Perfetto! Le pieghe dei doppi legami cis degli ω-3 impediscono l’impacchettamento anche vicino a 0 °C (adattamento omeoviscoso).'
+      }
+    ];
+
+    let quizSolved = {};
+    let challengeSolved = {};
+
+    function updateTotalScore() {
+      const qScore = Object.values(quizSolved).filter(Boolean).length;
+      const cScore = Object.values(challengeSolved).filter(Boolean).length;
+      document.getElementById('totalScore').textContent = qScore + cScore;
+    }
+
+    function renderQuizAndChallenges() {
+      const qCont = document.getElementById('quizContainer');
+      qCont.innerHTML = QUIZ_QUESTIONS.map((item, qIdx) => `
+        <div class="quiz-card" id="qCard_${qIdx}">
+          <div style="font-weight:700; font-size:1.02rem; color:var(--navy-900);">${item.q}</div>
+          <div class="quiz-options">
+            ${item.opts.map((opt, oIdx) => `
+              <button class="quiz-opt" data-q="${qIdx}" data-o="${oIdx}">${opt}</button>
+            `).join('')}
+          </div>
+          <div class="feedback-msg" id="qFeed_${qIdx}"></div>
+        </div>
+      `).join('');
+
+      qCont.querySelectorAll('.quiz-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qIdx = parseInt(btn.dataset.q, 10);
+          const oIdx = parseInt(btn.dataset.o, 10);
+          if (quizSolved[qIdx] !== undefined) return;
+
+          const item = QUIZ_QUESTIONS[qIdx];
+          const isOk = oIdx === item.ans;
+          quizSolved[qIdx] = isOk;
+
+          const card = document.getElementById(`qCard_${qIdx}`);
+          card.querySelectorAll('.quiz-opt').forEach((b, idx) => {
+            b.disabled = true;
+            if (idx === item.ans) b.classList.add('correct');
+            else if (idx === oIdx && !isOk) b.classList.add('wrong');
+          });
+
+          const feed = document.getElementById(`qFeed_${qIdx}`);
+          feed.className = `feedback-msg show ${isOk ? 'ok' : 'ko'}`;
+          feed.textContent = (isOk ? '✅ Risposta corretta! ' : '❌ Risposta errata. ') + item.exp;
+          updateTotalScore();
+        });
+      });
+
+      const cCont = document.getElementById('challengeContainer');
+      cCont.innerHTML = CHALLENGES_DATA.map((ch, cIdx) => `
+        <div class="quiz-card" id="cCard_${cIdx}">
+          <span class="badge badge-insap" style="margin-bottom:6px;">Sfida Applicativa</span>
+          <h4 style="color:var(--navy-900); margin-bottom:6px;">${ch.title}</h4>
+          <p style="font-size:0.94rem; margin-bottom:10px;">${ch.text}</p>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            ${ch.opts.map((opt, oIdx) => `
+              <button class="quiz-opt" data-c="${cIdx}" data-o="${oIdx}">${opt}</button>
+            `).join('')}
+          </div>
+          <div class="feedback-msg" id="cFeed_${cIdx}"></div>
+        </div>
+      `).join('');
+
+      cCont.querySelectorAll('.quiz-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cIdx = parseInt(btn.dataset.c, 10);
+          const oIdx = parseInt(btn.dataset.o, 10);
+          if (challengeSolved[cIdx] !== undefined) return;
+
+          const ch = CHALLENGES_DATA[cIdx];
+          const isOk = oIdx === ch.ans;
+          challengeSolved[cIdx] = isOk;
+
+          const card = document.getElementById(`cCard_${cIdx}`);
+          card.querySelectorAll('.quiz-opt').forEach((b, idx) => {
+            b.disabled = true;
+            if (idx === ch.ans) b.classList.add('correct');
+            else if (idx === oIdx && !isOk) b.classList.add('wrong');
+          });
+
+          const feed = document.getElementById(`cFeed_${cIdx}`);
+          feed.className = `feedback-msg show ${isOk ? 'ok' : 'ko'}`;
+          feed.textContent = (isOk ? '✅ Ottima analisi! ' : '❌ Rivedi il ragionamento: ') + ch.exp;
+          updateTotalScore();
+        });
+      });
+    }
+
+    document.getElementById('resetQuizBtn').addEventListener('click', () => {
+      quizSolved = {};
+      challengeSolved = {};
+      updateTotalScore();
+      renderQuizAndChallenges();
+      showToast('Verifica e Casi Sfida azzerati.');
+    });
+
+    /* =========================================================================
+       INIZIALIZZAZIONE GLOBALE AL CARICAMENTO DELLA PAGINA
+       ========================================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      renderM1();
+      renderFattyAcid();
+      renderReaction();
+      renderMembrane();
+      document.getElementById('desc3d').textContent = MODELS_3D[current3DKey].desc;
+      render3DScene();
+      drawLimBoard();
+      renderLabNotebook();
+      buildIdentificationForm();
+      renderQuizAndChallenges();
+    });
+  </script>
+</body>
+</html>
