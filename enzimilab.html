@@ -1,0 +1,2196 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EnzymLab 3.0 — Laboratorio Universitario di Enzimologia</title>
+<style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --primary: #0f172a;
+  --indigo: #1e1b4b;
+  --teal: #0d9488;
+  --teal-light: #ccfbf1;
+  --amber: #d97706;
+  --amber-light: #fef3c7;
+  --violet: #6366f1;
+  --violet-light: #e0e7ff;
+  --rose: #e11d48;
+  --rose-light: #ffe4e6;
+  --emerald: #059669;
+  --emerald-light: #d1fae5;
+  --radius: 12px;
+  --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+  --shadow-lg: 0 10px 30px rgba(15, 23, 42, 0.12);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+  padding-top: 68px;
+  overflow-x: hidden;
+}
+
+/* HEADER FISSO */
+header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+  color: #fff;
+  height: 68px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 18px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+  gap: 12px;
+}
+.brand {
+  display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+}
+.brand-icon {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: linear-gradient(135deg, #0d9488, #6366f1);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 16px; color: #fff;
+  box-shadow: 0 0 14px rgba(13,148,136,0.5);
+}
+.brand h1 { font-size: 16px; font-weight: 800; letter-spacing: 0.2px; line-height: 1.15; }
+.brand span { font-size: 11px; color: #94a3b8; display: block; font-weight: 500; }
+
+.nav-tabs {
+  display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none;
+  padding: 4px 0;
+}
+.nav-tabs::-webkit-scrollbar { display: none; }
+.nav-btn {
+  background: transparent; border: 1px solid transparent; color: #cbd5e1;
+  padding: 8px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+  cursor: pointer; white-space: nowrap; transition: all 0.2s;
+}
+.nav-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+.nav-btn.active {
+  background: rgba(13,148,136,0.22); color: #5eead4;
+  border-color: rgba(94,234,212,0.45);
+  box-shadow: 0 0 12px rgba(13,148,136,0.25);
+}
+
+.teacher-toggle {
+  display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+  background: rgba(255,255,255,0.08); padding: 6px 12px; border-radius: 20px;
+  border: 1px solid rgba(255,255,255,0.15); cursor: pointer; font-size: 12px; font-weight: 600;
+  color: #e2e8f0; transition: all 0.2s;
+}
+.teacher-toggle:hover { background: rgba(255,255,255,0.14); }
+body.teacher-mode .teacher-toggle {
+  background: #d97706; border-color: #fbbf24; color: #fff;
+}
+.switch-dot {
+  width: 10px; height: 10px; border-radius: 50%; background: #94a3b8;
+  transition: background 0.2s;
+}
+body.teacher-mode .switch-dot { background: #fef08a; box-shadow: 0 0 8px #fef08a; }
+
+/* LAYOUT PRINCIPALE */
+main { max-width: 1380px; margin: 0 auto; padding: 22px 18px 60px; }
+.tab-panel { display: none; animation: fadeIn 0.28s ease; }
+.tab-panel.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+.section-header {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+  margin-bottom: 18px; border-bottom: 2px solid var(--border); padding-bottom: 10px; gap: 10px;
+}
+.section-header h2 { font-size: 22px; font-weight: 800; color: var(--indigo); }
+.section-badge {
+  background: var(--violet-light); color: var(--violet); font-size: 12px;
+  font-weight: 700; padding: 4px 10px; border-radius: 20px;
+}
+
+/* CARDS & GRIDS */
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow);
+  margin-bottom: 18px;
+}
+.card h3 { font-size: 16px; font-weight: 700; color: var(--indigo); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+@media (max-width: 980px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+@media (max-width: 768px) {
+  header { padding: 0 10px; }
+  .brand span { display: none; }
+}
+
+/* TEACHER BOX */
+.teacher-box {
+  display: none;
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+  border: 1.5px solid #f59e0b; border-left: 5px solid #d97706;
+  border-radius: var(--radius); padding: 16px 18px; margin-bottom: 18px;
+  color: #78350f; font-size: 13.5px;
+}
+body.teacher-mode .teacher-box { display: block; }
+.teacher-box strong.tb-title {
+  display: block; font-size: 14px; color: #92400e; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.4px;
+}
+
+/* BUTTONS & CONTROLS */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600;
+  border: 1px solid var(--border); background: #fff; color: var(--text);
+  cursor: pointer; transition: all 0.18s;
+}
+.btn:hover { background: var(--surface-alt); border-color: #cbd5e1; }
+.btn.primary { background: var(--teal); color: #fff; border-color: var(--teal); }
+.btn.primary:hover { background: #0f766e; }
+.btn.indigo { background: var(--violet); color: #fff; border-color: var(--violet); }
+.btn.indigo:hover { background: #4f46e5; }
+.btn.amber { background: var(--amber); color: #fff; border-color: var(--amber); }
+.btn.active-pill { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+.btn-group { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+
+/* SUBTABS */
+.subtabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+.subtab-btn {
+  padding: 7px 14px; border-radius: 20px; border: 1px solid var(--border);
+  background: var(--surface-alt); color: var(--text-muted); font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all 0.2s;
+}
+.subtab-btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+
+/* TABLES & CARDS INTERATTIVE */
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.data-table th {
+  background: var(--surface-alt); color: var(--indigo); text-align: left;
+  padding: 9px 12px; border-bottom: 2px solid var(--border); font-weight: 700;
+}
+.data-table td { padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.data-table tr:hover td { background: #f8fafc; }
+
+.info-card {
+  border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+  background: #fff; cursor: pointer; transition: all 0.2s;
+}
+.info-card:hover { border-color: var(--teal); transform: translateY(-2px); box-shadow: var(--shadow); }
+.info-card.selected { border: 2px solid var(--teal); background: #f0fdfa; }
+.pill {
+  display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px;
+  border-radius: 12px; background: var(--surface-alt); color: var(--text-muted);
+}
+.pill.teal { background: var(--teal-light); color: #0f766e; }
+.pill.amber { background: var(--amber-light); color: #b45309; }
+.pill.violet { background: var(--violet-light); color: #4338ca; }
+.pill.rose { background: var(--rose-light); color: #be123c; }
+
+/* SLIDERS */
+.control-row { margin-bottom: 12px; }
+.control-row label {
+  display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600;
+  color: var(--text); margin-bottom: 4px;
+}
+.control-row label span.val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--teal); font-weight: 700; }
+input[type="range"] {
+  width: 100%; accent-color: var(--teal); cursor: pointer; height: 6px;
+}
+select, input[type="number"], input[type="text"] {
+  width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px;
+  font-size: 13px; background: #fff; color: var(--text);
+}
+
+/* CANVAS CONTAINERS */
+.canvas-box {
+  position: relative; width: 100%; background: #ffffff;
+  border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+}
+.canvas-box canvas { display: block; width: 100%; height: 100%; }
+
+/* 3D STUDIO */
+.viewport-3d-wrap {
+  position: relative; width: 100%; height: 570px;
+  background: radial-gradient(circle at 50% 45%, #111c38 0%, #060b19 75%, #02050d 100%);
+  border-radius: 14px; overflow: hidden; border: 1px solid #1e293b;
+  box-shadow: var(--shadow-lg);
+}
+#canvas3d { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+#canvas3d:active { cursor: grabbing; }
+.hud-3d-top {
+  position: absolute; top: 12px; left: 12px; right: 12px;
+  display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; gap: 10px;
+}
+.hud-3d-badge {
+  background: rgba(15,23,42,0.78); backdrop-filter: blur(8px);
+  border: 1px solid rgba(94,234,212,0.3); color: #f8fafc;
+  padding: 8px 14px; border-radius: 10px; pointer-events: auto; max-width: 440px;
+}
+.hud-3d-badge h4 { font-size: 14px; color: #5eead4; margin-bottom: 2px; }
+.hud-3d-badge p { font-size: 12px; color: #cbd5e1; }
+.hud-3d-actions {
+  display: flex; gap: 6px; flex-wrap: wrap; pointer-events: auto;
+}
+.hud-btn {
+  background: rgba(15,23,42,0.8); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.18);
+  padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.hud-btn:hover { background: rgba(30,41,59,0.95); color: #fff; }
+.hud-btn.active { background: #0d9488; border-color: #5eead4; color: #fff; }
+
+.hud-3d-bottom {
+  position: absolute; bottom: 12px; left: 12px; right: 12px;
+  background: rgba(15,23,42,0.84); backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.15); border-radius: 10px;
+  padding: 10px 14px; color: #f1f5f9; display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+}
+
+/* TELEMETRY */
+.telemetry-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 12px;
+}
+.metric-box {
+  background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 10px;
+}
+.metric-box .m-label { font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
+.metric-box .m-val { font-size: 16px; font-weight: 800; color: var(--indigo); font-family: ui-monospace, monospace; margin-top: 2px; }
+
+/* LIM WHITEBOARD */
+.lim-toolbar {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  background: #0f172a; color: #fff; padding: 10px 14px; border-radius: 10px 10px 0 0;
+}
+.color-swatch {
+  width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff; cursor: pointer;
+}
+.color-swatch.active { transform: scale(1.2); box-shadow: 0 0 8px #fff; }
+.lim-stage {
+  position: relative; width: 100%; height: 500px; background: #fff;
+  border: 1px solid var(--border); border-top: none; border-radius: 0 0 10px 10px; overflow: hidden;
+}
+#limBgCanvas, #limDrawCanvas {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block;
+}
+#limDrawCanvas { cursor: crosshair; touch-action: none; }
+
+/* QUIZ & PROBLEMS */
+.quiz-item {
+  border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 14px; background: #fff;
+}
+.quiz-opt {
+  display: block; width: 100%; text-align: left; padding: 9px 12px; margin-top: 7px;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--surface-alt);
+  cursor: pointer; font-size: 13.5px; transition: all 0.15s;
+}
+.quiz-opt:hover { border-color: var(--violet); background: #eef2ff; }
+.quiz-opt.correct { background: var(--emerald-light); border-color: var(--emerald); color: #065f46; font-weight: 600; }
+.quiz-opt.wrong { background: var(--rose-light); border-color: var(--rose); color: #9f1239; }
+.quiz-feedback { margin-top: 10px; padding: 10px 12px; border-radius: 8px; font-size: 13px; display: none; }
+.quiz-feedback.show { display: block; background: #f8fafc; border-left: 4px solid var(--violet); }
+
+.formula-box {
+  background: #0f172a; color: #5eead4; font-family: ui-monospace, monospace;
+  padding: 10px 14px; border-radius: 8px; font-size: 13.5px; margin: 10px 0; overflow-x: auto;
+}
+.progress-bar-wrap { width: 100%; height: 10px; background: #e2e8f0; border-radius: 10px; overflow: hidden; margin: 8px 0; }
+.progress-bar-fill { height: 100%; background: linear-gradient(90deg, #0d9488, #6366f1); transition: width 0.3s; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">E3</div>
+    <div>
+      <h1>EnzymLab 3.0</h1>
+      <span>Laboratorio Universitario di Enzimologia • Cap. 6 Lehninger</span>
+    </div>
+  </div>
+  <nav class="nav-tabs" id="mainNav">
+    <button class="nav-btn active" data-tab="tab1">1. Fondamenti & EC</button>
+    <button class="nav-btn" data-tab="tab2">2. Termodinamica & ΔGB</button>
+    <button class="nav-btn" data-tab="tab3">3. Cinetica & Inibizione</button>
+    <button class="nav-btn" data-tab="tab4">4. Studio 3D & Tavole LIM</button>
+    <button class="nav-btn" data-tab="tab5">5. Regolazione & Lab Virtuale</button>
+    <button class="nav-btn" data-tab="tab6">6. Esame & Problemi</button>
+  </nav>
+  <button class="teacher-toggle" id="teacherToggle" title="Attiva/Disattiva note per il docente">
+    <span class="switch-dot"></span> Modalità Docente
+  </button>
+</header>
+
+<main>
+<!-- ==================== MODULO 1 ==================== -->
+<section id="tab1" class="tab-panel active">
+  <div class="section-header">
+    <h2>Modulo 1 — Fondamenti, Cofattori & Classificazione EC</h2>
+    <span class="section-badge">Paragrafo 6.1 • Tabelle 6.1, 6.2, 6.3</span>
+  </div>
+
+  <div class="teacher-box">
+    <strong class="tb-title">Nota Docente — Par. 6.1 (Tempo stimato: 25 min)</strong>
+    Enfatizzare la distinzione operativa tra <b>cosubstrati</b> (coenzimi che si legano e rilasciano transitoriamente, es. NAD⁺) e <b>gruppi prostetici</b> (legati covalentemente o molto saldamente, es. FAD in succinato deidrogenasi, gruppo eme). <em>Errore tipico all'esame:</em> confondere Liasi (EC 4, rottura/addizione senza H₂O né ATP, con formazione di doppi legami) con Idrolasi (EC 3, usano H₂O) e Ligasi (EC 6, consumano ATP).
+  </div>
+
+  <div class="card">
+    <h3>Architettura dell'Oloenzima (Schema Interattivo)</h3>
+    <div class="grid-2" style="align-items:center;">
+      <div>
+        <svg viewBox="0 0 540 200" style="width:100%;height:auto;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;">
+          <defs>
+            <linearGradient id="gApo" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#4338ca"/></linearGradient>
+            <linearGradient id="gCof" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#d97706"/></linearGradient>
+            <linearGradient id="gHolo" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0d9488"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+          </defs>
+          <!-- Apoenzima -->
+          <path d="M30,100 C30,45 125,45 125,78 L100,100 L125,122 C125,155 30,155 30,100 Z" fill="url(#gApo)"/>
+          <text x="72" y="96" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">Apoenzima</text>
+          <text x="72" y="112" fill="#e0e7ff" font-size="10" text-anchor="middle">(inattivo)</text>
+          <text x="148" y="106" fill="#0f172a" font-size="22" font-weight="800" text-anchor="middle">+</text>
+          <!-- Cofattore -->
+          <polygon points="175,100 205,78 225,100 205,122" fill="url(#gCof)"/>
+          <text x="200" y="145" fill="#b45309" font-size="11.5" font-weight="700" text-anchor="middle">Cofattore</text>
+          <text x="255" y="106" fill="#0f172a" font-size="22" font-weight="800" text-anchor="middle">=</text>
+          <!-- Oloenzima -->
+          <g transform="translate(285,0)">
+            <path d="M20,100 C20,45 115,45 115,78 L90,100 L115,122 C115,155 20,155 20,100 Z" fill="url(#gHolo)"/>
+            <polygon points="92,100 122,78 142,100 122,122" fill="url(#gCof)"/>
+            <text x="64" y="96" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">Oloenzima</text>
+            <text x="64" y="112" fill="#ccfbf1" font-size="10" text-anchor="middle">(attivo!)</text>
+            <text x="180" y="92" fill="#0f172a" font-size="11" font-weight="700">Sito Attivo</text>
+            <text x="180" y="108" fill="#475569" font-size="10">cataliticamente</text>
+            <text x="180" y="122" fill="#475569" font-size="10">competente</text>
+          </g>
+        </svg>
+      </div>
+      <div>
+        <div class="btn-group" id="cofactorTypeBtns">
+          <button class="btn active-pill" data-ctype="ioni">Ioni Inorganici</button>
+          <button class="btn" data-ctype="coenzimi">Coenzimi (Cosubstrati)</button>
+          <button class="btn" data-ctype="prostetici">Gruppi Prostetici</button>
+        </div>
+        <div id="cofactorTypeInfo" style="background:var(--surface-alt);padding:14px;border-radius:10px;font-size:13.5px;border-left:4px solid var(--teal);">
+          <b>Ioni inorganici (es. Fe²⁺, Mg²⁺, Mn²⁺, Zn²⁺):</b> agiscono da centri catalitici elettrofili, stabilizzano cariche negative nello stato di transizione o coordinano il substrato (es. Mg²⁺ con ATP nell'esochinasi).
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="subtabs" id="m1Subtabs">
+      <button class="subtab-btn active" data-m1="tab61">Tabella 6.1 — Ioni Inorganici</button>
+      <button class="subtab-btn" data-m1="tab62">Tabella 6.2 — Coenzimi & Vitamine</button>
+      <button class="subtab-btn" data-m1="tab63">Tabella 6.3 — Classificazione EC 1–6</button>
+    </div>
+
+    <div id="m1-tab61" class="m1-pane">
+      <div class="grid-4" id="ionsGrid"></div>
+    </div>
+
+    <div id="m1-tab62" class="m1-pane" style="display:none;">
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">Clicca su un coenzima per visualizzare il meccanismo di trasferimento e la rilevanza biochimica.</p>
+      <div class="grid-3" id="coenzymesGrid"></div>
+      <div id="coenzymeDetail" class="card" style="margin-top:14px;background:#f0fdfa;border-color:var(--teal);display:none;"></div>
+    </div>
+
+    <div id="m1-tab63" class="m1-pane" style="display:none;">
+      <div class="grid-2" id="ecGrid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== MODULO 2 ==================== -->
+<section id="tab2" class="tab-panel">
+  <div class="section-header">
+    <h2>Modulo 2 — Termodinamica della Catalisi & Energia di Legame ΔG<sub>B</sub></h2>
+    <span class="section-badge">Paragrafo 6.2 • Fig. 6.2–6.5, Tab. 6.4</span>
+  </div>
+
+  <div class="teacher-box">
+    <strong class="tb-title">Nota Docente — Par. 6.2 (Tempo stimato: 35 min)</strong>
+    Punto chiave: l'enzima <b>NON altera ΔG'° né K'<sub>eq</sub></b>, ma abbassa ΔG<sup>‡</sup> sfruttando l'energia di legame ΔG<sub>B</sub>. Mostrare con lo Stickase perché il vecchio modello rigido "chiave-serratura" complementare al substrato <b>inibisce</b> la catalisi creando una buca energetica per ES! Ricordare la regola pratica: a 298 K, ogni <b>5.7 kJ/mol</b> di abbassamento di ΔG<sup>‡</sup> aumenta la velocità di un fattore <b>10×</b>.
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Diagramma della Coordinata di Reazione & Modello "Stickase"</h3>
+      <div class="btn-group" id="stickaseBtns">
+        <button class="btn active-pill" data-stick="A">(A) Nessun Enzima</button>
+        <button class="btn" data-stick="B">(B) Complementare al Substrato (Rigido)</button>
+        <button class="btn" data-stick="C">(C) Complementare allo Stato di Transizione (‡)</button>
+      </div>
+      <div class="canvas-box" style="height:310px;">
+        <canvas id="thermoCanvas"></canvas>
+      </div>
+      <div id="stickaseDesc" style="margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--surface-alt);font-size:13px;"></div>
+    </div>
+
+    <div class="card">
+      <h3>Calcolatore ΔΔG<sup>‡</sup> → Accelerazione (Tabella 6.4)</h3>
+      <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:10px;">A 298 K (RT = 2.478 kJ/mol): <b>k<sub>cat</sub> / k<sub>noncat</sub> = exp(ΔΔG<sup>‡</sup> / RT)</b>. Ogni 5.7 kJ/mol = 10× velocità.</p>
+      <div class="control-row">
+        <label>Abbassamento barriera ΔΔG<sup>‡</sup> (kJ/mol) <span class="val" id="ddgVal">40.0 kJ/mol</span></label>
+        <input type="range" id="ddgSlider" min="0" max="100" step="0.5" value="40">
+      </div>
+      <div class="telemetry-grid">
+        <div class="metric-box">
+          <div class="m-label">Fattore di Accelerazione</div>
+          <div class="m-val" id="accFactor">1.0 × 10⁷</div>
+        </div>
+        <div class="metric-box">
+          <div class="m-label">Ordini di Grandezza</div>
+          <div class="m-val" id="accOrders">7.0</div>
+        </div>
+      </div>
+      <div style="margin-top:14px;">
+        <div style="font-size:12px;font-weight:700;color:var(--indigo);margin-bottom:6px;">Preset Enzimi (Tabella 6.4 Lehninger):</div>
+        <div class="btn-group" id="tab64Presets"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>I 4 Contributi Fisici dell'Energia di Legame ΔG<sub>B</sub></h3>
+      <div class="grid-2" id="dgbCards"></div>
+    </div>
+    <div class="card">
+      <h3>I 3 Meccanismi Chimici Catalitici</h3>
+      <div class="subtabs" id="mechSubtabs">
+        <button class="subtab-btn active" data-mech="acbase">Acido-Base Generale</button>
+        <button class="subtab-btn" data-mech="cov">Catalisi Covalente</button>
+        <button class="subtab-btn" data-mech="met">Ioni Metallici</button>
+      </div>
+      <div id="mechContent"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== MODULO 3 ==================== -->
+<section id="tab3" class="tab-panel">
+  <div class="section-header">
+    <h2>Modulo 3 — Cinetica Enzimatica, Lineweaver-Burk & Inibizione</h2>
+    <span class="section-badge">Paragrafo 6.3 • Fig. 6.11–6.17, Tab. 6.7–6.9</span>
+  </div>
+
+  <div class="teacher-box">
+    <strong class="tb-title">Nota Docente — Par. 6.3 (Tempo stimato: 45 min)</strong>
+    Mostrare in tempo reale come l'inibitore <b>competitivo</b> mantenga invariata l'intercetta sull'asse Y (1/V<sub>max</sub>), l'<b>incompetitivo</b> generi rette parallele (stessa pendenza K<sub>m</sub>/V<sub>max</sub>), e il <b>non competitivo puro</b> (α = α') intersechi esattamente sull'asse X (-1/K<sub>m</sub>). Chiarire che K<sub>m</sub> = K<sub>d</sub> solo quando k<sub>2</sub> ≪ k<sub>-1</sub>.
+  </div>
+
+  <div class="card">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+      <h3 style="margin:0;">Simulatore Cinetico Sincronizzato (Michaelis-Menten + Lineweaver-Burk)</h3>
+      <div class="btn-group" style="margin:0;" id="kinPresets">
+        <button class="btn" data-kp="catalasi">Catalasi</button>
+        <button class="btn" data-kp="anidrasi">Anidrasi Carbonica</button>
+        <button class="btn" data-kp="ache">Acetilcolinesterasi</button>
+        <button class="btn" data-kp="chimotripsina">Chimotripsina</button>
+        <button class="btn" data-kp="lisozima">Lisozima</button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <div style="font-size:12.5px;font-weight:700;color:var(--indigo);margin-bottom:6px;">Curva Iperbolica di Michaelis-Menten: V₀ vs [S]</div>
+        <div class="canvas-box" style="height:310px;"><canvas id="mmCanvas"></canvas></div>
+      </div>
+      <div>
+        <div style="font-size:12.5px;font-weight:700;color:var(--indigo);margin-bottom:6px;">Doppi Reciproci di Lineweaver-Burk: 1/V₀ vs 1/[S]</div>
+        <div class="canvas-box" style="height:310px;"><canvas id="lbCanvas"></canvas></div>
+      </div>
+    </div>
+
+    <div class="grid-3" style="margin-top:16px;background:var(--surface-alt);padding:14px;border-radius:10px;">
+      <div>
+        <div class="control-row">
+          <label>V<sub>max</sub> <span class="val" id="kVmaxVal">100 μM/s</span></label>
+          <input type="range" id="kVmax" min="10" max="200" value="100">
+        </div>
+        <div class="control-row">
+          <label>K<sub>m</sub> <span class="val" id="kKmVal">10 mM</span></label>
+          <input type="range" id="kKm" min="1" max="50" value="10">
+        </div>
+        <div class="control-row">
+          <label>[E]<sub>t</sub> (per k<sub>cat</sub>) <span class="val" id="kEtVal">0.10 μM</span></label>
+          <input type="range" id="kEt" min="0.01" max="2" step="0.01" value="0.10">
+        </div>
+      </div>
+      <div>
+        <div class="control-row">
+          <label>Tipo di Inibizione Reversibile</label>
+          <select id="kInhType">
+            <option value="none">Nessuna inibizione</option>
+            <option value="comp">Competitiva (α &gt; 1, α' = 1)</option>
+            <option value="uncomp">Incompetitiva (α = 1, α' &gt; 1)</option>
+            <option value="mixed">Mista (α &gt; 1, α' &gt; 1)</option>
+            <option value="noncomp">Non Competitiva Pura (α = α')</option>
+          </select>
+        </div>
+        <div class="control-row">
+          <label>[I] Concentrazione Inibitore <span class="val" id="kIVal">10 μM</span></label>
+          <input type="range" id="kI" min="0" max="50" value="10">
+        </div>
+        <div class="control-row">
+          <label>Punto Test [S]<sub>test</sub> <span class="val" id="kStestVal">15 mM</span></label>
+          <input type="range" id="kStest" min="1" max="100" value="15">
+        </div>
+      </div>
+      <div>
+        <div class="control-row">
+          <label>K<sub>I</sub> (affinità per E) <span class="val" id="kKiVal">10 μM</span></label>
+          <input type="range" id="kKi" min="1" max="50" value="10">
+        </div>
+        <div class="control-row">
+          <label>K'<sub>I</sub> (affinità per ES) <span class="val" id="kKipVal">20 μM</span></label>
+          <input type="range" id="kKip" min="1" max="50" value="20">
+        </div>
+        <div style="font-size:11.5px;color:var(--text-muted);margin-top:6px;">
+          <b>Limite di Diffusione (Perfezione Catalitica):</b> 10⁸–10⁹ M⁻¹s⁻¹
+          <div class="progress-bar-wrap"><div class="progress-bar-fill" id="diffBar" style="width:40%;"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="telemetry-grid" id="kinTelemetry"></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Reazioni Bisubstrato (Fig. 6.13–6.14)</h3>
+      <div class="grid-2" style="gap:12px;">
+        <div style="background:var(--surface-alt);padding:12px;border-radius:8px;">
+          <b style="color:var(--indigo);font-size:13.5px;">1. Sequenziale (Complesso Ternario)</b>
+          <svg viewBox="0 0 220 110" style="width:100%;height:auto;margin:6px 0;background:#fff;border-radius:6px;">
+            <line x1="20" y1="90" x2="200" y2="90" stroke="#94a3b8" stroke-width="1.5"/>
+            <line x1="90" y1="15" x2="90" y2="100" stroke="#94a3b8" stroke-width="1.5"/>
+            <line x1="40" y1="80" x2="195" y2="20" stroke="#0d9488" stroke-width="2"/>
+            <line x1="40" y1="80" x2="195" y2="42" stroke="#6366f1" stroke-width="2"/>
+            <line x1="40" y1="80" x2="195" y2="62" stroke="#d97706" stroke-width="2"/>
+            <circle cx="40" cy="80" r="3.5" fill="#e11d48"/>
+            <text x="145" y="104" font-size="9" fill="#475569">1/[S1]</text>
+            <text x="95" y="22" font-size="9" fill="#475569">1/V0</text>
+          </svg>
+          <p style="font-size:12px;color:var(--text-muted);">Entrambi i substrati si legano formando <b>E·S1·S2</b> (ordinato o casuale). Rette di Lineweaver-Burk <b>convergenti</b>.</p>
+        </div>
+        <div style="background:var(--surface-alt);padding:12px;border-radius:8px;">
+          <b style="color:var(--indigo);font-size:13.5px;">2. Doppio Spostamento (Ping-Pong)</b>
+          <svg viewBox="0 0 220 110" style="width:100%;height:auto;margin:6px 0;background:#fff;border-radius:6px;">
+            <line x1="20" y1="90" x2="200" y2="90" stroke="#94a3b8" stroke-width="1.5"/>
+            <line x1="60" y1="15" x2="60" y2="100" stroke="#94a3b8" stroke-width="1.5"/>
+            <line x1="30" y1="60" x2="190" y2="15" stroke="#0d9488" stroke-width="2"/>
+            <line x1="30" y1="75" x2="190" y2="30" stroke="#6366f1" stroke-width="2"/>
+            <line x1="30" y1="90" x2="190" y2="45" stroke="#d97706" stroke-width="2"/>
+            <text x="145" y="104" font-size="9" fill="#475569">1/[S1]</text>
+            <text x="65" y="22" font-size="9" fill="#475569">1/V0</text>
+          </svg>
+          <p style="font-size:12px;color:var(--text-muted);">S1 rilascia P1 modificando l'enzima in <b>E'</b> prima che S2 si leghi (es. transaminasi). Rette <b>parallele</b>.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Effetto del pH sull'Attività Enzimatica (Fig. 6.17)</h3>
+      <div class="control-row">
+        <label>pH della soluzione <span class="val" id="phVal">7.4</span></label>
+        <input type="range" id="phSlider" min="0.5" max="11" step="0.1" value="7.4">
+      </div>
+      <div class="canvas-box" style="height:170px;"><canvas id="phCanvas"></canvas></div>
+      <div id="phInfo" style="font-size:12.5px;margin-top:8px;color:var(--text-muted);"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Inibitori Irreversibili, Suicidi & Analoghi dello Stato di Transizione</h3>
+    <div class="grid-4">
+      <div class="info-card">
+        <span class="pill rose">Covalente</span>
+        <h4 style="margin:6px 0 4px;font-size:14px;">DIFP su Ser195</h4>
+        <p style="font-size:12.5px;color:var(--text-muted);">Il diisopropilfluorofosfato reagisce covalentemente solo con il residuo catalitico Ser195 della chimotripsina e dell'acetilcolinesterasi.</p>
+      </div>
+      <div class="info-card">
+        <span class="pill amber">Inattivatore Suicida</span>
+        <h4 style="margin:6px 0 4px;font-size:14px;">Penicillina & Transpeptidasi</h4>
+        <p style="font-size:12.5px;color:var(--text-muted);">L'anello β-lattamico acila irreversibilmente la Ser catalitica della transpeptidasi batterica bloccando la sintesi del peptidoglicano.</p>
+      </div>
+      <div class="info-card">
+        <span class="pill teal">Resistenza Batterica</span>
+        <h4 style="margin:6px 0 4px;font-size:14px;">β-Lattamasi & Ac. Clavulanico</h4>
+        <p style="font-size:12.5px;color:var(--text-muted);">L'acido clavulanico è un inibitore suicida della β-lattamasi: protegge la penicillina/amoxicillina dall'idrolisi batterica.</p>
+      </div>
+      <div class="info-card">
+        <span class="pill violet">Stato di Transizione</span>
+        <h4 style="margin:6px 0 4px;font-size:14px;">Analoghi di ‡</h4>
+        <p style="font-size:12.5px;color:var(--text-muted);">Molecole stabili che mimano la geometria e carica di ‡ si legano 10²–10⁶ volte più saldamente del substrato (es. inibitori proteasi HIV).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== MODULO 4 ==================== -->
+<section id="tab4" class="tab-panel">
+  <div class="section-header">
+    <h2>Modulo 4 — Studio Molecolare 3D & Tavole LIM HD</h2>
+    <span class="section-badge">Paragrafi 6.4–6.5 • Motore 3D Nativo 60 FPS</span>
+  </div>
+
+  <div class="teacher-box">
+    <strong class="tb-title">Nota Docente — Studio 3D & Proiezione LIM</strong>
+    Trascina il viewport 3D per ruotare le strutture in aula e usa lo <b>scrubber delle 7 tappe della Chimotripsina</b> per spiegare in sequenza il ruolo della triade catalitica e del buco dell'ossianione (Gly193/Ser195). Nella sezione sottostante puoi annotare direttamente sulle 4 tavole vettoriali HD ed esportare il PNG per gli studenti.
+  </div>
+
+  <!-- SEZIONE A: MOTORE 3D -->
+  <div class="card" style="padding:16px;">
+    <div class="btn-group" id="model3dBtns">
+      <button class="btn active-pill" data-m3d="chymo">1. Chimotripsina (7 Tappe)</button>
+      <button class="btn" data-m3d="hexo">2. Esochinasi (Induced Fit)</button>
+      <button class="btn" data-m3d="atcase">3. ATCase c₆r₆ (T ↔ R)</button>
+      <button class="btn" data-m3d="enolase">4. Enolasi (Doppio Mg²⁺)</button>
+      <button class="btn" data-m3d="lyso">5. Lisozima (Semisedia)</button>
+    </div>
+
+    <div class="viewport-3d-wrap">
+      <canvas id="canvas3d"></canvas>
+      <div class="hud-3d-top">
+        <div class="hud-3d-badge">
+          <h4 id="m3dTitle">Chimotripsina — Triade Catalitica & Buco dell'Ossianione</h4>
+          <p id="m3dSubtitle">Trascina per ruotare • Rotella per zoom • Usa i controlli in basso per animare la catalisi.</p>
+        </div>
+        <div class="hud-3d-actions">
+          <select id="m3dStyle" class="hud-btn" style="width:auto;">
+            <option value="cartoon">Cartoon + Atomico</option>
+            <option value="ballstick">Ball &amp; Stick</option>
+            <option value="spacefill">Space-Filling (VdW)</option>
+          </select>
+          <button class="hud-btn active" id="btnHbond">Legami H (Å)</button>
+          <button class="hud-btn active" id="btnLabels">Etichette δ⁺/δ⁻</button>
+          <button class="hud-btn active" id="btnAutoRot">Auto-Rot</button>
+          <button class="hud-btn" id="btnZoomIn">+</button>
+          <button class="hud-btn" id="btnZoomOut">−</button>
+          <button class="hud-btn" id="btnReset3d">Reset</button>
+        </div>
+      </div>
+
+      <div class="hud-3d-bottom" id="m3dControls">
+        <!-- Popolato dinamicamente per ciascuno dei 5 modelli -->
+      </div>
+    </div>
+  </div>
+
+  <!-- SEZIONE B: GALLERIA 4 TAVOLE LIM -->
+  <div class="card">
+    <h3>Galleria 4 Tavole Vettoriali HD con Lavagna LIM</h3>
+    <div class="btn-group" id="limPlateBtns">
+      <button class="btn active-pill" data-plate="0">Tavola 1: Chimotripsina 7 Tappe</button>
+      <button class="btn" data-plate="1">Tavola 2: Sinossi Inibizioni (Tab. 6.9)</button>
+      <button class="btn" data-plate="2">Tavola 3: Regolazione (ATCase, Fosforilasi, Zimogeni)</button>
+      <button class="btn" data-plate="3">Tavola 4: Atlante Comparativo Meccanismi</button>
+    </div>
+
+    <div class="lim-toolbar">
+      <button class="hud-btn active" id="limPen">✏️ Penna</button>
+      <button class="hud-btn" id="limHigh">🖍️ Evidenziatore</button>
+      <button class="hud-btn" id="limEraser">🧽 Gomma</button>
+      <span style="width:1px;height:20px;background:#334155;"></span>
+      <div class="color-swatch active" data-col="#e11d48" style="background:#e11d48;"></div>
+      <div class="color-swatch" data-col="#0284c7" style="background:#0284c7;"></div>
+      <div class="color-swatch" data-col="#059669" style="background:#059669;"></div>
+      <div class="color-swatch" data-col="#d97706" style="background:#d97706;"></div>
+      <span style="flex:1;"></span>
+      <button class="hud-btn" id="limUndo">↩️ Annulla</button>
+      <button class="hud-btn" id="limClear">🗑️ Pulisci</button>
+      <button class="hud-btn active" id="limExport">💾 Esporta PNG</button>
+    </div>
+    <div class="lim-stage">
+      <canvas id="limBgCanvas"></canvas>
+      <canvas id="limDrawCanvas"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== MODULO 5 ==================== -->
+<section id="tab5" class="tab-panel">
+  <div class="section-header">
+    <h2>Modulo 5 — Regolazione Enzimatica & Banco di Laboratorio Virtuale</h2>
+    <span class="section-badge">Paragrafo 6.5 • Equazione di Hill & Diagnostica</span>
+  </div>
+
+  <div class="teacher-box">
+    <strong class="tb-title">Nota Docente — Par. 6.5 (Tempo stimato: 35 min)</strong>
+    Mostrare come nell'ATCase gli effettori eterotropici (CTP inibitore, ATP attivatore) modifichino <b>K<sub>0.5</sub></b> senza alterare V<sub>max</sub> (enzima allosterico di classe K). Nel banco di laboratorio virtuale, il Caso 2 ("Burst" della chimotripsina) è fondamentale per dimostrare sperimentalmente la formazione dell'intermedio covalente acil-enzima.
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Simulatore Cinetica Sigmoide ATCase (Equazione di Hill)</h3>
+      <div class="canvas-box" style="height:280px;"><canvas id="hillCanvas"></canvas></div>
+      <div class="grid-3" style="margin-top:12px;">
+        <div class="control-row">
+          <label>[CTP] Inibitore <span class="val" id="hCtpVal">0.0 mM</span></label>
+          <input type="range" id="hCtp" min="0" max="2" step="0.1" value="0">
+        </div>
+        <div class="control-row">
+          <label>[ATP] Attivatore <span class="val" id="hAtpVal">0.0 mM</span></label>
+          <input type="range" id="hAtp" min="0" max="2" step="0.1" value="0">
+        </div>
+        <div class="control-row">
+          <label>Coeff. Hill n<sub>H</sub> <span class="val" id="hNhVal">2.8</span></label>
+          <input type="range" id="hNh" min="1" max="4" step="0.1" value="2.8">
+        </div>
+      </div>
+      <div id="hillSummary" style="font-size:12.5px;color:var(--text-muted);background:var(--surface-alt);padding:8px 12px;border-radius:8px;"></div>
+    </div>
+
+    <div class="card">
+      <h3>Modificazione Covalente, Zimogeni & Isoenzimi</h3>
+      <div style="background:var(--surface-alt);padding:12px;border-radius:8px;margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <b style="font-size:13.5px;color:var(--indigo);">1. Glicogeno Fosforilasi (Ser14)</b>
+          <button class="btn primary" id="phosToggle">Fosforila → Forma a (Attiva)</button>
+        </div>
+        <p id="phosDesc" style="font-size:12.5px;margin-top:6px;color:var(--text-muted);">Stato attuale: <b>Fosforilasi b</b> (defosforilata, prevalentemente inattiva / stato T). La fosforilasi chinasi trasferisce 2 gruppi fosfato da ATP su due residui Ser14.</p>
+      </div>
+      <div style="background:var(--surface-alt);padding:12px;border-radius:8px;margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <b style="font-size:13.5px;color:var(--indigo);">2. Attivazione Zimogeno (Chimotripsinogeno)</b>
+          <button class="btn indigo" id="zymoBtn">Taglio Proteolitico</button>
+        </div>
+        <p id="zymoDesc" style="font-size:12.5px;margin-top:6px;color:var(--text-muted);">Stato: <b>Chimotripsinogeno</b> (245 aa, inattivo). Clicca per simulare il taglio della Tripsina (Arg15-Ile16) e l'autolisi verso α-chimotripsina.</p>
+      </div>
+      <div style="font-size:12.5px;background:#eef2ff;padding:10px 12px;border-radius:8px;border-left:4px solid var(--violet);">
+        <b>Isoenzimi LDH (Lattato Deidrogenasi):</b> tetrameri composti da subunità <b>H</b> (cuore, bassa K<sub>m</sub> per lattato) e <b>M</b> (muscolo scheletrico, alta K<sub>m</sub>) → 5 isoenzimi: H₄, H₃M, H₂M₂, HM₃, M₄.
+      </div>
+    </div>
+  </div>
+
+  <!-- BANCO DI LABORATORIO VIRTUALE -->
+  <div class="card">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+      <h3 style="margin:0;">Banco di Analisi Cinetica Incognita (4 Casi Sperimentali)</h3>
+      <span class="pill teal" id="labScoreBadge">Casi risolti: 0 / 4</span>
+    </div>
+    <div class="btn-group" id="labCaseBtns">
+      <button class="btn active-pill" data-lcase="0">Caso 1: Farmaco Inibitore Incognito</button>
+      <button class="btn" data-lcase="1">Caso 2: Cinetica "Burst" Chimotripsina</button>
+      <button class="btn" data-lcase="2">Caso 3: Meccanismo Bisubstrato</button>
+      <button class="btn" data-lcase="3">Caso 4: Profilo pH (pKa 4.0 e 6.5)</button>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <div id="labCasePrompt" style="background:var(--surface-alt);padding:12px;border-radius:8px;font-size:13px;margin-bottom:10px;"></div>
+        <button class="btn primary" id="runAssayBtn" style="margin-bottom:12px;">🔬 Esegui Saggio Spettrofotometrico</button>
+        <div id="labDataTableWrap" style="max-height:210px;overflow-y:auto;"></div>
+      </div>
+      <div>
+        <div class="canvas-box" style="height:260px;background:#0f172a;"><canvas id="labCanvas"></canvas></div>
+        <div id="labDiagWrap" style="margin-top:10px;display:none;">
+          <b style="font-size:13px;">Seleziona la Diagnosi Biochimica Corretta:</b>
+          <div id="labOptions"></div>
+          <div id="labFeedback" class="quiz-feedback"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== MODULO 6 ==================== -->
+<section id="tab6" class="tab-panel">
+  <div class="section-header">
+    <h2>Modulo 6 — Esame Universitario & Problemi Quantitativi</h2>
+    <span class="section-badge">12 Quesiti Cap. 6 + 4 Problemi con Svolgimento</span>
+  </div>
+
+  <div class="teacher-box">
+    <strong class="tb-title">Nota Docente — Verifica Apprendimento</strong>
+    I 12 quesiti coprono l'intero programma del Capitolo 6 con distrattori calibrati sugli errori più comuni in sede di esame scritto/orale. I 4 problemi quantitativi integrano calcoli di cinetica, determinazione di K<sub>I</sub> e biochimica clinica.
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <h3 style="margin:0;">Sezione A — 12 Quesiti a Scelta Multipla</h3>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <span class="pill violet" id="quizScoreText">Punteggio: 0 / 12</span>
+        <button class="btn" id="resetQuizBtn">↺ Ricomincia Quiz</button>
+      </div>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="quizProg" style="width:0%;"></div></div>
+    <div id="quizContainer" style="margin-top:14px;"></div>
+  </div>
+
+  <div class="card">
+    <h3>Sezione B — 4 Problemi Quantitativi & Casi Clinici d'Esame</h3>
+    <div id="problemsContainer" class="grid-2"></div>
+  </div>
+</section>
+</main>
+
+<script>
+/* ============================================================================
+   ENZYMLAB 3.0 — CORE NAVIGATION & TEACHER MODE
+   ============================================================================ */
+const navBtns = document.querySelectorAll('.nav-btn');
+const tabPanels = document.querySelectorAll('.tab-panel');
+
+function switchTab(tabId) {
+  navBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+  tabPanels.forEach(p => p.classList.toggle('active', p.id === tabId));
+  // Ridimensiona e ridisegna i canvas attivi dopo cambio tab
+  requestAnimationFrame(() => {
+    if (tabId === 'tab2') drawThermo();
+    if (tabId === 'tab3') { updateKinetics(); drawPH(); }
+    if (tabId === 'tab4') { resize3D(); resizeLIM(); }
+    if (tabId === 'tab5') { updateHill(); drawLabMonitor(); }
+  });
+}
+navBtns.forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+document.getElementById('teacherToggle').addEventListener('click', () => {
+  document.body.classList.toggle('teacher-mode');
+});
+
+/* ============================================================================
+   MODULO 1 — FONDAMENTI, COFATTORI & EC
+   ============================================================================ */
+const cofactorInfoMap = {
+  ioni: '<b>Ioni inorganici (es. Fe²⁺, Mg²⁺, Mn²⁺, Zn²⁺):</b> agiscono da centri catalitici elettrofili, stabilizzano cariche negative nello stato di transizione o coordinano il substrato (es. Mg²⁺ con ATP nell\'esochinasi).',
+  coenzimi: '<b>Coenzimi (Cosubstrati transitori, es. NAD⁺, CoA):</b> molecole organiche o metallorganiche che agiscono come trasportatori transitori di specifici gruppi funzionali. Si legano, vengono modificati nella reazione e poi rigenerati da un altro enzima.',
+  prostetici: '<b>Gruppi prostetici (es. FAD in succinato deidrogenasi, Biocitina, Eme):</b> coenzimi o ioni metallici legati <em>covalentemente</em> o molto saldamente alla proteina enzimatica per tutto il ciclo catalitico.'
+};
+document.querySelectorAll('#cofactorTypeBtns button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#cofactorTypeBtns button').forEach(b => b.classList.remove('active-pill'));
+    btn.classList.add('active-pill');
+    document.getElementById('cofactorTypeInfo').innerHTML = cofactorInfoMap[btn.dataset.ctype];
+  });
+});
+
+document.querySelectorAll('#m1Subtabs button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#m1Subtabs button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.m1-pane').forEach(p => p.style.display = 'none');
+    document.getElementById('m1-' + btn.dataset.m1).style.display = 'block';
+  });
+});
+
+// Tabella 6.1
+const ionsData = [
+  { ion: 'Cu²⁺', enz: 'Citocromo ossidasi', role: 'Trasferimento elettronico redox nel complesso IV mitocondriale.' },
+  { ion: 'Fe²⁺ / Fe³⁺', enz: 'Citocromo ossidasi, Catalasi, Perossidasi', role: 'Centri redox eme e ferro-zolfo per reazioni con O₂ e H₂O₂.' },
+  { ion: 'K⁺', enz: 'Piruvato chinasi', role: 'Stabilizzazione conformazionale del sito attivo.' },
+  { ion: 'Mg²⁺', enz: 'Esochinasi, Glucosio 6-fosfatasi, Piruvato chinasi', role: 'Scherma le cariche negative dei fosfati dell\'ATP.' },
+  { ion: 'Mn²⁺', enz: 'Arginasi, Ribonucleotide reduttasi', role: 'Attivazione di H₂O nucleofila e stabilizzazione strutturale.' },
+  { ion: 'Mo', enz: 'Dinitrogenasi', role: 'Riduzione di N₂ ad ammoniaca nel cofattore FeMo.' },
+  { ion: 'Ni²⁺', enz: 'Ureasi', role: 'Coordinazione dell\'urea e attivazione dell\'acqua per l\'idrolisi.' },
+  { ion: 'Zn²⁺', enz: 'Anidrasi carbonica, Alcol deidrogenasi, Carbossipeptidasi A e B', role: 'Acido di Lewis forte: abbassa il pKa di H₂O legata da 15.7 a ~7.' }
+];
+document.getElementById('ionsGrid').innerHTML = ionsData.map(d => `
+  <div class="info-card">
+    <span class="pill amber" style="font-size:13px;">${d.ion}</span>
+    <div style="font-weight:700;font-size:13px;margin:6px 0 4px;color:var(--indigo);">${d.enz}</div>
+    <div style="font-size:12px;color:var(--text-muted);">${d.role}</div>
+  </div>
+`).join('');
+
+// Tabella 6.2
+const coenzymesData = [
+  { name: 'Biocitina', group: 'CO₂', vit: 'Biotina (B7)', mech: 'Lega covalentemente il gruppo carbossilico formando carbossibiotina su un braccio flessibile di Lys; trasferisce CO₂ nelle carbossilasi (es. piruvato carbossilasi).' },
+  { name: 'Coenzima A (CoA)', group: 'Gruppi acilici', vit: 'Acido pantotenico (B5)', mech: 'Forma legami tioestere ad alta energia tramite il gruppo -SH terminale (es. Acetil-CoA).' },
+  { name: '5\'-Deossiadenosilcobalamina', group: 'Atomi H e gruppi alchilici', vit: 'Vitamina B₁₂', mech: 'Catalizza riarrangiamenti intramolecolari radicalici (es. metilmalonil-CoA mutasi).' },
+  { name: 'FAD / FMN', group: 'Elettroni (1e⁻ o 2e⁻)', vit: 'Riboflavina (B₂)', mech: 'Anello isoallossazinico accetta fino a 2e⁻ e 2H⁺ passando per un intermedio semichinonico stabile; spesso gruppo prostetico.' },
+  { name: 'Lipoato', group: 'Elettroni e gruppi acilici', vit: 'Sintetizzato endogenamente', mech: 'Braccio oscillante con ponte disolfuro redox nel complesso della piruvato deidrogenasi (PDH).' },
+  { name: 'NAD⁺ / NADP⁺', group: 'Ione idruro (:H⁻)', vit: 'Niacina (B₃)', mech: 'L\'anello nicotinammidico accetta uno ione idruro (2e⁻ + 1H⁺) in posizione C4; cosubstrato diffusibile.' },
+  { name: 'Piridossal fosfato (PLP)', group: 'Gruppi amminici', vit: 'Piridossina (B₆)', mech: 'Forma basi di Schiff (aldimmine) con gli amminoacidi agendo da "pozzo di elettroni" nelle transaminasi e decarbossilasi.' },
+  { name: 'Tetraidrofolato (THF)', group: 'Unità monocarboniose', vit: 'Folato (B₉)', mech: 'Trasporta gruppi metilici, metilenici e formilici essenziali per la sintesi di purine e timidilato.' },
+  { name: 'Tiamina pirofosfato (TPP)', group: 'Aldeidi', vit: 'Tiamina (B₁)', mech: 'L\'anello tiazolico forma un carbanione stabile che attacca i carbonili α-chetonici (es. piruvato decarbossilasi, transchetolasi).' }
+];
+const coenzGrid = document.getElementById('coenzymesGrid');
+coenzGrid.innerHTML = coenzymesData.map((c, i) => `
+  <div class="info-card" data-cidx="${i}">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <b style="font-size:13.5px;color:var(--indigo);">${c.name}</b>
+      <span class="pill teal">${c.vit}</span>
+    </div>
+    <div style="font-size:12px;color:var(--text-muted);margin-top:5px;">Trasferisce: <b>${c.group}</b></div>
+  </div>
+`).join('');
+coenzGrid.querySelectorAll('.info-card').forEach(card => {
+  card.addEventListener('click', () => {
+    coenzGrid.querySelectorAll('.info-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    const d = coenzymesData[card.dataset.cidx];
+    const det = document.getElementById('coenzymeDetail');
+    det.style.display = 'block';
+    det.innerHTML = `<h4 style="color:var(--teal);margin-bottom:4px;">${d.name} — Precursore: ${d.vit}</h4>
+      <p style="font-size:13.5px;"><b>Gruppo trasferito:</b> ${d.group}</p>
+      <p style="font-size:13px;color:var(--text-muted);margin-top:4px;"><b>Meccanismo biochimico:</b> ${d.mech}</p>`;
+  });
+});
+
+// Tabella 6.3
+const ecData = [
+  { num: 'EC 1', name: 'Ossidoreduttasi', rxn: 'A_rid + B_ox ⇌ A_ox + B_rid', desc: 'Trasferimento di elettroni (ioni idruro o atomi H).', ex: 'Lattato deidrogenasi (EC 1.1.1.27), Alcol deidrogenasi, Catalasi.' },
+  { num: 'EC 2', name: 'Trasferasi', rxn: 'A–X + B ⇌ A + B–X', desc: 'Reazioni di trasferimento di gruppi funzionali (fosforile, acile, amminico).', ex: 'Esochinasi (EC 2.7.1.1), Aspartato transcarbamilasi (ATCase).' },
+  { num: 'EC 3', name: 'Idrolasi', rxn: 'A–B + H₂O ⇌ A–H + B–OH', desc: 'Reazioni di idrolisi (rottura di legami con aggiunta di acqua).', ex: 'Chimotripsina (EC 3.4.21.1), Lisozima, Acetilcolinesterasi, Ureasi.' },
+  { num: 'EC 4', name: 'Liasi', rxn: 'A–B ⇌ A=B + X–Y', desc: 'Addizione di gruppi a doppi legami o formazione di doppi legami per eliminazione (senza H₂O).', ex: 'Enolasi (EC 4.2.1.11), Anidrasi carbonica, Piruvato decarbossilasi.' },
+  { num: 'EC 5', name: 'Isomerasi', rxn: 'A–B–C ⇌ A–C–B', desc: 'Trasferimento di gruppi all\'interno della stessa molecola per formare isomeri.', ex: 'Triosio fosfato isomerasi (TIM), Fosfoglucomutasi.' },
+  { num: 'EC 6', name: 'Ligasi', rxn: 'A + B + ATP ⇌ A–B + ADP + Pᵢ', desc: 'Formazione di legami C–C, C–S, C–O, C–N mediante reazioni di condensazione accoppiate ad ATP.', ex: 'Piruvato carbossilasi, DNA ligasi, Glutammina sintetasi.' }
+];
+document.getElementById('ecGrid').innerHTML = ecData.map(e => `
+  <div class="info-card">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+      <span class="pill violet" style="font-size:12.5px;">${e.num}</span>
+      <b style="font-size:15px;color:var(--indigo);">${e.name}</b>
+    </div>
+    <div class="formula-box" style="padding:6px 10px;font-size:12px;margin:6px 0;">${e.rxn}</div>
+    <p style="font-size:12.5px;margin-bottom:4px;">${e.desc}</p>
+    <p style="font-size:12px;color:var(--text-muted);"><b>Esempi:</b> ${e.ex}</p>
+  </div>
+`).join('');
+
+/* ============================================================================
+   MODULO 2 — TERMODINAMICA & ΔGB
+   ============================================================================ */
+let stickMode = 'A';
+const stickDescs = {
+  A: '<b>(A) Nessun Enzima:</b> Per spezzare la barretta di metallo (substrato S) occorre piegarla fino allo stato di transizione (‡), superando una barriera energetica ΔG<sup>‡</sup><sub>noncat</sub> molto elevata.',
+  B: '<b>(B) Enzima Complementare al Substrato (Chiave-Serratura Rigida):</b> L\'interazione magnetica stabilizza eccessivamente il complesso ES creando una <em>buca termodinamica</em>. Risultato: ΔG<sup>‡</sup> <b>AUMENTA</b> e la catalisi è bloccata!',
+  C: '<b>(C) Enzima Complementare allo Stato di Transizione (Pauling/Haldane):</b> L\'enzima interagisce al massimo solo quando la barretta è piegata (‡). L\'energia di legame ΔG<sub>B</sub> abbassa drasticamente ΔG<sup>‡</sup> accelerando la reazione, mentre ΔG\'° resta invariato!'
+};
+document.querySelectorAll('#stickaseBtns button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#stickaseBtns button').forEach(b => b.classList.remove('active-pill'));
+    btn.classList.add('active-pill');
+    stickMode = btn.dataset.stick;
+    drawThermo();
+  });
+});
+
+function setupHDCanvas(canvas) {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  const w = Math.max(300, rect.width);
+  const h = Math.max(150, rect.height);
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h };
+}
+
+function drawThermo() {
+  const canvas = document.getElementById('thermoCanvas');
+  if (!canvas || !canvas.parentElement.offsetWidth) return;
+  const { ctx, w, h } = setupHDCanvas(canvas);
+  ctx.clearRect(0, 0, w, h);
+
+  document.getElementById('stickaseDesc').innerHTML = stickDescs[stickMode];
+
+  // Assi
+  const padL = 48, padR = 20, padT = 26, padB = 36;
+  const gw = w - padL - padR, gh = h - padT - padB;
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(padL, padT); ctx.lineTo(padL, h - padB); ctx.lineTo(w - padR, h - padB);
+  ctx.stroke();
+
+  ctx.fillStyle = '#334155'; ctx.font = 'bold 11px sans-serif';
+  ctx.fillText('Energia Libera (G)', 8, 16);
+  ctx.fillText('Coordinata di Reazione →', w - 155, h - 10);
+
+  const yS = padT + gh * 0.52;
+  const yP = padT + gh * 0.80;
+
+  // Linee tratteggiate S e P
+  ctx.setLineDash([4, 4]); ctx.strokeStyle = '#cbd5e1';
+  ctx.beginPath();
+  ctx.moveTo(padL, yS); ctx.lineTo(w - padR, yS);
+  ctx.moveTo(padL, yP); ctx.lineTo(w - padR, yP);
+  ctx.stroke(); ctx.setLineDash([]);
+
+  // Curva non catalizzata (sempre visibile come riferimento)
+  ctx.strokeStyle = stickMode === 'A' ? '#0f172a' : '#94a3b8';
+  ctx.lineWidth = stickMode === 'A' ? 3 : 1.8;
+  ctx.beginPath();
+  ctx.moveTo(padL + 10, yS);
+  ctx.bezierCurveTo(padL + gw * 0.3, yS, padL + gw * 0.35, padT + 14, padL + gw * 0.5, padT + 14);
+  ctx.bezierCurveTo(padL + gw * 0.65, padT + 14, padL + gw * 0.72, yP, w - padR - 10, yP);
+  ctx.stroke();
+
+  // Etichette S, P, ΔG'°
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px sans-serif';
+  ctx.fillText('S (E+S)', padL + 12, yS - 6);
+  ctx.fillText('P (E+P)', w - padR - 55, yP - 6);
+  // Freccia ΔG'°
+  ctx.strokeStyle = '#6366f1'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(w - padR - 80, yS); ctx.lineTo(w - padR - 80, yP); ctx.stroke();
+  ctx.fillStyle = '#4338ca'; ctx.font = 'bold 11px sans-serif';
+  ctx.fillText("ΔG'° (invariato)", w - padR - 155, (yS + yP) / 2 + 4);
+
+  if (stickMode === 'B') {
+    // Buca ES profonda -> ΔG‡ aumentato
+    ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(padL + 10, yS);
+    ctx.bezierCurveTo(padL + gw * 0.18, yS, padL + gw * 0.22, yS + 68, padL + gw * 0.30, yS + 68);
+    ctx.bezierCurveTo(padL + gw * 0.38, yS + 68, padL + gw * 0.44, padT + 14, padL + gw * 0.52, padT + 14);
+    ctx.bezierCurveTo(padL + gw * 0.65, padT + 14, padL + gw * 0.75, yP, w - padR - 10, yP);
+    ctx.stroke();
+    ctx.fillStyle = '#e11d48'; ctx.font = 'bold 11.5px sans-serif';
+    ctx.fillText('ES (Buca termodinamica!)', padL + gw * 0.16, yS + 84);
+    ctx.fillText('ΔG‡ AUMENTATO!', padL + gw * 0.44, padT + 10);
+  } else if (stickMode === 'C') {
+    // Curva catalizzata con ES, ‡ abbassato, EP
+    ctx.strokeStyle = '#0d9488'; ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(padL + 10, yS);
+    ctx.bezierCurveTo(padL + gw * 0.18, yS - 12, padL + gw * 0.24, yS + 14, padL + gw * 0.32, yS + 10);
+    ctx.bezierCurveTo(padL + gw * 0.40, yS + 6, padL + gw * 0.44, padT + gh * 0.24, padL + gw * 0.50, padT + gh * 0.24);
+    ctx.bezierCurveTo(padL + gw * 0.56, padT + gh * 0.24, padL + gw * 0.62, yP - 10, padL + gw * 0.70, yP - 8);
+    ctx.bezierCurveTo(padL + gw * 0.78, yP - 6, padL + gw * 0.85, yP, w - padR - 10, yP);
+    ctx.stroke();
+
+    // Freccia ΔGB
+    const xPeak = padL + gw * 0.50;
+    ctx.strokeStyle = '#d97706'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(xPeak, padT + 14); ctx.lineTo(xPeak, padT + gh * 0.24); ctx.stroke();
+    ctx.fillStyle = '#b45309'; ctx.font = 'bold 12px sans-serif';
+    ctx.fillText('ΔG_B (abbassa ΔG‡)', xPeak + 8, padT + gh * 0.14);
+    ctx.fillStyle = '#0f766e';
+    ctx.fillText('ES', padL + gw * 0.30, yS + 26);
+    ctx.fillText('EP', padL + gw * 0.68, yP + 14);
+  }
+}
+
+// Calcolatore ΔΔG‡
+const tab64Data = [
+  { name: 'Ciclofilina', exp: 5 },
+  { name: 'Anidrasi carbonica', exp: 7 },
+  { name: 'Triosio fosfato isomerasi', exp: 9 },
+  { name: 'Carbossipeptidasi A', exp: 11 },
+  { name: 'Fosfoglucomutasi', exp: 12 },
+  { name: 'Succinil-CoA trasferasi', exp: 13 },
+  { name: 'Ureasi', exp: 14 },
+  { name: 'OMP decarbossilasi', exp: 17 }
+];
+const ddgSlider = document.getElementById('ddgSlider');
+function updateDDG() {
+  const ddg = parseFloat(ddgSlider.value);
+  document.getElementById('ddgVal').textContent = ddg.toFixed(1) + ' kJ/mol';
+  const RT = 2.478; // kJ/mol a 298 K
+  const log10Acc = (ddg / RT) / Math.LN10;
+  const mant = Math.pow(10, log10Acc - Math.floor(log10Acc));
+  const exp = Math.floor(log10Acc);
+  document.getElementById('accFactor').textContent = exp > 0 ? `${mant.toFixed(1)} × 10^${exp}` : `${Math.pow(10, log10Acc).toFixed(1)}×`;
+  document.getElementById('accOrders').textContent = log10Acc.toFixed(1);
+}
+ddgSlider.addEventListener('input', updateDDG);
+document.getElementById('tab64Presets').innerHTML = tab64Data.map(p =>
+  `<button class="btn" data-exp="${p.exp}">${p.name} (10<sup>${p.exp}</sup>)</button>`
+).join('');
+document.querySelectorAll('#tab64Presets button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const exp = parseFloat(btn.dataset.exp);
+    ddgSlider.value = Math.min(100, (exp * 5.706).toFixed(1));
+    updateDDG();
+  });
+});
+updateDDG();
+
+// 4 Contributi ΔGB
+const dgbList = [
+  { t: '1. Riduzione Entropica', d: 'L\'enzima blocca i substrati nell\'orientamento produttivo, pagando il costo entropico con ΔG_B.' },
+  { t: '2. Desolvatazione', d: 'Le interazioni deboli sostituiscono i legami H con l\'acqua, rimuovendo il guscio di solvatazione.' },
+  { t: '3. Distorsione Substrato', d: 'Il legame induce tensione geometrica o elettronica avvicinando S allo stato di transizione ‡.' },
+  { t: '4. Adattamento Indotto', d: 'Il legame di S induce un cambio conformazionale (Koshland) che posiziona i gruppi catalitici.' }
+];
+document.getElementById('dgbCards').innerHTML = dgbList.map(x => `
+  <div class="info-card"><b style="color:var(--teal);font-size:13.5px;">${x.t}</b><p style="font-size:12.5px;color:var(--text-muted);margin-top:4px;">${x.d}</p></div>
+`).join('');
+
+// 3 Meccanismi Chimici
+const mechViews = {
+  acbase: `<p style="font-size:12.5px;margin-bottom:8px;">Trasferimento di protoni mediato da catene laterali amminoacidiche nel sito attivo (indipendente da H₃O⁺/OH⁻ dell'acqua):</p>
+    <table class="data-table">
+      <tr><th>Residuo</th><th>Forma Donatrice (Acido)</th><th>Forma Accettrice (Base)</th></tr>
+      <tr><td><b>Glu, Asp</b></td><td>–COOH</td><td>–COO⁻</td></tr>
+      <tr><td><b>Lys, Arg</b></td><td>–NH₃⁺ / Guanidinio⁺</td><td>–NH₂ / Guanidina</td></tr>
+      <tr><td><b>Cys</b></td><td>–SH</td><td>–S⁻</td></tr>
+      <tr><td><b>His</b> (pKa ~6.0)</td><td>Imidazolio⁺</td><td>Imidazolo (ideale a pH 7!)</td></tr>
+      <tr><td><b>Ser, Tyr</b></td><td>–OH</td><td>–O⁻</td></tr>
+    </table>`,
+  cov: `<p style="font-size:13px;">Formazione di un <b>legame covalente transitorio</b> tra un gruppo nucleofilo dell'enzima (es. Ser195 nella chimotripsina, Cys, Lys, His) o un coenzima (PLP, TPP) e il substrato. Divide la reazione in due tappe a energia inferiore (es. acilazione e deacilazione).</p>`,
+  met: `<p style="font-size:13px;">Gli ioni metallici (Zn²⁺, Mg²⁺, Fe²⁺/³⁺) agiscono da <b>acidi di Lewis</b>: orientano il substrato, stabilizzano cariche negative nello stato di transizione (es. enolasi con 2 Mg²⁺), facilitano reazioni redox o abbassano il pKa di H₂O coordinata generando OH⁻ nucleofilo a pH neutro (es. anidrasi carbonica).</p>`
+};
+document.getElementById('mechContent').innerHTML = mechViews.acbase;
+document.querySelectorAll('#mechSubtabs button').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('#mechSubtabs button').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    document.getElementById('mechContent').innerHTML = mechViews[b.dataset.mech];
+  });
+});
+
+/* ============================================================================
+   MODULO 3 — CINETICA ENZIMATICA & INIBIZIONE
+   ============================================================================ */
+const kinIds = ['kVmax', 'kKm', 'kEt', 'kInhType', 'kI', 'kKi', 'kKip', 'kStest'];
+kinIds.forEach(id => document.getElementById(id).addEventListener('input', updateKinetics));
+
+const kinPresetsData = {
+  catalasi: { vmax: 200, km: 25, et: 0.01, inh: 'none' },
+  anidrasi: { vmax: 180, km: 12, et: 0.01, inh: 'none' },
+  ache: { vmax: 140, km: 2, et: 0.01, inh: 'none' },
+  chimotripsina: { vmax: 100, km: 15, et: 0.5, inh: 'none' },
+  lisozima: { vmax: 40, km: 6, et: 1.5, inh: 'none' }
+};
+document.querySelectorAll('#kinPresets button').forEach(b => {
+  b.addEventListener('click', () => {
+    const p = kinPresetsData[b.dataset.kp];
+    document.getElementById('kVmax').value = p.vmax;
+    document.getElementById('kKm').value = p.km;
+    document.getElementById('kEt').value = p.et;
+    document.getElementById('kInhType').value = p.inh;
+    updateKinetics();
+  });
+});
+
+function updateKinetics() {
+  const Vmax = parseFloat(document.getElementById('kVmax').value);
+  const Km = parseFloat(document.getElementById('kKm').value);
+  const Et = parseFloat(document.getElementById('kEt').value);
+  const type = document.getElementById('kInhType').value;
+  const I = parseFloat(document.getElementById('kI').value);
+  const Ki = parseFloat(document.getElementById('kKi').value);
+  const Kip = parseFloat(document.getElementById('kKip').value);
+  const Stest = parseFloat(document.getElementById('kStest').value);
+
+  document.getElementById('kVmaxVal').textContent = Vmax + ' μM/s';
+  document.getElementById('kKmVal').textContent = Km + ' mM';
+  document.getElementById('kEtVal').textContent = Et.toFixed(2) + ' μM';
+  document.getElementById('kIVal').textContent = I + ' μM';
+  document.getElementById('kKiVal').textContent = Ki + ' μM';
+  document.getElementById('kKipVal').textContent = Kip + ' μM';
+  document.getElementById('kStestVal').textContent = Stest + ' mM';
+
+  let alpha = 1, alphaP = 1;
+  if (type === 'comp') alpha = 1 + I / Ki;
+  else if (type === 'uncomp') alphaP = 1 + I / Kip;
+  else if (type === 'mixed') { alpha = 1 + I / Ki; alphaP = 1 + I / Kip; }
+  else if (type === 'noncomp') { alpha = 1 + I / Ki; alphaP = alpha; }
+
+  const VmaxApp = Vmax / alphaP;
+  const KmApp = (alpha / alphaP) * Km;
+  const kcat = Vmax / Et; // s^-1
+  const eff = kcat / (Km * 1e-3); // M^-1 s^-1
+  const v0Base = (Vmax * Stest) / (Km + Stest);
+  const v0Inh = (VmaxApp * Stest) / (KmApp + Stest);
+
+  const logEff = Math.log10(Math.max(1, eff));
+  document.getElementById('diffBar').style.width = Math.min(100, Math.max(5, (logEff / 9) * 100)) + '%';
+
+  document.getElementById('kinTelemetry').innerHTML = `
+    <div class="metric-box"><div class="m-label">α / α'</div><div class="m-val">${alpha.toFixed(2)} / ${alphaP.toFixed(2)}</div></div>
+    <div class="metric-box"><div class="m-label">V<sub>max,app</sub></div><div class="m-val">${VmaxApp.toFixed(1)} μM/s</div></div>
+    <div class="metric-box"><div class="m-label">K<sub>m,app</sub></div><div class="m-val">${KmApp.toFixed(1)} mM</div></div>
+    <div class="metric-box"><div class="m-label">k<sub>cat</sub></div><div class="m-val">${kcat.toFixed(0)} s⁻¹</div></div>
+    <div class="metric-box"><div class="m-label">k<sub>cat</sub>/K<sub>m</sub></div><div class="m-val">${eff.toExponential(1)}</div></div>
+    <div class="metric-box"><div class="m-label">V₀([S]<sub>test</sub>)</div><div class="m-val" style="color:var(--rose);">${v0Inh.toFixed(1)} <span style="font-size:11px;color:#64748b;">(${v0Base.toFixed(1)})</span></div></div>
+  `;
+
+  drawMM(Vmax, Km, VmaxApp, KmApp, Stest, v0Inh, type !== 'none');
+  drawLB(Vmax, Km, VmaxApp, KmApp, type !== 'none');
+}
+
+function drawMM(Vmax, Km, VmaxApp, KmApp, Stest, v0Inh, hasInh) {
+  const c = document.getElementById('mmCanvas');
+  if (!c || !c.parentElement.offsetWidth) return;
+  const { ctx, w, h } = setupHDCanvas(c);
+  ctx.clearRect(0, 0, w, h);
+  const pL = 46, pR = 18, pT = 20, pB = 34;
+  const gw = w - pL - pR, gh = h - pT - pB;
+  const maxS = 100, maxV = 220;
+  const tx = s => pL + (s / maxS) * gw;
+  const ty = v => h - pB - (v / maxV) * gh;
+
+  // Griglia & assi
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+  for (let v = 50; v <= 200; v += 50) {
+    ctx.beginPath(); ctx.moveTo(pL, ty(v)); ctx.lineTo(w - pR, ty(v)); ctx.stroke();
+  }
+  ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(pL, pT); ctx.lineTo(pL, h - pB); ctx.lineTo(w - pR, h - pB); ctx.stroke();
+  ctx.fillStyle = '#334155'; ctx.font = 'bold 11px sans-serif';
+  ctx.fillText('V₀ (μM/s)', 6, 14); ctx.fillText('[S] (mM)', w - 58, h - 8);
+
+  // Vmax basale
+  ctx.setLineDash([4, 4]); ctx.strokeStyle = '#94a3b8';
+  ctx.beginPath(); ctx.moveTo(pL, ty(Vmax)); ctx.lineTo(w - pR, ty(Vmax)); ctx.stroke();
+  ctx.fillStyle = '#64748b'; ctx.fillText('Vmax', w - pR - 36, ty(Vmax) - 4);
+
+  // Curva basale
+  ctx.setLineDash(hasInh ? [5, 4] : []);
+  ctx.strokeStyle = hasInh ? '#64748b' : '#0d9488'; ctx.lineWidth = hasInh ? 2 : 3;
+  ctx.beginPath();
+  for (let s = 0; s <= maxS; s += 1) {
+    const v = (Vmax * s) / (Km + s);
+    s === 0 ? ctx.moveTo(tx(s), ty(v)) : ctx.lineTo(tx(s), ty(v));
+  }
+  ctx.stroke(); ctx.setLineDash([]);
+
+  // Curva inibita
+  if (hasInh) {
+    ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let s = 0; s <= maxS; s += 1) {
+      const v = (VmaxApp * s) / (KmApp + s);
+      s === 0 ? ctx.moveTo(tx(s), ty(v)) : ctx.lineTo(tx(s), ty(v));
+    }
+    ctx.stroke();
+  }
+
+  // Km marker
+  const kDraw = hasInh ? KmApp : Km;
+  const vHalf = (hasInh ? VmaxApp : Vmax) / 2;
+  if (kDraw <= maxS) {
+    ctx.setLineDash([3, 3]); ctx.strokeStyle = '#d97706';
+    ctx.beginPath(); ctx.moveTo(tx(kDraw), h - pB); ctx.lineTo(tx(kDraw), ty(vHalf)); ctx.lineTo(pL, ty(vHalf)); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#b45309'; ctx.fillText(hasInh ? 'Km,app' : 'Km', tx(kDraw) - 12, h - pB + 14);
+  }
+
+  // Punto test
+  ctx.fillStyle = '#6366f1';
+  ctx.beginPath(); ctx.arc(tx(Stest), ty(v0Inh), 5.5, 0, Math.PI * 2); ctx.fill();
+}
+
+function drawLB(Vmax, Km, VmaxApp, KmApp, hasInh) {
+  const c = document.getElementById('lbCanvas');
+  if (!c || !c.parentElement.offsetWidth) return;
+  const { ctx, w, h } = setupHDCanvas(c);
+  ctx.clearRect(0, 0, w, h);
+  const pL = 30, pR = 16, pT = 20, pB = 30;
+  const gw = w - pL - pR, gh = h - pT - pB;
+
+  const minX = -0.25, maxX = 0.50; // 1/[S] (mM^-1)
+  const minY = -0.005, maxY = 0.12; // 1/V0 (s/μM)
+  const tx = x => pL + ((x - minX) / (maxX - minX)) * gw;
+  const ty = y => h - pB - ((y - minY) / (maxY - minY)) * gh;
+
+  // Assi passanti per (0,0)
+  ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(tx(0), pT); ctx.lineTo(tx(0), h - pB);
+  ctx.moveTo(pL, ty(0)); ctx.lineTo(w - pR, ty(0));
+  ctx.stroke();
+
+  ctx.fillStyle = '#334155'; ctx.font = 'bold 11px sans-serif';
+  ctx.fillText('1/V₀', tx(0) + 6, pT + 10);
+  ctx.fillText('1/[S] (mM⁻¹)', w - 78, ty(0) + 16);
+
+  function plotLine(vm, km, color, dashed) {
+    const slope = km / vm;
+    const interY = 1 / vm;
+    const x1 = -1 / km;
+    const x2 = maxX;
+    ctx.setLineDash(dashed ? [5, 4] : []);
+    ctx.strokeStyle = color; ctx.lineWidth = dashed ? 2 : 3;
+    ctx.beginPath();
+    ctx.moveTo(tx(Math.max(minX, x1)), ty(Math.max(0, slope * Math.max(minX, x1) + interY)));
+    ctx.lineTo(tx(x2), ty(slope * x2 + interY));
+    ctx.stroke(); ctx.setLineDash([]);
+
+    // Intercette
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(tx(0), ty(interY), 4, 0, Math.PI * 2); ctx.fill();
+    if (x1 >= minX) {
+      ctx.beginPath(); ctx.arc(tx(x1), ty(0), 4, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  plotLine(Vmax, Km, hasInh ? '#64748b' : '#0d9488', hasInh);
+  if (hasInh) plotLine(VmaxApp, KmApp, '#e11d48', false);
+
+  ctx.fillStyle = '#0f172a'; ctx.font = '10.5px monospace';
+  ctx.fillText(`1/Vmax = ${(1 / (hasInh ? VmaxApp : Vmax)).toFixed(3)}`, tx(0) + 8, ty(1 / (hasInh ? VmaxApp : Vmax)) - 4);
+  ctx.fillText(`-1/Km = ${(-1 / (hasInh ? KmApp : Km)).toFixed(2)}`, pL + 4, ty(0) - 6);
+}
+
+// Mini-simulatore pH (Fig. 6.17)
+const phSlider = document.getElementById('phSlider');
+phSlider.addEventListener('input', drawPH);
+function drawPH() {
+  const c = document.getElementById('phCanvas');
+  if (!c || !c.parentElement.offsetWidth) return;
+  const { ctx, w, h } = setupHDCanvas(c);
+  ctx.clearRect(0, 0, w, h);
+  const ph = parseFloat(phSlider.value);
+  document.getElementById('phVal').textContent = ph.toFixed(1);
+
+  const pL = 36, pR = 14, pT = 16, pB = 26;
+  const gw = w - pL - pR, gh = h - pT - pB;
+  const tx = p => pL + (p / 11) * gw;
+  const ty = a => h - pB - a * gh;
+
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(pL, pT); ctx.lineTo(pL, h - pB); ctx.lineTo(w - pR, h - pB); ctx.stroke();
+
+  const curves = [
+    { name: 'Pepsina (~1.8)', opt: 1.8, sig: 0.9, col: '#e11d48' },
+    { name: 'Chimotripsina (~7.8)', opt: 7.8, sig: 1.2, col: '#0d9488' },
+    { name: 'G6P-asi (~8.0)', opt: 8.0, sig: 1.5, col: '#6366f1' }
+  ];
+  curves.forEach(cv => {
+    ctx.strokeStyle = cv.col; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let p = 0; p <= 11; p += 0.1) {
+      const a = Math.exp(-Math.pow((p - cv.opt) / cv.sig, 2));
+      p === 0 ? ctx.moveTo(tx(p), ty(a)) : ctx.lineTo(tx(p), ty(a));
+    }
+    ctx.stroke();
+  });
+
+  // Linea pH corrente
+  ctx.strokeStyle = '#d97706'; ctx.lineWidth = 2; ctx.setLineDash([4, 3]);
+  ctx.beginPath(); ctx.moveTo(tx(ph), pT); ctx.lineTo(tx(ph), h - pB); ctx.stroke(); ctx.setLineDash([]);
+
+  ctx.fillStyle = '#334155'; ctx.font = '10px sans-serif';
+  [1, 3, 5, 7, 9, 11].forEach(p => ctx.fillText(p, tx(p) - 3, h - 8));
+  ctx.fillStyle = '#e11d48'; ctx.fillText('Pepsina', tx(1.2), pT + 10);
+  ctx.fillStyle = '#0d9488'; ctx.fillText('Chimotripsina', tx(6.2), pT + 10);
+  ctx.fillStyle = '#6366f1'; ctx.fillText('G6P-asi', tx(8.5), pT + 22);
+
+  let msg = '';
+  if (ph < 3.5) msg = '<b>pH acido (stomaco):</b> Pepsina al massimo (Asp catalitici nello stato corretto). Chimotripsina inattiva (His57 completamente protonata).';
+  else if (ph >= 6.5 && ph <= 8.8) msg = '<b>pH fisiologico/intestinale:</b> Chimotripsina e Glucosio 6-fosfatasi ottimali (His57 deprotonata pronta ad agire da base generale). Pepsina denaturata/inattiva.';
+  else msg = '<b>pH intermedio/estremo:</b> Lo stato di ionizzazione dei gruppi R catalitici si discosta dall\'optimum riducendo l\'attività.';
+  document.getElementById('phInfo').innerHTML = msg;
+}
+
+/* ============================================================================
+   MODULO 4 — MOTORE MOLECOLARE 3D NATIVO (60 FPS)
+   ============================================================================ */
+const canvas3d = document.getElementById('canvas3d');
+const ctx3d = canvas3d.getContext('2d');
+let w3d = 800, h3d = 570;
+let rotX = 0.25, rotY = -0.4, zoom3d = 1.0;
+let autoRot = true, showHBonds = true, showLabels = true, style3d = 'cartoon';
+let currentModel = 'chymo';
+
+// Stati animazione modelli
+let chymoStep = 0, chymoPlaying = false, chymoTimer = 0;
+let hexoClose = 0.0; // 0 aperto -> 1 chiuso
+let atcaseR = 0.0;   // 0 Stato T -> 1 Stato R
+let enolaseState = 0; // 0: 2-PGA, 1: Enolico, 2: PEP
+let lysoState = 0;    // 0: ES, 1: Covalente, 2: Prodotti
+
+const chymoStepsInfo = [
+  '1. Legame Substrato: la catena aromatica (Phe) entra nella tasca idrofobica S1; Asp102-His57-Ser195 allineati.',
+  '2. Attacco Nucleofilo (Acilazione): His57 sottrae H⁺ a Ser195; O⁻ di Ser195 attacca il C carbonilico del substrato.',
+  '3. 1° Intermedio Tetraedrico: l\'ossianione O⁻ è stabilizzato dai legami H dei gruppi NH di Gly193 e Ser195 (buco dell\'ossianione).',
+  '4. Collasso & Rilascio P1: His57 dona H⁺ al gruppo uscente amminico; si forma l\'intermedio covalente Acil-Enzima.',
+  '5. Ingresso H₂O (Deacilazione): una molecola d\'acqua entra nel sito attivo e His57 la deprotona generando OH⁻.',
+  '6. 2° Intermedio Tetraedrico: OH⁻ attacca l\'acil-enzima; il buco dell\'ossianione stabilizza nuovamente O⁻.',
+  '7. Rilascio P2 & Rigenerazione: il legame estere si rompe, P2 (acido carbossilico) esce e la triade torna allo stato iniziale!'
+];
+
+function resize3D() {
+  const rect = canvas3d.parentElement.getBoundingClientRect();
+  if (!rect.width) return;
+  const dpr = window.devicePixelRatio || 1;
+  w3d = rect.width; h3d = rect.height;
+  canvas3d.width = w3d * dpr; canvas3d.height = h3d * dpr;
+  ctx3d.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+// Controlli mouse/touch 3D
+let isDrag3d = false, lastX3d = 0, lastY3d = 0;
+canvas3d.addEventListener('pointerdown', e => {
+  isDrag3d = true; lastX3d = e.clientX; lastY3d = e.clientY;
+  autoRot = false; document.getElementById('btnAutoRot').classList.remove('active');
+});
+window.addEventListener('pointerup', () => isDrag3d = false);
+window.addEventListener('pointermove', e => {
+  if (!isDrag3d) return;
+  rotY += (e.clientX - lastX3d) * 0.008;
+  rotX += (e.clientY - lastY3d) * 0.008;
+  lastX3d = e.clientX; lastY3d = e.clientY;
+});
+canvas3d.addEventListener('wheel', e => {
+  e.preventDefault();
+  zoom3d = Math.max(0.45, Math.min(2.2, zoom3d - e.deltaY * 0.001));
+}, { passive: false });
+
+document.getElementById('m3dStyle').addEventListener('change', e => style3d = e.target.value);
+document.getElementById('btnHbond').addEventListener('click', e => { showHBonds = !showHBonds; e.target.classList.toggle('active', showHBonds); });
+document.getElementById('btnLabels').addEventListener('click', e => { showLabels = !showLabels; e.target.classList.toggle('active', showLabels); });
+document.getElementById('btnAutoRot').addEventListener('click', e => { autoRot = !autoRot; e.target.classList.toggle('active', autoRot); });
+document.getElementById('btnZoomIn').addEventListener('click', () => zoom3d = Math.min(2.2, zoom3d + 0.15));
+document.getElementById('btnZoomOut').addEventListener('click', () => zoom3d = Math.max(0.45, zoom3d - 0.15));
+document.getElementById('btnReset3d').addEventListener('click', () => { rotX = 0.25; rotY = -0.4; zoom3d = 1.0; });
+
+document.querySelectorAll('#model3dBtns button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#model3dBtns button').forEach(b => b.classList.remove('active-pill'));
+    btn.classList.add('active-pill');
+    currentModel = btn.dataset.m3d;
+    rotX = 0.25; rotY = -0.4; zoom3d = 1.0;
+    buildModelControls();
+  });
+});
+
+function buildModelControls() {
+  const wrap = document.getElementById('m3dControls');
+  const title = document.getElementById('m3dTitle');
+  const sub = document.getElementById('m3dSubtitle');
+
+  if (currentModel === 'chymo') {
+    title.textContent = 'Chimotripsina — Triade Catalitica (Ser195–His57–Asp102) & Buco dell\'Ossianione';
+    sub.textContent = chymoStepsInfo[chymoStep];
+    wrap.innerHTML = `
+      <button class="hud-btn active" id="chymoPlayBtn">${chymoPlaying ? '⏸ Pausa' : '▶ Anima 7 Tappe'}</button>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;">
+        ${[0,1,2,3,4,5,6].map(i => `<button class="hud-btn ${i===chymoStep?'active':''}" data-cstep="${i}">Tappa ${i+1}</button>`).join('')}
+      </div>
+    `;
+    document.getElementById('chymoPlayBtn').addEventListener('click', () => {
+      chymoPlaying = !chymoPlaying;
+      buildModelControls();
+    });
+    wrap.querySelectorAll('[data-cstep]').forEach(b => b.addEventListener('click', () => {
+      chymoStep = parseInt(b.dataset.cstep); chymoPlaying = false; buildModelControls();
+    }));
+  } else if (currentModel === 'hexo') {
+    title.textContent = 'Esochinasi — Adattamento Indotto (Induced Fit 3D)';
+    sub.textContent = 'Chiudi i due lobi attorno a D-Glucosio + ATP·Mg²⁺ e osserva l\'espulsione delle molecole d\'acqua!';
+    wrap.innerHTML = `
+      <span style="font-size:12px;font-weight:700;">Conformazione: Aperto (0%)</span>
+      <input type="range" id="hexoSlider" min="0" max="1" step="0.01" value="${hexoClose}" style="flex:1;max-width:340px;">
+      <span style="font-size:12px;font-weight:700;color:#5eead4;" id="hexoPct">Chiuso (${Math.round(hexoClose*100)}%)</span>
+    `;
+    document.getElementById('hexoSlider').addEventListener('input', e => {
+      hexoClose = parseFloat(e.target.value);
+      document.getElementById('hexoPct').textContent = `Chiuso (${Math.round(hexoClose*100)}%)`;
+    });
+  } else if (currentModel === 'atcase') {
+    title.textContent = 'ATCase (c₆r₆) — Transizione Allosterica Stato T ↔ Stato R';
+    sub.textContent = 'Complesso a 12 subunità: 2 trimeri catalitici (c₃) + 3 dimeri regolatori (r₂). Transizione T→R espande e ruota di 12°!';
+    wrap.innerHTML = `
+      <button class="hud-btn ${atcaseR<0.5?'active':''}" id="btnAtcT">Stato T (CTP legato)</button>
+      <input type="range" id="atcSlider" min="0" max="1" step="0.01" value="${atcaseR}" style="flex:1;max-width:260px;">
+      <button class="hud-btn ${atcaseR>=0.5?'active':''}" id="btnAtcR">Stato R (ATP legato, +12°)</button>
+    `;
+    const sl = document.getElementById('atcSlider');
+    sl.addEventListener('input', e => atcaseR = parseFloat(e.target.value));
+    document.getElementById('btnAtcT').addEventListener('click', () => { atcaseR = 0; buildModelControls(); });
+    document.getElementById('btnAtcR').addEventListener('click', () => { atcaseR = 1; buildModelControls(); });
+  } else if (currentModel === 'enolase') {
+    title.textContent = 'Enolasi — Catalisi da Doppio Ione Mg²⁺ & Intermedio Enolico';
+    sub.textContent = 'Due ioni Mg²⁺ coordinati stabilizzano l\'intermedio enolico carico negativamente tra Lys345 (base) e Glu211 (acido).';
+    wrap.innerHTML = `
+      <button class="hud-btn ${enolaseState===0?'active':''}" data-es="0">1. Substrato (2-PGA)</button>
+      <button class="hud-btn ${enolaseState===1?'active':''}" data-es="1">2. Intermedio Enolico (O⁻)</button>
+      <button class="hud-btn ${enolaseState===2?'active':''}" data-es="2">3. Prodotto (PEP + H₂O)</button>
+    `;
+    wrap.querySelectorAll('[data-es]').forEach(b => b.addEventListener('click', () => { enolaseState = parseInt(b.dataset.es); buildModelControls(); }));
+  } else if (currentModel === 'lyso') {
+    title.textContent = 'Lisozima — Idrolisi Peptidoglicano (NAM–NAG) & Distorsione a Semisedia';
+    sub.textContent = 'Glu35 (tasca apolare, protonato) e Asp52 (polare, nucleofilo) scindono il legame β(1→4) sull\'anello D distorto.';
+    wrap.innerHTML = `
+      <button class="hud-btn ${lysoState===0?'active':''}" data-ls="0">1. Complesso ES (Anello D Semisedia)</button>
+      <button class="hud-btn ${lysoState===1?'active':''}" data-ls="1">2. Intermedio Covalente Asp52</button>
+      <button class="hud-btn ${lysoState===2?'active':''}" data-ls="2">3. Prodotti Idrolizzati</button>
+    `;
+    wrap.querySelectorAll('[data-ls]').forEach(b => b.addEventListener('click', () => { lysoState = parseInt(b.dataset.ls); buildModelControls(); }));
+  }
+}
+buildModelControls();
+
+// Proiezione 3D
+function proj3D(x, y, z) {
+  const cy = Math.cos(rotY), sy = Math.sin(rotY);
+  const cx = Math.cos(rotX), sx = Math.sin(rotX);
+  let x1 = x * cy - z * sy;
+  let z1 = x * sy + z * cy;
+  let y2 = y * cx - z1 * sx;
+  let z2 = y * sx + z1 * cx;
+  const fov = 560 * zoom3d;
+  const dist = 520;
+  const scale = fov / (dist + z2);
+  return { sx: w3d / 2 + x1 * scale, sy: h3d / 2 + y2 * scale, z: z2, scale };
+}
+
+function drawSphere3D(p, radius, color, label, charge) {
+  const r = Math.max(2, radius * p.scale * (style3d === 'spacefill' ? 1.85 : 1.0));
+  const grad = ctx3d.createRadialGradient(p.sx - r * 0.35, p.sy - r * 0.35, r * 0.1, p.sx, p.sy, r);
+  grad.addColorStop(0, '#ffffff');
+  grad.addColorStop(0.28, color);
+  grad.addColorStop(1, '#020617');
+  ctx3d.fillStyle = grad;
+  ctx3d.beginPath(); ctx3d.arc(p.sx, p.sy, r, 0, Math.PI * 2); ctx3d.fill();
+
+  if (showLabels && label) {
+    ctx3d.fillStyle = '#f8fafc';
+    ctx3d.font = `bold ${Math.max(9, Math.min(13, 11 * p.scale))}px sans-serif`;
+    ctx3d.fillText(label + (charge ? ` (${charge})` : ''), p.sx + r + 3, p.sy + 4);
+  }
+}
+
+function getSceneObjects(t) {
+  const atoms = [], bonds = [], hbonds = [], pockets = [];
+
+  if (currentModel === 'chymo') {
+    // Tasca idrofobica S1 traslucida
+    pockets.push({ x: 70, y: 55, z: -20, r: 52, col: 'rgba(217,119,6,0.18)', label: 'Tasca Idrofobica S1 (Phe)' });
+    // Nastri proteici stilizzati (eliche di sfondo)
+    if (style3d === 'cartoon') {
+      for (let i = 0; i < 18; i++) {
+        const a = i * 0.45;
+        atoms.push({ x: -135 + Math.cos(a)*20, y: -90 + i*10, z: -60 + Math.sin(a)*20, r: 9, col: '#334155', isRibbon: true });
+      }
+    }
+    // Asp102
+    atoms.push({ x: -110, y: 20, z: 10, r: 14, col: '#e11d48', label: 'Asp102', charge: 'δ⁻' });
+    // His57 (anello imidazolico)
+    atoms.push({ x: -45, y: 10, z: 20, r: 15, col: '#6366f1', label: 'His57', charge: (chymoStep===2||chymoStep===5)?'H⁺':'Base' });
+    // Ser195 (-OH nucleofilo che si avvicina al C carbonilico nelle tappe 2-3)
+    const serShift = (chymoStep >= 1 && chymoStep <= 5) ? 28 : 0;
+    atoms.push({ x: 10 + serShift, y: 25 - serShift*0.4, z: 20, r: 14, col: '#0d9488', label: 'Ser195-O', charge: chymoStep===1?'δ⁻':'' });
+
+    // Substrato C carbonilico + O ossianione + Phe
+    const cX = 55, cY = -10, cZ = 15;
+    atoms.push({ x: cX, y: cY, z: cZ, r: 13, col: '#94a3b8', label: 'C=O' });
+    const isOxy = (chymoStep === 2 || chymoStep === 5);
+    atoms.push({ x: cX, y: cY - 38, z: cZ, r: isOxy ? 16 : 12, col: isOxy ? '#fbbf24' : '#ef4444', label: isOxy ? 'Ossianione' : 'O', charge: isOxy ? 'O⁻' : 'δ⁻' });
+    // Phe nella tasca S1
+    atoms.push({ x: 75, y: 45, z: -15, r: 15, col: '#f59e0b', label: 'Phe (Substrato)' });
+    bonds.push([4, 5, '#cbd5e1'], [4, 6, '#f59e0b']);
+
+    // Gruppo uscente P1 (esce dalla tappa 4 in poi)
+    const p1Exit = chymoStep >= 3 ? 85 : 0;
+    atoms.push({ x: 105 + p1Exit, y: -15 - p1Exit*0.3, z: 25, r: 12, col: '#38bdf8', label: chymoStep>=3 ? 'P1 (Rilasciato)' : 'NH-R (P1)' });
+    if (chymoStep < 3) bonds.push([4, 7, '#38bdf8']);
+
+    // Buco dell'ossianione (Gly193 & Ser195 NH)
+    atoms.push({ x: 30, y: -85, z: 10, r: 11, col: '#22d3ee', label: 'Gly193-NH', charge: 'δ⁺' });
+    atoms.push({ x: 82, y: -85, z: 10, r: 11, col: '#22d3ee', label: 'Ser195-NH', charge: 'δ⁺' });
+
+    // Molecola H2O (entra dalla tappa 5)
+    if (chymoStep >= 4) {
+      const h2oX = chymoStep === 4 ? 25 : 42;
+      atoms.push({ x: h2oX, y: 45, z: 55, r: 11, col: '#60a5fa', label: 'H₂O / OH⁻' });
+    }
+
+    // Legami covalenti e H
+    if (chymoStep >= 1 && chymoStep <= 5) bonds.push([3, 4, '#5eead4']);
+    hbonds.push([1, 2, '2.7 Å'], [2, 3, '2.8 Å'], [5, 8, isOxy ? '2.6 Å' : '3.2 Å'], [5, 9, isOxy ? '2.6 Å' : '3.2 Å']);
+  }
+  else if (currentModel === 'hexo') {
+    const angle = hexoClose * 0.52;
+    // Lobo superiore e inferiore che ruotano a cerniera
+    for (let i = 0; i < 14; i++) {
+      const a = i * 0.5;
+      const xU = -30 + Math.cos(a)*45, yU = -75 + Math.sin(a)*28;
+      const xL = -30 + Math.cos(a)*45, yL = 75 + Math.sin(a)*28;
+      // Rotazione a cerniera attorno a (-100, 0)
+      const rU = { x: -100 + (xU+100)*Math.cos(angle) - yU*Math.sin(angle), y: (xU+100)*Math.sin(angle) + yU*Math.cos(angle), z: Math.sin(a*2)*25 };
+      const rL = { x: -100 + (xL+100)*Math.cos(-angle) - yL*Math.sin(-angle), y: (xL+100)*Math.sin(-angle) + yL*Math.cos(-angle), z: Math.cos(a*2)*25 };
+      atoms.push({ x: rU.x, y: rU.y, z: rU.z, r: 16, col: '#6366f1', label: i===0?'Dominio Sup.':'' });
+      atoms.push({ x: rL.x, y: rL.y, z: rL.z, r: 16, col: '#0d9488', label: i===0?'Dominio Inf.':'' });
+    }
+    // Glucosio + ATP + Mg2+ al centro
+    atoms.push({ x: 10, y: 0, z: 10, r: 15, col: '#fbbf24', label: 'D-Glucosio' });
+    atoms.push({ x: 55, y: 0, z: 15, r: 14, col: '#e11d48', label: 'ATP' });
+    atoms.push({ x: 35, y: -22, z: 25, r: 10, col: '#10b981', label: 'Mg²⁺' });
+    // Molecole H2O espulse quando hexoClose aumenta
+    for (let w = 0; w < 6; w++) {
+      const wa = (w / 6) * Math.PI * 2 + t * 0.3;
+      const dist = 35 + hexoClose * 135;
+      atoms.push({ x: 20 + Math.cos(wa)*dist, y: Math.sin(wa)*dist*0.7, z: Math.sin(wa*2)*35, r: 8, col: '#38bdf8', label: w===0?'H₂O espulsa':'' });
+    }
+  }
+  else if (currentModel === 'atcase') {
+    const expY = atcaseR * 28; // Espansione assiale T -> R
+    const twist = atcaseR * (12 * Math.PI / 180); // Rotazione 12°
+    // 2 Trimeri Catalitici (c3 sopra, c3 sotto)
+    for (let i = 0; i < 3; i++) {
+      const a1 = (i * 2 * Math.PI / 3) + twist;
+      const a2 = (i * 2 * Math.PI / 3) - twist;
+      atoms.push({ x: Math.cos(a1)*62, y: -55 - expY, z: Math.sin(a1)*62, r: 24, col: '#0ea5e9', label: i===0?'Trimero c₃ (Sup)':'' });
+      atoms.push({ x: Math.cos(a2)*62, y: 55 + expY, z: Math.sin(a2)*62, r: 24, col: '#0d9488', label: i===0?'Trimero c₃ (Inf)':'' });
+    }
+    // 3 Dimeri Regolatori (r2 equatoriali)
+    for (let i = 0; i < 3; i++) {
+      const a = (i * 2 * Math.PI / 3) + Math.PI / 3;
+      const rad = 110 + atcaseR * 18;
+      atoms.push({ x: Math.cos(a)*rad, y: -16, z: Math.sin(a)*rad, r: 17, col: '#d97706', label: i===0?'Dimero r₂':'' });
+      atoms.push({ x: Math.cos(a)*rad, y: 16, z: Math.sin(a)*rad, r: 17, col: '#8b5cf6' });
+      // Effettore legato (CTP rosso in T, ATP verde in R)
+      atoms.push({
+        x: Math.cos(a)*(rad+28), y: 0, z: Math.sin(a)*(rad+28), r: 10,
+        col: atcaseR < 0.5 ? '#e11d48' : '#10b981',
+        label: i===0 ? (atcaseR < 0.5 ? 'CTP (Inibitore T)' : 'ATP (Attivatore R)') : ''
+      });
+    }
+  }
+  else if (currentModel === 'enolase') {
+    // 2 Ioni Mg2+ verde smeraldo
+    atoms.push({ x: -35, y: -10, z: 10, r: 16, col: '#10b981', label: 'Mg²⁺ (1)', charge: '2+' });
+    atoms.push({ x: 35, y: -10, z: 10, r: 16, col: '#10b981', label: 'Mg²⁺ (2)', charge: '2+' });
+    // Substrato / Intermedio / Prodotto
+    const subCol = enolaseState === 1 ? '#fbbf24' : (enolaseState === 2 ? '#38bdf8' : '#cbd5e1');
+    const subLbl = enolaseState === 0 ? '2-PGA' : (enolaseState === 1 ? 'Intermedio Enolico (O⁻)' : 'PEP (Fosfoenolpiruvato)');
+    atoms.push({ x: 0, y: 35, z: 20, r: 17, col: subCol, label: subLbl });
+    // Lys345 & Glu211
+    atoms.push({ x: -95, y: 45, z: 0, r: 14, col: '#6366f1', label: 'Lys345 (Base)' });
+    atoms.push({ x: 95, y: 45, z: 0, r: 14, col: '#e11d48', label: 'Glu211 (Acido)' });
+    if (enolaseState === 2) atoms.push({ x: 65, y: 90, z: 30, r: 11, col: '#60a5fa', label: 'H₂O rilasciata' });
+    hbonds.push([0, 2, '2.1 Å'], [1, 2, '2.1 Å'], [3, 2, '2.8 Å'], [4, 2, '2.8 Å']);
+  }
+  else if (currentModel === 'lyso') {
+    // Catena NAM-NAG (6 anelli, anello D distorto a semisedia)
+    for (let i = 0; i < 6; i++) {
+      const split = (lysoState === 2 && i >= 4) ? 45 : 0;
+      const isD = (i === 3);
+      atoms.push({
+        x: -115 + i * 44 + split,
+        y: isD && lysoState === 0 ? -18 : 0,
+        z: isD ? 18 : 0,
+        r: isD ? 17 : 13,
+        col: isD ? '#f59e0b' : (i%2===0 ? '#38bdf8' : '#818cf8'),
+        label: isD ? 'Anello D (Semisedia)' : (i===0 ? 'NAM-NAG' : '')
+      });
+      if (i > 0 && !(lysoState >= 1 && i === 4)) bonds.push([i-1, i, '#94a3b8']);
+    }
+    // Glu35 (sopra, apolare) e Asp52 (sotto, polare)
+    atoms.push({ x: 35, y: -75, z: 10, r: 15, col: '#e11d48', label: 'Glu35 (Apolare, -COOH)' });
+    const aspY = lysoState === 1 ? 35 : 75;
+    atoms.push({ x: 18, y: aspY, z: 15, r: 15, col: '#0d9488', label: 'Asp52 (Polare, -COO⁻)' });
+    if (lysoState === 1) bonds.push([3, 7, '#5eead4']);
+    hbonds.push([6, 3, '2.7 Å'], [7, 3, lysoState===1 ? '1.5 Å (Cov)' : '2.9 Å']);
+  }
+  return { atoms, bonds, hbonds, pockets };
+}
+
+let lastTime3d = 0;
+function animate3D(ts) {
+  requestAnimationFrame(animate3D);
+  if (!document.getElementById('tab4').classList.contains('active')) return;
+  const dt = (ts - lastTime3d) * 0.001 || 0.016;
+  lastTime3d = ts;
+
+  if (autoRot) rotY += 0.0045;
+  if (currentModel === 'chymo' && chymoPlaying) {
+    chymoTimer += dt;
+    if (chymoTimer > 2.2) {
+      chymoTimer = 0;
+      chymoStep = (chymoStep + 1) % 7;
+      buildModelControls();
+    }
+  }
+
+  ctx3d.clearRect(0, 0, w3d, h3d);
+  const { atoms, bonds, hbonds, pockets } = getSceneObjects(ts * 0.001);
+  const projAtoms = atoms.map((a, idx) => ({ ...a, idx, p: proj3D(a.x, a.y, a.z) }));
+
+  // Tasche idrofobiche traslucide
+  pockets.forEach(pk => {
+    const pp = proj3D(pk.x, pk.y, pk.z);
+    ctx3d.fillStyle = pk.col;
+    ctx3d.beginPath(); ctx3d.arc(pp.sx, pp.sy, pk.r * pp.scale, 0, Math.PI * 2); ctx3d.fill();
+    ctx3d.strokeStyle = 'rgba(251,191,36,0.45)'; ctx3d.lineWidth = 1.5; ctx3d.stroke();
+    if (showLabels) {
+      ctx3d.fillStyle = '#fcd34d'; ctx3d.font = 'bold 11px sans-serif';
+      ctx3d.fillText(pk.label, pp.sx - 45, pp.sy + pk.r * pp.scale + 14);
+    }
+  });
+
+  // Legami covalenti
+  bonds.forEach(([i, j, col]) => {
+    if (!projAtoms[i] || !projAtoms[j]) return;
+    const p1 = projAtoms[i].p, p2 = projAtoms[j].p;
+    ctx3d.strokeStyle = col; ctx3d.lineWidth = 4 * ((p1.scale + p2.scale) / 2);
+    ctx3d.beginPath(); ctx3d.moveTo(p1.sx, p1.sy); ctx3d.lineTo(p2.sx, p2.sy); ctx3d.stroke();
+  });
+
+  // Legami H animati
+  if (showHBonds) {
+    hbonds.forEach(([i, j, distTxt]) => {
+      if (!projAtoms[i] || !projAtoms[j]) return;
+      const p1 = projAtoms[i].p, p2 = projAtoms[j].p;
+      ctx3d.strokeStyle = '#5eead4'; ctx3d.lineWidth = 2;
+      ctx3d.setLineDash([5, 5]); ctx3d.lineDashOffset = -(ts * 0.02);
+      ctx3d.beginPath(); ctx3d.moveTo(p1.sx, p1.sy); ctx3d.lineTo(p2.sx, p2.sy); ctx3d.stroke();
+      ctx3d.setLineDash([]);
+      if (showLabels) {
+        ctx3d.fillStyle = '#99f6e4'; ctx3d.font = '10px monospace';
+        ctx3d.fillText(distTxt, (p1.sx + p2.sx) / 2, (p1.sy + p2.sy) / 2 - 4);
+      }
+    });
+  }
+
+  // Z-sorting atomi (dal più lontano al più vicino)
+  projAtoms.sort((a, b) => b.p.z - a.p.z);
+  projAtoms.forEach(a => drawSphere3D(a.p, a.r, a.col, a.label, a.charge));
+}
+
+/* ============================================================================
+   MODULO 4B — GALLERIA 4 TAVOLE HD & LAVAGNA LIM
+   ============================================================================ */
+const limBg = document.getElementById('limBgCanvas');
+const limDraw = document.getElementById('limDrawCanvas');
+const ctxLimBg = limBg.getContext('2d');
+const ctxLimDraw = limDraw.getContext('2d');
+let limPlate = 0, limTool = 'pen', limColor = '#e11d48';
+let limStrokes = [], curStroke = null, isLimDrawing = false;
+
+function resizeLIM() {
+  const rect = limBg.parentElement.getBoundingClientRect();
+  if (!rect.width) return;
+  const dpr = window.devicePixelRatio || 1;
+  [limBg, limDraw].forEach(c => {
+    c.width = rect.width * dpr; c.height = rect.height * dpr;
+    c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+  });
+  drawLimPlate(rect.width, rect.height);
+  redrawLimStrokes();
+}
+
+function drawLimPlate(w, h) {
+  const c = ctxLimBg;
+  c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h);
+  c.fillStyle = '#1e1b4b'; c.font = 'bold 17px sans-serif';
+
+  if (limPlate === 0) {
+    c.fillText('TAVOLA 1 — Meccanismo Catalitico della Chimotripsina (7 Tappe)', 20, 32);
+    const steps = ['1. ES (Tasca S1)', '2. Attacco Ser195', '3. 1° Interm. Tetraedrico', '4. Acil-Enzima + P1', '5. Ingresso H₂O', '6. 2° Interm. Tetraedrico', '7. Rilascio P2'];
+    steps.forEach((s, i) => {
+      const col = i < 4 ? '#0d9488' : '#6366f1';
+      const x = 25 + (i % 4) * ((w - 60) / 4);
+      const y = i < 4 ? 75 : 240;
+      c.fillStyle = '#f8fafc'; c.strokeStyle = col; c.lineWidth = 2;
+      c.fillRect(x, y, 165, 110); c.strokeRect(x, y, 165, 110);
+      c.fillStyle = col; c.font = 'bold 12px sans-serif'; c.fillText(s, x + 8, y + 22);
+      c.fillStyle = '#334155'; c.font = '11px sans-serif';
+      c.fillText(i===2||i===5 ? 'Buco ossianione:' : 'Triade catalitica:', x + 8, y + 48);
+      c.fillText(i===2||i===5 ? 'Gly193 & Ser195 NH' : 'Asp102-His57-Ser195', x + 8, y + 66);
+    });
+  } else if (limPlate === 1) {
+    c.fillText('TAVOLA 2 — Sinossi delle Inibizioni Reversibili (Tabella 6.9)', 20, 32);
+    const rows = [
+      ['Tipo Inibizione', 'Sito Legame', 'Vmax apparente', 'Km apparente', 'Lineweaver-Burk'],
+      ['Competitiva', 'Solo E libero', 'Invariata (Vmax)', 'Aumenta (α·Km)', 'Intersezione asse Y'],
+      ['Incompetitiva', 'Solo complesso ES', 'Diminuisce (Vmax/α\')', 'Diminuisce (Km/α\')', 'Rette PARALLELE'],
+      ['Mista', 'E ed ES (α ≠ α\')', 'Diminuisce (Vmax/α\')', 'Varia (α/α\'·Km)', 'Intersezione II/III quad.'],
+      ['Non Competitiva', 'E ed ES (α = α\')', 'Diminuisce (Vmax/α\')', 'Invariata (Km)', 'Intersezione asse X']
+    ];
+    rows.forEach((r, ri) => {
+      const y = 70 + ri * 65;
+      c.fillStyle = ri === 0 ? '#e0e7ff' : (ri % 2 ? '#f8fafc' : '#fff');
+      c.fillRect(20, y, w - 40, 58);
+      c.strokeStyle = '#cbd5e1'; c.strokeRect(20, y, w - 40, 58);
+      c.fillStyle = ri === 0 ? '#1e1b4b' : '#0f172a';
+      c.font = ri === 0 ? 'bold 12.5px sans-serif' : '12px sans-serif';
+      r.forEach((cell, ci) => c.fillText(cell, 30 + ci * ((w - 60) / 5), y + 34));
+    });
+  } else if (limPlate === 2) {
+    c.fillText('TAVOLA 3 — Regolazione Enzimatica (ATCase, Fosforilasi, Zimogeni)', 20, 32);
+    const boxes = [
+      { t: '1. Allosteria (ATCase c₆r₆)', b: 'Stato T (CTP, inattivo) ↔ Stato R (ATP/Asp, attivo). Cinetica sigmoide.' },
+      { t: '2. Modificazione Covalente', b: 'Glicogeno Fosforilasi b (inattiva) + 2 ATP → Fosforilasi a (Ser14-P, attiva).' },
+      { t: '3. Zimogeni (Irreversibile)', b: 'Chimotripsinogeno → π-chimotripsina → α-chimotripsina; Cascata coagulazione.' }
+    ];
+    boxes.forEach((bx, i) => {
+      const y = 75 + i * 125;
+      c.fillStyle = '#f0fdfa'; c.strokeStyle = '#0d9488'; c.lineWidth = 2;
+      c.fillRect(25, y, w - 50, 100); c.strokeRect(25, y, w - 50, 100);
+      c.fillStyle = '#0f766e'; c.font = 'bold 14px sans-serif'; c.fillText(bx.t, 40, y + 32);
+      c.fillStyle = '#334155'; c.font = '13px sans-serif'; c.fillText(bx.b, 40, y + 64);
+    });
+  } else {
+    c.fillText('TAVOLA 4 — Atlante Comparativo dei Meccanismi Enzimatici', 20, 32);
+    const items = [
+      '• Esochinasi: Adattamento indotto (chiusura domini, esclusione H₂O, Mg²⁺·ATP).',
+      '• Enolasi: Catalisi da doppio ione Mg²⁺ + stabilizzazione intermedio enolico (Lys345/Glu211).',
+      '• Lisozima: Distorsione anello D a semisedia + Glu35 (acido) & Asp52 (nucleofilo covalente).',
+      '• Penicillina: Inattivatore suicida della Transpeptidasi batterica; Acido clavulanico inibisce β-lattamasi.'
+    ];
+    items.forEach((it, i) => {
+      c.fillStyle = '#0f172a'; c.font = '14px sans-serif';
+      c.fillText(it, 30, 95 + i * 80);
+    });
+  }
+}
+
+function redrawLimStrokes() {
+  const rect = limDraw.parentElement.getBoundingClientRect();
+  ctxLimDraw.clearRect(0, 0, rect.width, rect.height);
+  limStrokes.forEach(st => {
+    ctxLimDraw.save();
+    ctxLimDraw.lineCap = 'round'; ctxLimDraw.lineJoin = 'round';
+    if (st.tool === 'eraser') {
+      ctxLimDraw.globalCompositeOperation = 'destination-out';
+      ctxLimDraw.lineWidth = 22;
+    } else if (st.tool === 'high') {
+      ctxLimDraw.globalAlpha = 0.32; ctxLimDraw.strokeStyle = st.color; ctxLimDraw.lineWidth = 18;
+    } else {
+      ctxLimDraw.strokeStyle = st.color; ctxLimDraw.lineWidth = 3;
+    }
+    ctxLimDraw.beginPath();
+    st.pts.forEach((p, i) => i === 0 ? ctxLimDraw.moveTo(p.x, p.y) : ctxLimDraw.lineTo(p.x, p.y));
+    ctxLimDraw.stroke();
+    ctxLimDraw.restore();
+  });
+}
+
+limDraw.addEventListener('pointerdown', e => {
+  const r = limDraw.getBoundingClientRect();
+  isLimDrawing = true;
+  curStroke = { tool: limTool, color: limColor, pts: [{ x: e.clientX - r.left, y: e.clientY - r.top }] };
+  limStrokes.push(curStroke);
+});
+limDraw.addEventListener('pointermove', e => {
+  if (!isLimDrawing) return;
+  const r = limDraw.getBoundingClientRect();
+  curStroke.pts.push({ x: e.clientX - r.left, y: e.clientY - r.top });
+  redrawLimStrokes();
+});
+window.addEventListener('pointerup', () => isLimDrawing = false);
+
+document.querySelectorAll('#limPlateBtns button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#limPlateBtns button').forEach(x => x.classList.remove('active-pill'));
+  b.classList.add('active-pill');
+  limPlate = parseInt(b.dataset.plate);
+  resizeLIM();
+}));
+document.getElementById('limPen').addEventListener('click', () => { limTool = 'pen'; updateLimTools('limPen'); });
+document.getElementById('limHigh').addEventListener('click', () => { limTool = 'high'; updateLimTools('limHigh'); });
+document.getElementById('limEraser').addEventListener('click', () => { limTool = 'eraser'; updateLimTools('limEraser'); });
+function updateLimTools(activeId) {
+  ['limPen', 'limHigh', 'limEraser'].forEach(id => document.getElementById(id).classList.toggle('active', id === activeId));
+}
+document.querySelectorAll('.color-swatch').forEach(sw => sw.addEventListener('click', () => {
+  document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+  sw.classList.add('active'); limColor = sw.dataset.col;
+}));
+document.getElementById('limUndo').addEventListener('click', () => { limStrokes.pop(); redrawLimStrokes(); });
+document.getElementById('limClear').addEventListener('click', () => { limStrokes = []; redrawLimStrokes(); });
+document.getElementById('limExport').addEventListener('click', () => {
+  const tmp = document.createElement('canvas');
+  tmp.width = limBg.width; tmp.height = limBg.height;
+  const tc = tmp.getContext('2d');
+  tc.drawImage(limBg, 0, 0); tc.drawImage(limDraw, 0, 0);
+  const a = document.createElement('a');
+  a.download = `EnzymLab_Tavola_${limPlate + 1}.png`;
+  a.href = tmp.toDataURL('image/png');
+  a.click();
+});
+
+/* ============================================================================
+   MODULO 5 — REGOLAZIONE (HILL) & BANCO DI LABORATORIO VIRTUALE
+   ============================================================================ */
+['hCtp', 'hAtp', 'hNh'].forEach(id => document.getElementById(id).addEventListener('input', updateHill));
+function updateHill() {
+  const c = document.getElementById('hillCanvas');
+  if (!c || !c.parentElement.offsetWidth) return;
+  const { ctx, w, h } = setupHDCanvas(c);
+  ctx.clearRect(0, 0, w, h);
+
+  const ctp = parseFloat(document.getElementById('hCtp').value);
+  const atp = parseFloat(document.getElementById('hAtp').value);
+  const nH = parseFloat(document.getElementById('hNh').value);
+  document.getElementById('hCtpVal').textContent = ctp.toFixed(1) + ' mM';
+  document.getElementById('hAtpVal').textContent = atp.toFixed(1) + ' mM';
+  document.getElementById('hNhVal').textContent = nH.toFixed(1);
+
+  const K05 = Math.max(2, 12 * (1 + ctp * 0.8) / (1 + atp * 0.9));
+  const effNh = Math.max(1.0, nH - atp * 0.65 + ctp * 0.2);
+
+  const pL = 42, pR = 16, pT = 18, pB = 30;
+  const gw = w - pL - pR, gh = h - pT - pB;
+  const tx = s => pL + (s / 40) * gw;
+  const ty = v => h - pB - v * gh;
+
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(pL, pT); ctx.lineTo(pL, h - pB); ctx.lineTo(w - pR, h - pB); ctx.stroke();
+
+  // Riferimento iperbolico (nH = 1)
+  ctx.setLineDash([4, 4]); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  for (let s = 0; s <= 40; s += 0.5) {
+    const v = s / (12 + s);
+    s === 0 ? ctx.moveTo(tx(s), ty(v)) : ctx.lineTo(tx(s), ty(v));
+  }
+  ctx.stroke(); ctx.setLineDash([]);
+
+  // Curva sigmoide ATCase
+  ctx.strokeStyle = '#0d9488'; ctx.lineWidth = 3;
+  ctx.beginPath();
+  for (let s = 0; s <= 40; s += 0.5) {
+    const v = Math.pow(s, effNh) / (Math.pow(K05, effNh) + Math.pow(s, effNh));
+    s === 0 ? ctx.moveTo(tx(s), ty(v)) : ctx.lineTo(tx(s), ty(v));
+  }
+  ctx.stroke();
+
+  ctx.fillStyle = '#334155'; ctx.font = 'bold 11px sans-serif';
+  ctx.fillText('V₀ / Vmax', 4, 14); ctx.fillText('[Aspartato] (mM)', w - 105, h - 8);
+  document.getElementById('hillSummary').innerHTML = `<b>K<sub>0.5</sub> effettivo:</b> ${K05.toFixed(1)} mM • <b>n<sub>H</sub> effettivo:</b> ${effNh.toFixed(2)} • ${atp > ctp ? 'ATP stabilizza lo Stato R (curva verso l\'iperbole).' : (ctp > atp ? 'CTP stabilizza lo Stato T (curva spostata a destra).' : 'Equilibrio allosterico basale.')}`;
+}
+
+// Fosforilasi & Zimogeno
+let isPhosA = false;
+document.getElementById('phosToggle').addEventListener('click', e => {
+  isPhosA = !isPhosA;
+  e.target.textContent = isPhosA ? 'Defosforila (Fosfatasi) → Forma b' : 'Fosforila (Chinasi) → Forma a';
+  document.getElementById('phosDesc').innerHTML = isPhosA
+    ? 'Stato attuale: <b style="color:var(--emerald);">Fosforilasi a (ATTIVA)</b> — due residui Ser14 fosforilati stabilizzano lo stato R cataliticamente attivo.'
+    : 'Stato attuale: <b>Fosforilasi b (INATTIVA)</b> — defosforilata dalla fosfoproteina fosfatasi 1 (PP1), prevale lo stato T.';
+});
+
+let zymoStep = 0;
+const zymoStates = [
+  'Stato: <b>Chimotripsinogeno</b> (245 aa, inattivo). Clicca per simulare il taglio della Tripsina.',
+  'Stato: <b>π-Chimotripsina</b> (attiva! Taglio tra Arg15–Ile16 operato dalla Tripsina). Clicca per autolisi.',
+  'Stato: <b style="color:var(--emerald);">α-Chimotripsina</b> (3 catene unite da ponti disolfuro, pienamente attiva dopo rimozione di 2 dipeptidi).'
+];
+document.getElementById('zymoBtn').addEventListener('click', () => {
+  zymoStep = (zymoStep + 1) % 3;
+  document.getElementById('zymoDesc').innerHTML = zymoStates[zymoStep];
+});
+
+// Banco di Laboratorio Virtuale
+const labCases = [
+  {
+    prompt: '<b>Caso 1:</b> Stai testando un nuovo farmaco inibitore sull\'Enzima X. Nel grafico di Lineweaver-Burk in presenza del farmaco le rette risultano perfettamente <b>parallele</b> rispetto al controllo.',
+    table: [['[S] (mM)', 'V₀ Controllo', 'V₀ + Farmaco'], ['2', '20', '13.3'], ['5', '35.7', '20.0'], ['10', '50', '25.0'], ['20', '66.7', '28.6']],
+    opts: ['Inibizione Competitiva', 'Inibizione Incompetitiva', 'Inibizione Non Competitiva pura'],
+    ans: 1,
+    fb: 'Esatto! Rette parallele in Lineweaver-Burk (stessa pendenza Km/Vmax, diminuzione proporzionale sia di Vmax che di Km) sono la firma diagnostica dell\'<b>inibizione incompetitiva</b> (l\'inibitore si lega solo al complesso ES).'
+  },
+  {
+    prompt: '<b>Caso 2:</b> Monitori l\'idrolisi del <em>p</em>-nitrofenilacetato da parte della chimotripsina nei primi millisecondi (stopped-flow). Osservi un rapido rilascio iniziale ("burst") stechiometrico di <em>p</em>-nitrofenolo seguito da una fase lineare più lenta.',
+    table: [['Tempo (s)', '[p-Nitrofenolo] (μM)', 'Fase'], ['0.05', '9.2', 'Burst rapido'], ['0.10', '10.4', 'Fine burst'], ['1.00', '14.0', 'Stazionaria'], ['2.00', '18.0', 'Stazionaria']],
+    opts: ['Meccanismo concertato senza intermedi', 'Formazione di un intermedio covalente Acil-Enzima (tappa lenta = deacilazione)', 'Denaturazione dell\'enzima dopo 0.1 s'],
+    ans: 1,
+    fb: 'Esatto! La fase di "burst" dimostra che l\'<b>acilazione</b> (rilascio del 1° prodotto) è molto veloce, mentre la <b>deacilazione</b> (idrolisi dell\'acil-enzima) è la tappa limitante!'
+  },
+  {
+    prompt: '<b>Caso 3:</b> Analizzi un enzima bisubstrato (Transaminasi) variando [S1] a diverse concentrazioni fisse di [S2]. Il grafico di Lineweaver-Burk mostra una famiglia di rette <b>parallele</b>.',
+    table: [['1/[S1]', '1/V₀ ([S2]=1mM)', '1/V₀ ([S2]=5mM)'], ['0.1', '0.040', '0.020'], ['0.2', '0.060', '0.040'], ['0.5', '0.120', '0.100']],
+    opts: ['Meccanismo Sequenziale Ordinato', 'Meccanismo Ping-Pong (Doppio Spostamento)', 'Cinetica Allosterica Cooperativa'],
+    ans: 1,
+    fb: 'Corretto! Rette parallele in una reazione bisubstrato indicano un <b>meccanismo Ping-Pong</b> (senza complesso ternario, con enzima modificato E\' tramite PLP).'
+  },
+  {
+    prompt: '<b>Caso 4:</b> Il profilo attività vs pH di un enzima mostra una curva a campana con due punti di flesso a <b>pKa₁ ≈ 4.0</b> e <b>pKa₂ ≈ 6.5</b> (massimo a pH 5.2).',
+    table: [['pH', 'Attività Relativa (%)'], ['3.0', '12%'], ['4.0', '50%'], ['5.2', '100%'], ['6.5', '50%'], ['8.0', '8%']],
+    opts: ['Due residui di Lys (pKa ~10.5)', 'Un carbossilato deprotonato (Asp/Glu, pKa 4.0) e un acido protonato (His o Glu in tasca apolare, pKa 6.5)', 'Solo legami disolfuro strutturali'],
+    ans: 1,
+    fb: 'Esatto! Come nel <b>Lisozima</b> (Asp52 pKa ~3.5–4.0 deprotonato e Glu35 pKa ~6.2–6.5 protonato in ambiente apolare), i due flessi identificano i residui catalitici chiave.'
+  }
+];
+let curLabCase = 0, labAssayRun = false, labSolved = new Set();
+
+function renderLabCase() {
+  const c = labCases[curLabCase];
+  labAssayRun = false;
+  document.getElementById('labCasePrompt').innerHTML = c.prompt;
+  document.getElementById('labDataTableWrap').innerHTML = '<p style="font-size:12px;color:var(--text-muted);">Premi "Esegui Saggio Spettrofotometrico" per acquisire i dati.</p>';
+  document.getElementById('labDiagWrap').style.display = 'none';
+  drawLabMonitor();
+}
+document.querySelectorAll('#labCaseBtns button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#labCaseBtns button').forEach(x => x.classList.remove('active-pill'));
+  b.classList.add('active-pill');
+  curLabCase = parseInt(b.dataset.lcase);
+  renderLabCase();
+}));
+
+document.getElementById('runAssayBtn').addEventListener('click', () => {
+  labAssayRun = true;
+  const c = labCases[curLabCase];
+  document.getElementById('labDataTableWrap').innerHTML = `<table class="data-table">
+    <tr>${c.table[0].map(h => `<th>${h}</th>`).join('')}</tr>
+    ${c.table.slice(1).map(r => `<tr>${r.map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}
+  </table>`;
+  const diag = document.getElementById('labDiagWrap');
+  diag.style.display = 'block';
+  const fb = document.getElementById('labFeedback'); fb.className = 'quiz-feedback'; fb.innerHTML = '';
+  document.getElementById('labOptions').innerHTML = c.opts.map((o, i) => `<button class="quiz-opt" data-lo="${i}">${o}</button>`).join('');
+  document.querySelectorAll('#labOptions button').forEach(btn => btn.addEventListener('click', () => {
+    const idx = parseInt(btn.dataset.lo);
+    document.querySelectorAll('#labOptions button').forEach(x => x.classList.remove('correct', 'wrong'));
+    if (idx === c.ans) {
+      btn.classList.add('correct');
+      labSolved.add(curLabCase);
+      document.getElementById('labScoreBadge').textContent = `Casi risolti: ${labSolved.size} / 4`;
+    } else btn.classList.add('wrong');
+    fb.innerHTML = idx === c.ans ? c.fb : 'Riprova osservando attentamente l\'andamento del grafico diagnostico sul monitor.';
+    fb.classList.add('show');
+  }));
+  drawLabMonitor();
+});
+
+function drawLabMonitor() {
+  const c = document.getElementById('labCanvas');
+  if (!c || !c.parentElement.offsetWidth) return;
+  const { ctx, w, h } = setupHDCanvas(c);
+  ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1;
+  for (let x = 20; x < w; x += 30) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+  for (let y = 20; y < h; y += 30) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+  if (!labAssayRun) {
+    ctx.fillStyle = '#5eead4'; ctx.font = 'bold 13px monospace';
+    ctx.fillText('MONITOR SPETTROFOTOMETRO — IN ATTESA DI SAGGIO...', 24, h / 2);
+    return;
+  }
+  ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(40, 20); ctx.lineTo(40, h - 30); ctx.lineTo(w - 20, h - 30); ctx.stroke();
+
+  if (curLabCase === 0 || curLabCase === 2) {
+    // Rette parallele
+    ctx.strokeStyle = '#5eead4'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(50, h - 45); ctx.lineTo(w - 30, 85); ctx.stroke();
+    ctx.strokeStyle = '#f43f5e';
+    ctx.beginPath(); ctx.moveTo(50, h - 85); ctx.lineTo(w - 30, 45); ctx.stroke();
+    ctx.fillStyle = '#f8fafc'; ctx.font = '11px monospace';
+    ctx.fillText('Lineweaver-Burk: Rette Parallele', 55, 32);
+  } else if (curLabCase === 1) {
+    // Burst kinetics
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(40, h - 30);
+    ctx.quadraticCurveTo(65, h - 130, 95, h - 135);
+    ctx.lineTo(w - 25, 40);
+    ctx.stroke();
+    ctx.fillStyle = '#fcd34d'; ctx.font = '11px monospace';
+    ctx.fillText('Fase "Burst" (Acilazione) → Fase Stazionaria', 55, 32);
+  } else {
+    // Campana pH
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let x = 0; x <= w - 70; x += 2) {
+      const p = 1 + (x / (w - 70)) * 8;
+      const y = Math.exp(-Math.pow((p - 5.2) / 1.4, 2));
+      x === 0 ? ctx.moveTo(40 + x, h - 30 - y * (h - 70)) : ctx.lineTo(40 + x, h - 30 - y * (h - 70));
+    }
+    ctx.stroke();
+    ctx.fillStyle = '#7dd3fc'; ctx.font = '11px monospace';
+    ctx.fillText('Curva Attività vs pH (pKa1=4.0, pKa2=6.5)', 55, 32);
+  }
+}
+renderLabCase();
+
+/* ============================================================================
+   MODULO 6 — ESAME UNIVERSITARIO (12 MCQ + 4 PROBLEMI)
+   ============================================================================ */
+const quizData = [
+  { q: '1. Qual è la differenza tra un coenzima (cosubstrato) e un gruppo prostetico?', opts: ['Il gruppo prostetico è sempre uno ione metallico', 'Il gruppo prostetico è legato covalentemente o molto saldamente all\'enzima, mentre il cosubstrato si lega e rilascia transitoriamente', 'Il coenzima non deriva mai da vitamine'], a: 1, exp: 'Par. 6.1: i gruppi prostetici restano legati stabilmente (es. FAD nella succinato deidrogenasi), i cosubstrati (es. NAD⁺) si dissociano dopo la reazione.' },
+  { q: '2. Quale affermazione sulla termodinamica della catalisi enzimatica è CORRETTA?', opts: ['Gli enzimi spostano l\'equilibrio K\'eq verso i prodotti', 'Gli enzimi abbassano ΔG‡ senza modificare ΔG\'° della reazione', 'Gli enzimi rendono spontanee reazioni endoergoniche'], a: 1, exp: 'Par. 6.2: gli enzimi accelerano il raggiungimento dell\'equilibrio abbassando ΔG‡, ma ΔG\'° e K\'eq restano invariati.' },
+  { q: '3. Nel modello "Stickase" (Fig. 6.4), perché un enzima perfettamente complementare al substrato S è un pessimo catalizzatore?', opts: ['Non riesce a legare S', 'Stabilizza eccessivamente il complesso ES aumentando la barriera ΔG‡', 'Denatura il substrato'], a: 1, exp: 'Par. 6.2: la complementarietà deve essere massima per lo stato di transizione (‡), non per S!' },
+  { q: '4. Quando la costante di Michaelis Km coincide con la costante di dissociazione Kd del complesso ES?', opts: ['Sempre, per definizione', 'Quando k2 ≪ k-1 (tappa catalitica molto più lenta della dissociazione di ES)', 'Quando [S] ≫ Km'], a: 1, exp: 'Par. 6.3: Km = (k-1 + k2)/k1. Se k2 ≪ k-1, allora Km ≈ k-1/k1 = Kd.' },
+  { q: '5. Un enzima ha kcat/Km = 4 × 10⁸ M⁻¹s⁻¹. Cosa indica questo valore?', opts: ['L\'enzima è quasi inattivo', 'L\'enzima ha raggiunto il limite di diffusione (perfezione catalitica)', 'L\'enzima è inibito competitivamente'], a: 1, exp: 'Par. 6.3: il limite fisico di diffusione in acqua è 10⁸–10⁹ M⁻¹s⁻¹ (es. acetilcolinesterasi, anidrasi carbonica, TIM).' },
+  { q: '6. Nell\'inibizione competitiva reversibile, come variano Vmax apparente e Km apparente?', opts: ['Vmax invariata, Km aumenta (α·Km)', 'Vmax diminuisce, Km invariata', 'Entrambe diminuiscono'], a: 0, exp: 'Par. 6.3 (Tab. 6.9): un eccesso di substrato spiazza l\'inibitore competitivo, quindi Vmax è raggiungibile ma serve più substrato (Km aumenta).' },
+  { q: '7. Quale tipo di inibizione produce rette PARALLELE nel grafico di Lineweaver-Burk?', opts: ['Competitiva', 'Incompetitiva', 'Non competitiva pura'], a: 1, exp: 'Par. 6.3: nell\'inibizione incompetitiva sia Vmax che Km diminuiscono del fattore α\', lasciando invariata la pendenza Km/Vmax.' },
+  { q: '8. Qual è il ruolo del "buco dell\'ossianione" (Gly193 e Ser195 NH) nella Chimotripsina?', opts: ['Legare la catena aromatica del substrato', 'Stabilizzare con legami H l\'ossigeno carico negativamente (O⁻) dell\'intermedio tetraedrico', 'Deprotonare Ser195'], a: 1, exp: 'Par. 6.4: i gruppi NH ammidici del backbone stabilizzano specificamente l\'ossianione dello stato di transizione.' },
+  { q: '9. Nell\'Enolasi, quale ruolo svolgono i due ioni Mg²⁺ nel sito attivo?', opts: ['Trasferiscono elettroni', 'Stabilizzano l\'intermedio enolico carico negativamente facilitando l\'estrazione del protone da parte di Lys345', 'Tagliano il legame peptidico'], a: 1, exp: 'Par. 6.4: i due Mg²⁺ coordinano il 2-PGA e abbassano il pKa del protone in C2 stabilizzando l\'intermedio enolico.' },
+  { q: '10. Nel Lisozima, perché Glu35 rimane protonato a pH 5 mentre Asp52 è deprotonato?', opts: ['Glu35 si trova in una tasca apolare che ne alza il pKa (~6.5), mentre Asp52 è in ambiente polare (pKa ~4.0)', 'Asp52 ha un pKa intrinseco di 10', 'Glu35 è legato a Mg²⁺'], a: 0, exp: 'Par. 6.4: il microambiente apolare sfavorisce la forma carica COO⁻ di Glu35, mantenendolo protonato come acido generale.' },
+  { q: '11. Come agisce la Penicillina sui batteri?', opts: ['Inibitore competitivo reversibile dell\'esochinasi', 'Inattivatore suicida covalente della transpeptidasi (sintesi parete cellulare)', 'Attivatore allosterico della β-lattamasi'], a: 1, exp: 'Par. 6.4: l\'anello β-lattamico acila irreversibilmente la Ser catalitica della transpeptidasi.' },
+  { q: '12. Nell\'ATCase (Aspartato transcarbamilasi), quale effetto ha il CTP?', opts: ['Attivatore eterotropico (stabilizza lo stato R)', 'Inibitore eterotropico a feedback (stabilizza lo stato T e aumenta K0.5)', 'Modifica covalentemente Ser14'], a: 1, exp: 'Par. 6.5: CTP è il prodotto finale della via delle pirimidine e inibisce allostericamente l\'ATCase stabilizzando lo stato T.' }
+];
+
+let quizAnswers = {};
+function renderQuiz() {
+  const cont = document.getElementById('quizContainer');
+  cont.innerHTML = quizData.map((item, idx) => `
+    <div class="quiz-item">
+      <b style="font-size:14px;color:var(--indigo);">${item.q}</b>
+      ${item.opts.map((o, oi) => `<button class="quiz-opt" data-qi="${idx}" data-oi="${oi}">${o}</button>`).join('')}
+      <div class="quiz-feedback" id="qfb-${idx}"></div>
+    </div>
+  `).join('');
+  cont.querySelectorAll('.quiz-opt').forEach(btn => btn.addEventListener('click', () => {
+    const qi = parseInt(btn.dataset.qi), oi = parseInt(btn.dataset.oi);
+    if (quizAnswers[qi] !== undefined) return;
+    quizAnswers[qi] = (oi === quizData[qi].a);
+    btn.classList.add(oi === quizData[qi].a ? 'correct' : 'wrong');
+    if (oi !== quizData[qi].a) {
+      cont.querySelector(`[data-qi="${qi}"][data-oi="${quizData[qi].a}"]`).classList.add('correct');
+    }
+    const fb = document.getElementById(`qfb-${qi}`);
+    fb.innerHTML = quizData[qi].exp; fb.classList.add('show');
+    const score = Object.values(quizAnswers).filter(Boolean).length;
+    document.getElementById('quizScoreText').textContent = `Punteggio: ${score} / 12`;
+    document.getElementById('quizProg').style.width = `${(Object.keys(quizAnswers).length / 12) * 100}%`;
+  }));
+}
+document.getElementById('resetQuizBtn').addEventListener('click', () => {
+  quizAnswers = {};
+  document.getElementById('quizScoreText').textContent = 'Punteggio: 0 / 12';
+  document.getElementById('quizProg').style.width = '0%';
+  renderQuiz();
+});
+renderQuiz();
+
+// 4 Problemi Quantitativi
+const problemsData = [
+  {
+    t: 'Problema 1 — Determinazione di Vmax, Km, kcat e kcat/Km',
+    text: 'Un enzima ([E]t = 2.0 nM) catalizza una reazione con Vmax = 120 μM/min e Km = 4.0 × 10⁻⁵ M. Calcola kcat (in s⁻¹) e l\'efficienza catalitica kcat/Km (in M⁻¹s⁻¹).',
+    sol: '1) Converti Vmax in M/s: 120 μM/min = 2.0 μM/s = 2.0 × 10⁻⁶ M/s.<br>2) <b>kcat = Vmax / [E]t</b> = (2.0 × 10⁻⁶) / (2.0 × 10⁻⁹) = <b>1000 s⁻¹</b>.<br>3) <b>kcat / Km</b> = 1000 / (4.0 × 10⁻⁵) = <b>2.5 × 10⁷ M⁻¹s⁻¹</b> (enzima altamente efficiente, vicino al limite di diffusione).'
+  },
+  {
+    t: 'Problema 2 — Calcolo di KI da Inibizione Competitiva',
+    text: 'Senza inibitore, un enzima ha Km = 2.0 mM e Vmax = 80 μM/s. Aggiungendo 10 μM di un inibitore, Vmax resta 80 μM/s ma Km,app sale a 6.0 mM. Identifica l\'inibizione e calcola KI.',
+    sol: '1) Poiché Vmax è invariata e Km aumenta, l\'inibizione è <b>Competitiva</b>.<br>2) α = Km,app / Km = 6.0 / 2.0 = <b>3.0</b>.<br>3) Da α = 1 + [I]/KI → 3 = 1 + 10/KI → 2 = 10/KI → <b>KI = 5.0 μM</b>.'
+  },
+  {
+    t: 'Problema 3 — Deduzione Residui da Curva Attività-pH',
+    text: 'Un enzima mostra attività ottimale a pH 7.0 con due punti di flesso a pKa₁ = 6.0 (ramo crescente) e pKa₂ = 8.2 (ramo decrescente). Quali residui sono probabilmente coinvolti?',
+    sol: '1) Il ramo crescente (pKa₁ = 6.0) indica un residuo che deve essere <b>deprotonato (base)</b> per l\'attività: tipicamente <b>Istidina (His)</b>.<br>2) Il ramo decrescente (pKa₂ = 8.2) indica un residuo che deve essere <b>protonato (acido)</b>: compatibile con <b>Cisteina (Cys)</b> o un gruppo α-amminico N-terminale.'
+  },
+  {
+    t: 'Problema 4 — Caso Clinico: Metanolo/Etilene Glicole & Penicillina',
+    text: 'Perché nell\'avvelenamento da etilene glicole (antigelo) si somministra etanolo o fomepizolo? E perché l\'amoxicillina viene associata all\'acido clavulanico?',
+    sol: '1) <b>Etilene glicole/Metanolo:</b> l\'alcol deidrogenasi li converte in metaboliti tossici (acido ossalico/formico). Etanolo e fomepizolo agiscono da <b>inibitori competitivi</b> dell\'alcol deidrogenasi, rallentando la formazione dei composti tossici finché i reni non li eliminano.<br>2) <b>Acido clavulanico:</b> è un <b>inibitore suicida delle β-lattamasi</b> batteriche, impedendo la distruzione dell\'amoxicillina prima che possa inattivare la transpeptidasi.'
+  }
+];
+document.getElementById('problemsContainer').innerHTML = problemsData.map((p, i) => `
+  <div class="info-card" style="cursor:default;">
+    <b style="color:var(--indigo);font-size:14px;">${p.t}</b>
+    <p style="font-size:13px;margin:8px 0;color:var(--text-muted);">${p.text}</p>
+    <button class="btn indigo" onclick="document.getElementById('psol-${i}').classList.toggle('show')">Mostra Svolgimento Passo-Passo</button>
+    <div class="quiz-feedback" id="psol-${i}" style="margin-top:10px;">${p.sol}</div>
+  </div>
+`).join('');
+
+/* ============================================================================
+   INIT & RESIZE HANDLING
+   ============================================================================ */
+window.addEventListener('resize', () => {
+  drawThermo();
+  updateKinetics();
+  drawPH();
+  resize3D();
+  resizeLIM();
+  updateHill();
+  drawLabMonitor();
+});
+
+window.onload = () => {
+  drawThermo();
+  updateKinetics();
+  drawPH();
+  resize3D();
+  resizeLIM();
+  updateHill();
+  requestAnimationFrame(animate3D);
+};
+</script>
+</body>
+</html>
