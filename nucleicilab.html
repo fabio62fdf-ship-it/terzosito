@@ -1,0 +1,2291 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NucleicLab 2.0 — Laboratorio Interattivo sugli Acidi Nucleici</title>
+  <style>
+    /* =========================================================================
+       DESIGN SYSTEM & PALETTE SCIENTIFICA AD ALTO CONTRASTO PER LIM
+       ========================================================================= */
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #e2e8f0;
+      --navy-900: #0f172a;
+      --navy-800: #1e293b;
+      --navy-700: #334155;
+      --indigo-600: #4f46e5;
+      --indigo-100: #e0e7ff;
+      --teal-600: #0d9488;
+      --teal-500: #14b8a6;
+      --teal-100: #ccfbf1;
+      --amber-600: #d97706;
+      --amber-500: #f59e0b;
+      --amber-100: #fef3c7;
+      --rose-600: #e11d48;
+      --rose-100: #ffe4e6;
+      --blue-600: #2563eb;
+      --blue-100: #dbeafe;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-light: #cbd5e1;
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 8px 20px rgba(15, 23, 42, 0.12);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.55;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =========================================================================
+       HEADER FISSO & NAVIGAZIONE 6 MODULI
+       ========================================================================= */
+    header.app-header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-800) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+      border-bottom: 3px solid var(--indigo-600);
+    }
+
+    .header-top {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 14px; }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--indigo-600), var(--teal-500));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.15rem;
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(79, 70, 229, 0.45);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+    .brand-text h1 span { color: var(--amber-500); }
+    .brand-text p { font-size: 0.88rem; color: #cbd5e1; font-weight: 500; }
+
+    .teacher-toggle-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s ease;
+    }
+    .teacher-toggle-wrap:hover { background: rgba(255, 255, 255, 0.18); }
+    .teacher-toggle-wrap.active {
+      background: var(--amber-500);
+      color: var(--navy-900);
+      border-color: #fde68a;
+      font-weight: 700;
+    }
+
+    .switch-pill {
+      width: 44px; height: 24px;
+      background: rgba(15, 23, 42, 0.55);
+      border-radius: 999px;
+      position: relative;
+      transition: background 0.25s;
+    }
+    .teacher-toggle-wrap.active .switch-pill { background: var(--navy-900); }
+    .switch-knob {
+      width: 18px; height: 18px;
+      background: #ffffff;
+      border-radius: 50%;
+      position: absolute;
+      top: 3px; left: 3px;
+      transition: transform 0.25s;
+    }
+    .teacher-toggle-wrap.active .switch-knob { transform: translateX(20px); background: var(--amber-500); }
+
+    nav.module-nav {
+      background: #131c31;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      overflow-x: auto;
+    }
+    .nav-container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 8px 16px;
+      display: flex;
+      gap: 8px;
+      min-width: max-content;
+    }
+    .nav-btn {
+      background: transparent;
+      color: #e2e8f0;
+      border: 2px solid transparent;
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.08); color: #ffffff; }
+    .nav-btn.active {
+      background: var(--indigo-600);
+      color: #ffffff;
+      border-color: var(--indigo-100);
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.45);
+    }
+    .nav-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px; border-radius: 6px;
+      background: rgba(0, 0, 0, 0.28); font-size: 0.82rem; font-weight: 800;
+    }
+
+    /* =========================================================================
+       LAYOUT PRINCIPALE, BOX DOCENTE & COMPONENTI COMUNI
+       ========================================================================= */
+    main.container { max-width: 1440px; margin: 20px auto; padding: 0 18px 48px; }
+    .module-section { display: none; animation: fadeIn 0.25s ease-out; }
+    .module-section.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .module-header {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+      border-left: 6px solid var(--indigo-600);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .module-header h2 { font-size: 1.55rem; color: var(--navy-900); margin-bottom: 4px; }
+    .module-header p { color: var(--text-muted); font-size: 0.98rem; }
+
+    .teacher-box {
+      display: none;
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 2px solid var(--amber-500);
+      border-left: 8px solid var(--amber-600);
+      border-radius: var(--radius-md);
+      padding: 18px 22px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    body.teacher-mode .teacher-box { display: block; }
+    .teacher-box-title {
+      font-weight: 800; color: #92400e; font-size: 1.02rem;
+      margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.03em;
+    }
+    .teacher-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px; font-size: 0.93rem; color: #451a03;
+    }
+    .teacher-item {
+      background: rgba(255, 255, 255, 0.78);
+      padding: 10px 14px; border-radius: 8px; border: 1px solid #fcd34d;
+    }
+    .teacher-item strong { color: #78350f; display: block; margin-bottom: 3px; }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-light);
+    }
+
+    .btn {
+      padding: 9px 16px; border-radius: 10px; border: 2px solid transparent;
+      font-size: 0.93rem; font-weight: 700; cursor: pointer;
+      transition: all 0.16s; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--navy-800); color: #ffffff; }
+    .btn-primary:hover { background: var(--navy-900); }
+    .btn-indigo { background: var(--indigo-600); color: #ffffff; }
+    .btn-indigo:hover { background: #4338ca; }
+    .btn-teal { background: var(--teal-600); color: #ffffff; }
+    .btn-teal:hover { background: #0f766e; }
+    .btn-amber { background: var(--amber-500); color: var(--navy-900); }
+    .btn-amber:hover { background: var(--amber-600); color: #ffffff; }
+    .btn-rose { background: var(--rose-600); color: #ffffff; }
+    .btn-outline { background: #ffffff; color: var(--navy-800); border-color: var(--border-light); }
+    .btn-outline:hover { border-color: var(--indigo-600); background: var(--indigo-100); }
+    .btn-outline.active { background: var(--navy-800); color: #ffffff; border-color: var(--navy-800); }
+
+    .badge {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      font-size: 0.77rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em;
+    }
+    .badge-indigo { background: var(--indigo-100); color: #3730a3; }
+    .badge-teal { background: var(--teal-100); color: #0f766e; }
+    .badge-amber { background: var(--amber-100); color: #92400e; }
+    .badge-rose { background: var(--rose-100); color: #9f1239; }
+    .badge-blue { background: var(--blue-100); color: #1d4ed8; }
+
+    /* =========================================================================
+       MODULO 1: ESPLORA & CLASSIFICA
+       ========================================================================= */
+    .filter-bar {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px;
+      background: var(--bg-card); padding: 14px; border-radius: var(--radius-md); box-shadow: var(--shadow-sm);
+    }
+    .m1-layout { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 980px) { .m1-layout { grid-template-columns: 1fr; } }
+
+    .mol-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 12px; }
+    .mol-card {
+      background: var(--bg-card); border: 2px solid var(--border-light); border-radius: var(--radius-md);
+      padding: 15px; cursor: pointer; transition: all 0.2s;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+    }
+    .mol-card:hover { border-color: var(--indigo-600); transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .mol-card.selected {
+      border-color: var(--indigo-600); background: #eef2ff;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+    }
+    .mol-card h3 { font-size: 1.05rem; color: var(--navy-900); margin-top: 4px; }
+    .formula-tag {
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.85rem;
+      color: var(--navy-800); background: var(--bg-subtle); padding: 3px 8px; border-radius: 6px; display: inline-block;
+    }
+    .detail-panel {
+      position: sticky; top: 132px; background: var(--bg-card);
+      border-radius: var(--radius-lg); border: 2px solid var(--indigo-600);
+      padding: 20px; box-shadow: var(--shadow-md);
+    }
+    .prop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+    .prop-box { background: var(--bg-app); padding: 10px 12px; border-radius: 8px; }
+    .prop-box span { display: block; font-size: 0.76rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; }
+    .prop-box strong { font-size: 0.96rem; color: var(--navy-900); }
+
+    /* =========================================================================
+       MODULO 2: LEGAMI A IDROGENO (LABORATORIO ATOMO-PER-ATOMO)
+       ========================================================================= */
+    .m2-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 1080px) { .m2-grid { grid-template-columns: 1fr; } }
+
+    .svg-stage {
+      background: #ffffff; border: 2px solid var(--border-light); border-radius: var(--radius-md);
+      padding: 10px; margin: 12px 0; display: flex; justify-content: center; align-items: center; overflow-x: auto;
+    }
+    @keyframes hbondPulse {
+      0%, 100% { stroke-dashoffset: 0; opacity: 1; }
+      50% { stroke-dashoffset: 12; opacity: 0.65; }
+    }
+    .hbond-line { animation: hbondPulse 1.6s linear infinite; }
+
+    .toggle-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .slider-group { background: var(--bg-app); padding: 14px; border-radius: 10px; margin-bottom: 12px; border: 1px solid var(--border-light); }
+    .slider-group label { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 6px; color: var(--navy-900); }
+    .slider-group input[type="range"] { width: 100%; accent-color: var(--indigo-600); height: 8px; cursor: pointer; }
+
+    .stability-bar-wrap { width: 100%; height: 18px; background: #cbd5e1; border-radius: 999px; overflow: hidden; margin: 8px 0; }
+    .stability-bar-fill { height: 100%; transition: width 0.25s, background-color 0.25s; }
+
+    .chargaff-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; text-align: center; }
+    .chargaff-cell { background: #ffffff; border: 1px solid var(--border-light); border-radius: 8px; padding: 8px 4px; }
+    .chargaff-cell span { display: block; font-size: 0.78rem; font-weight: 700; color: var(--text-muted); }
+    .chargaff-cell strong { font-size: 1.15rem; color: var(--navy-900); }
+
+    /* =========================================================================
+       MODULO 3: POLIMERIZZAZIONE & DNA vs RNA
+       ========================================================================= */
+    .sub-tabs { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+    .compare-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: 12px 0; }
+    .compare-table th, .compare-table td { border: 1px solid var(--border-light); padding: 10px 12px; text-align: left; }
+    .compare-table th { background: var(--navy-800); color: #ffffff; }
+    .compare-table tr:nth-child(even) { background: var(--bg-app); }
+
+    .seq-btn { width: 44px; height: 44px; font-size: 1.1rem; font-weight: 900; border-radius: 10px; }
+
+    /* =========================================================================
+       MODULO 4: STUDIO 3D & TAVOLE LIM
+       ========================================================================= */
+    .m4-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 1100px) { .m4-grid { grid-template-columns: 1fr; } }
+
+    #canvas3d {
+      width: 100%; height: 400px;
+      background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
+      border-radius: var(--radius-md); cursor: grab; touch-action: none; display: block;
+    }
+    #canvas3d:active { cursor: grabbing; }
+
+    .lim-board-wrap {
+      position: relative; width: 100%; border: 3px solid var(--navy-800);
+      border-radius: var(--radius-md); overflow: hidden; background: #ffffff;
+    }
+    #limBaseCanvas { display: block; width: 100%; height: auto; }
+    #limDrawCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+
+    .lim-toolbar {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      margin-bottom: 10px; background: var(--bg-app); padding: 10px; border-radius: 10px;
+    }
+    .color-dot {
+      width: 28px; height: 28px; border-radius: 50%; border: 3px solid #ffffff;
+      box-shadow: 0 0 0 2px #94a3b8; cursor: pointer;
+    }
+    .color-dot.active { box-shadow: 0 0 0 3px var(--navy-900); transform: scale(1.12); }
+
+    /* =========================================================================
+       MODULO 5: BANCO DI LABORATORIO VIRTUALE
+       ========================================================================= */
+    .lab-bench { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; }
+    @media (max-width: 1024px) { .lab-bench { grid-template-columns: 1fr; } }
+
+    .sample-rack { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 14px; }
+    .sample-vial {
+      background: var(--bg-app); border: 2px solid var(--border-light); border-radius: 12px;
+      padding: 10px 6px; text-align: center; cursor: pointer; transition: all 0.2s;
+    }
+    .sample-vial.active { background: var(--navy-800); color: #ffffff; border-color: var(--indigo-600); transform: translateY(-2px); }
+
+    .test-visual-stage {
+      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+      border-radius: var(--radius-md); padding: 16px; min-height: 270px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      border: 2px solid #94a3b8; margin: 14px 0;
+    }
+
+    .lab-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-top: 10px; }
+    .lab-table th, .lab-table td { border: 1px solid var(--border-light); padding: 7px 6px; text-align: center; }
+    .lab-table th { background: var(--navy-800); color: #ffffff; }
+    .lab-table tr:nth-child(even) { background: var(--bg-app); }
+
+    .id-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 12px; background: var(--bg-app); border-radius: 8px; margin-bottom: 8px;
+    }
+    .id-row select { padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border-light); font-weight: 600; font-size: 0.9rem; max-width: 260px; }
+
+    /* =========================================================================
+       MODULO 6: VERIFICA & SFIDA
+       ========================================================================= */
+    .score-banner {
+      background: linear-gradient(135deg, var(--navy-900), var(--indigo-600));
+      color: #ffffff; padding: 20px; border-radius: var(--radius-lg);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 20px;
+    }
+    .quiz-card { background: var(--bg-card); border: 2px solid var(--border-light); border-radius: var(--radius-md); padding: 18px; margin-bottom: 14px; }
+    .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    @media (max-width: 720px) { .quiz-options { grid-template-columns: 1fr; } }
+
+    .quiz-opt {
+      text-align: left; padding: 11px 14px; border-radius: 10px; border: 2px solid var(--border-light);
+      background: #ffffff; cursor: pointer; font-size: 0.94rem; font-weight: 500; transition: all 0.15s;
+    }
+    .quiz-opt:hover:not(:disabled) { border-color: var(--indigo-600); background: #eef2ff; }
+    .quiz-opt.correct { background: #dcfce7; border-color: #16a34a; color: #14532d; font-weight: 700; }
+    .quiz-opt.wrong { background: #ffe4e6; border-color: #e11d48; color: #881337; }
+
+    .feedback-msg { margin-top: 10px; padding: 10px 14px; border-radius: 8px; font-size: 0.92rem; display: none; }
+    .feedback-msg.show { display: block; }
+    .feedback-msg.ok { background: #dcfce7; color: #14532d; border-left: 4px solid #16a34a; }
+    .feedback-msg.ko { background: #ffe4e6; color: #881337; border-left: 4px solid #e11d48; }
+
+    .challenge-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px; }
+
+    /* Toast non bloccante */
+    #toastBox {
+      position: fixed; bottom: 24px; right: 24px; background: var(--navy-900); color: #ffffff;
+      padding: 13px 20px; border-radius: 12px; border-left: 5px solid var(--amber-500);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3); z-index: 9999; font-weight: 600;
+      opacity: 0; pointer-events: none; transform: translateY(15px); transition: all 0.25s ease;
+    }
+    #toastBox.visible { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- =======================================================================
+       HEADER FISSO CON MODALITÀ DOCENTE E NAVIGAZIONE A 6 SCHEDE
+       ======================================================================= -->
+  <header class="app-header">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-icon">DNA</div>
+        <div class="brand-text">
+          <h1>NucleicLab <span>2.0</span></h1>
+          <p>Laboratorio Interattivo sugli Acidi Nucleici — Legami a Idrogeno, Struttura &amp; Flusso dell'Informazione (LIM Edition)</p>
+        </div>
+      </div>
+
+      <div id="teacherToggle" class="teacher-toggle-wrap" role="button" tabindex="0" aria-pressed="false">
+        <span>🎓 Modalità Docente</span>
+        <div class="switch-pill"><div class="switch-knob"></div></div>
+      </div>
+    </div>
+
+    <nav class="module-nav" aria-label="Moduli didattici">
+      <div class="nav-container">
+        <button class="nav-btn active" data-target="mod1"><span class="nav-num">1</span> Esplora &amp; Classifica</button>
+        <button class="nav-btn" data-target="mod2"><span class="nav-num">2</span> Legami a Idrogeno</button>
+        <button class="nav-btn" data-target="mod3"><span class="nav-num">3</span> Polimeri &amp; RNA</button>
+        <button class="nav-btn" data-target="mod4"><span class="nav-num">4</span> Studio 3D &amp; Tavole LIM</button>
+        <button class="nav-btn" data-target="mod5"><span class="nav-num">5</span> Banco di Laboratorio</button>
+        <button class="nav-btn" data-target="mod6"><span class="nav-num">6</span> Verifica &amp; Sfida</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+
+    <!-- =====================================================================
+         MODULO 1: ESPLORA & CLASSIFICA (I MATTONI DEGLI ACIDI NUCLEICI)
+         ===================================================================== -->
+    <section id="mod1" class="module-section active">
+      <div class="module-header">
+        <div>
+          <h2>Modulo 1 — Esplora &amp; Classifica i Mattoni degli Acidi Nucleici</h2>
+          <p>Pentosi, basi azotate puriniche e pirimidiniche, gruppo fosfato, nucleosidi, nucleotidi e ATP secondo le regole di Lewis.</p>
+        </div>
+        <span class="badge badge-indigo">10 Unità Fondamentali</span>
+      </div>
+
+      <div class="teacher-box">
+        <div class="teacher-box-title">📋 Guida Metodologica Docente — Modulo 1 (Tempo consigliato: 20 min)</div>
+        <div class="teacher-grid">
+          <div class="teacher-item">
+            <strong>Obiettivi Didattici:</strong>
+            Distinguere chiaramente <em>Nucleoside</em> (Base + Pentoso con legame β-N-glicosidico su C1') da <em>Nucleotide</em> (Nucleoside + Fosfato con legame fosfoestereo su C5'). Evidenziare N9 nelle purine e N1 nelle pirimidine.
+          </div>
+          <div class="teacher-item">
+            <strong>Errori frequenti degli studenti:</strong>
+            Scambiare purine (2 anelli, nome corto → struttura grande) con pirimidine (1 anello, nome lungo → struttura piccola), oppure dimenticare che il carattere <em>acido</em> del DNA deriva dai gruppi fosfato ionizzati (-PO₄⁻) e non dalle basi azotate.
+          </div>
+          <div class="teacher-item">
+            <strong>Collegamento agli appunti:</strong>
+            Richiama il ruolo extra-genetico dei nucleotidi: ATP (energia), cAMP (messaggero secondario intracellulare) e coenzimi (FAD, NAD⁺, CoA).
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-bar" id="m1Filters">
+        <button class="btn btn-outline active" data-filter="all">Tutti (10)</button>
+        <button class="btn btn-outline" data-filter="pentosi">Zuccheri Pentosi</button>
+        <button class="btn btn-outline" data-filter="purine">Basi Puriniche (2 anelli)</button>
+        <button class="btn btn-outline" data-filter="pirimidine">Basi Pirimidiniche (1 anello)</button>
+        <button class="btn btn-outline" data-filter="nucleotidi">Nucleotidi &amp; Fosfato</button>
+      </div>
+
+      <div class="m1-layout">
+        <div class="mol-grid" id="m1Grid"></div>
+        <aside class="detail-panel" id="m1Detail"></aside>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODULO 2: LEGAMI A IDROGENO — LABORATORIO ATOMO-PER-ATOMO
+         ===================================================================== -->
+    <section id="mod2" class="module-section">
+      <div class="module-header">
+        <div>
+          <h2>Modulo 2 — Legami a Idrogeno: Laboratorio Atomo-per-Atomo</h2>
+          <p>Appaiamenti Watson-Crick (A=T, G≡C, A=U), errori di appaiamento (mismatch), donatori/accettori, doppietti solitari e denaturazione termica.</p>
+        </div>
+        <span class="badge badge-teal">Alta Risoluzione LIM</span>
+      </div>
+
+      <div class="teacher-box">
+        <div class="teacher-box-title">📋 Guida Metodologica Docente — Modulo 2 (Tempo consigliato: 30 min)</div>
+        <div class="teacher-grid">
+          <div class="teacher-item">
+            <strong>Chiave chimica del legame H:</strong>
+            Un legame a idrogeno si forma tra un <strong>Donatore (D–H)</strong> dove H porta carica δ⁺ (legato a N/O) e un <strong>Accettore (:A)</strong> dotato di doppietto solitario di Lewis (N/O con δ⁻). Attiva i due toggle sull'SVG per mostrarlo dal vivo.
+          </div>
+          <div class="teacher-item">
+            <strong>Perché A=T (1,11 nm) e G≡C (1,08 nm) non distorcono l'elica:</strong>
+            Una purina (2 anelli) si appaia sempre con una pirimidina (1 anello). Mostra il <em>Mismatch A–G</em> per evidenziare il rigonfiamento sterico (>13 Å) e il <em>Mismatch A–C</em> per la repulsione elettrostatica δ⁺/δ⁺ e δ⁻/δ⁻.
+          </div>
+          <div class="teacher-item">
+            <strong>Cooperatività &amp; Denaturazione (Tm):</strong>
+            Muovi lo slider Temperatura: i 2 legami H di A=T cedono attorno a ~72 °C, mentre i 3 legami H di G≡C resistono fino a ~90 °C. I legami H sono deboli singolarmente (15–25 kJ/mol, apertura reversibile per replicazione) ma fortissimi in cooperazione!
+          </div>
+        </div>
+      </div>
+
+      <div class="m2-grid">
+        <!-- VISUALIZZATORE PRINCIPALE SVG -->
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;" id="pairSelector">
+            <button class="btn btn-indigo" data-pair="AT">Adenina = Timina (A=T, 2 H)</button>
+            <button class="btn btn-outline" data-pair="GC">Guanina ≡ Citosina (G≡C, 3 H)</button>
+            <button class="btn btn-outline" data-pair="AU">Adenina = Uracile (A=U, RNA)</button>
+            <button class="btn btn-outline" data-pair="AC">Mismatch A–C (Repulsione)</button>
+            <button class="btn btn-outline" data-pair="AG">Mismatch A–G (Distorsione)</button>
+          </div>
+
+          <div class="svg-stage" id="hbondSvgStage"></div>
+
+          <div style="margin-top:8px;">
+            <strong style="font-size:0.9rem; color:var(--navy-800);">Interruttori didattici in tempo reale:</strong>
+            <div class="toggle-bar" id="hbondToggles">
+              <button class="btn btn-outline active" data-t="da">🔵🔴 Donatori (D-H) &amp; Accettori (:A)</button>
+              <button class="btn btn-outline" data-t="lewis">⚛️ Doppietti Solitari (Lewis) &amp; δ⁺/δ⁻</button>
+              <button class="btn btn-outline" data-t="dist">📏 Distanze (Å) &amp; Energia (kJ/mol)</button>
+              <button class="btn btn-outline" data-t="iupac">🔢 Numerazione IUPAC &amp; C1' Antiparallelo</button>
+            </div>
+          </div>
+
+          <div id="pairExplainBox" style="margin-top:12px; padding:12px 14px; background:var(--bg-app); border-radius:10px; border-left:4px solid var(--indigo-600); font-size:0.94rem;"></div>
+        </div>
+
+        <!-- SIMULATORE TERMICO + CALCOLATORE CHARGAFF -->
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <div class="card">
+            <h3 style="color:var(--navy-900); margin-bottom:8px;">🔥 Simulatore Termico (Denaturazione)</h3>
+            <div class="slider-group">
+              <label for="tempHbondSlider"><span>Temperatura:</span> <span id="tempHbondVal" style="color:var(--rose-600);">37 °C</span></label>
+              <input type="range" id="tempHbondSlider" min="20" max="100" value="37" />
+            </div>
+
+            <div style="display:flex; justify-content:space-between; font-size:0.86rem; font-weight:700;">
+              <span>Stabilità del Ponte Idrogeno:</span>
+              <span id="stabilityLabel">100% — Appaiato</span>
+            </div>
+            <div class="stability-bar-wrap">
+              <div class="stability-bar-fill" id="stabilityFill" style="width:100%; background:#16a34a;"></div>
+            </div>
+            <p id="thermalExplain" style="font-size:0.89rem; color:var(--text-muted); margin-top:6px;"></p>
+          </div>
+
+          <div class="card">
+            <h3 style="color:var(--navy-900); margin-bottom:8px;">⚖️ Calcolatore Regole di Chargaff</h3>
+            <div class="slider-group" style="margin-bottom:8px;">
+              <label for="chargaffSlider"><span>% Adenina (A) nel DNA:</span> <span id="chargaffAVal" style="color:var(--indigo-600);">30 %</span></label>
+              <input type="range" id="chargaffSlider" min="10" max="40" value="30" />
+            </div>
+            <div class="chargaff-grid">
+              <div class="chargaff-cell"><span>Adenina (A)</span><strong id="chA" style="color:#2563eb;">30%</strong></div>
+              <div class="chargaff-cell"><span>Timina (T)</span><strong id="chT" style="color:#e11d48;">30%</strong></div>
+              <div class="chargaff-cell"><span>Guanina (G)</span><strong id="chG" style="color:#0d9488;">20%</strong></div>
+              <div class="chargaff-cell"><span>Citosina (C)</span><strong id="chC" style="color:#d97706;">20%</strong></div>
+            </div>
+            <div id="chargaffStats" style="margin-top:10px; font-size:0.88rem; background:var(--indigo-100); color:#312e81; padding:10px; border-radius:8px; font-weight:600;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODULO 3: POLIMERIZZAZIONE, DOPPIA ELICA & DNA vs RNA
+         ===================================================================== -->
+    <section id="mod3" class="module-section">
+      <div class="module-header">
+        <div>
+          <h2>Modulo 3 — Polimerizzazione, Doppia Elica &amp; DNA vs RNA</h2>
+          <p>Legame fosfodiesterico 3'→5', polarità antiparallela, costruttore di doppia elica e confronto strutturale con gli RNA.</p>
+        </div>
+        <span class="badge badge-indigo">Struttura Primaria &amp; Secondaria</span>
+      </div>
+
+      <div class="teacher-box">
+        <div class="teacher-box-title">📋 Guida Metodologica Docente — Modulo 3 (Tempo consigliato: 25 min)</div>
+        <div class="teacher-grid">
+          <div class="teacher-item">
+            <strong>Direzione di sintesi 5'→3':</strong>
+            Mostra nell'animazione che la DNA polimerasi aggiunge sempre un nuovo deossinucleoside 5'-trifosfato sull'estremità <strong>3'-OH libera</strong>, liberando pirofosfato (PPᵢ) e formando un ponte fosfodiesterico.
+          </div>
+          <div class="teacher-item">
+            <strong>Scheletro idrofilo vs Basi idrofobiche:</strong>
+            Nel costruttore interattivo evidenzia che lo scheletro esterno zucchero-fosfato è idrofilo (carico negativamente), mentre le basi interne si impilano su piani paralleli perpendicolari all'asse.
+          </div>
+          <div class="teacher-item">
+            <strong>Stabilità alcalina (2'-OH):</strong>
+            L'RNA è sensibile agli alcali perché il gruppo 2'-OH del ribosio funge da nucleofilo interno tagliando il legame fosfodiesterico; il DNA, privo di 2'-OH, è molto più stabile come archivio genetico.
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-tabs">
+        <button class="btn btn-primary" id="m3TabABtn">🔗 Scheda A: Legame Fosfodiesterico &amp; Costruttore Elica</button>
+        <button class="btn btn-outline" id="m3TabBBtn">🧬 Scheda B: DNA vs RNA, Classi di RNA &amp; Trascrizione</button>
+      </div>
+
+      <!-- SCHEDA A -->
+      <div id="m3PaneA">
+        <div class="card" style="margin-bottom:18px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+            <div>
+              <h3 style="color:var(--navy-900);">Formazione del Legame Fosfodiesterico (5'→3')</h3>
+              <p style="font-size:0.9rem; color:var(--text-muted);">Condensazione tra il 3'-OH della catena nascente e il 5'-fosfato del nucleotide entrante (rilascio di PPᵢ / H₂O).</p>
+            </div>
+            <button class="btn btn-amber" id="togglePhosphoAnimBtn">▶ Anima Condensazione → Legame 3'-5'</button>
+          </div>
+          <div class="svg-stage" id="phosphoSvgStage"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="color:var(--navy-900); margin-bottom:6px;">Costruttore Interattivo di Doppia Elica Antiparallela (6–8 basi)</h3>
+          <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:10px;">Clicca le basi per costruire il filamento <strong>5' → 3'</strong>: l'app genera il filamento complementare antiparallelo <strong>3' → 5'</strong> con i legami H esatti.</p>
+
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px;">
+            <button class="btn btn-indigo seq-btn" data-addbase="A">A</button>
+            <button class="btn btn-rose seq-btn" data-addbase="T">T</button>
+            <button class="btn btn-teal seq-btn" data-addbase="G">G</button>
+            <button class="btn btn-amber seq-btn" data-addbase="C">C</button>
+            <button class="btn btn-outline" id="seqBackspaceBtn">⌫ Rimuovi</button>
+            <button class="btn btn-outline" id="seqResetBtn">↺ Default (ACTGTA)</button>
+            <div id="helixMetrics" style="margin-left:auto; font-weight:700; font-size:0.92rem; color:var(--navy-900); background:var(--indigo-100); padding:8px 14px; border-radius:10px;"></div>
+          </div>
+
+          <div class="svg-stage" id="helixBuilderSvg"></div>
+        </div>
+      </div>
+
+      <!-- SCHEDA B -->
+      <div id="m3PaneB" style="display:none;">
+        <div class="card" style="margin-bottom:18px;">
+          <h3 style="color:var(--navy-900); margin-bottom:10px;">Confronto Strutturale e Chimico: DNA vs RNA</h3>
+          <div style="overflow-x:auto;">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>Caratteristica</th>
+                  <th>DNA (Acido Desossiribonucleico)</th>
+                  <th>RNA (Acido Ribonucleico)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Zucchero Pentoso</strong></td><td>β-D-2-Desossiribosio (ha –H in posizione C2')</td><td>β-D-Ribosio (ha –OH in posizione C2')</td></tr>
+                <tr><td><strong>Basi Azotate</strong></td><td>Adenina (A), Guanina (G), Citosina (C), <strong>Timina (T)</strong></td><td>Adenina (A), Guanina (G), Citosina (C), <strong>Uracile (U)</strong></td></tr>
+                <tr><td><strong>Struttura</strong></td><td>Doppia elica destrorsa antiparallela (5'→3' / 3'→5')</td><td>Singolo filamento (con tratti ripiegati a doppia elica nel tRNA/rRNA)</td></tr>
+                <tr><td><strong>Stabilità Alcalina</strong></td><td>Stabile in ambiente basico (manca il 2'-OH)</td><td>Instabile (idrolisi alcalina mediata dal 2'-OH)</td></tr>
+                <tr><td><strong>Sede &amp; Funzione</strong></td><td>Nucleo (eucarioti) / citoplasma (procarioti): archivio genetico</td><td>Nucleo e Citoplasma (ribosomi): espressione genica e sintesi proteica</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="m2-grid">
+          <div class="card">
+            <h3 style="color:var(--navy-900); margin-bottom:10px;">Classi Principali di RNA</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;" id="rnaClassSelector">
+              <button class="btn btn-teal" data-rna="tRNA">tRNA (Trifoglio, 10–20%)</button>
+              <button class="btn btn-outline" data-rna="mRNA">mRNA (Messaggero, 5%)</button>
+              <button class="btn btn-outline" data-rna="rRNA">rRNA (Ribosomiale, 70–80%)</button>
+            </div>
+            <div class="svg-stage" id="rnaSvgStage" style="min-height:260px;"></div>
+            <p id="rnaDescBox" style="font-size:0.93rem; color:var(--text-main); margin-top:8px;"></p>
+          </div>
+
+          <div class="card">
+            <h3 style="color:var(--navy-900); margin-bottom:8px;">🔄 Mini-Simulatore: Trascrizione DNA → mRNA</h3>
+            <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:10px;">Inserisci una sequenza del filamento stampo di DNA (3'→5') con lettere A, T, G, C:</p>
+            <input type="text" id="dnaTemplateInput" value="TACGGCATGATT" maxlength="24"
+              style="width:100%; padding:12px; font-family:monospace; font-size:1.15rem; font-weight:700; letter-spacing:2px; border:2px solid var(--indigo-600); border-radius:10px; text-transform:uppercase;" />
+            <div id="transcriptionOutput" style="margin-top:14px; background:var(--bg-app); padding:14px; border-radius:10px; font-family:monospace; font-size:1.05rem;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODULO 4: STUDIO 3D & TAVOLE HD (LIM)
+         ===================================================================== -->
+    <section id="mod4" class="module-section">
+      <div class="module-header">
+        <div>
+          <h2>Modulo 4 — Studio Molecolare 3D &amp; Tavole HD per LIM</h2>
+          <p>Motore 3D nativo offline con Z-buffer (trascina per ruotare, zoom, CPK) e 4 tavole vettoriali annotabili con esportazione PNG.</p>
+        </div>
+        <span class="badge badge-amber">100% Offline Canvas Engine</span>
+      </div>
+
+      <div class="teacher-box">
+        <div class="teacher-box-title">📋 Guida Metodologica Docente — Modulo 4 (Tempo consigliato: 20 min)</div>
+        <div class="teacher-grid">
+          <div class="teacher-item">
+            <strong>Esplorazione 3D:</strong>
+            Ruota la Doppia Elica B-DNA per mostrare i due solchi (Maggiore 2,2 nm e Minore 1,2 nm) e le basi planari impilate all'interno. Poi seleziona le coppie A=T e G≡C per osservare i 2 vs 3 ponti H dorati.
+          </div>
+          <div class="teacher-item">
+            <strong>Lavagna LIM:</strong>
+            Scegli una delle 4 tavole HD, usa penna o evidenziatore per guidare la classe e clicca "Esporta PNG" per salvare la lezione annotata.
+          </div>
+        </div>
+      </div>
+
+      <div class="m4-grid">
+        <!-- MOTORE 3D -->
+        <div class="card">
+          <h3 style="color:var(--navy-900); margin-bottom:10px;">Visualizzatore Molecolare 3D Interattivo</h3>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;" id="model3dSelector">
+            <button class="btn btn-indigo" data-m3d="bdna">1. B-DNA (10 bp)</button>
+            <button class="btn btn-outline" data-m3d="at3d">2. Coppia A=T</button>
+            <button class="btn btn-outline" data-m3d="gc3d">3. Coppia G≡C</button>
+            <button class="btn btn-outline" data-m3d="damp">4. Nucleotide dAMP</button>
+            <button class="btn btn-outline" data-m3d="stemloop">5. RNA Stem-Loop</button>
+          </div>
+
+          <canvas id="canvas3d" width="600" height="400"></canvas>
+
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-top:10px;">
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-outline" id="toggleStyle3d">Stile: Ball &amp; Stick</button>
+              <button class="btn btn-outline" id="toggleSpin3d">Auto-rotazione: ON</button>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-outline" id="zoomIn3d">➕ Zoom</button>
+              <button class="btn btn-outline" id="zoomOut3d">➖ Zoom</button>
+              <button class="btn btn-outline" id="reset3d">↺ Reset</button>
+            </div>
+          </div>
+          <p id="desc3d" style="margin-top:8px; font-size:0.9rem; color:var(--text-muted);"></p>
+        </div>
+
+        <!-- TAVOLE HD LIM -->
+        <div class="card">
+          <h3 style="color:var(--navy-900); margin-bottom:10px;">Tavole Vettoriali HD con Lavagna LIM</h3>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;" id="boardSelector">
+            <button class="btn btn-primary" data-board="0">Tavola 1: Legami H</button>
+            <button class="btn btn-outline" data-board="1">Tavola 2: Scheletro 5'→3'</button>
+            <button class="btn btn-outline" data-board="2">Tavola 3: Parametri Elica</button>
+            <button class="btn btn-outline" data-board="3">Tavola 4: Dogma Centrale</button>
+          </div>
+
+          <div class="lim-toolbar">
+            <button class="color-dot active" data-color="#e11d48" style="background:#e11d48;" title="Rosso"></button>
+            <button class="color-dot" data-color="#2563eb" style="background:#2563eb;" title="Blu"></button>
+            <button class="color-dot" data-color="#059669" style="background:#059669;" title="Verde"></button>
+            <button class="color-dot" data-color="#d97706" style="background:#d97706;" title="Ambra"></button>
+            <button class="btn btn-outline" id="limHighlighter" style="padding:5px 9px; font-size:0.82rem;">🖍️ Evid.</button>
+            <button class="btn btn-outline" id="limEraser" style="padding:5px 9px; font-size:0.82rem;">🧽 Gomma</button>
+            <button class="btn btn-outline" id="limUndo" style="padding:5px 9px; font-size:0.82rem;">↶ Annulla</button>
+            <button class="btn btn-outline" id="limClear" style="padding:5px 9px; font-size:0.82rem;">🗑️ Pulisci</button>
+            <button class="btn btn-amber" id="limExport" style="padding:5px 10px; font-size:0.82rem;">💾 PNG</button>
+          </div>
+
+          <div class="lim-board-wrap">
+            <canvas id="limBaseCanvas" width="800" height="520"></canvas>
+            <canvas id="limDrawCanvas" width="800" height="520"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODULO 5: BANCO DI LABORATORIO VIRTUALE
+         ===================================================================== -->
+    <section id="mod5" class="module-section">
+      <div class="module-header">
+        <div>
+          <h2>Modulo 5 — Banco di Laboratorio Virtuale (Analisi Acidi Nucleici)</h2>
+          <p>Esegui 5 saggi biochimici e spettrofotometrici su 5 campioni incogniti (A–E), compila il quaderno e formula la diagnosi.</p>
+        </div>
+        <span class="badge badge-teal">Spettrofotometria &amp; Tm</span>
+      </div>
+
+      <div class="teacher-box">
+        <div class="teacher-box-title">📋 Guida Metodologica Docente — Modulo 5 (Tempo consigliato: 30 min)</div>
+        <div class="teacher-grid">
+          <div class="teacher-item">
+            <strong>Chiave Risolutiva Campioni (A–E):</strong>
+            <strong>A:</strong> dsDNA ricco in GC (70% GC, Tm ~92 °C) | <strong>B:</strong> dsDNA ricco in AT (70% AT, Tm ~76 °C) | <strong>C:</strong> RNA singolo filamento (mRNA) | <strong>D:</strong> DNA denaturato singolo filamento (ssDNA) | <strong>E:</strong> Albumina (proteina di controllo).
+          </div>
+          <div class="teacher-item">
+            <strong>Percorso diagnostico:</strong>
+            1) UV A₂₆₀/A₂₈₀ separa la proteina (E, ~0,6) dagli acidi nucleici (~1,8–2,0). 2) Difenilammina (blu = DNA) vs Orcinolo (verde = RNA) e Idrolisi Alcalina identificano C. 3) La curva di fusione Tm (effetto ipercromico) separa ssDNA (D, piatta) da dsDNA AT (B, ~76 °C) e dsDNA GC (A, ~92 °C).
+          </div>
+        </div>
+      </div>
+
+      <div class="lab-bench">
+        <div class="card">
+          <h3 style="color:var(--navy-900); margin-bottom:10px;">1. Seleziona il Campione Incognito</h3>
+          <div class="sample-rack" id="sampleRack">
+            <div class="sample-vial active" data-sample="A"><div style="font-size:1.4rem;">🧪</div><strong>Camp. A</strong></div>
+            <div class="sample-vial" data-sample="B"><div style="font-size:1.4rem;">🧪</div><strong>Camp. B</strong></div>
+            <div class="sample-vial" data-sample="C"><div style="font-size:1.4rem;">🧪</div><strong>Camp. C</strong></div>
+            <div class="sample-vial" data-sample="D"><div style="font-size:1.4rem;">🧪</div><strong>Camp. D</strong></div>
+            <div class="sample-vial" data-sample="E"><div style="font-size:1.4rem;">🧪</div><strong>Camp. E</strong></div>
+          </div>
+
+          <h3 style="color:var(--navy-900); margin-bottom:8px;">2. Esegui Saggio / Misura Strumentale</h3>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;" id="testButtons">
+            <button class="btn btn-outline" data-test="dische">🔵 Difenilammina (Dische)</button>
+            <button class="btn btn-outline" data-test="bial">🟢 Orcinolo (Bial)</button>
+            <button class="btn btn-outline" data-test="alkali">⚗️ Idrolisi Alcalina (NaOH)</button>
+            <button class="btn btn-outline" data-test="uv">📈 Spettrofotometro UV</button>
+            <button class="btn btn-outline" data-test="tm">🌡️ Curva di Fusione (Tm)</button>
+          </div>
+
+          <div class="test-visual-stage" id="labVisualStage">
+            <div style="font-size:2.3rem; margin-bottom:8px;">🔬</div>
+            <strong>Seleziona un campione e clicca su uno dei 5 saggi per visualizzare provetta o grafico strumentale.</strong>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3 style="color:var(--navy-900);">3. Quaderno di Laboratorio</h3>
+            <button class="btn btn-outline" id="resetLabBtn" style="padding:5px 10px; font-size:0.82rem;">Azzera</button>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="lab-table" id="labNotebookTable">
+              <thead>
+                <tr><th>Camp.</th><th>Dische</th><th>Bial</th><th>NaOH</th><th>A260/280</th><th>Curva Tm</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <h3 style="color:var(--navy-900); margin:16px 0 10px;">4. Identifica i 5 Campioni</h3>
+          <div id="identificationForm"></div>
+          <button class="btn btn-indigo" id="checkLabIdBtn" style="width:100%; margin-top:8px;">Verifica Diagnosi Finale</button>
+          <div id="labIdResult" class="feedback-msg"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODULO 6: VERIFICA & SFIDA
+         ===================================================================== -->
+    <section id="mod6" class="module-section">
+      <div class="module-header">
+        <div>
+          <h2>Modulo 6 — Verifica Formativa &amp; Casi Sfida Applicativi</h2>
+          <p>12 quesiti a scelta multipla e 4 casi problema su Chargaff, Tm, stabilità chimica e legami a idrogeno.</p>
+        </div>
+        <span class="badge badge-amber">Valutazione Competenze</span>
+      </div>
+
+      <div class="teacher-box">
+        <div class="teacher-box-title">📋 Guida Metodologica Docente — Modulo 6 (Tempo consigliato: 25 min)</div>
+        <div class="teacher-grid">
+          <div class="teacher-item">
+            <strong>Struttura della verifica:</strong>
+            12 quesiti mirati sugli appunti (nucleosidi/nucleotidi, legami H, fosfodiestere, antiparallelismo, Chargaff, DNA vs RNA, codice genetico) + 4 sfide di problem solving chimico.
+          </div>
+          <div class="teacher-item">
+            <strong>Feedback immediato:</strong>
+            Ogni risposta errata o corretta mostra subito la motivazione chimico-biochimica, rendendo il modulo ideale per il debriefing collettivo alla LIM.
+          </div>
+        </div>
+      </div>
+
+      <div class="score-banner">
+        <div>
+          <h3 style="font-size:1.3rem;">Punteggio Sessione Live</h3>
+          <p style="opacity:0.9; font-size:0.92rem;">Quiz (12 pt) + Casi Sfida (4 pt) = Massimo 16 punti</p>
+        </div>
+        <div style="display:flex; align-items:center; gap:16px;">
+          <div style="font-size:2rem; font-weight:900;"><span id="totalScore">0</span> / 16</div>
+          <button class="btn btn-amber" id="resetQuizBtn">↺ Ricomincia Quiz</button>
+        </div>
+      </div>
+
+      <h3 style="color:var(--navy-900); margin-bottom:12px;">Parte 1 — Quiz a Scelta Multipla (12 Quesiti)</h3>
+      <div id="quizContainer"></div>
+
+      <h3 style="color:var(--navy-900); margin:24px 0 12px;">Parte 2 — 4 Casi Sfida Applicativi</h3>
+      <div class="challenge-grid" id="challengeContainer"></div>
+    </section>
+
+  </main>
+
+  <div id="toastBox" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =========================================================================
+       UTILITY: TOAST, MODALITÀ DOCENTE & NAVIGAZIONE MODULI
+       ========================================================================= */
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.add('visible');
+      clearTimeout(box._t);
+      box._t = setTimeout(() => box.classList.remove('visible'), 3000);
+    }
+
+    const teacherToggle = document.getElementById('teacherToggle');
+    teacherToggle.addEventListener('click', () => {
+      const on = document.body.classList.toggle('teacher-mode');
+      teacherToggle.classList.toggle('active', on);
+      teacherToggle.setAttribute('aria-pressed', on);
+      showToast(on ? 'Modalità Docente ATTIVATA: visibili note e soluzioni.' : 'Modalità Docente disattivata.');
+    });
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.module-section').forEach(s => s.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.target).classList.add('active');
+        if (btn.dataset.target === 'mod4') {
+          resize3DCanvas();
+          drawLimBoard();
+        }
+      });
+    });
+
+    /* =========================================================================
+       MODULO 1: 10 MATTONI DEGLI ACIDI NUCLEICI CON STRUTTURE SVG LEWIS
+       ========================================================================= */
+    const M1_DATA = [
+      {
+        id: 'ribose', name: 'β-D-Ribosio', cat: 'pentosi', group: 'Zucchero Pentoso (RNA)',
+        formula: 'C₅H₁₀O₅', mw: '150,13 g/mol',
+        hbonds: 'Gruppi –OH in C2\' e C3\' (donatori/accettori H). Il –OH in C2\' conferisce reattività chimica.',
+        role: 'Pentoso furanosico dell\'RNA e di nucleotidi energetici come ATP, cAMP, NAD⁺ e FAD.',
+        svg: `<svg width="240" height="150" viewBox="0 0 240 150">
+          <polygon points="120,25 180,68 158,122 82,122 60,68" fill="#f0fdfa" stroke="#0f172a" stroke-width="2.5"/>
+          <circle cx="120" cy="25" r="11" fill="#ffffff"/><text x="120" y="30" text-anchor="middle" font-weight="bold" fill="#e11d48">O</text>
+          <line x1="60" y1="68" x2="60" y2="32" stroke="#0f172a" stroke-width="2.5"/>
+          <text x="14" y="28" font-size="12" font-weight="bold" fill="#0f172a">HOCH₂ (5')</text>
+          <line x1="180" y1="68" x2="180" y2="34" stroke="#0f172a" stroke-width="2.5"/>
+          <text x="170" y="28" font-size="12" font-weight="bold" fill="#e11d48">OH (1')</text>
+          <line x1="82" y1="122" x2="82" y2="142" stroke="#0f172a" stroke-width="2.5"/>
+          <text x="66" y="148" font-size="12" font-weight="bold" fill="#0f172a">HO (3')</text>
+          <line x1="158" y1="122" x2="158" y2="142" stroke="#e11d48" stroke-width="3"/>
+          <rect x="142" y="128" width="54" height="20" rx="5" fill="#ffe4e6" stroke="#e11d48"/>
+          <text x="169" y="142" text-anchor="middle" font-size="12" font-weight="bold" fill="#be123c">OH (2')</text>
+        </svg>`
+      },
+      {
+        id: 'deoxyribose', name: 'β-D-2-Desossiribosio', cat: 'pentosi', group: 'Zucchero Pentoso (DNA)',
+        formula: 'C₅H₁₀O₄', mw: '134,13 g/mol',
+        hbonds: 'Privo di ossigeno sul carbonio C2\' (solo –H): questo rende il DNA molto più stabile dell\'RNA.',
+        role: 'Pentoso costituente dello scheletro del DNA. L\'assenza del 2\'-OH impedisce l\'idrolisi alcalina.',
+        svg: `<svg width="240" height="150" viewBox="0 0 240 150">
+          <polygon points="120,25 180,68 158,122 82,122 60,68" fill="#eef2ff" stroke="#0f172a" stroke-width="2.5"/>
+          <circle cx="120" cy="25" r="11" fill="#ffffff"/><text x="120" y="30" text-anchor="middle" font-weight="bold" fill="#e11d48">O</text>
+          <line x1="60" y1="68" x2="60" y2="32" stroke="#0f172a" stroke-width="2.5"/>
+          <text x="14" y="28" font-size="12" font-weight="bold" fill="#0f172a">HOCH₂ (5')</text>
+          <line x1="180" y1="68" x2="180" y2="34" stroke="#0f172a" stroke-width="2.5"/>
+          <text x="170" y="28" font-size="12" font-weight="bold" fill="#e11d48">OH (1')</text>
+          <line x1="82" y1="122" x2="82" y2="142" stroke="#0f172a" stroke-width="2.5"/>
+          <text x="66" y="148" font-size="12" font-weight="bold" fill="#0f172a">HO (3')</text>
+          <line x1="158" y1="122" x2="158" y2="142" stroke="#4f46e5" stroke-width="3"/>
+          <rect x="144" y="128" width="48" height="20" rx="5" fill="#e0e7ff" stroke="#4f46e5"/>
+          <text x="168" y="142" text-anchor="middle" font-size="12" font-weight="bold" fill="#3730a3">H (2')</text>
+        </svg>`
+      },
+      {
+        id: 'phosphate', name: 'Gruppo Fosfato', cat: 'nucleotidi', group: 'Gruppo Acido (PO₄²⁻ / HPO₄²⁻)',
+        formula: 'PO₄³⁻ / HPO₄²⁻', mw: '94,97 g/mol',
+        hbonds: 'Ossigeni con cariche negative e doppietti solitari: forti accettori di legami H con l\'acqua (idrofilo).',
+        role: 'Conferisce il carattere acido e la carica negativa allo scheletro esterno di DNA/RNA; forma i legami fosfodiesterici 3\'-5\'.',
+        svg: `<svg width="240" height="140" viewBox="0 0 240 140">
+          <circle cx="120" cy="70" r="18" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+          <text x="120" y="76" text-anchor="middle" font-size="18" font-weight="bold" fill="#92400e">P</text>
+          <line x1="117" y1="52" x2="117" y2="24" stroke="#0f172a" stroke-width="2.5"/>
+          <line x1="123" y1="52" x2="123" y2="24" stroke="#0f172a" stroke-width="2.5"/>
+          <text x="120" y="18" text-anchor="middle" font-weight="bold" fill="#e11d48">O</text>
+          <line x1="120" y1="88" x2="120" y2="114" stroke="#0f172a" stroke-width="2.5"/>
+          <text x="120" y="132" text-anchor="middle" font-weight="bold" fill="#e11d48">O⁻</text>
+          <line x1="102" y1="70" x2="72" y2="70" stroke="#0f172a" stroke-width="2.5"/>
+          <text x="55" y="75" text-anchor="middle" font-weight="bold" fill="#e11d48">⁻O</text>
+          <line x1="138" y1="70" x2="168" y2="70" stroke="#0f172a" stroke-width="2.5"/>
+          <text x="188" y="75" text-anchor="middle" font-weight="bold" fill="#e11d48">O⁻</text>
+        </svg>`
+      },
+      {
+        id: 'adenine', name: 'Adenina (A)', cat: 'purine', group: 'Base Purinica (DNA & RNA)',
+        formula: 'C₅H₅N₅', mw: '135,13 g/mol',
+        hbonds: '1 Donatore (–NH₂ in C6) + 1 Accettore (:N1). Forma 2 legami H con Timina o Uracile.',
+        role: 'Purina a doppio anello (pirimidina + imidazolo). Si lega al C1\' del pentoso tramite l\'azoto N9.',
+        svg: `<svg width="240" height="145" viewBox="0 0 240 145">
+          <polygon points="75,45 110,25 145,45 145,88 110,108 75,88" fill="#dbeafe" stroke="#1e293b" stroke-width="2.5"/>
+          <polygon points="145,45 186,58 186,75 145,88" fill="#dbeafe" stroke="#1e293b" stroke-width="2.5"/>
+          <line x1="110" y1="25" x2="110" y2="10" stroke="#2563eb" stroke-width="2.5"/>
+          <text x="110" y="12" text-anchor="middle" font-size="12" font-weight="bold" fill="#2563eb">NH₂ (C6)</text>
+          <text x="64" y="50" font-size="11" font-weight="bold" fill="#e11d48">N1</text>
+          <text x="188" y="96" font-size="11" font-weight="bold" fill="#0f172a">N9-H</text>
+        </svg>`
+      },
+      {
+        id: 'guanine', name: 'Guanina (G)', cat: 'purine', group: 'Base Purinica (DNA & RNA)',
+        formula: 'C₅H₅N₅O', mw: '151,13 g/mol',
+        hbonds: '1 Accettore (C6=O) + 2 Donatori (N1–H e C2–NH₂). Forma 3 legami H con la Citosina.',
+        role: 'Purina a doppio anello che conferisce alta stabilità termica alle regioni ricche in G≡C. Legame su N9.',
+        svg: `<svg width="240" height="145" viewBox="0 0 240 145">
+          <polygon points="75,45 110,25 145,45 145,88 110,108 75,88" fill="#ccfbf1" stroke="#1e293b" stroke-width="2.5"/>
+          <polygon points="145,45 186,58 186,75 145,88" fill="#ccfbf1" stroke="#1e293b" stroke-width="2.5"/>
+          <line x1="108" y1="25" x2="108" y2="11" stroke="#e11d48" stroke-width="2.2"/>
+          <line x1="113" y1="25" x2="113" y2="11" stroke="#e11d48" stroke-width="2.2"/>
+          <text x="110" y="10" text-anchor="middle" font-size="12" font-weight="bold" fill="#e11d48">O (C6)</text>
+          <text x="48" y="70" font-size="11" font-weight="bold" fill="#2563eb">HN1</text>
+          <text x="32" y="114" font-size="11" font-weight="bold" fill="#2563eb">H₂N (C2)</text>
+          <text x="188" y="96" font-size="11" font-weight="bold" fill="#0f172a">N9-H</text>
+        </svg>`
+      },
+      {
+        id: 'cytosine', name: 'Citosina (C)', cat: 'pirimidine', group: 'Base Pirimidinica (DNA & RNA)',
+        formula: 'C₄H₅N₃O', mw: '111,10 g/mol',
+        hbonds: '1 Donatore (C4–NH₂) + 2 Accettori (:N3 e C2=O). Complementare alla Guanina (3 legami H).',
+        role: 'Pirimidina a singolo anello esagonale. Si lega al C1\' del pentoso con l\'azoto N1.',
+        svg: `<svg width="240" height="145" viewBox="0 0 240 145">
+          <polygon points="90,42 125,22 160,42 160,86 125,106 90,86" fill="#fef3c7" stroke="#1e293b" stroke-width="2.5"/>
+          <text x="125" y="15" text-anchor="middle" font-size="12" font-weight="bold" fill="#2563eb">NH₂ (C4)</text>
+          <text x="72" y="68" font-size="11" font-weight="bold" fill="#e11d48">N3</text>
+          <text x="64" y="110" font-size="11" font-weight="bold" fill="#e11d48">O=C2</text>
+          <text x="164" y="96" font-size="11" font-weight="bold" fill="#0f172a">N1-H</text>
+        </svg>`
+      },
+      {
+        id: 'thymine', name: 'Timina (T)', cat: 'pirimidine', group: 'Base Pirimidinica (Solo DNA)',
+        formula: 'C₅H₆N₂O₂', mw: '126,11 g/mol',
+        hbonds: '1 Accettore (C4=O) + 1 Donatore (N3–H). Possiede un gruppo metile –CH₃ in C5.',
+        role: 'Pirimidina esclusiva del DNA. Il metile in C5 permette agli enzimi di riparazione di distinguere la Timina dall\'Uracile derivato da deamminazione di C.',
+        svg: `<svg width="240" height="145" viewBox="0 0 240 145">
+          <polygon points="88,42 123,22 158,42 158,86 123,106 88,86" fill="#ffe4e6" stroke="#1e293b" stroke-width="2.5"/>
+          <text x="123" y="15" text-anchor="middle" font-size="12" font-weight="bold" fill="#e11d48">O=C4</text>
+          <line x1="158" y1="42" x2="184" y2="30" stroke="#0f172a" stroke-width="2.5"/>
+          <text x="186" y="32" font-size="12" font-weight="bold" fill="#0f172a">CH₃ (C5)</text>
+          <text x="62" y="68" font-size="11" font-weight="bold" fill="#2563eb">HN3</text>
+          <text x="164" y="96" font-size="11" font-weight="bold" fill="#0f172a">N1-H</text>
+        </svg>`
+      },
+      {
+        id: 'uracil', name: 'Uracile (U)', cat: 'pirimidine', group: 'Base Pirimidinica (Solo RNA)',
+        formula: 'C₄H₄N₂O₂', mw: '112,09 g/mol',
+        hbonds: '1 Accettore (C4=O) + 1 Donatore (N3–H). Identico alla Timina nei siti H, ma privo di –CH₃ in C5.',
+        role: 'Sostituisce la Timina nell\'RNA (energeticamente meno costoso da sintetizzare per molecole a vita breve).',
+        svg: `<svg width="240" height="145" viewBox="0 0 240 145">
+          <polygon points="90,42 125,22 160,42 160,86 125,106 90,86" fill="#fae8ff" stroke="#1e293b" stroke-width="2.5"/>
+          <text x="125" y="15" text-anchor="middle" font-size="12" font-weight="bold" fill="#e11d48">O=C4</text>
+          <text x="172" y="42" font-size="11" font-weight="bold" fill="#475569">H (no CH₃)</text>
+          <text x="64" y="68" font-size="11" font-weight="bold" fill="#2563eb">HN3</text>
+          <text x="164" y="96" font-size="11" font-weight="bold" fill="#0f172a">N1-H</text>
+        </svg>`
+      },
+      {
+        id: 'nucleotide', name: 'Nucleotide (dAMP)', cat: 'nucleotidi', group: 'Monomero (Nucleoside + Fosfato)',
+        formula: 'C₁₀H₁₄N₅O₆P', mw: '331,22 g/mol',
+        hbonds: 'Nucleoside = Base + Pentoso (legame β-N-glicosidico). Nucleotide = Nucleoside + Fosfato (legame estereo su C5\').',
+        role: 'Unità monomerica fondamentale del DNA (2\'-deossiadenosina 5\'-monofosfato).',
+        svg: `<svg width="240" height="145" viewBox="0 0 240 145">
+          <circle cx="38" cy="70" r="18" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+          <text x="38" y="75" text-anchor="middle" font-weight="bold" fill="#92400e">PO₄⁻</text>
+          <line x1="56" y1="70" x2="82" y2="70" stroke="#0f172a" stroke-width="2.5"/>
+          <polygon points="112,48 142,70 130,105 94,105 82,70" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2.5"/>
+          <text x="112" y="84" text-anchor="middle" font-size="11" font-weight="bold" fill="#3730a3">dRib</text>
+          <line x1="142" y1="70" x2="165" y2="55" stroke="#0f172a" stroke-width="2.5"/>
+          <rect x="165" y="34" width="62" height="40" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/>
+          <text x="196" y="59" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e40af">Adenina</text>
+          <text x="120" y="132" text-anchor="middle" font-size="10.5" fill="#475569">Estereo (5') — β-N-glicosidico (1')</text>
+        </svg>`
+      },
+      {
+        id: 'atp', name: 'ATP (Adenosina Trifosfato)', cat: 'nucleotidi', group: 'Nucleotide Energetico',
+        formula: 'C₁₀H₁₆N₅O₁₃P₃', mw: '507,18 g/mol',
+        hbonds: '3 gruppi fosfato uniti da 2 legami fosfoanidridici ad alta energia (~30,5 kJ/mol per legame).',
+        role: 'Valuta energetica universale della cellula e precursore attivato nella sintesi dell\'RNA (analogamente ai dNTP nel DNA).',
+        svg: `<svg width="240" height="145" viewBox="0 0 240 145">
+          <circle cx="28" cy="65" r="14" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/><text x="28" y="69" text-anchor="middle" font-size="11" font-weight="bold">Pγ</text>
+          <line x1="42" y1="65" x2="54" y2="65" stroke="#dc2626" stroke-width="3"/>
+          <circle cx="68" cy="65" r="14" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/><text x="68" y="69" text-anchor="middle" font-size="11" font-weight="bold">Pβ</text>
+          <line x1="82" y1="65" x2="94" y2="65" stroke="#dc2626" stroke-width="3"/>
+          <circle cx="108" cy="65" r="14" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="108" y="69" text-anchor="middle" font-size="11" font-weight="bold">Pα</text>
+          <line x1="122" y1="65" x2="136" y2="65" stroke="#0f172a" stroke-width="2"/>
+          <rect x="136" y="47" width="38" height="36" rx="6" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/>
+          <text x="155" y="69" text-anchor="middle" font-size="10" font-weight="bold">Rib</text>
+          <rect x="180" y="47" width="48" height="36" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+          <text x="204" y="69" text-anchor="middle" font-size="11" font-weight="bold">Ade</text>
+          <text x="120" y="118" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#b91c1c">Legami fosfoanidridici ad alta energia</text>
+        </svg>`
+      }
+    ];
+
+    let selectedM1 = 'ribose';
+    let m1Filter = 'all';
+
+    function renderM1() {
+      const grid = document.getElementById('m1Grid');
+      const list = M1_DATA.filter(x => m1Filter === 'all' || x.cat === m1Filter);
+      grid.innerHTML = list.map(m => `
+        <div class="mol-card ${m.id === selectedM1 ? 'selected' : ''}" data-id="${m.id}">
+          <div>
+            <span class="badge badge-indigo">${m.group}</span>
+            <h3>${m.name}</h3>
+          </div>
+          <div><span class="formula-tag">${m.formula}</span></div>
+        </div>
+      `).join('');
+
+      grid.querySelectorAll('.mol-card').forEach(c => {
+        c.addEventListener('click', () => { selectedM1 = c.dataset.id; renderM1(); });
+      });
+
+      const cur = M1_DATA.find(x => x.id === selectedM1) || list[0];
+      if (cur) {
+        document.getElementById('m1Detail').innerHTML = `
+          <span class="badge badge-teal">${cur.group}</span>
+          <h3 style="font-size:1.35rem; color:var(--navy-900); margin:6px 0;">${cur.name}</h3>
+          <div style="background:#f8fafc; border:1px solid var(--border-light); border-radius:10px; padding:8px; text-align:center; margin:10px 0;">
+            ${cur.svg}
+          </div>
+          <div class="prop-grid">
+            <div class="prop-box"><span>Formula Bruta</span><strong>${cur.formula}</strong></div>
+            <div class="prop-box"><span>Peso Molecolare</span><strong>${cur.mw}</strong></div>
+          </div>
+          <div style="margin-bottom:10px;">
+            <strong style="color:var(--indigo-600); font-size:0.86rem; text-transform:uppercase;">Siti Legame H &amp; Chimica</strong>
+            <p style="font-size:0.93rem;">${cur.hbonds}</p>
+          </div>
+          <div>
+            <strong style="color:var(--teal-600); font-size:0.86rem; text-transform:uppercase;">Ruolo Biologico</strong>
+            <p style="font-size:0.93rem;">${cur.role}</p>
+          </div>
+        `;
+      }
+    }
+
+    document.getElementById('m1Filters').addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      document.querySelectorAll('#m1Filters button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      m1Filter = btn.dataset.filter;
+      renderM1();
+    });
+
+    /* =========================================================================
+       MODULO 2: LEGAMI A IDROGENO ATOMO-PER-ATOMO, TERMICO & CHARGAFF
+       ========================================================================= */
+    let currentPair = 'AT';
+    let hbToggles = { da: true, lewis: false, dist: false, iupac: false };
+
+    const PAIR_INFO = {
+      AT: {
+        tm: 72, bonds: 2,
+        desc: '<strong>Adenina = Timina (DNA):</strong> 2 legami a idrogeno Watson-Crick. (1) N6–H (donatore A) ··· O=C4 (accettore T) [2,95 Å]; (2) :N1 (accettore A) ··· H–N3 (donatore T) [2,82 Å]. Larghezza C1\'–C1\': 1,11 nm.'
+      },
+      GC: {
+        tm: 90, bonds: 3,
+        desc: '<strong>Guanina ≡ Citosina (DNA/RNA):</strong> 3 legami a idrogeno! (1) C6=O ··· H–N4 [2,91 Å]; (2) N1–H ··· :N3 [2,95 Å]; (3) N2–H ··· O=C2 [2,86 Å]. Larghezza C1\'–C1\': 1,08 nm. Energia totale superiore → maggiore Tm.'
+      },
+      AU: {
+        tm: 70, bonds: 2,
+        desc: '<strong>Adenina = Uracile (RNA):</strong> Stessi 2 legami a idrogeno di A=T, ma l\'Uracile è privo del gruppo metilico –CH₃ in posizione C5.'
+      },
+      AC: {
+        tm: 30, bonds: 0,
+        desc: '<strong>Mismatch A–C (Errore di appaiamento):</strong> Affacciamento di due donatori (N6–H e N4–H, entrambi δ⁺) e due accettori (:N1 e :N3, entrambi δ⁻) → <em>repulsione elettrostatica</em>, nessun ponte H stabile!'
+      },
+      AG: {
+        tm: 30, bonds: 0,
+        desc: '<strong>Mismatch A–G (Purina–Purina):</strong> Due basi a doppio anello affiancate superano i 13 Å di larghezza (invece di ~10,85 Å), rigonfiando e distorcendo gravemente la doppia elica.'
+      }
+    };
+
+    function renderHBondLab() {
+      const temp = parseInt(document.getElementById('tempHbondSlider').value, 10);
+      document.getElementById('tempHbondVal').textContent = temp + ' °C';
+
+      const info = PAIR_INFO[currentPair];
+      document.getElementById('pairExplainBox').innerHTML = info.desc;
+
+      // Calcolo stabilità termica e separazione grafica
+      let broken = false;
+      let stabilityPct = 100;
+      if (info.bonds === 0) {
+        broken = true;
+        stabilityPct = 0;
+      } else {
+        if (temp >= info.tm) {
+          broken = true;
+          stabilityPct = 0;
+        } else {
+          stabilityPct = Math.max(15, Math.round(100 - Math.pow((temp - 20) / (info.tm - 20), 2) * 85));
+        }
+      }
+
+      const fill = document.getElementById('stabilityFill');
+      fill.style.width = stabilityPct + '%';
+      fill.style.backgroundColor = stabilityPct > 60 ? '#16a34a' : (stabilityPct > 0 ? '#f59e0b' : '#e11d48');
+      document.getElementById('stabilityLabel').textContent = broken
+        ? (info.bonds === 0 ? '0% — Incompatibile' : '0% — DENATURATO (Legami H spezzati!)')
+        : `${stabilityPct}% — Appaiamento Stabile`;
+
+      document.getElementById('thermalExplain').textContent = broken
+        ? (info.bonds === 0
+            ? 'Questa coppia non rispetta la complementarità di Watson-Crick: la DNA polimerasi corregge l\'errore.'
+            : `A ${temp} °C l'energia termica supera l'energia dei ${info.bonds} legami H (15–25 kJ/mol ciascuno): i due filamenti si separano (denaturazione reversibile), mentre i legami covalenti (~380 kJ/mol) restano intatti!`)
+        : `A ${temp} °C i ${info.bonds} legami a idrogeno resistono all'agitazione termica. Soglia di rottura per questa coppia: ~${info.tm} °C.`;
+
+      // Offset separazione e vibrazione
+      const sep = broken ? 42 : Math.round((temp - 20) * 0.14);
+      const lx = -sep / 2;
+      const rx = sep / 2;
+
+      // Costruzione SVG ad alta risoluzione (780x420)
+      let s = `<svg width="780" height="420" viewBox="0 0 780 420" xmlns="http://www.w3.org/2000/svg">`;
+
+      // Sfondo sottile
+      s += `<rect x="4" y="4" width="772" height="412" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>`;
+
+      // Quote C1'-C1' in basso
+      const distLabel = currentPair === 'AG' ? '⚠️ > 13,2 Å (Distorsione Elica!)' : (currentPair === 'GC' ? 'Distanza C1\'–C1\': 10,8 Å (1,08 nm)' : 'Distanza C1\'–C1\': 11,1 Å (1,11 nm)');
+      s += `<line x1="${105+lx}" y1="382" x2="${675+rx}" y2="382" stroke="${currentPair==='AG'?'#e11d48':'#475569'}" stroke-width="2" stroke-dasharray="4,3"/>`;
+      s += `<text x="390" y="402" text-anchor="middle" font-size="13" font-weight="bold" fill="${currentPair==='AG'?'#e11d48':'#334155'}">${distLabel}</text>`;
+
+      // Disegno Purina a sinistra (A o G)
+      const leftIsG = (currentPair === 'GC');
+      s += `<g transform="translate(${lx},0)">`;
+      // Anello imidazolico (5 lati) + pirimidinico (6 lati)
+      s += `<polygon points="105,215 148,162 200,182 200,255 148,275" fill="${leftIsG?'#ccfbf1':'#dbeafe'}" stroke="#0f172a" stroke-width="3"/>`;
+      s += `<polygon points="200,182 258,145 316,182 316,255 258,292 200,255" fill="${leftIsG?'#ccfbf1':'#dbeafe'}" stroke="#0f172a" stroke-width="3"/>`;
+      // Doppi legami interni (Lewis)
+      s += `<line x1="152" y1="174" x2="192" y2="189" stroke="#0f172a" stroke-width="2.5"/>`;
+      s += `<line x1="208" y1="188" x2="208" y2="248" stroke="#0f172a" stroke-width="2.5"/>`;
+      s += `<line x1="260" y1="281" x2="306" y2="250" stroke="#0f172a" stroke-width="2.5"/>`;
+      // Legame verso C1' del pentoso (sinistra)
+      s += `<line x1="105" y1="215" x2="62" y2="265" stroke="#4f46e5" stroke-width="4"/>`;
+      s += `<circle cx="52" cy="276" r="18" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2.5"/>`;
+      s += `<text x="52" y="281" text-anchor="middle" font-size="12" font-weight="bold" fill="#312e81">C1'</text>`;
+      if (hbToggles.iupac) {
+        s += `<text x="52" y="312" text-anchor="middle" font-size="11" font-weight="bold" fill="#4f46e5">Filamento 5'→3'</text>`;
+        s += `<text x="108" y="205" font-size="11" font-weight="bold" fill="#0f172a">N9</text>`;
+        s += `<text x="252" y="138" font-size="11" font-weight="bold" fill="#0f172a">C6</text>`;
+        s += `<text x="322" y="218" font-size="11" font-weight="bold" fill="#0f172a">N1</text>`;
+        s += `<text x="252" y="310" font-size="11" font-weight="bold" fill="#0f172a">C2</text>`;
+      }
+      s += `<text x="200" y="348" text-anchor="middle" font-size="16" font-weight="bold" fill="#0f172a">${leftIsG ? 'GUANINA (Purina)' : 'ADENINA (Purina)'}</text>`;
+
+      // Gruppi funzionali lato legami H (destra della purina)
+      if (!leftIsG) {
+        // Adenina: C6-NH2 in alto (y=120), :N1 in mezzo (y=218)
+        s += `<line x1="258" y1="145" x2="296" y2="112" stroke="#0f172a" stroke-width="3"/>`;
+        s += `<text x="302" y="116" font-size="15" font-weight="bold" fill="#2563eb">N6—H</text>`;
+        s += `<text x="305" y="224" font-size="15" font-weight="bold" fill="#e11d48">N1</text>`;
+        if (hbToggles.da) {
+          s += `<rect x="296" y="84" width="76" height="19" rx="5" fill="#dbeafe" stroke="#2563eb"/><text x="334" y="97" text-anchor="middle" font-size="10" font-weight="bold" fill="#1d4ed8">DONATORE</text>`;
+          s += `<rect x="284" y="232" width="78" height="19" rx="5" fill="#ffe4e6" stroke="#e11d48"/><text x="323" y="245" text-anchor="middle" font-size="10" font-weight="bold" fill="#be123c">ACCETTORE</text>`;
+        }
+        if (hbToggles.lewis) {
+          s += `<text x="352" y="106" font-size="12" font-weight="bold" fill="#2563eb">δ⁺</text>`;
+          s += `<circle cx="328" cy="214" r="2.6" fill="#e11d48"/><circle cx="328" cy="222" r="2.6" fill="#e11d48"/>`;
+          s += `<text x="334" y="208" font-size="12" font-weight="bold" fill="#e11d48">δ⁻</text>`;
+        }
+      } else {
+        // Guanina: C6=O in alto (y=112), N1-H in mezzo (y=218), C2-NH2 in basso (y=305)
+        s += `<line x1="256" y1="145" x2="294" y2="110" stroke="#e11d48" stroke-width="2.5"/>`;
+        s += `<line x1="262" y1="149" x2="300" y2="114" stroke="#e11d48" stroke-width="2.5"/>`;
+        s += `<text x="304" y="116" font-size="16" font-weight="bold" fill="#e11d48">O</text>`;
+        s += `<text x="296" y="224" font-size="15" font-weight="bold" fill="#2563eb">N1—H</text>`;
+        s += `<line x1="258" y1="292" x2="296" y2="314" stroke="#0f172a" stroke-width="3"/>`;
+        s += `<text x="300" y="320" font-size="15" font-weight="bold" fill="#2563eb">N2—H</text>`;
+        if (hbToggles.da) {
+          s += `<rect x="290" y="84" width="78" height="19" rx="5" fill="#ffe4e6" stroke="#e11d48"/><text x="329" y="97" text-anchor="middle" font-size="10" font-weight="bold" fill="#be123c">ACCETTORE</text>`;
+          s += `<rect x="288" y="232" width="76" height="19" rx="5" fill="#dbeafe" stroke="#2563eb"/><text x="326" y="245" text-anchor="middle" font-size="10" font-weight="bold" fill="#1d4ed8">DONATORE</text>`;
+          s += `<rect x="294" y="326" width="76" height="19" rx="5" fill="#dbeafe" stroke="#2563eb"/><text x="332" y="339" text-anchor="middle" font-size="10" font-weight="bold" fill="#1d4ed8">DONATORE</text>`;
+        }
+        if (hbToggles.lewis) {
+          s += `<circle cx="322" cy="106" r="2.6" fill="#e11d48"/><circle cx="322" cy="114" r="2.6" fill="#e11d48"/>`;
+          s += `<text x="328" y="102" font-size="12" font-weight="bold" fill="#e11d48">δ⁻</text>`;
+          s += `<text x="348" y="216" font-size="12" font-weight="bold" fill="#2563eb">δ⁺</text>`;
+          s += `<text x="350" y="314" font-size="12" font-weight="bold" fill="#2563eb">δ⁺</text>`;
+        }
+      }
+      s += `</g>`;
+
+      // Disegno Base a Destra (T, C, U, o G in Mismatch A-G)
+      s += `<g transform="translate(${rx},0)">`;
+      if (currentPair === 'AG') {
+        // Seconda Purina (ingombro enorme!)
+        s += `<polygon points="435,182 493,145 551,182 551,255 493,292 435,255" fill="#fee2e2" stroke="#e11d48" stroke-width="3"/>`;
+        s += `<polygon points="551,182 605,162 648,215 605,275 551,255" fill="#fee2e2" stroke="#e11d48" stroke-width="3"/>`;
+        s += `<line x1="648" y1="215" x2="695" y2="265" stroke="#e11d48" stroke-width="4"/>`;
+        s += `<circle cx="705" cy="276" r="18" fill="#ffe4e6" stroke="#e11d48" stroke-width="2.5"/>`;
+        s += `<text x="705" y="281" text-anchor="middle" font-size="12" font-weight="bold" fill="#9f1239">C1'</text>`;
+        s += `<text x="545" y="348" text-anchor="middle" font-size="16" font-weight="bold" fill="#e11d48">GUANINA (2ª Purina — Troppo Larga!)</text>`;
+      } else {
+        // Pirimidina (singolo anello)
+        const rightColor = currentPair === 'GC' || currentPair === 'AC' ? '#fef3c7' : (currentPair === 'AU' ? '#fae8ff' : '#ffe4e6');
+        const rightName = currentPair === 'GC' || currentPair === 'AC' ? 'CITOSINA (Pirimidina)' : (currentPair === 'AU' ? 'URACILE (Pirimidina RNA)' : 'TIMINA (Pirimidina DNA)');
+        s += `<polygon points="480,182 538,145 596,182 596,255 538,292 480,255" fill="${rightColor}" stroke="#0f172a" stroke-width="3"/>`;
+        // Doppi legami interni
+        s += `<line x1="586" y1="188" x2="586" y2="248" stroke="#0f172a" stroke-width="2.5"/>`;
+        // Legame C1' antiparallelo (destra)
+        s += `<line x1="596" y1="255" x2="655" y2="276" stroke="#0d9488" stroke-width="4"/>`;
+        s += `<circle cx="672" cy="280" r="18" fill="#ccfbf1" stroke="#0d9488" stroke-width="2.5"/>`;
+        s += `<text x="672" y="285" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f766e">C1'</text>`;
+        if (hbToggles.iupac) {
+          s += `<text x="672" y="315" text-anchor="middle" font-size="11" font-weight="bold" fill="#0d9488">Filamento 3'→5'</text>`;
+          s += `<text x="538" y="138" font-size="11" font-weight="bold" fill="#0f172a">C4</text>`;
+          s += `<text x="466" y="218" font-size="11" font-weight="bold" fill="#0f172a">N3</text>`;
+          s += `<text x="538" y="310" font-size="11" font-weight="bold" fill="#0f172a">C2</text>`;
+        }
+        s += `<text x="545" y="348" text-anchor="middle" font-size="16" font-weight="bold" fill="#0f172a">${rightName}</text>`;
+
+        // Gruppi funzionali Pirimidina
+        if (currentPair === 'AT' || currentPair === 'AU') {
+          // C4=O in alto, H-N3 in mezzo
+          s += `<line x1="538" y1="145" x2="495" y2="112" stroke="#e11d48" stroke-width="2.5"/>`;
+          s += `<line x1="532" y1="149" x2="489" y2="116" stroke="#e11d48" stroke-width="2.5"/>`;
+          s += `<text x="470" y="116" font-size="16" font-weight="bold" fill="#e11d48">O</text>`;
+          s += `<text x="444" y="224" font-size="15" font-weight="bold" fill="#2563eb">H—N3</text>`;
+          if (currentPair === 'AT') {
+            s += `<line x1="596" y1="182" x2="642" y2="160" stroke="#0f172a" stroke-width="3"/>`;
+            s += `<text x="646" y="162" font-size="14" font-weight="bold" fill="#0f172a">CH₃ (C5)</text>`;
+          } else {
+            s += `<text x="608" y="178" font-size="12" font-weight="bold" fill="#64748b">–H (no CH₃)</text>`;
+          }
+          if (hbToggles.da) {
+            s += `<rect x="440" y="84" width="78" height="19" rx="5" fill="#ffe4e6" stroke="#e11d48"/><text x="479" y="97" text-anchor="middle" font-size="10" font-weight="bold" fill="#be123c">ACCETTORE</text>`;
+            s += `<rect x="434" y="232" width="76" height="19" rx="5" fill="#dbeafe" stroke="#2563eb"/><text x="472" y="245" text-anchor="middle" font-size="10" font-weight="bold" fill="#1d4ed8">DONATORE</text>`;
+          }
+          if (hbToggles.lewis) {
+            s += `<circle cx="462" cy="108" r="2.6" fill="#e11d48"/><circle cx="462" cy="116" r="2.6" fill="#e11d48"/>`;
+            s += `<text x="444" y="104" font-size="12" font-weight="bold" fill="#e11d48">δ⁻</text>`;
+            s += `<text x="428" y="216" font-size="12" font-weight="bold" fill="#2563eb">δ⁺</text>`;
+          }
+        } else {
+          // Citosina (GC o AC): H-N4 in alto, :N3 in mezzo, O=C2 in basso
+          s += `<line x1="538" y1="145" x2="495" y2="112" stroke="#0f172a" stroke-width="3"/>`;
+          s += `<text x="444" y="116" font-size="15" font-weight="bold" fill="#2563eb">H—N4</text>`;
+          s += `<text x="466" y="224" font-size="15" font-weight="bold" fill="#e11d48">N3</text>`;
+          s += `<line x1="538" y1="292" x2="495" y2="314" stroke="#e11d48" stroke-width="2.5"/>`;
+          s += `<line x1="533" y1="286" x2="490" y2="308" stroke="#e11d48" stroke-width="2.5"/>`;
+          s += `<text x="472" y="320" font-size="16" font-weight="bold" fill="#e11d48">O</text>`;
+          if (hbToggles.da) {
+            s += `<rect x="436" y="84" width="76" height="19" rx="5" fill="#dbeafe" stroke="#2563eb"/><text x="474" y="97" text-anchor="middle" font-size="10" font-weight="bold" fill="#1d4ed8">DONATORE</text>`;
+            s += `<rect x="444" y="232" width="78" height="19" rx="5" fill="#ffe4e6" stroke="#e11d48"/><text x="483" y="245" text-anchor="middle" font-size="10" font-weight="bold" fill="#be123c">ACCETTORE</text>`;
+            s += `<rect x="440" y="326" width="78" height="19" rx="5" fill="#ffe4e6" stroke="#e11d48"/><text x="479" y="339" text-anchor="middle" font-size="10" font-weight="bold" fill="#be123c">ACCETTORE</text>`;
+          }
+          if (hbToggles.lewis) {
+            s += `<text x="428" y="106" font-size="12" font-weight="bold" fill="#2563eb">δ⁺</text>`;
+            s += `<circle cx="458" cy="214" r="2.6" fill="#e11d48"/><circle cx="458" cy="222" r="2.6" fill="#e11d48"/>`;
+            s += `<text x="440" y="208" font-size="12" font-weight="bold" fill="#e11d48">δ⁻</text>`;
+            s += `<circle cx="464" cy="312" r="2.6" fill="#e11d48"/><circle cx="464" cy="320" r="2.6" fill="#e11d48"/>`;
+            s += `<text x="446" y="308" font-size="12" font-weight="bold" fill="#e11d48">δ⁻</text>`;
+          }
+        }
+      }
+      s += `</g>`;
+
+      // LEGAMI A IDROGENO CENTRALI (o repulsioni)
+      if (!broken && (currentPair === 'AT' || currentPair === 'AU')) {
+        s += `<line class="hbond-line" x1="${354+lx}" y1="112" x2="${464+rx}" y2="112" stroke="#f59e0b" stroke-width="4.5" stroke-dasharray="7,5"/>`;
+        s += `<line class="hbond-line" x1="${332+lx}" y1="218" x2="${438+rx}" y2="218" stroke="#f59e0b" stroke-width="4.5" stroke-dasharray="7,5"/>`;
+        if (hbToggles.dist) {
+          s += `<text x="395" y="102" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#b45309">2,95 Å (~20 kJ/mol)</text>`;
+          s += `<text x="385" y="208" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#b45309">2,82 Å (~20 kJ/mol)</text>`;
+        }
+      } else if (!broken && currentPair === 'GC') {
+        s += `<line class="hbond-line" x1="${324+lx}" y1="112" x2="${440+rx}" y2="112" stroke="#0d9488" stroke-width="4.5" stroke-dasharray="7,5"/>`;
+        s += `<line class="hbond-line" x1="${346+lx}" y1="218" x2="${460+rx}" y2="218" stroke="#0d9488" stroke-width="4.5" stroke-dasharray="7,5"/>`;
+        s += `<line class="hbond-line" x1="${350+lx}" y1="315" x2="${466+rx}" y2="315" stroke="#0d9488" stroke-width="4.5" stroke-dasharray="7,5"/>`;
+        if (hbToggles.dist) {
+          s += `<text x="385" y="102" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#0f766e">2,91 Å</text>`;
+          s += `<text x="402" y="208" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#0f766e">2,95 Å</text>`;
+          s += `<text x="406" y="305" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#0f766e">2,86 Å (Tot ~65 kJ/mol)</text>`;
+        }
+      } else if (currentPair === 'AC') {
+        s += `<text x="395" y="116" text-anchor="middle" font-size="15" font-weight="bold" fill="#e11d48">⚡ δ⁺ ⟷ δ⁺ REPULSIONE</text>`;
+        s += `<text x="395" y="222" text-anchor="middle" font-size="15" font-weight="bold" fill="#e11d48">⚡ δ⁻ ⟷ δ⁻ REPULSIONE</text>`;
+      } else if (currentPair === 'AG') {
+        s += `<text x="382" y="215" text-anchor="middle" font-size="15" font-weight="bold" fill="#e11d48">💥 INGOMBRO STERICO</text>`;
+      } else if (broken) {
+        s += `<text x="395" y="185" text-anchor="middle" font-size="17" font-weight="bold" fill="#e11d48">🔥 LEGAMI H SPEZZATI (${temp}°C)</text>`;
+        s += `<text x="395" y="208" text-anchor="middle" font-size="12" fill="#475569">Denaturazione termica reversibile</text>`;
+      }
+
+      if (hbToggles.dist) {
+        s += `<rect x="200" y="14" width="380" height="24" rx="6" fill="#fef3c7" stroke="#f59e0b"/>`;
+        s += `<text x="390" y="30" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#92400e">Legame H: 15–25 kJ/mol  vs  Legame Covalente: ~380 kJ/mol</text>`;
+      }
+
+      s += `</svg>`;
+      document.getElementById('hbondSvgStage').innerHTML = s;
+    }
+
+    document.getElementById('pairSelector').addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      document.querySelectorAll('#pairSelector button').forEach(b => { b.className = 'btn btn-outline'; });
+      btn.className = 'btn btn-indigo';
+      currentPair = btn.dataset.pair;
+      renderHBondLab();
+    });
+
+    document.getElementById('hbondToggles').addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      const k = btn.dataset.t;
+      hbToggles[k] = !hbToggles[k];
+      btn.classList.toggle('active', hbToggles[k]);
+      renderHBondLab();
+    });
+
+    document.getElementById('tempHbondSlider').addEventListener('input', renderHBondLab);
+
+    // Calcolatore Chargaff
+    function updateChargaff() {
+      const a = parseInt(document.getElementById('chargaffSlider').value, 10);
+      const t = a;
+      const g = Math.round((100 - a - t) / 2);
+      const c = 100 - a - t - g;
+      document.getElementById('chargaffAVal').textContent = a + ' %';
+      document.getElementById('chA').textContent = a + '%';
+      document.getElementById('chT').textContent = t + '%';
+      document.getElementById('chG').textContent = g + '%';
+      document.getElementById('chC').textContent = c + '%';
+      const gc = g + c;
+      const ratio = ((a + t) / gc).toFixed(2);
+      const estTm = (69.3 + 0.41 * gc).toFixed(1);
+      document.getElementById('chargaffStats').textContent = `Rapporto (A+T)/(G+C) = ${ratio}  |  %GC = ${gc}%  |  Tm stimata ≈ ${estTm} °C`;
+    }
+    document.getElementById('chargaffSlider').addEventListener('input', updateChargaff);
+
+    /* =========================================================================
+       MODULO 3: FOSFODIESTERE, COSTRUTTORE ELICA & DNA vs RNA
+       ========================================================================= */
+    let phosphoCondensed = false;
+
+    function renderPhosphoSvg() {
+      const st = phosphoCondensed;
+      document.getElementById('togglePhosphoAnimBtn').textContent = st
+        ? '↺ Torna ai Reagenti (Idrolisi)'
+        : '▶ Anima Condensazione → Legame 3\'-5\'';
+
+      let svg = `<svg width="680" height="220" viewBox="0 0 680 220" xmlns="http://www.w3.org/2000/svg">`;
+      if (!st) {
+        svg += `<rect x="40" y="25" width="180" height="75" rx="10" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2.5"/>`;
+        svg += `<text x="130" y="55" text-anchor="middle" font-weight="bold" fill="#312e81">Nucleotide 1 (5'→3')</text>`;
+        svg += `<text x="130" y="80" text-anchor="middle" font-size="14" font-weight="bold" fill="#e11d48">Estremità 3'—OH libera</text>`;
+
+        svg += `<text x="250" y="70" font-size="24" font-weight="bold">+</text>`;
+
+        svg += `<rect x="285" y="25" width="235" height="75" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>`;
+        svg += `<text x="402" y="55" text-anchor="middle" font-weight="bold" fill="#92400e">Nuovo dNTP entrante</text>`;
+        svg += `<text x="402" y="80" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f766e">5'—Pα—O—Pβ—O—Pγ (Trifosfato)</text>`;
+
+        svg += `<text x="340" y="155" text-anchor="middle" font-size="14" fill="#475569">L'ossigeno del 3'-OH compie un attacco nucleofilo sul fosforo Pα in posizione 5'.</text>`;
+        svg += `<text x="340" y="180" text-anchor="middle" font-size="13" font-weight="bold" fill="#4f46e5">Catalizzato dalla DNA polimerasi in direzione 5' → 3'</text>`;
+      } else {
+        svg += `<rect x="45" y="30" width="410" height="150" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="3"/>`;
+        svg += `<text x="250" y="58" text-anchor="middle" font-size="15" font-weight="bold" fill="#0f766e">DINUCLEOTIDE UNITO DA LEGAME FOSFODIESTERICO 3'-5'</text>`;
+        svg += `<rect x="70" y="82" width="110" height="44" rx="8" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>`;
+        svg += `<text x="125" y="109" text-anchor="middle" font-weight="bold">5' Zucchero 1 (3')</text>`;
+        svg += `<rect x="195" y="84" width="110" height="40" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>`;
+        svg += `<text x="250" y="109" text-anchor="middle" font-weight="bold" fill="#b45309">—O—PO₂⁻—O—</text>`;
+        svg += `<rect x="320" y="82" width="110" height="44" rx="8" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>`;
+        svg += `<text x="375" y="109" text-anchor="middle" font-weight="bold">(5') Zucchero 2 3'-OH</text>`;
+        svg += `<text x="250" y="155" text-anchor="middle" font-size="12.5" fill="#0f172a">Nuova estremità 3'-OH pronta per il nucleotide successivo!</text>`;
+
+        svg += `<text x="480" y="112" font-size="24" font-weight="bold">+</text>`;
+        svg += `<rect x="515" y="65" width="130" height="80" rx="12" fill="#ffe4e6" stroke="#e11d48" stroke-width="2"/>`;
+        svg += `<text x="580" y="102" text-anchor="middle" font-size="18" font-weight="bold" fill="#be123c">PPᵢ (P₂O₇⁴⁻)</text>`;
+        svg += `<text x="580" y="124" text-anchor="middle" font-size="11.5" fill="#be123c">Ione Pirofosfato</text>`;
+      }
+      svg += `</svg>`;
+      document.getElementById('phosphoSvgStage').innerHTML = svg;
+    }
+
+    document.getElementById('togglePhosphoAnimBtn').addEventListener('click', () => {
+      phosphoCondensed = !phosphoCondensed;
+      renderPhosphoSvg();
+    });
+
+    // Costruttore Doppia Elica
+    let helixSeq = ['A', 'C', 'T', 'G', 'T', 'A'];
+    const COMP = { A: 'T', T: 'A', G: 'C', C: 'G' };
+    const BASE_COL = { A: '#2563eb', T: '#e11d48', G: '#0d9488', C: '#d97706' };
+
+    function renderHelixBuilder() {
+      const compSeq = helixSeq.map(b => COMP[b]);
+      let totalH = 0, gcCount = 0;
+      helixSeq.forEach(b => {
+        if (b === 'G' || b === 'C') { totalH += 3; gcCount++; }
+        else { totalH += 2; }
+      });
+      const gcPct = helixSeq.length ? Math.round((gcCount / helixSeq.length) * 100) : 0;
+      document.getElementById('helixMetrics').textContent = `Basi: ${helixSeq.length} bp | Legami H totali: ${totalH} | %GC: ${gcPct}%`;
+
+      const W = Math.max(660, helixSeq.length * 82 + 120);
+      let svg = `<svg width="${W}" height="210" viewBox="0 0 ${W} 210" xmlns="http://www.w3.org/2000/svg">`;
+      // Scheletro superiore 5'->3'
+      svg += `<line x1="55" y1="36" x2="${W-55}" y2="36" stroke="#4f46e5" stroke-width="6" stroke-linecap="round"/>`;
+      svg += `<text x="20" y="41" font-weight="bold" fill="#4f46e5">5'P</text>`;
+      svg += `<text x="${W-42}" y="41" font-weight="bold" fill="#4f46e5">3'OH</text>`;
+      // Scheletro inferiore 3'->5'
+      svg += `<line x1="55" y1="174" x2="${W-55}" y2="174" stroke="#0d9488" stroke-width="6" stroke-linecap="round"/>`;
+      svg += `<text x="15" y="179" font-weight="bold" fill="#0d9488">3'OH</text>`;
+      svg += `<text x="${W-40}" y="179" font-weight="bold" fill="#0d9488">5'P</text>`;
+
+      helixSeq.forEach((b, i) => {
+        const x = 90 + i * 80;
+        const cb = compSeq[i];
+        const nH = (b === 'G' || b === 'C') ? 3 : 2;
+        // Base top
+        svg += `<rect x="${x-20}" y="44" width="40" height="34" rx="7" fill="${BASE_COL[b]}"/>`;
+        svg += `<text x="${x}" y="67" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">${b}</text>`;
+        // Base bottom
+        svg += `<rect x="${x-20}" y="132" width="40" height="34" rx="7" fill="${BASE_COL[cb]}"/>`;
+        svg += `<text x="${x}" y="155" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">${cb}</text>`;
+        // Trattini legami H
+        const offsets = nH === 3 ? [-10, 0, 10] : [-6, 6];
+        offsets.forEach(dx => {
+          svg += `<line x1="${x+dx}" y1="82" x2="${x+dx}" y2="128" stroke="#f59e0b" stroke-width="3" stroke-dasharray="5,4"/>`;
+        });
+      });
+      svg += `</svg>`;
+      document.getElementById('helixBuilderSvg').innerHTML = svg;
+    }
+
+    document.querySelectorAll('.seq-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (helixSeq.length >= 8) { showToast('Massimo 8 basi nel costruttore!'); return; }
+        helixSeq.push(btn.dataset.addbase);
+        renderHelixBuilder();
+      });
+    });
+    document.getElementById('seqBackspaceBtn').addEventListener('click', () => {
+      if (helixSeq.length > 1) { helixSeq.pop(); renderHelixBuilder(); }
+    });
+    document.getElementById('seqResetBtn').addEventListener('click', () => {
+      helixSeq = ['A', 'C', 'T', 'G', 'T', 'A']; renderHelixBuilder();
+    });
+
+    // Switch Scheda A / B nel Modulo 3
+    document.getElementById('m3TabABtn').addEventListener('click', () => {
+      document.getElementById('m3PaneA').style.display = 'block';
+      document.getElementById('m3PaneB').style.display = 'none';
+      document.getElementById('m3TabABtn').className = 'btn btn-primary';
+      document.getElementById('m3TabBBtn').className = 'btn btn-outline';
+    });
+    document.getElementById('m3TabBBtn').addEventListener('click', () => {
+      document.getElementById('m3PaneA').style.display = 'none';
+      document.getElementById('m3PaneB').style.display = 'block';
+      document.getElementById('m3TabBBtn').className = 'btn btn-primary';
+      document.getElementById('m3TabABtn').className = 'btn btn-outline';
+      renderRnaClass('tRNA');
+      updateTranscription();
+    });
+
+    // Classi di RNA
+    function renderRnaClass(type) {
+      const stage = document.getElementById('rnaSvgStage');
+      const desc = document.getElementById('rnaDescBox');
+      if (type === 'tRNA') {
+        stage.innerHTML = `<svg width="340" height="240" viewBox="0 0 340 240">
+          <path d="M155,20 L155,80 C110,80 95,55 70,85 C45,115 95,145 145,120 L145,165 C120,185 135,215 170,215 C205,215 220,185 195,165 L195,120 C245,145 295,115 270,85 C245,55 230,80 185,80 L185,10" fill="none" stroke="#0d9488" stroke-width="5" stroke-linecap="round"/>
+          <line x1="158" y1="35" x2="182" y2="35" stroke="#f59e0b" stroke-width="3" stroke-dasharray="3,2"/>
+          <line x1="158" y1="52" x2="182" y2="52" stroke="#f59e0b" stroke-width="3" stroke-dasharray="3,2"/>
+          <line x1="158" y1="68" x2="182" y2="68" stroke="#f59e0b" stroke-width="3" stroke-dasharray="3,2"/>
+          <line x1="148" y1="138" x2="192" y2="138" stroke="#f59e0b" stroke-width="3" stroke-dasharray="3,2"/>
+          <line x1="148" y1="154" x2="192" y2="154" stroke="#f59e0b" stroke-width="3" stroke-dasharray="3,2"/>
+          <text x="195" y="18" font-size="11" font-weight="bold" fill="#e11d48">3'-CCA (Amminoacido)</text>
+          <text x="132" y="25" font-size="11" font-weight="bold" fill="#4f46e5">5'</text>
+          <rect x="130" y="204" width="80" height="22" rx="6" fill="#e0e7ff" stroke="#4f46e5"/>
+          <text x="170" y="219" text-anchor="middle" font-size="11" font-weight="bold" fill="#312e81">Anticodone</text>
+        </svg>`;
+        desc.innerHTML = '<strong>tRNA (10–20% dell\'RNA):</strong> Singolo filamento ripiegato a trifoglio (3D a "L" rovesciata) grazie a <em>legami a idrogeno intramolecolari</em> (tratteggio ambra). Porta l\'amminoacido in 3\'-CCA e legge il codone con l\'anticodone.';
+      } else if (type === 'mRNA') {
+        stage.innerHTML = `<svg width="340" height="160" viewBox="0 0 340 160">
+          <line x1="25" y1="80" x2="315" y2="80" stroke="#4f46e5" stroke-width="6" stroke-linecap="round"/>
+          <text x="10" y="84" font-weight="bold" fill="#4f46e5">5'</text>
+          <text x="320" y="84" font-weight="bold" fill="#4f46e5">3'</text>
+          <rect x="45" y="55" width="70" height="26" rx="5" fill="#dcfce7" stroke="#16a34a"/><text x="80" y="73" text-anchor="middle" font-weight="bold" fill="#14532d">AUG (Met)</text>
+          <rect x="130" y="55" width="70" height="26" rx="5" fill="#e0e7ff" stroke="#4f46e5"/><text x="165" y="73" text-anchor="middle" font-weight="bold">GCC (Ala)</text>
+          <rect x="215" y="55" width="70" height="26" rx="5" fill="#ffe4e6" stroke="#e11d48"/><text x="250" y="73" text-anchor="middle" font-weight="bold" fill="#9f1239">UAA (Stop)</text>
+          <text x="170" y="118" text-anchor="middle" font-size="12" fill="#475569">Catena lineare letta a triplette (codoni) dai ribosomi</text>
+        </svg>`;
+        desc.innerHTML = '<strong>mRNA (5% dell\'RNA):</strong> Copia complementare di un gene del DNA. Esce dal nucleo attraverso i pori nucleari e porta i codoni ai ribosomi per la traduzione.';
+      } else {
+        stage.innerHTML = `<svg width="340" height="180" viewBox="0 0 340 180">
+          <ellipse cx="170" cy="65" rx="95" ry="45" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/>
+          <text x="170" y="68" text-anchor="middle" font-weight="bold" fill="#1e40af">Subunità Maggiore (50S / 60S)</text>
+          <ellipse cx="170" cy="135" rx="78" ry="30" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+          <text x="170" y="139" text-anchor="middle" font-weight="bold" fill="#92400e">Subunità Minore (30S / 40S)</text>
+          <line x1="40" y1="104" x2="300" y2="104" stroke="#e11d48" stroke-width="4" stroke-dasharray="6,4"/>
+        </svg>`;
+        desc.innerHTML = '<strong>rRNA (70–80% dell\'RNA):</strong> Associato a proteine forma i ribosomi (65% rRNA + 35% proteine nei batteri: 30S + 50S; eucarioti: 40S + 60S), sede della sintesi proteica.';
+      }
+    }
+
+    document.getElementById('rnaClassSelector').addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      document.querySelectorAll('#rnaClassSelector button').forEach(b => b.className = 'btn btn-outline');
+      btn.className = 'btn btn-teal';
+      renderRnaClass(btn.dataset.rna);
+    });
+
+    function updateTranscription() {
+      const raw = document.getElementById('dnaTemplateInput').value.toUpperCase().replace(/[^ATGC]/g, '');
+      const mapRna = { A: 'U', T: 'A', G: 'C', C: 'G' };
+      const mrna = raw.split('').map(c => mapRna[c]).join('');
+      const codons = mrna.match(/.{1,3}/g) || [];
+      document.getElementById('transcriptionOutput').innerHTML = `
+        <div style="margin-bottom:6px;"><span style="color:#475569;">DNA Stampo (3'→5'):</span> <strong>${raw || '—'}</strong></div>
+        <div style="margin-bottom:6px;"><span style="color:#0d9488;">mRNA Trascritto (5'→3'):</span> <strong style="color:#0f766e;">${mrna || '—'}</strong></div>
+        <div style="font-size:0.9rem; color:#4f46e5;">Codoni (triplette): ${codons.join(' - ') || '—'}</div>
+      `;
+    }
+    document.getElementById('dnaTemplateInput').addEventListener('input', updateTranscription);
+
+    /* =========================================================================
+       MODULO 4: MOTORE 3D NATIVO (CANVAS) & 4 TAVOLE HD LIM
+       ========================================================================= */
+    const canvas3d = document.getElementById('canvas3d');
+    const ctx3d = canvas3d.getContext('2d');
+    const CPK = {
+      C: { color: '#475569', r: 7.5 },
+      N: { color: '#2563eb', r: 8.5 },
+      O: { color: '#e11d48', r: 8.5 },
+      P: { color: '#f97316', r: 10.5 },
+      H: { color: '#f8fafc', r: 4.5 }
+    };
+
+    function build3DModels() {
+      const m = {};
+
+      // 1. Doppia Elica B-DNA (10 bp)
+      {
+        const atoms = [], bonds = [], hbonds = [];
+        for (let i = 0; i < 10; i++) {
+          const y = (i - 4.5) * 1.15;
+          const ang = i * 0.628; // 36° per bp
+          const r = 3.2;
+          const p1 = atoms.length;
+          atoms.push({ x: Math.cos(ang)*r, y, z: Math.sin(ang)*r, el: 'P' });
+          const p2 = atoms.length;
+          atoms.push({ x: Math.cos(ang+Math.PI)*r, y, z: Math.sin(ang+Math.PI)*r, el: 'P' });
+          const b1 = atoms.length;
+          atoms.push({ x: Math.cos(ang)*1.1, y, z: Math.sin(ang)*1.1, el: i%2===0 ? 'N' : 'C' });
+          const b2 = atoms.length;
+          atoms.push({ x: Math.cos(ang+Math.PI)*1.1, y, z: Math.sin(ang+Math.PI)*1.1, el: i%2===0 ? 'O' : 'N' });
+          bonds.push([p1, b1], [p2, b2]);
+          hbonds.push([b1, b2]);
+          if (i > 0) {
+            bonds.push([p1 - 4, p1], [p2 - 4, p2]);
+          }
+        }
+        m.bdna = { atoms, bonds, hbonds, desc: 'Doppia Elica B-DNA (10 coppie di basi, 36°/bp): fosfati arancioni esterni, basi interne e legami a idrogeno tratteggiati dorati.' };
+      }
+
+      // 2. Coppia A=T 3D
+      {
+        const atoms = [
+          // Purina A
+          {x:-4.2,y:0.8,z:0,el:'C'},{x:-3.0,y:1.5,z:0,el:'C'},{x:-1.8,y:0.8,z:0,el:'N'},
+          {x:-1.8,y:-0.8,z:0,el:'C'},{x:-3.0,y:-1.5,z:0,el:'N'},{x:-4.2,y:-0.8,z:0,el:'C'},
+          {x:-5.5,y:0,z:0,el:'N'}, {x:-2.2,y:2.4,z:0,el:'N'}, {x:-1.0,y:2.2,z:0,el:'H'},
+          // Pirimidina T
+          {x:1.8,y:0.8,z:0,el:'C'},{x:3.0,y:1.5,z:0,el:'C'},{x:4.2,y:0.8,z:0,el:'C'},
+          {x:4.2,y:-0.8,z:0,el:'N'},{x:3.0,y:-1.5,z:0,el:'C'},{x:1.8,y:-0.8,z:0,el:'N'},
+          {x:0.8,y:2.0,z:0,el:'O'}, {x:0.5,y:-0.4,z:0,el:'H'}
+        ];
+        const bonds = [[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[0,6],[5,6],[1,7],[7,8],[9,10],[10,11],[11,12],[12,13],[13,14],[14,9],[9,15],[14,16]];
+        const hbonds = [[8,15],[2,16]];
+        m.at3d = { atoms, bonds, hbonds, desc: 'Coppia planare Adenina = Timina in 3D: osserva i 2 ponti a idrogeno (oro) tra gli anelli complanari.' };
+      }
+
+      // 3. Coppia G≡C 3D
+      {
+        const atoms = [
+          // Guanina
+          {x:-4.2,y:0.8,z:0,el:'C'},{x:-3.0,y:1.6,z:0,el:'C'},{x:-1.8,y:0.6,z:0,el:'N'},
+          {x:-1.8,y:-0.9,z:0,el:'C'},{x:-3.0,y:-1.6,z:0,el:'N'},{x:-4.2,y:-0.8,z:0,el:'C'},
+          {x:-5.4,y:0,z:0,el:'N'}, {x:-1.4,y:2.2,z:0,el:'O'}, {x:-0.6,y:0.5,z:0,el:'H'}, {x:-1.0,y:-2.1,z:0,el:'N'},
+          // Citosina
+          {x:1.8,y:0.8,z:0,el:'C'},{x:3.0,y:1.6,z:0,el:'C'},{x:4.2,y:0.8,z:0,el:'C'},
+          {x:4.2,y:-0.8,z:0,el:'N'},{x:3.0,y:-1.6,z:0,el:'C'},{x:1.8,y:-0.8,z:0,el:'N'},
+          {x:0.9,y:2.1,z:0,el:'N'}, {x:1.0,y:-2.1,z:0,el:'O'}
+        ];
+        const bonds = [[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[0,6],[5,6],[1,7],[2,8],[3,9],[10,11],[11,12],[12,13],[13,14],[14,15],[15,10],[10,16],[14,17]];
+        const hbonds = [[7,16],[8,15],[9,17]];
+        m.gc3d = { atoms, bonds, hbonds, desc: 'Coppia planare Guanina ≡ Citosina in 3D: ben visibili i 3 legami a idrogeno paralleli che conferiscono alta stabilità.' };
+      }
+
+      // 4. Nucleotide dAMP
+      {
+        const atoms = [
+          {x:-4.8,y:0.2,z:0,el:'P'},{x:-5.8,y:1.1,z:0.5,el:'O'},{x:-5.8,y:-0.8,z:-0.4,el:'O'},{x:-3.5,y:0.2,z:0,el:'O'},
+          {x:-2.2,y:0.6,z:0.3,el:'C'},{x:-1.2,y:1.4,z:0,el:'O'},{x:0,y:0.6,z:-0.2,el:'C'},{x:-0.4,y:-0.8,z:0.3,el:'C'},{x:-1.8,y:-0.8,z:0.1,el:'C'},
+          {x:1.4,y:0.8,z:0,el:'N'},{x:2.6,y:1.4,z:0,el:'C'},{x:3.8,y:0.8,z:0,el:'N'},{x:3.8,y:-0.6,z:0,el:'C'},{x:2.6,y:-1.2,z:0,el:'N'},{x:1.4,y:-0.6,z:0,el:'C'}
+        ];
+        const bonds = [[0,1],[0,2],[0,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,4],[6,9],[9,10],[10,11],[11,12],[12,13],[13,14],[14,9]];
+        m.damp = { atoms, bonds, hbonds: [], desc: 'Nucleotide dAMP: gruppo fosfato tetraedrico (arancione), desossiribosio centrale e base adenina a destra.' };
+      }
+
+      // 5. RNA Stem-Loop
+      {
+        const atoms = [], bonds = [], hbonds = [];
+        for (let i = 0; i < 4; i++) {
+          const y = 3.2 - i * 1.4;
+          const a1 = atoms.length; atoms.push({ x: -1.6, y, z: 0, el: 'P' });
+          const b1 = atoms.length; atoms.push({ x: -0.7, y, z: 0, el: i%2?'N':'O' });
+          const a2 = atoms.length; atoms.push({ x: 1.6, y, z: 0, el: 'P' });
+          const b2 = atoms.length; atoms.push({ x: 0.7, y, z: 0, el: i%2?'O':'N' });
+          bonds.push([a1,b1],[a2,b2]); hbonds.push([b1,b2]);
+          if (i > 0) bonds.push([a1-4, a1], [a2-4, a2]);
+        }
+        // Loop superiore
+        const loop = [[-1.3,-2.2,0.3],[-0.5,-3.2,0.5],[0.5,-3.2,0.5],[1.3,-2.2,0.3]];
+        const baseIdx = atoms.length;
+        loop.forEach(p => atoms.push({ x:p[0], y:p[1], z:p[2], el:'C' }));
+        bonds.push([12, baseIdx], [baseIdx, baseIdx+1], [baseIdx+1, baseIdx+2], [baseIdx+2, baseIdx+3], [baseIdx+3, 14]);
+        m.stemloop = { atoms, bonds, hbonds, desc: 'RNA Stem-Loop (Forcina): singolo filamento ripiegato con stelo stabilizzato da legami H intramolecolari (A=U, G≡C).' };
+      }
+      return m;
+    }
+
+    const MODELS_3D = build3DModels();
+    let cur3D = 'bdna', rotX = 0.2, rotY = 0.4, zoom3D = 32, spin3D = true, spaceFill3D = false;
+    let drag3D = false, lx3 = 0, ly3 = 0;
+
+    function resize3DCanvas() {
+      const rect = canvas3d.getBoundingClientRect();
+      if (rect.width > 0) {
+        canvas3d.width = rect.width;
+        canvas3d.height = 400;
+      }
+    }
+
+    function loop3D() {
+      const w = canvas3d.width, h = canvas3d.height;
+      ctx3d.clearRect(0, 0, w, h);
+      if (spin3D && !drag3D) rotY += 0.011;
+
+      const mod = MODELS_3D[cur3D];
+      const cx = Math.cos(rotX), sx = Math.sin(rotX), cy = Math.cos(rotY), sy = Math.sin(rotY);
+      const proj = mod.atoms.map(a => {
+        const x1 = a.x * cy - a.z * sy;
+        const z1 = a.x * sy + a.z * cy;
+        const y2 = a.y * cx - z1 * sx;
+        const z2 = a.y * sx + z1 * cx;
+        const scale = (24 / (24 + z2)) * zoom3D;
+        return { el: a.el, sx: w/2 + x1*scale, sy: h/2 - y2*scale, z: z2, scale };
+      });
+
+      if (!spaceFill3D) {
+        ctx3d.lineWidth = 3.5; ctx3d.strokeStyle = '#94a3b8';
+        mod.bonds.forEach(([i,j]) => {
+          ctx3d.beginPath(); ctx3d.moveTo(proj[i].sx, proj[i].sy); ctx3d.lineTo(proj[j].sx, proj[j].sy); ctx3d.stroke();
+        });
+      }
+      // Legami H tratteggiati oro
+      ctx3d.save();
+      ctx3d.setLineDash([5, 4]); ctx3d.lineWidth = 3.2; ctx3d.strokeStyle = '#fbbf24';
+      mod.hbonds.forEach(([i,j]) => {
+        ctx3d.beginPath(); ctx3d.moveTo(proj[i].sx, proj[i].sy); ctx3d.lineTo(proj[j].sx, proj[j].sy); ctx3d.stroke();
+      });
+      ctx3d.restore();
+
+      [...proj].sort((a,b) => b.z - a.z).forEach(p => {
+        const st = CPK[p.el] || CPK.C;
+        const r = Math.max(3, st.r * (p.scale / 28) * (spaceFill3D ? 2.1 : 1));
+        const g = ctx3d.createRadialGradient(p.sx - r*0.3, p.sy - r*0.3, r*0.1, p.sx, p.sy, r);
+        g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, st.color); g.addColorStop(1, '#090d16');
+        ctx3d.beginPath(); ctx3d.arc(p.sx, p.sy, r, 0, Math.PI*2); ctx3d.fillStyle = g; ctx3d.fill();
+      });
+
+      ctx3d.fillStyle = 'rgba(255,255,255,0.78)';
+      ctx3d.font = 'bold 11.5px sans-serif';
+      ctx3d.fillText('CPK: C (grigio)  N (blu)  O (rosso)  P (arancione)  H (bianco)  --- Legami H (oro)', 12, h - 12);
+      requestAnimationFrame(loop3D);
+    }
+
+    canvas3d.addEventListener('pointerdown', e => { drag3D = true; lx3 = e.clientX; ly3 = e.clientY; });
+    window.addEventListener('pointermove', e => {
+      if (!drag3D) return;
+      rotY += (e.clientX - lx3) * 0.012; rotX += (e.clientY - ly3) * 0.012;
+      lx3 = e.clientX; ly3 = e.clientY;
+    });
+    window.addEventListener('pointerup', () => { drag3D = false; });
+
+    document.getElementById('model3dSelector').addEventListener('click', e => {
+      const btn = e.target.closest('button'); if (!btn) return;
+      document.querySelectorAll('#model3dSelector button').forEach(b => b.className = 'btn btn-outline');
+      btn.className = 'btn btn-indigo';
+      cur3D = btn.dataset.m3d;
+      document.getElementById('desc3d').textContent = MODELS_3D[cur3D].desc;
+    });
+    document.getElementById('toggleStyle3d').addEventListener('click', e => {
+      spaceFill3D = !spaceFill3D; e.target.textContent = spaceFill3D ? 'Stile: Space-Filling' : 'Stile: Ball & Stick';
+    });
+    document.getElementById('toggleSpin3d').addEventListener('click', e => {
+      spin3D = !spin3D; e.target.textContent = spin3D ? 'Auto-rotazione: ON' : 'Auto-rotazione: OFF';
+    });
+    document.getElementById('zoomIn3d').addEventListener('click', () => { zoom3D = Math.min(52, zoom3D + 4); });
+    document.getElementById('zoomOut3d').addEventListener('click', () => { zoom3D = Math.max(16, zoom3D - 4); });
+    document.getElementById('reset3d').addEventListener('click', () => { rotX = 0.2; rotY = 0.4; zoom3D = 32; });
+
+    // TAVOLE HD LIM
+    const limBase = document.getElementById('limBaseCanvas'), ctxBase = limBase.getContext('2d');
+    const limDraw = document.getElementById('limDrawCanvas'), ctxDraw = limDraw.getContext('2d');
+    let curBoard = 0, limColor = '#e11d48', limMode = 'pen', drawingLim = false;
+    let limHistory = [];
+
+    function rRect(ctx, x, y, w, h, r, fill, stroke) {
+      ctx.beginPath(); ctx.roundRect(x, y, w, h, r);
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2.5; ctx.stroke(); }
+    }
+
+    function drawLimBoard() {
+      const W = limBase.width, H = limBase.height;
+      ctxBase.fillStyle = '#ffffff'; ctxBase.fillRect(0, 0, W, H);
+      ctxBase.fillStyle = '#0f172a'; ctxBase.fillRect(0, 0, W, 56);
+      ctxBase.fillStyle = '#ffffff'; ctxBase.font = 'bold 19px sans-serif';
+
+      if (curBoard === 0) {
+        ctxBase.fillText('TAVOLA 1 — APPAIAMENTI WATSON-CRICK & LEGAMI A IDROGENO', 22, 36);
+        rRect(ctxBase, 30, 80, 355, 410, 12, '#eef2ff', '#4f46e5');
+        ctxBase.fillStyle = '#312e81'; ctxBase.font = 'bold 17px sans-serif';
+        ctxBase.fillText('ADENINA = TIMINA (2 Legami H)', 55, 115);
+        ctxBase.font = '14px sans-serif'; ctxBase.fillStyle = '#0f172a';
+        ctxBase.fillText('• N6–H (Donatore) ··· O=C4 (Accettore) [2,95 Å]', 48, 165);
+        ctxBase.fillText('• :N1 (Accettore) ··· H–N3 (Donatore) [2,82 Å]', 48, 200);
+        ctxBase.fillText('• Distanza C1\'–C1\': 1,11 nm', 48, 240);
+        ctxBase.fillText('• Nell\'RNA: A = U (senza –CH₃ in C5)', 48, 275);
+        ctxBase.fillStyle = '#e11d48'; ctxBase.font = 'bold 14px sans-serif';
+        ctxBase.fillText('Tm più bassa (~72 °C) → apertura più facile', 48, 330);
+
+        rRect(ctxBase, 415, 80, 355, 410, 12, '#f0fdfa', '#0d9488');
+        ctxBase.fillStyle = '#0f766e'; ctxBase.font = 'bold 17px sans-serif';
+        ctxBase.fillText('GUANINA ≡ CITOSINA (3 Legami H)', 440, 115);
+        ctxBase.font = '14px sans-serif'; ctxBase.fillStyle = '#0f172a';
+        ctxBase.fillText('• C6=O (Accettore) ··· H–N4 (Donatore) [2,91 Å]', 432, 165);
+        ctxBase.fillText('• N1–H (Donatore) ··· :N3 (Accettore) [2,95 Å]', 432, 200);
+        ctxBase.fillText('• N2–H (Donatore) ··· O=C2 (Accettore) [2,86 Å]', 432, 235);
+        ctxBase.fillText('• Distanza C1\'–C1\': 1,08 nm', 432, 275);
+        ctxBase.fillStyle = '#0f766e'; ctxBase.font = 'bold 14px sans-serif';
+        ctxBase.fillText('Tm più alta (~90 °C) → elevata stabilità termica', 432, 330);
+      } else if (curBoard === 1) {
+        ctxBase.fillText('TAVOLA 2 — SCHELETRO 5\'→3\' FOSFODIESTERICO & ANTIPARALLELISMO', 22, 36);
+        rRect(ctxBase, 40, 85, 720, 175, 12, '#f8fafc', '#4f46e5');
+        ctxBase.fillStyle = '#0f172a'; ctxBase.font = 'bold 16px sans-serif';
+        ctxBase.fillText('Filamento 1 (5\' → 3\'):  5\'P — [dRib] — O-PO₂⁻-O — [dRib] — O-PO₂⁻-O — [dRib] — 3\'OH', 62, 140);
+        ctxBase.fillStyle = '#f59e0b';
+        ctxBase.fillText('                                        ┆┆ (A=T)                  ┆┆┆ (G≡C)                 ┆┆ (T=A)', 62, 180);
+        ctxBase.fillStyle = '#0f766e';
+        ctxBase.fillText('Filamento 2 (3\' ← 5\'):  3\'OH — [dRib] — O-PO₂⁻-O — [dRib] — O-PO₂⁻-O — [dRib] — 5\'P', 62, 220);
+
+        rRect(ctxBase, 40, 290, 720, 195, 12, '#fffbeb', '#d97706');
+        ctxBase.fillStyle = '#92400e'; ctxBase.font = 'bold 16px sans-serif';
+        ctxBase.fillText('Punti Chiave da Evidenziare alla LIM:', 62, 328);
+        ctxBase.fillStyle = '#0f172a'; ctxBase.font = '15px sans-serif';
+        ctxBase.fillText('1. Scheletro esterno = IDROFILO (cariche negative sui gruppi fosfato).', 62, 365);
+        ctxBase.fillText('2. Basi azotate interne = IDROFOBICHE (impilate su piani paralleli).', 62, 400);
+        ctxBase.fillText('3. La sintesi procede SEMPRE in direzione 5\' → 3\' aggiungendo nucleotidi sul 3\'-OH.', 62, 435);
+      } else if (curBoard === 2) {
+        ctxBase.fillText('TAVOLA 3 — PARAMETRI GEOMETRICI DELLA DOPPIA ELICA B-DNA', 22, 36);
+        rRect(ctxBase, 40, 85, 720, 400, 12, '#0f172a');
+        ctxBase.fillStyle = '#38bdf8'; ctxBase.font = 'bold 18px sans-serif';
+        ctxBase.fillText('• Diametro costante dell\'elica: 2,0 nm (20 Å)', 70, 145);
+        ctxBase.fillText('• Passo completo (1 giro = 360°): 3,4 nm (34 Å) = 10 coppie di basi', 70, 200);
+        ctxBase.fillText('• Distanza tra due coppie adiacenti: 0,34 nm (3,4 Å), rotazione 36°', 70, 255);
+        ctxBase.fillStyle = '#fbbf24';
+        ctxBase.fillText('• Solco Maggiore: 2,2 nm (accesso proteine regolatrici)', 70, 320);
+        ctxBase.fillText('• Solco Minore: 1,2 nm', 70, 365);
+        ctxBase.fillStyle = '#34d399';
+        ctxBase.fillText('• Senso di avvolgimento: Elica Destrorsa', 70, 425);
+      } else {
+        ctxBase.fillText('TAVOLA 4 — DOGMA CENTRALE DELLA BIOLOGIA MOLECOLARE', 22, 36);
+        rRect(ctxBase, 70, 180, 150, 90, 14, '#e0e7ff', '#4f46e5');
+        ctxBase.fillStyle = '#312e81'; ctxBase.font = 'bold 24px sans-serif'; ctxBase.fillText('DNA', 118, 234);
+
+        rRect(ctxBase, 325, 180, 150, 90, 14, '#ccfbf1', '#0d9488');
+        ctxBase.fillStyle = '#0f766e'; ctxBase.fillText('RNA', 372, 234);
+
+        rRect(ctxBase, 580, 180, 160, 90, 14, '#fef3c7', '#d97706');
+        ctxBase.fillStyle = '#92400e'; ctxBase.fillText('PROTEINA', 598, 234);
+
+        ctxBase.strokeStyle = '#0f172a'; ctxBase.lineWidth = 4;
+        ctxBase.beginPath(); ctxBase.moveTo(225, 225); ctxBase.lineTo(318, 225); ctxBase.stroke();
+        ctxBase.beginPath(); ctxBase.moveTo(480, 225); ctxBase.lineTo(573, 225); ctxBase.stroke();
+
+        ctxBase.fillStyle = '#0f172a'; ctxBase.font = 'bold 14px sans-serif';
+        ctxBase.fillText('TRASCRIZIONE', 224, 210); ctxBase.fillText('(Nucleo)', 244, 252);
+        ctxBase.fillText('TRADUZIONE', 484, 210); ctxBase.fillText('(Ribosomi)', 490, 252);
+        ctxBase.fillText('↻ AUTOREPLICAZIONE (DNA Polimerasi)', 45, 150);
+
+        rRect(ctxBase, 70, 325, 670, 140, 12, '#f8fafc', '#94a3b8');
+        ctxBase.fillStyle = '#334155'; ctxBase.font = '15px sans-serif';
+        ctxBase.fillText('• Codice Genetico: 64 triplette (codoni) → 61 amminoacidi + 3 Stop (UAA, UAG, UGA).', 90, 365);
+        ctxBase.fillText('• Codone d\'inizio: AUG (Metionina).', 90, 398);
+        ctxBase.fillText('• Proprietà: Universale, Degenerato (ridondante), Non ambiguo, Senza punteggiatura.', 90, 431);
+      }
+    }
+
+    function getLimPos(e) {
+      const r = limDraw.getBoundingClientRect();
+      return { x: (e.clientX - r.left) * (limDraw.width / r.width), y: (e.clientY - r.top) * (limDraw.height / r.height) };
+    }
+    limDraw.addEventListener('pointerdown', e => {
+      limHistory.push(ctxDraw.getImageData(0, 0, limDraw.width, limDraw.height));
+      if (limHistory.length > 15) limHistory.shift();
+      drawingLim = true;
+      const p = getLimPos(e);
+      ctxDraw.beginPath(); ctxDraw.moveTo(p.x, p.y);
+    });
+    limDraw.addEventListener('pointermove', e => {
+      if (!drawingLim) return;
+      const p = getLimPos(e);
+      ctxDraw.lineCap = 'round'; ctxDraw.lineJoin = 'round';
+      if (limMode === 'eraser') { ctxDraw.globalCompositeOperation = 'destination-out'; ctxDraw.lineWidth = 24; }
+      else if (limMode === 'highlighter') { ctxDraw.globalCompositeOperation = 'source-over'; ctxDraw.strokeStyle = 'rgba(250,204,21,0.35)'; ctxDraw.lineWidth = 22; }
+      else { ctxDraw.globalCompositeOperation = 'source-over'; ctxDraw.strokeStyle = limColor; ctxDraw.lineWidth = 4; }
+      ctxDraw.lineTo(p.x, p.y); ctxDraw.stroke();
+    });
+    window.addEventListener('pointerup', () => { drawingLim = false; });
+
+    document.getElementById('boardSelector').addEventListener('click', e => {
+      const btn = e.target.closest('button'); if (!btn) return;
+      document.querySelectorAll('#boardSelector button').forEach(b => b.className = 'btn btn-outline');
+      btn.className = 'btn btn-primary';
+      curBoard = parseInt(btn.dataset.board, 10);
+      ctxDraw.clearRect(0, 0, limDraw.width, limDraw.height);
+      limHistory = [];
+      drawLimBoard();
+    });
+    document.querySelectorAll('.color-dot').forEach(d => {
+      d.addEventListener('click', () => {
+        document.querySelectorAll('.color-dot').forEach(x => x.classList.remove('active'));
+        d.classList.add('active'); limColor = d.dataset.color; limMode = 'pen';
+      });
+    });
+    document.getElementById('limHighlighter').addEventListener('click', () => { limMode = 'highlighter'; showToast('Evidenziatore attivato.'); });
+    document.getElementById('limEraser').addEventListener('click', () => { limMode = 'eraser'; showToast('Gomma attivata.'); });
+    document.getElementById('limUndo').addEventListener('click', () => {
+      if (limHistory.length) ctxDraw.putImageData(limHistory.pop(), 0, 0);
+    });
+    document.getElementById('limClear').addEventListener('click', () => { ctxDraw.clearRect(0, 0, limDraw.width, limDraw.height); });
+    document.getElementById('limExport').addEventListener('click', () => {
+      const m = document.createElement('canvas'); m.width = limBase.width; m.height = limBase.height;
+      const mc = m.getContext('2d'); mc.drawImage(limBase, 0, 0); mc.drawImage(limDraw, 0, 0);
+      const a = document.createElement('a'); a.download = `NucleicLab_Tavola_${curBoard+1}.png`; a.href = m.toDataURL('image/png'); a.click();
+      showToast('Tavola HD + annotazioni esportata in PNG!');
+    });
+
+    /* =========================================================================
+       MODULO 5: BANCO DI LABORATORIO VIRTUALE (5 CAMPIONI & 5 SAGGI)
+       ========================================================================= */
+    const LAB_SAMPLES = {
+      A: {
+        real: 'DNA doppia elica ricco in GC (70% GC)',
+        dische: { short: 'Blu intenso (+)', color: '#1d4ed8', text: 'Positivo! Il desossiribosio reagisce con la difenilammina formando un complesso blu intenso.' },
+        bial: { short: 'Negativo (Giallo)', color: '#fef08a', text: 'Negativo: assenza di ribosio.' },
+        alkali: { short: 'Stabile (Intatto)', color: '#e0f2fe', text: 'Nessuna degradazione in NaOH 0,3 M: manca il gruppo 2\'-OH.' },
+        uv: { short: 'A260/A280 = 1,85', ratio: 1.85, peak: 260, text: 'Picco netto a 260 nm (basi azotate), rapporto A260/A280 = 1,85 tipico di DNA puro.' },
+        tm: { short: 'Sigmoide Tm ≈ 92 °C', type: 'gc', text: 'Effetto ipercromico netto con Tm elevata (~92 °C): alta percentuale di coppie G≡C (3 legami H)!' }
+      },
+      B: {
+        real: 'DNA doppia elica ricco in AT (70% AT)',
+        dische: { short: 'Blu intenso (+)', color: '#1d4ed8', text: 'Positivo per desossiribosio (DNA).' },
+        bial: { short: 'Negativo (Giallo)', color: '#fef08a', text: 'Negativo: assenza di ribosio.' },
+        alkali: { short: 'Stabile (Intatto)', color: '#e0f2fe', text: 'Stabile in NaOH 0,3 M (assenza di 2\'-OH).' },
+        uv: { short: 'A260/A280 = 1,84', ratio: 1.84, peak: 260, text: 'Picco a 260 nm, rapporto 1,84 (DNA puro).' },
+        tm: { short: 'Sigmoide Tm ≈ 76 °C', type: 'at', text: 'Effetto ipercromico con Tm bassa (~76 °C): prevalenza di coppie A=T (solo 2 legami H).' }
+      },
+      C: {
+        real: 'RNA a singolo filamento (mRNA)',
+        dische: { short: 'Negativo', color: '#e2e8f0', text: 'Negativo: non contiene desossiribosio.' },
+        bial: { short: 'Verde smeraldo (+)', color: '#059669', text: 'Positivo! Il ribosio reagisce con l\'orcinolo (reattivo di Bial) dando verde smeraldo.' },
+        alkali: { short: 'Degradato (Idrolisi)', color: '#fecdd3', text: 'Idrolizzato in nucleotidi da NaOH 0,3 M grazie al gruppo 2\'-OH del ribosio!' },
+        uv: { short: 'A260/A280 = 2,02', ratio: 2.02, peak: 260, text: 'Picco a 260 nm, rapporto A260/A280 ≈ 2,0 tipico di RNA puro.' },
+        tm: { short: 'Piatta (No Tm)', type: 'flat', text: 'Curva quasi piatta: molecola a singolo filamento priva di transizione cooperativa di doppia elica.' }
+      },
+      D: {
+        real: 'DNA denaturato a singolo filamento (ssDNA)',
+        dische: { short: 'Blu intenso (+)', color: '#1d4ed8', text: 'Positivo per desossiribosio (è DNA).' },
+        bial: { short: 'Negativo', color: '#fef08a', text: 'Negativo per ribosio.' },
+        alkali: { short: 'Stabile (Intatto)', color: '#e0f2fe', text: 'Stabile in ambiente alcalino (è DNA).' },
+        uv: { short: 'A260/A280 = 1,86', ratio: 1.86, peak: 260, text: 'Assorbanza già elevata a 260 nm (basi esposte), rapporto 1,86.' },
+        tm: { short: 'Piatta (Già denaturato)', type: 'flat_high', text: 'Nessuna transizione sigmoide: le basi sono già separate (ssDNA).' }
+      },
+      E: {
+        real: 'Soluzione di Albumina (Proteina)',
+        dische: { short: 'Negativo', color: '#e2e8f0', text: 'Negativo: nessun desossiribosio.' },
+        bial: { short: 'Negativo', color: '#fef08a', text: 'Negativo: nessun ribosio.' },
+        alkali: { short: 'Nessuna idrolisi RNA', color: '#f1f5f9', text: 'Non è un acido nucleico.' },
+        uv: { short: 'A260/A280 = 0,60', ratio: 0.60, peak: 280, text: 'Picco a 280 nm (amminoacidi aromatici Trp/Tyr), rapporto A260/A280 ≈ 0,60!' },
+        tm: { short: 'Piatta (No DNA)', type: 'flat_low', text: 'Nessun effetto ipercromico a 260 nm.' }
+      }
+    };
+
+    let selSample = 'A';
+    let labRec = { A:{}, B:{}, C:{}, D:{}, E:{} };
+
+    function renderLabNotebook() {
+      const tb = document.querySelector('#labNotebookTable tbody');
+      tb.innerHTML = ['A','B','C','D','E'].map(s => `
+        <tr>
+          <td><strong>${s}</strong></td>
+          <td>${labRec[s].dische || '—'}</td>
+          <td>${labRec[s].bial || '—'}</td>
+          <td>${labRec[s].alkali || '—'}</td>
+          <td>${labRec[s].uv || '—'}</td>
+          <td>${labRec[s].tm || '—'}</td>
+        </tr>
+      `).join('');
+    }
+
+    function drawLabChart(mode, dataObj) {
+      const stage = document.getElementById('labVisualStage');
+      stage.innerHTML = `<canvas id="labChartCanvas" width="440" height="190" style="background:#fff; border-radius:8px; border:1px solid #cbd5e1; max-width:100%;"></canvas>
+        <div style="font-weight:800; color:var(--navy-900); margin-top:8px;">${dataObj.short}</div>
+        <p style="font-size:0.89rem; text-align:center; max-width:460px;">${dataObj.text}</p>`;
+      const c = document.getElementById('labChartCanvas'), ctx = c.getContext('2d');
+      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(45, 15); ctx.lineTo(45, 160); ctx.lineTo(420, 160); ctx.stroke();
+
+      ctx.strokeStyle = mode === 'uv' ? '#4f46e5' : '#e11d48'; ctx.lineWidth = 3;
+      ctx.beginPath();
+      if (mode === 'uv') {
+        for (let nm = 220; nm <= 300; nm += 2) {
+          const x = 45 + ((nm - 220) / 80) * 370;
+          const val = Math.exp(-Math.pow((nm - dataObj.peak) / 14, 2));
+          const y = 155 - val * 120;
+          if (nm === 220) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px sans-serif';
+        ctx.fillText('220 nm', 40, 178); ctx.fillText('260 nm', 215, 178); ctx.fillText('280 nm', 310, 178); ctx.fillText('300 nm', 395, 178);
+      } else {
+        // Curva Tm (50 -> 100°C)
+        for (let t = 50; t <= 100; t += 1) {
+          const x = 45 + ((t - 50) / 50) * 370;
+          let y = 130;
+          if (dataObj.type === 'gc') y = 140 - 95 / (1 + Math.exp(-(t - 92) / 2.2));
+          else if (dataObj.type === 'at') y = 140 - 95 / (1 + Math.exp(-(t - 76) / 2.2));
+          else if (dataObj.type === 'flat_high') y = 55 - (t - 50)*0.1;
+          else if (dataObj.type === 'flat_low') y = 148;
+          else y = 95 - (t - 50)*0.15;
+          if (t === 50) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px sans-serif';
+        ctx.fillText('50°C', 42, 178); ctx.fillText('76°C', 230, 178); ctx.fillText('92°C', 345, 178); ctx.fillText('100°C', 398, 178);
+      }
+    }
+
+    function runLabTest(tKey) {
+      const obj = LAB_SAMPLES[selSample][tKey];
+      labRec[selSample][tKey] = obj.short;
+      renderLabNotebook();
+
+      if (tKey === 'uv' || tKey === 'tm') {
+        drawLabChart(tKey, obj);
+      } else {
+        document.getElementById('labVisualStage').innerHTML = `
+          <div style="width:72px; height:125px; border:3px solid #1e293b; border-top:none; border-radius:0 0 36px 36px; background:${obj.color}; display:flex; align-items:center; justify-content:center; font-weight:900; color:#0f172a; margin-bottom:10px; box-shadow:inset 0 -10px 18px rgba(0,0,0,0.12);">${selSample}</div>
+          <div style="font-weight:800; color:var(--navy-900);">${obj.short}</div>
+          <p style="font-size:0.9rem; text-align:center; max-width:460px; margin-top:4px;">${obj.text}</p>
+        `;
+      }
+    }
+
+    document.getElementById('sampleRack').addEventListener('click', e => {
+      const v = e.target.closest('.sample-vial'); if (!v) return;
+      document.querySelectorAll('.sample-vial').forEach(x => x.classList.remove('active'));
+      v.classList.add('active'); selSample = v.dataset.sample;
+    });
+    document.getElementById('testButtons').addEventListener('click', e => {
+      const b = e.target.closest('button'); if (b) runLabTest(b.dataset.test);
+    });
+    document.getElementById('resetLabBtn').addEventListener('click', () => {
+      labRec = { A:{}, B:{}, C:{}, D:{}, E:{} }; renderLabNotebook();
+      document.getElementById('labIdResult').className = 'feedback-msg';
+      showToast('Quaderno azzerato.');
+    });
+
+    function buildLabIdForm() {
+      const opts = [
+        'DNA doppia elica ricco in GC (70% GC)',
+        'DNA doppia elica ricco in AT (70% AT)',
+        'RNA a singolo filamento (mRNA)',
+        'DNA denaturato a singolo filamento (ssDNA)',
+        'Soluzione di Albumina (Proteina)'
+      ];
+      document.getElementById('identificationForm').innerHTML = ['A','B','C','D','E'].map(s => `
+        <div class="id-row">
+          <strong>Campione ${s}:</strong>
+          <select id="idSel_${s}">
+            <option value="">-- Seleziona diagnosi --</option>
+            ${opts.map(o => `<option value="${o}">${o}</option>`).join('')}
+          </select>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('checkLabIdBtn').addEventListener('click', () => {
+      let ok = 0;
+      ['A','B','C','D','E'].forEach(s => { if (document.getElementById('idSel_' + s).value === LAB_SAMPLES[s].real) ok++; });
+      const box = document.getElementById('labIdResult');
+      box.className = `feedback-msg show ${ok === 5 ? 'ok' : 'ko'}`;
+      box.textContent = ok === 5
+        ? '🎉 Diagnosi perfetta! Tutti e 5 i campioni sono stati identificati correttamente (5/5).'
+        : `Hai identificato ${ok} campioni su 5. Controlla Difenilammina/Orcinolo, rapporto A260/A280 e curva Tm!`;
+    });
+
+    /* =========================================================================
+       MODULO 6: 12 QUIZ A SCELTA MULTIPLA & 4 CASI SFIDA APPLICATIVI
+       ========================================================================= */
+    const QUIZ_DATA = [
+      { q: '1. Da quali tre componenti è costituito un nucleotide?', opts: ['Base azotata + pentoso + gruppo fosfato', 'Base azotata + esoso + amminoacido', 'Base azotata + pentoso (senza fosfato)', 'Glicerolo + acidi grassi + fosfato'], ans: 0, exp: 'Il nucleotide è formato da base azotata + pentoso (= nucleoside) + almeno un gruppo fosfato legato in C5\'.' },
+      { q: '2. Tramite quali atomi le basi si legano al carbonio C1\' del pentoso (legame β-N-glicosidico)?', opts: ['Purine con N1, Pirimidine con N9', 'Purine con N9, Pirimidine con N1', 'Entrambe con C4', 'Entrambe con il gruppo fosfato'], ans: 1, exp: 'Come riportato negli appunti, le purine (A, G) si legano con N9 e le pirimidine (C, T, U) con N1 al C1\' del pentoso.' },
+      { q: '3. Quanti legami a idrogeno si formano rispettivamente nelle coppie A=T e G≡C?', opts: ['3 in A=T e 2 in G≡C', '2 in A=T e 3 in G≡C', '2 in entrambe', '3 in entrambe'], ans: 1, exp: 'A=T forma 2 legami H, mentre G≡C ne forma 3 conferendo maggiore stabilità termica.' },
+      { q: '4. Nel legame a idrogeno N6–H ··· O=C4 tra Adenina e Timina, chi funge da donatore e chi da accettore?', opts: ['N6–H è il donatore (δ⁺), O=C4 è l\'accettore (:O, δ⁻)', 'O=C4 è il donatore, N6–H è l\'accettore', 'Entrambi sono donatori', 'È un legame covalente puro'], ans: 0, exp: 'Il gruppo N–H cede l\'interazione con H(δ⁺) al doppietto solitario dell\'ossigeno carbonilico O=C4 (accettore).' },
+      { q: '5. Perché un appaiamento purina-purina (es. A–G) è incompatibile con la doppia elica del DNA?', opts: ['Perché supera il diametro costante di ~1,08–1,11 nm causando distorsione sterica', 'Perché non contiene azoto', 'Perché si scioglie in acqua', 'Perché forma 4 legami covalenti'], ans: 0, exp: 'Solo l\'appaiamento purina (2 anelli) + pirimidina (1 anello) mantiene costante il diametro dell\'elica (~2,0 nm).' },
+      { q: '6. Quale legame covalente unisce due nucleotidi adiacenti lungo lo stesso filamento?', opts: ['Legame peptidico', 'Legame glicosidico', 'Legame fosfodiesterico 3\'-5\'', 'Legame a idrogeno'], ans: 2, exp: 'Il gruppo fosfato fa da ponte estereo tra il 3\'-OH di un nucleotide e il 5\'-OH del successivo.' },
+      { q: '7. Cosa significa che i due filamenti della doppia elica di DNA sono antiparalleli?', opts: ['Che hanno le stesse basi nella stessa posizione', 'Che un filamento corre in direzione 5\'→3\' e quello complementare in direzione 3\'→5\'', 'Che non si toccano mai', 'Che uno è fatto di RNA'], ans: 1, exp: 'Un\'elica inizia con 5\'P e termina con 3\'OH, mentre la complementare ha orientamento opposto (3\'→5\').' },
+      { q: '8. Qual è la sequenza complementare antiparallela del tratto 5\'-ACTGT-3\'?', opts: ['3\'-TGACA-5\'', '3\'-ACTGT-5\'', '3\'-UGACA-5\'', '3\'-CAGTC-5\''], ans: 0, exp: 'A si appaia con T, C con G, T con A, G con C, T con A → 3\'-TGACA-5\'.' },
+      { q: '9. Quali sono i parametri geometrici della doppia elica B-DNA?', opts: ['Diametro 20 Å, passo 34 Å (10 bp per giro), distanza tra basi 3,4 Å', 'Diametro 5 Å, passo 10 Å', 'Diametro 50 Å, 5 bp per giro', 'Nessun passo regolare'], ans: 0, exp: 'Diametro 2,0 nm (20 Å), 10 coppie di basi per giro completo (360°), passo 3,4 nm (34 Å).' },
+      { q: '10. Quale RNA costituisce il 70–80% dell\'RNA cellulare totale formando i ribosomi?', opts: ['mRNA', 'tRNA', 'rRNA (RNA ribosomiale)', 'cAMP'], ans: 2, exp: 'L\'rRNA rappresenta il 70–80% dell\'RNA totale (tRNA 10–20%, mRNA ~5%).' },
+      { q: '11. Quale tripletta dell\'mRNA funge da codone d\'inizio della traduzione (e codifica Metionina)?', opts: ['UAA', 'UAG', 'AUG', 'UGA'], ans: 2, exp: 'AUG è il codone d\'inizio universale; UAA, UAG e UGA sono i 3 codoni di stop.' },
+      { q: '12. Perché i legami a idrogeno sono ideali per tenere uniti i due filamenti del DNA?', opts: ['Sono deboli singolarmente (apertura reversibile per replicazione/trascrizione) ma fortissimi collettivamente (cooperatività)', 'Sono più forti dei legami covalenti', 'Non si rompono mai nemmeno a 100 °C', 'Sono presenti solo nell\'RNA'], ans: 0, exp: 'Questa dualità permette di stabilizzare l\'informazione genetica e al tempo stesso di aprire localmente l\'elica.' }
+    ];
+
+    const CHALLENGES_DATA = [
+      {
+        title: 'Sfida 1 — Calcolo di Chargaff',
+        text: 'Un campione di DNA a doppia elica contiene il 22% di Guanina (G). Qual è la percentuale di Adenina (A)?',
+        opts: ['22%', '28%', '56%'], ans: 1,
+        exp: 'Se G = 22%, allora C = 22% (G+C = 44%). Resta 56% per A+T, quindi A = T = 56% / 2 = 28%.'
+      },
+      {
+        title: 'Sfida 2 — Confronto di Stabilità Termica (Tm)',
+        text: 'Hai due frammenti di DNA di uguale lunghezza (20 bp): Frammento X ha 80% di G≡C; Frammento Y ha 80% di A=T. Quale richiede una temperatura più alta (Tm) per denaturarsi?',
+        opts: ['Frammento X (ricco in G≡C, 3 legami H per coppia)', 'Frammento Y (ricco in A=T)', 'Hanno la stessa Tm'], ans: 0,
+        exp: 'Il Frammento X possiede molti più legami a idrogeno (3 per coppia G≡C) e interazioni di impilamento più forti → Tm più alta.'
+      },
+      {
+        title: 'Sfida 3 — Deamminazione di C in U (Perché il DNA usa Timina?)',
+        text: 'La Citosina (C) può perdere spontaneamente il gruppo –NH₂ trasformandosi in Uracile (U). Perché il fatto che il DNA usi la Timina (con –CH₃) invece dell\'Uracile protegge il genoma?',
+        opts: ['Perché gli enzimi di riparazione riconoscono subito qualsiasi U nel DNA come errore da sostituire con C', 'Perché l\'Uracile non forma legami H', 'Perché la Timina è più leggera'], ans: 0,
+        exp: 'Se il DNA usasse normalmente U, la cellula non saprebbe distinguere un U naturale da un U nato per danno chimico da C!'
+      },
+      {
+        title: 'Sfida 4 — Stabilità Alcalina: Ruolo del 2\'-OH',
+        text: 'Trattando una miscela di DNA e RNA con NaOH 0,3 M a 37 °C, solo l\'RNA viene degradato in nucleotidi. Qual è la causa chimica?',
+        opts: ['L\'Uracile esplode in ambiente basico', 'Il gruppo 2\'-OH del ribosio viene deprotonato a 2\'-O⁻ e attacca il fosfato adiacente spezzando il legame fosfodiesterico', 'Il DNA ha 3 legami H'], ans: 1,
+        exp: 'Il 2\'-OH dell\'RNA agisce da nucleofilo intramolecolare in ambiente basico; il DNA (2\'-desossiribosio) ne è privo e resta integro.'
+      }
+    ];
+
+    let qSolved = {}, cSolved = {};
+    function updateScore() {
+      const qs = Object.values(qSolved).filter(Boolean).length;
+      const cs = Object.values(cSolved).filter(Boolean).length;
+      document.getElementById('totalScore').textContent = qs + cs;
+    }
+
+    function renderQuiz() {
+      const qc = document.getElementById('quizContainer');
+      qc.innerHTML = QUIZ_DATA.map((item, qi) => `
+        <div class="quiz-card" id="qCard_${qi}">
+          <div style="font-weight:700; color:var(--navy-900);">${item.q}</div>
+          <div class="quiz-options">
+            ${item.opts.map((o, oi) => `<button class="quiz-opt" data-q="${qi}" data-o="${oi}">${o}</button>`).join('')}
+          </div>
+          <div class="feedback-msg" id="qFeed_${qi}"></div>
+        </div>
+      `).join('');
+
+      qc.querySelectorAll('.quiz-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qi = parseInt(btn.dataset.q, 10), oi = parseInt(btn.dataset.o, 10);
+          if (qSolved[qi] !== undefined) return;
+          const item = QUIZ_DATA[qi], ok = oi === item.ans;
+          qSolved[qi] = ok;
+          document.querySelectorAll(`#qCard_${qi} .quiz-opt`).forEach((b, idx) => {
+            b.disabled = true;
+            if (idx === item.ans) b.classList.add('correct');
+            else if (idx === oi && !ok) b.classList.add('wrong');
+          });
+          const f = document.getElementById(`qFeed_${qi}`);
+          f.className = `feedback-msg show ${ok ? 'ok' : 'ko'}`;
+          f.textContent = (ok ? '✅ Corretto! ' : '❌ Errato. ') + item.exp;
+          updateScore();
+        });
+      });
+
+      const cc = document.getElementById('challengeContainer');
+      cc.innerHTML = CHALLENGES_DATA.map((ch, ci) => `
+        <div class="quiz-card" id="cCard_${ci}">
+          <span class="badge badge-amber" style="margin-bottom:6px;">Caso Sfida</span>
+          <h4 style="color:var(--navy-900); margin-bottom:6px;">${ch.title}</h4>
+          <p style="font-size:0.93rem; margin-bottom:10px;">${ch.text}</p>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            ${ch.opts.map((o, oi) => `<button class="quiz-opt" data-c="${ci}" data-o="${oi}">${o}</button>`).join('')}
+          </div>
+          <div class="feedback-msg" id="cFeed_${ci}"></div>
+        </div>
+      `).join('');
+
+      cc.querySelectorAll('.quiz-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const ci = parseInt(btn.dataset.c, 10), oi = parseInt(btn.dataset.o, 10);
+          if (cSolved[ci] !== undefined) return;
+          const ch = CHALLENGES_DATA[ci], ok = oi === ch.ans;
+          cSolved[ci] = ok;
+          document.querySelectorAll(`#cCard_${ci} .quiz-opt`).forEach((b, idx) => {
+            b.disabled = true;
+            if (idx === ch.ans) b.classList.add('correct');
+            else if (idx === oi && !ok) b.classList.add('wrong');
+          });
+          const f = document.getElementById(`cFeed_${ci}`);
+          f.className = `feedback-msg show ${ok ? 'ok' : 'ko'}`;
+          f.textContent = (ok ? '✅ Ottimo! ' : '❌ Rivedi il ragionamento: ') + ch.exp;
+          updateScore();
+        });
+      });
+    }
+
+    document.getElementById('resetQuizBtn').addEventListener('click', () => {
+      qSolved = {}; cSolved = {}; updateScore(); renderQuiz(); showToast('Quiz e Casi Sfida azzerati.');
+    });
+
+    /* =========================================================================
+       INIZIALIZZAZIONE GLOBALE
+       ========================================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      renderM1();
+      renderHBondLab();
+      updateChargaff();
+      renderPhosphoSvg();
+      renderHelixBuilder();
+      document.getElementById('desc3d').textContent = MODELS_3D[cur3D].desc;
+      loop3D();
+      drawLimBoard();
+      renderLabNotebook();
+      buildLabIdForm();
+      renderQuiz();
+    });
+    window.addEventListener('resize', resize3DCanvas);
+  </script>
+</body>
+</html>
