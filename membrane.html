@@ -1,0 +1,1875 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MembranLab 3.0 — Laboratorio Interattivo di Membrane Biologiche & Trasporto</title>
+<style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --primary: #0f172a;
+  --indigo: #1e1b4b;
+  --teal: #0d9488;
+  --teal-light: #ccfbf1;
+  --amber: #d97706;
+  --amber-light: #fef3c7;
+  --violet: #6366f1;
+  --violet-light: #e0e7ff;
+  --rose: #e11d48;
+  --rose-light: #ffe4e6;
+  --emerald: #059669;
+  --emerald-light: #d1fae5;
+  --radius: 12px;
+  --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+  --shadow-lg: 0 10px 30px rgba(15, 23, 42, 0.12);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+  padding-top: 68px;
+  overflow-x: hidden;
+}
+
+/* HEADER FISSO */
+header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+  color: #fff;
+  height: 68px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 18px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+  gap: 12px;
+}
+.brand { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.brand-icon {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: linear-gradient(135deg, #0284c7, #0d9488);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 15px; color: #fff;
+  box-shadow: 0 0 14px rgba(13,148,136,0.5);
+}
+.brand h1 { font-size: 16px; font-weight: 800; letter-spacing: 0.2px; line-height: 1.15; }
+.brand span { font-size: 11px; color: #94a3b8; display: block; font-weight: 500; }
+
+.nav-tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding: 4px 0; }
+.nav-tabs::-webkit-scrollbar { display: none; }
+.nav-btn {
+  background: transparent; border: 1px solid transparent; color: #cbd5e1;
+  padding: 8px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+  cursor: pointer; white-space: nowrap; transition: all 0.2s;
+}
+.nav-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+.nav-btn.active {
+  background: rgba(13,148,136,0.22); color: #5eead4;
+  border-color: rgba(94,234,212,0.45);
+  box-shadow: 0 0 12px rgba(13,148,136,0.25);
+}
+
+.teacher-toggle {
+  display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+  background: rgba(255,255,255,0.08); padding: 6px 12px; border-radius: 20px;
+  border: 1px solid rgba(255,255,255,0.15); cursor: pointer; font-size: 12px; font-weight: 600;
+  color: #e2e8f0; transition: all 0.2s;
+}
+.teacher-toggle:hover { background: rgba(255,255,255,0.14); }
+body.teacher-mode .teacher-toggle { background: #d97706; border-color: #fbbf24; color: #fff; }
+.switch-dot { width: 10px; height: 10px; border-radius: 50%; background: #94a3b8; transition: background 0.2s; }
+body.teacher-mode .switch-dot { background: #fef08a; box-shadow: 0 0 8px #fef08a; }
+
+/* LAYOUT PRINCIPALE */
+main { max-width: 1380px; margin: 0 auto; padding: 22px 18px 60px; }
+.tab-panel { display: none; animation: fadeIn 0.28s ease; }
+.tab-panel.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+.section-header {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+  margin-bottom: 18px; border-bottom: 2px solid var(--border); padding-bottom: 10px; gap: 10px;
+}
+.section-header h2 { font-size: 22px; font-weight: 800; color: var(--indigo); }
+.section-badge {
+  background: var(--violet-light); color: var(--violet); font-size: 12px;
+  font-weight: 700; padding: 4px 10px; border-radius: 20px;
+}
+
+/* CARDS & GRIDS */
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow);
+  margin-bottom: 18px;
+}
+.card h3 { font-size: 16px; font-weight: 700; color: var(--indigo); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+@media (max-width: 980px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+@media (max-width: 768px) {
+  header { padding: 0 10px; }
+  .brand span { display: none; }
+}
+
+/* TEACHER BOX */
+.teacher-box {
+  display: none;
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+  border: 1.5px solid #f59e0b; border-left: 5px solid #d97706;
+  border-radius: var(--radius); padding: 16px 18px; margin-bottom: 18px;
+  color: #78350f; font-size: 13.5px;
+}
+body.teacher-mode .teacher-box { display: block; }
+.teacher-box strong.tb-title {
+  display: block; font-size: 14px; color: #92400e; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.4px;
+}
+
+/* BUTTONS & CONTROLS */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600;
+  border: 1px solid var(--border); background: #fff; color: var(--text);
+  cursor: pointer; transition: all 0.18s;
+}
+.btn:hover { background: var(--surface-alt); border-color: #cbd5e1; }
+.btn.primary { background: var(--teal); color: #fff; border-color: var(--teal); }
+.btn.primary:hover { background: #0f766e; }
+.btn.indigo { background: var(--violet); color: #fff; border-color: var(--violet); }
+.btn.indigo:hover { background: #4f46e5; }
+.btn.active-pill { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+.btn-group { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+
+/* SUBTABS */
+.subtabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+.subtab-btn {
+  padding: 7px 14px; border-radius: 20px; border: 1px solid var(--border);
+  background: var(--surface-alt); color: var(--text-muted); font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all 0.2s;
+}
+.subtab-btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+
+/* TABLES & CARDS INTERATTIVE */
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.data-table th {
+  background: var(--surface-alt); color: var(--indigo); text-align: left;
+  padding: 9px 12px; border-bottom: 2px solid var(--border); font-weight: 700;
+}
+.data-table td { padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.data-table tr:hover td { background: #f8fafc; }
+
+.info-card {
+  border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+  background: #fff; cursor: pointer; transition: all 0.2s;
+}
+.info-card:hover { border-color: var(--teal); transform: translateY(-2px); box-shadow: var(--shadow); }
+.info-card.selected { border: 2px solid var(--teal); background: #f0fdfa; }
+.pill {
+  display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px;
+  border-radius: 12px; background: var(--surface-alt); color: var(--text-muted);
+}
+.pill.teal { background: var(--teal-light); color: #0f766e; }
+.pill.amber { background: var(--amber-light); color: #b45309; }
+.pill.violet { background: var(--violet-light); color: #4338ca; }
+.pill.rose { background: var(--rose-light); color: #be123c; }
+.pill.emerald { background: var(--emerald-light); color: #065f46; }
+
+/* SLIDERS & INPUTS */
+.control-row { margin-bottom: 12px; }
+.control-row label {
+  display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600;
+  color: var(--text); margin-bottom: 4px;
+}
+.control-row label span.val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--teal); font-weight: 700; }
+input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; height: 6px; }
+select, input[type="number"], input[type="text"] {
+  width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px;
+  font-size: 13px; background: #fff; color: var(--text);
+}
+
+/* CANVAS CONTAINERS */
+.canvas-box {
+  position: relative; width: 100%; background: #ffffff;
+  border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+}
+.canvas-box canvas { display: block; width: 100%; height: 100%; }
+
+/* 3D STUDIO */
+.viewport-3d-wrap {
+  position: relative; width: 100%; height: 570px;
+  background: radial-gradient(circle at 50% 45%, #111c38 0%, #060b19 75%, #02050d 100%);
+  border-radius: 14px; overflow: hidden; border: 1px solid #1e293b;
+  box-shadow: var(--shadow-lg);
+}
+#canvas3d { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+#canvas3d:active { cursor: grabbing; }
+.hud-3d-top {
+  position: absolute; top: 12px; left: 12px; right: 12px;
+  display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; gap: 10px;
+}
+.hud-3d-badge {
+  background: rgba(15,23,42,0.78); backdrop-filter: blur(8px);
+  border: 1px solid rgba(94,234,212,0.3); color: #f8fafc;
+  padding: 8px 14px; border-radius: 10px; pointer-events: auto; max-width: 470px;
+}
+.hud-3d-badge h4 { font-size: 14px; color: #5eead4; margin-bottom: 2px; }
+.hud-3d-badge p { font-size: 12px; color: #cbd5e1; }
+.hud-3d-actions { display: flex; gap: 6px; flex-wrap: wrap; pointer-events: auto; }
+.hud-btn {
+  background: rgba(15,23,42,0.8); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.18);
+  padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.hud-btn:hover { background: rgba(30,41,59,0.95); color: #fff; }
+.hud-btn.active { background: #0d9488; border-color: #5eead4; color: #fff; }
+
+.hud-3d-bottom {
+  position: absolute; bottom: 12px; left: 12px; right: 12px;
+  background: rgba(15,23,42,0.84); backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.15); border-radius: 10px;
+  padding: 10px 14px; color: #f1f5f9; display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+}
+
+/* TELEMETRY */
+.telemetry-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; margin-top: 12px;
+}
+.metric-box {
+  background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 10px;
+}
+.metric-box .m-label { font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
+.metric-box .m-val { font-size: 16px; font-weight: 800; color: var(--indigo); font-family: ui-monospace, monospace; margin-top: 2px; }
+
+/* LIM WHITEBOARD */
+.lim-toolbar {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  background: #0f172a; color: #fff; padding: 10px 14px; border-radius: 10px 10px 0 0;
+}
+.color-swatch { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff; cursor: pointer; }
+.color-swatch.active { transform: scale(1.2); box-shadow: 0 0 8px #fff; }
+.lim-stage {
+  position: relative; width: 100%; height: 500px; background: #fff;
+  border: 1px solid var(--border); border-top: none; border-radius: 0 0 10px 10px; overflow: hidden;
+}
+#limBgCanvas, #limDrawCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; }
+#limDrawCanvas { cursor: crosshair; touch-action: none; }
+
+/* QUIZ & PROBLEMS */
+.quiz-item { border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 14px; background: #fff; }
+.quiz-opt {
+  display: block; width: 100%; text-align: left; padding: 9px 12px; margin-top: 7px;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--surface-alt);
+  cursor: pointer; font-size: 13.5px; transition: all 0.15s;
+}
+.quiz-opt:hover { border-color: var(--violet); background: #eef2ff; }
+.quiz-opt.correct { background: var(--emerald-light); border-color: var(--emerald); color: #065f46; font-weight: 600; }
+.quiz-opt.wrong { background: var(--rose-light); border-color: var(--rose); color: #9f1239; }
+.quiz-feedback { margin-top: 10px; padding: 10px 12px; border-radius: 8px; font-size: 13px; display: none; }
+.quiz-feedback.show { display: block; background: #f8fafc; border-left: 4px solid var(--violet); }
+
+.formula-box {
+  background: #0f172a; color: #5eead4; font-family: ui-monospace, monospace;
+  padding: 10px 14px; border-radius: 8px; font-size: 13px; margin: 10px 0; overflow-x: auto;
+}
+.progress-bar-wrap { width: 100%; height: 10px; background: #e2e8f0; border-radius: 10px; overflow: hidden; margin: 8px 0; }
+.progress-bar-fill { height: 100%; background: linear-gradient(90deg, #0d9488, #6366f1); transition: width 0.3s; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">M3</div>
+    <div>
+      <h1>MembranLab 3.0</h1>
+      <span>Laboratorio di Membrane Biologiche & Trasporto</span>
+    </div>
+  </div>
+  <nav class="nav-tabs" id="mainNav">
+    <button class="nav-btn active" data-tab="tab1">1. Mosaico Fluido & Lipidi</button>
+    <button class="nav-btn" data-tab="tab2">2. Proteine & Termodinamica</button>
+    <button class="nav-btn" data-tab="tab3">3. Trasportatori & Pompe</button>
+    <button class="nav-btn" data-tab="tab4">4. Studio 3D & Tavole LIM</button>
+    <button class="nav-btn" data-tab="tab5">5. Osmosi, Nernst & Lab</button>
+    <button class="nav-btn" data-tab="tab6">6. Esame & Problemi</button>
+  </nav>
+  <button class="teacher-toggle" id="teacherToggle" title="Attiva/Disattiva note per il docente">
+    <span class="switch-dot"></span> Modalità Docente
+  </button>
+</header>
+
+<main>
+<!-- ==================== MODULO 1 ==================== -->
+<section id="tab1" class="tab-panel active">
+  <div class="section-header">
+    <h2>Modulo 1 — Modello a Mosaico Fluido, Lipidi & Transizione di Fase (Tₘ)</h2>
+    <span class="section-badge">Singer-Nicolson • Anfipaticità, Asimmetria, Lipid Rafts & Fluidità</span>
+  </div>
+
+  <div class="teacher-box">
+    <strong class="tb-title">Nota Docente — Architettura e Fluidità di Membrana (Tempo stimato: 30 min)</strong>
+    Sottolineare due concetti chiave spesso fraintesi: (1) l'auto-assemblaggio del doppio strato è guidato dall'<b>effetto idrofobico</b> (aumento di entropia dell'acqua rilasciata dalle code apolari); (2) il <b>colesterolo è un tampone bidirezionale di fluidità</b> — ad alte temperature riduce l'eccessiva mobilità delle code (irrigidendo), mentre a basse temperature impedisce l'impacchettamento cristallino (mantenendo la fluidità). Evidenziare anche che la diffusione laterale è rapidissima ($10^7\text{ s}^{-1}$), mentre il <i>flip-flop</i> trasversale spontaneo è lentissimo e richiede flippasi/floppasi ATP-dipendenti.
+  </div>
+
+  <div class="card">
+    <h3>Architettura del Doppio Strato Lipidico (Modello a Mosaico Fluido)</h3>
+    <div class="grid-2" style="align-items:center;">
+      <div>
+        <svg viewBox="0 0 560 215" style="width:100%;height:auto;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;">
+          <!-- Ambiente extracellulare -->
+          <rect x="0" y="0" width="560" height="44" fill="#e0f2fe"/>
+          <text x="14" y="20" fill="#0369a1" font-size="11" font-weight="800">AMBIENTE EXTRACELLULARE (Glicocalice, PC, Sfingomielina)</text>
+          <!-- Ambiente citosolico -->
+          <rect x="0" y="170" width="560" height="45" fill="#fef3c7"/>
+          <text x="14" y="198" fill="#92400e" font-size="11" font-weight="800">CITOSOL (Fosfatidilserina PS⁻, PE, PIP₂ — faccia carica negativamente)</text>
+          <!-- Doppio strato teste e code -->
+          <g id="svgBilayer">
+            <!-- Code idrofobiche e teste superiori/inferiori -->
+            <rect x="0" y="44" width="560" height="126" fill="#fffbeb" opacity="0.65"/>
+            <!-- Teste esterne -->
+            <circle cx="35" cy="56" r="11" fill="#0d9488"/><path d="M31,67 L29,104 M39,67 L41,104" stroke="#64748b" stroke-width="2.5"/>
+            <circle cx="65" cy="56" r="11" fill="#0d9488"/><path d="M61,67 L59,104 M69,67 L76,86 L72,104" stroke="#64748b" stroke-width="2.5"/>
+            <circle cx="95" cy="56" r="11" fill="#0284c7"/><path d="M91,67 L90,104 M99,67 L101,104" stroke="#64748b" stroke-width="2.5"/>
+            <!-- Glicolipide -->
+            <path d="M95,45 L95,28 L108,22 M95,34 L82,25" stroke="#e11d48" stroke-width="3" fill="none"/>
+            <circle cx="108" cy="22" r="4" fill="#e11d48"/><circle cx="82" cy="25" r="4" fill="#e11d48"/>
+            <!-- Colesterolo inserito -->
+            <rect x="115" y="63" width="12" height="36" rx="4" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/>
+            <circle cx="121" cy="59" r="4" fill="#ef4444"/>
+            <circle cx="145" cy="56" r="11" fill="#0d9488"/><path d="M141,67 L140,104 M149,67 L151,104" stroke="#64748b" stroke-width="2.5"/>
+            <!-- Proteina integrale transmembrana -->
+            <rect x="172" y="34" width="66" height="146" rx="18" fill="#6366f1"/>
+            <text x="205" y="102" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">Proteina</text>
+            <text x="205" y="117" fill="#e0e7ff" font-size="10" text-anchor="middle">Integrale</text>
+            <text x="205" y="131" fill="#c7d2fe" font-size="9.5" text-anchor="middle">(α-elica)</text>
+            <!-- Altri lipidi -->
+            <circle cx="262" cy="56" r="11" fill="#0d9488"/><path d="M258,67 L256,104 M266,67 L272,88 L266,104" stroke="#64748b" stroke-width="2.5"/>
+            <circle cx="292" cy="56" r="11" fill="#0d9488"/><path d="M288,67 L287,104 M296,67 L298,104" stroke="#64748b" stroke-width="2.5"/>
+            <!-- Zattera lipidica (Lipid Raft) -->
+            <rect x="315" y="42" width="110" height="130" rx="8" fill="#fef08a" opacity="0.35" stroke="#d97706" stroke-dasharray="4,3"/>
+            <text x="370" y="37" fill="#b45309" font-size="10" font-weight="800" text-anchor="middle">Lipid Raft (Spesso)</text>
+            <circle cx="335" cy="54" r="11" fill="#7c3aed"/><path d="M331,65 L331,106 M339,65 L339,106" stroke="#475569" stroke-width="2.8"/>
+            <rect x="355" y="61" width="12" height="38" rx="4" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/>
+            <circle cx="385" cy="54" r="11" fill="#7c3aed"/><path d="M381,65 L381,106 M389,65 L389,106" stroke="#475569" stroke-width="2.8"/>
+            <rect x="405" y="61" width="12" height="38" rx="4" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/>
+            <!-- Proteina periferica citosolica -->
+            <ellipse cx="488" cy="176" rx="46" ry="18" fill="#059669"/>
+            <text x="488" y="180" fill="#fff" font-size="10" font-weight="800" text-anchor="middle">Prot. Periferica</text>
+            <!-- Teste inferiori -->
+            <circle cx="35" cy="158" r="11" fill="#d97706"/><path d="M31,147 L29,110 M39,147 L41,110" stroke="#64748b" stroke-width="2.5"/>
+            <circle cx="65" cy="158" r="11" fill="#e11d48"/><path d="M61,147 L59,110 M69,147 L71,110" stroke="#64748b" stroke-width="2.5"/>
+            <circle cx="95" cy="158" r="11" fill="#d97706"/><path d="M91,147 L89,110 M99,147 L105,128 L100,110" stroke="#64748b" stroke-width="2.5"/>
+            <circle cx="145" cy="158" r="11" fill="#e11d48"/><path d="M141,147 L140,110 M149,147 L151,110" stroke="#64748b" stroke-width="2.5"/>
+            <circle cx="262" cy="158" r="11" fill="#d97706"/><path d="M258,147 L256,110 M266,147 L268,110" stroke="#64748b" stroke-width="2.5"/>
+            <circle cx="292" cy="158" r="11" fill="#e11d48"/><path d="M288,147 L287,110 M296,147 L298,110" stroke="#64748b" stroke-width="2.5"/>
+            <circle cx="335" cy="160" r="11" fill="#d97706"/><path d="M331,149 L331,108 M339,149 L339,108" stroke="#475569" stroke-width="2.8"/>
+            <circle cx="385" cy="160" r="11" fill="#d97706"/><path d="M381,149 L381,108 M389,149 L389,108" stroke="#475569" stroke-width="2.8"/>
+            <circle cx="465" cy="158" r="11" fill="#e11d48"/><path d="M461,147 L460,110 M469,147 L471,110" stroke="#64748b" stroke-width="2.5"/>
+            <circle cx="510" cy="158" r="11" fill="#d97706"/><path d="M506,147 L505,110 M514,147 L516,110" stroke="#64748b" stroke-width="2.5"/>
+            <circle cx="465" cy="56" r="11" fill="#0d9488"/><path d="M461,67 L460,104 M469,67 L471,104" stroke="#64748b" stroke-width="2.5"/>
+            <circle cx="510" cy="56" r="11" fill="#0d9488"/><path d="M506,67 L505,104 M514,67 L516,104" stroke="#64748b" stroke-width="2.5"/>
+          </g>
+        </svg>
+      </div>
+      <div>
+        <div class="btn-group" id="lipClassBtns">
+          <button class="btn active-pill" data-lc="glicero">Glicerofosfolipidi</button>
+          <button class="btn" data-lc="sfingo">Sfingolipidi & Rafts</button>
+          <button class="btn" data-lc="chol">Colesterolo (Tampone)</button>
+          <button class="btn" data-lc="asim">Asimmetria & Flip-Flop</button>
+        </div>
+        <div id="lipClassInfo" style="background:var(--surface-alt);padding:14px;border-radius:10px;font-size:13.5px;border-left:4px solid var(--teal);"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Simulatore Fluidità & Temperatura di Transizione (Tₘ)</h3>
+      <div class="btn-group" id="fluidPresets">
+        <button class="btn active-pill" data-fp="mammal">Membrana Mammifero (37 °C)</button>
+        <button class="btn" data-fp="arctic">Pesce Artico (4 °C)</button>
+        <button class="btn" data-fp="thermo">Batterio Termofilo (65 °C)</button>
+      </div>
+      <div class="control-row">
+        <label>Temperatura Ambientale (T) <span class="val" id="flTempVal">37 °C</span></label>
+        <input type="range" id="flTemp" min="0" max="75" step="1" value="37">
+      </div>
+      <div class="control-row">
+        <label>Lunghezza Media Catene Aciliche (n° C) <span class="val" id="flLenVal">18 C</span></label>
+        <input type="range" id="flLen" min="12" max="24" step="2" value="18">
+      </div>
+      <div class="control-row">
+        <label>% Code Insature (doppi legami <i>cis</i>) <span class="val" id="flUnsatVal">45%</span></label>
+        <input type="range" id="flUnsat" min="0" max="100" step="5" value="45">
+      </div>
+      <div class="control-row">
+        <label>% Colesterolo in Membrana <span class="val" id="flCholVal">25%</span></label>
+        <input type="range" id="flChol" min="0" max="50" step="5" value="25">
+      </div>
+      <div class="telemetry-grid" id="fluidTelemetry"></div>
+    </div>
+
+    <div class="card">
+      <h3>Curva di Transizione di Fase (Gel Ordinato ⇌ Liquido-Disordinato)</h3>
+      <div class="canvas-box" style="height:265px;"><canvas id="tmCanvas"></canvas></div>
+      <p style="font-size:12.5px;color:var(--text-muted);margin-top:10px;">
+        <b>Effetto dei parametri:</b> catene lunghe e sature aumentano le forze di Van der Waals e innalzano <b>Tₘ</b> (membrana rigida). I gomiti <i>cis</i> (30°) ostacolano l'impacchettamento abbassando <b>Tₘ</b>. Il colesterolo <b>appiattisce la curva</b> eliminando la transizione brusca!
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== MODULO 2 ==================== -->
+<section id="tab2" class="tab-panel">
+  <div class="section-header">
+    <h2>Modulo 2 — Proteine di Membrana, Idrofobicità & Termodinamica del Trasporto</h2>
+    <span class="section-badge">Kyte-Doolittle • Diffusione Semplice vs Facilitata • ΔGₜ Elettrochimico</span>
+  </div>
+
+  <div class="teacher-box">
+    <strong class="tb-title">Nota Docente — Permeabilità & Calcolo di ΔGₜ (Tempo stimato: 35 min)</strong>
+    Mostrare graficamente la differenza cinetica tra <b>diffusione semplice</b> (retta lineare proporzionale al gradiente, Legge di Fick) e <b>diffusione facilitata</b> (curva iperbolica con saturazione $J_{max}$ e $K_t$, identica a Michaelis-Menten!). Nell'equazione di trasporto degli ioni $\Delta G_t = RT\ln(C_{in}/C_{out}) + zF\Delta\psi$, far verificare come l'ingresso di $\text{Na}^+$ ($z=+1$, $\Delta\psi = -70\text{ mV}$) sia spinto congiuntamente sia dal gradiente chimico sia dal potenziale elettrico negativo interno.
+  </div>
+
+  <div class="card">
+    <div class="subtabs" id="protSubtabs">
+      <button class="subtab-btn active" data-pt="class">Classificazione Proteine di Membrana</button>
+      <button class="subtab-btn" data-pt="hydro">Profilo di Idrofobicità (Kyte-Doolittle)</button>
+      <button class="subtab-btn" data-pt="perm">Permeabilità del Doppio Strato</button>
+    </div>
+    <div id="protDetailBox"></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Calcolatore Termodinamico del Trasporto Transmembrana (37 °C)</h3>
+      <div class="formula-box">ΔGₜ = R·T·ln( C_in / C_out ) + z·F·Δψ   |   (ingresso: out → in)</div>
+      <div class="btn-group" id="ionPresets">
+        <button class="btn active-pill" data-ip="na">Ingresso Na⁺ (z=+1)</button>
+        <button class="btn" data-ip="k">Ingresso K⁺ (z=+1)</button>
+        <button class="btn" data-ip="glc">Ingresso Glucosio (z=0)</button>
+        <button class="btn" data-ip="cl">Ingresso Cl⁻ (z=−1)</button>
+      </div>
+      <div class="grid-2" style="gap:10px;">
+        <div class="control-row">
+          <label>C_out (Esterna) <span class="val" id="cOutVal">145 mM</span></label>
+          <input type="range" id="cOut" min="1" max="200" step="1" value="145">
+        </div>
+        <div class="control-row">
+          <label>C_in (Interna) <span class="val" id="cInVal">12 mM</span></label>
+          <input type="range" id="cIn" min="1" max="200" step="1" value="12">
+        </div>
+      </div>
+      <div class="grid-2" style="gap:10px;">
+        <div class="control-row">
+          <label>Carica dello ione (z) <span class="val" id="zIonVal">+1</span></label>
+          <input type="range" id="zIon" min="-2" max="2" step="1" value="1">
+        </div>
+        <div class="control-row">
+          <label>Potenziale Membrana Δψ (in−out) <span class="val" id="psiVal">−70 mV</span></label>
+          <input type="range" id="psiMv" min="-100" max="60" step="5" value="-70">
+        </div>
+      </div>
+      <div class="telemetry-grid" id="transTelemetry"></div>
+    </div>
+
+    <div class="card">
+      <h3>Cinetica di Trasporto: Diffusione Semplice vs Facilitata (Saturazione)</h3>
+      <div class="canvas-box" style="height:265px;"><canvas id="fickCanvas"></canvas></div>
+      <div class="control-row" style="margin-top:10px;">
+        <label>Affinità del carrier Kₜ (mM) <span class="val" id="ktVal">1.5 mM</span></label>
+        <input type="range" id="ktSlider" min="0.5" max="10" step="0.5" value="1.5">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== MODULO 3 ==================== -->
+<section id="tab3" class="tab-panel">
+  <div class="section-header">
+    <h2>Modulo 3 — Atlante dei Trasportatori, Canali Ionici & Pompe ATPasiche</h2>
+    <span class="section-badge">Uniporto • Simporto • Antiporto • Pompe P, V, F, ABC • Endocitosi</span>
+  </div>
+
+  <div class="teacher-box">
+    <strong class="tb-title">Nota Docente — Energetica e Stechiometria delle Pompe (Tempo stimato: 30 min)</strong>
+    Chiarire la distinzione fra <b>trasporto attivo primario</b> (idrolisi diretta di ATP, come la pompa $\text{Na}^+/\text{K}^+$-ATPasi che esporta $3\text{ Na}^+$ e importa $2\text{ K}^+$, risultando <b>elettrogenica</b>) e <b>trasporto attivo secondario</b> (sfrutta il gradiente di $\text{Na}^+$ o $\text{H}^+$ creato da una pompa primaria, come il simporto SGLT1 nell'epitelio intestinale). Collegare i trasportatori ABC alla farmacoresistenza (MDR1) e i canali $\text{Cl}^-$ CFTR alla fibrosi cistica.
+  </div>
+
+  <div class="card">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+      <h3 style="margin:0;">Esploratore dei Sistemi di Trasporto (clicca una scheda)</h3>
+      <div class="btn-group" style="margin:0;" id="trFilterBtns">
+        <button class="btn active-pill" data-tf="all">Tutti (10)</button>
+        <button class="btn" data-tf="passivo">Passivo / Canali</button>
+        <button class="btn" data-tf="att1">Attivo Primario</button>
+        <button class="btn" data-tf="att2">Attivo Secondario</button>
+      </div>
+    </div>
+    <div class="grid-4" id="transAtlasGrid"></div>
+    <div id="transAtlasDetail" class="card" style="margin-top:14px;background:#f0fdfa;border-color:var(--teal);display:none;"></div>
+  </div>
+
+  <div class="card">
+    <h3>Tabella Comparativa dei Meccanismi di Attraversamento della Membrana</h3>
+    <div style="overflow-x:auto;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Meccanismo</th>
+            <th>Gradiente</th>
+            <th>Proteina Richiesta</th>
+            <th>Energia</th>
+            <th>Saturabile?</th>
+            <th>Esempi Fisiologici</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><b>Diffusione Semplice</b></td><td>Secondo gradiente</td><td>No (attraverso lipidi)</td><td>Nessuna (ΔG < 0)</td><td>No (lineare)</td><td>$\text{O}_2$, $\text{CO}_2$, $\text{N}_2$, ormoni steroidei, etanolo</td></tr>
+          <tr><td><b>Diffusione Facilitata (Carrier)</b></td><td>Secondo gradiente</td><td>Sì (Permeasi)</td><td>Nessuna (ΔG < 0)</td><td>Sì ($J_{max}$, $K_t$)</td><td>GLUT1 (glucosio eritrociti), scambiatore $\text{Cl}^-/\text{HCO}_3^-$</td></tr>
+          <tr><td><b>Canali Ionici / Acquaporine</b></td><td>Secondo gradiente</td><td>Sì (Poro idrofilico)</td><td>Nessuna (ΔG < 0)</td><td>Velocissimi ($10^7\text{ s}^{-1}$)</td><td>Canali $\text{K}^+$, $\text{Na}^+$ voltaggio-dip., AQP1, CFTR</td></tr>
+          <tr><td><b>Trasporto Attivo Primario</b></td><td>Contro gradiente</td><td>Sì (Pompa ATPasi)</td><td>Idrolisi diretta ATP</td><td>Sì</td><td>Pompa $\text{Na}^+/\text{K}^+$ (tipo P), SERCA $\text{Ca}^{2+}$, pompa $\text{H}^+$ lisosomiale (V), MDR1 (ABC)</td></tr>
+          <tr><td><b>Trasporto Attivo Secondario</b></td><td>Contro gradiente (soluto B)</td><td>Sì (Cotrasportatore)</td><td>Gradiente ionico ($\text{Na}^+$/$\text{H}^+$)</td><td>Sì</td><td>Simporto SGLT1 ($\text{Na}^+$/Glucosio), Antiporto $\text{Na}^+/\text{Ca}^{2+}$ (NCX)</td></tr>
+          <tr><td><b>Trasporto Vescicolare</b></td><td>Indipendente</td><td>Clatrina, SNARE, Rab</td><td>ATP / GTP</td><td>Sì (recettore-med.)</td><td>Endocitosi LDL, esocitosi neurotrasmettitori/insulina</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== MODULO 4 ==================== -->
+<section id="tab4" class="tab-panel">
+  <div class="section-header">
+    <h2>Modulo 4 — Studio Molecolare 3D & Tavole LIM HD</h2>
+    <span class="section-badge">Motore 3D Nativo 60 FPS + 4 Tavole LIM Annotabili ed Esportabili</span>
+  </div>
+
+  <div class="teacher-box">
+    <strong class="tb-title">Nota Docente — Esplorazione 3D & Proiezione LIM</strong>
+    Usa il <b>Modello 1</b> per far vedere in 3D il "gomito" di 30° del doppio legame <i>cis</i> e come il colesterolo si incunea tra le code; usa il <b>Modello 3</b> per animare i 4 stati conformazionali del ciclo di Post-Albers della pompa $\text{Na}^+/\text{K}^+$-ATPasi (E1 $\rightarrow$ E1-P $\rightarrow$ E2-P $\rightarrow$ E2). Sotto il viewport sono pronte 4 tavole LIM HD da annotare live.
+  </div>
+
+  <!-- SEZIONE A: MOTORE 3D -->
+  <div class="card" style="padding:16px;">
+    <div class="btn-group" id="model3dBtns">
+      <button class="btn active-pill" data-m3d="bilayer">1. Doppio Strato & Colesterolo</button>
+      <button class="btn" data-m3d="helix">2. α-Elica Transmembrana</button>
+      <button class="btn" data-m3d="nak">3. Pompa Na⁺/K⁺-ATPasi (Ciclo)</button>
+      <button class="btn" data-m3d="kchan">4. Canale K⁺ (Filtro Selettività)</button>
+      <button class="btn" data-m3d="sglt">5. Simporto SGLT1 (Na⁺/Glucosio)</button>
+    </div>
+
+    <div class="viewport-3d-wrap">
+      <canvas id="canvas3d"></canvas>
+      <div class="hud-3d-top">
+        <div class="hud-3d-badge">
+          <h4 id="m3dTitle">Doppio Strato Fosfolipidico — Fluidità, Code cis & Colesterolo</h4>
+          <p id="m3dSubtitle">Trascina per ruotare • Rotella per zoom • Usa i controlli in basso per animare lo stato fisiologico.</p>
+        </div>
+        <div class="hud-3d-actions">
+          <select id="m3dStyle" class="hud-btn" style="width:auto;">
+            <option value="ballstick">Ball & Stick</option>
+            <option value="spacefill">Space-Filling (VdW)</option>
+          </select>
+          <button class="hud-btn active" id="btnHbond">Interazioni / Flussi</button>
+          <button class="hud-btn active" id="btnLabels">Etichette</button>
+          <button class="hud-btn active" id="btnAutoRot">Auto-Rot</button>
+          <button class="hud-btn" id="btnZoomIn">+</button>
+          <button class="hud-btn" id="btnZoomOut">−</button>
+          <button class="hud-btn" id="btnReset3d">Reset</button>
+        </div>
+      </div>
+
+      <div class="hud-3d-bottom" id="m3dControls"></div>
+    </div>
+  </div>
+
+  <!-- SEZIONE B: GALLERIA 4 TAVOLE LIM -->
+  <div class="card">
+    <h3>Galleria 4 Tavole Vettoriali HD con Lavagna LIM</h3>
+    <div class="btn-group" id="limPlateBtns">
+      <button class="btn active-pill" data-plate="0">Tavola 1: Mosaico Fluido & Asimmetria</button>
+      <button class="btn" data-plate="1">Tavola 2: Diffusione Semplice vs Facilitata</button>
+      <button class="btn" data-plate="2">Tavola 3: Ciclo Pompa Na⁺/K⁺ (3 Na⁺ / 2 K⁺)</button>
+      <button class="btn" data-plate="3">Tavola 4: Osmosi & Equazione di Nernst</button>
+    </div>
+
+    <div class="lim-toolbar">
+      <button class="hud-btn active" id="limPen">✏️ Penna</button>
+      <button class="hud-btn" id="limHigh">🖍️ Evidenziatore</button>
+      <button class="hud-btn" id="limEraser">🧽 Gomma</button>
+      <span style="width:1px;height:20px;background:#334155;"></span>
+      <div class="color-swatch active" data-col="#e11d48" style="background:#e11d48;"></div>
+      <div class="color-swatch" data-col="#0284c7" style="background:#0284c7;"></div>
+      <div class="color-swatch" data-col="#059669" style="background:#059669;"></div>
+      <div class="color-swatch" data-col="#d97706" style="background:#d97706;"></div>
+      <span style="flex:1;"></span>
+      <button class="hud-btn" id="limUndo">↩️ Annulla</button>
+      <button class="hud-btn" id="limClear">🗑️ Pulisci</button>
+      <button class="hud-btn active" id="limExport">💾 Esporta PNG</button>
+    </div>
+    <div class="lim-stage">
+      <canvas id="limBgCanvas"></canvas>
+      <canvas id="limDrawCanvas"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== MODULO 5 ==================== -->
+<section id="tab5" class="tab-panel">
+  <div class="section-header">
+    <h2>Modulo 5 — Osmosi Eritrocitaria, Equazione di Nernst & Lab Virtuale</h2>
+    <span class="section-badge">Tonicità • Potenziale di Equilibrio E_ion • 4 Casi Sperimentali</span>
+  </div>
+
+  <div class="teacher-box">
+    <strong class="tb-title">Nota Docente — Applicazioni Fisiologiche & Diagnostiche (Tempo stimato: 35 min)</strong>
+    Collegare la permeabilità selettiva della membrana a due pilastri clinici: (1) l'<b>osmosi</b> (perché la soluzione fisiologica endovenosa deve essere NaCl 0.9% ≈ 308 mOsm/L per evitare emolisi o crenazione dei globuli rossi); (2) il <b>potenziale di Nernst</b> (il potenziale di riposo di −70 mV è molto vicino a $E_{K^+} \approx -90\text{ mV}$ perché a riposo la membrana è molto più permeabile al $\text{K}^+$ che al $\text{Na}^+$).
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Simulatore Osmosi su Globulo Rosso (Acquaporine AQP1)</h3>
+      <div class="canvas-box" style="height:230px;"><canvas id="osmCanvas"></canvas></div>
+      <div class="control-row" style="margin-top:12px;">
+        <label>Osmolarità Soluzione Esterna (Interno = 300 mOsm/L) <span class="val" id="osmVal">300 mOsm/L</span></label>
+        <input type="range" id="osmSlider" min="50" max="600" step="10" value="300">
+      </div>
+      <div class="btn-group" id="osmPresets">
+        <button class="btn" data-os="100">Ipotonica (100 mOsm)</button>
+        <button class="btn active-pill" data-os="300">Isotonica (300 mOsm • NaCl 0.9%)</button>
+        <button class="btn" data-os="520">Ipertonica (520 mOsm)</button>
+      </div>
+      <div id="osmStatus" style="background:var(--surface-alt);padding:10px 12px;border-radius:8px;font-size:13px;"></div>
+    </div>
+
+    <div class="card">
+      <h3>Calcolatore Potenziale di Equilibrio di Nernst (37 °C)</h3>
+      <div class="formula-box">E_ion = (61.5 mV / z) · log₁₀( [Ion]_out / [Ion]_in )</div>
+      <div class="control-row">
+        <label>Seleziona Ione Fisiologico:</label>
+        <select id="nernstIon">
+          <option value="k">Potassio K⁺ (z = +1 | out 4 mM, in 140 mM)</option>
+          <option value="na">Sodio Na⁺ (z = +1 | out 145 mM, in 12 mM)</option>
+          <option value="cl">Cloruro Cl⁻ (z = −1 | out 115 mM, in 8 mM)</option>
+          <option value="ca">Calcio Ca²⁺ (z = +2 | out 2.0 mM, in 0.0001 mM)</option>
+        </select>
+      </div>
+      <div class="grid-2" style="gap:10px;">
+        <div class="control-row">
+          <label>[Ione]_out (mM) <span class="val" id="nOutVal">4.0 mM</span></label>
+          <input type="range" id="nOut" min="0.5" max="180" step="0.5" value="4">
+        </div>
+        <div class="control-row">
+          <label>[Ione]_in (mM) <span class="val" id="nInVal">140.0 mM</span></label>
+          <input type="range" id="nIn" min="0.5" max="180" step="0.5" value="140">
+        </div>
+      </div>
+      <div class="telemetry-grid" id="nernstTelemetry"></div>
+      <p style="font-size:12px;color:var(--text-muted);margin-top:10px;">
+        <b>Significato:</b> $E_{ion}$ è il potenziale elettrico che bilancia esattamente il gradiente chimico di quello ione, portando il suo flusso netto a zero ($\Delta G_t = 0$).
+      </p>
+    </div>
+  </div>
+
+  <!-- BANCO DI LABORATORIO VIRTUALE -->
+  <div class="card">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+      <h3 style="margin:0;">Banco di Sperimentazione di Membrana (4 Casi Incogniti)</h3>
+      <span class="pill teal" id="labScoreBadge">Casi risolti: 0 / 4</span>
+    </div>
+    <div class="btn-group" id="labCaseBtns">
+      <button class="btn active-pill" data-lcase="0">Caso 1: Cinetica Glucosio (GLUT1)</button>
+      <button class="btn" data-lcase="1">Caso 2: Effetto Ouabaina su Na⁺/K⁺</button>
+      <button class="btn" data-lcase="2">Caso 3: Adattamento Termico (Tₘ)</button>
+      <button class="btn" data-lcase="3">Caso 4: Blocco Trasporto SGLT1</button>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <div id="labCasePrompt" style="background:var(--surface-alt);padding:12px;border-radius:8px;font-size:13px;margin-bottom:10px;"></div>
+        <button class="btn primary" id="runAssayBtn" style="margin-bottom:12px;">🔬 Esegui Esperimento</button>
+        <div id="labDataTableWrap" style="max-height:210px;overflow-y:auto;"></div>
+      </div>
+      <div>
+        <div class="canvas-box" style="height:260px;background:#0f172a;"><canvas id="labCanvas"></canvas></div>
+        <div id="labDiagWrap" style="margin-top:10px;display:none;">
+          <b style="font-size:13px;">Seleziona l'Interpretazione Biochimica Corretta:</b>
+          <div id="labOptions"></div>
+          <div id="labFeedback" class="quiz-feedback"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== MODULO 6 ==================== -->
+<section id="tab6" class="tab-panel">
+  <div class="section-header">
+    <h2>Modulo 6 — Esame & Problemi Quantitativi sulle Membrane Biologiche</h2>
+    <span class="section-badge">12 Quesiti Autocorrettivi + 4 Problemi con Svolgimento Passo-Passo</span>
+  </div>
+
+  <div class="teacher-box">
+    <strong class="tb-title">Nota Docente — Verifica Sommativa</strong>
+    I 12 quesiti coprono struttura lipidica, fluidità, proteine di membrana, cinetica di trasporto, pompe ATPasiche e potenziale elettrochimico. I 4 problemi numerici integrano chimica fisica e biochimica applicata, ideali per la prova scritta o il colloquio d'esame.
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <h3 style="margin:0;">Sezione A — 12 Quesiti a Scelta Multipla</h3>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <span class="pill violet" id="quizScoreText">Punteggio: 0 / 12</span>
+        <button class="btn" id="resetQuizBtn">↺ Ricomincia Quiz</button>
+      </div>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="quizProg" style="width:0%;"></div></div>
+    <div id="quizContainer" style="margin-top:14px;"></div>
+  </div>
+
+  <div class="card">
+    <h3>Sezione B — 4 Problemi Quantitativi & Casi Fisiologici</h3>
+    <div id="problemsContainer" class="grid-2"></div>
+  </div>
+</section>
+</main>
+
+<script>
+/* ============================================================================
+   MEMBRANLAB 3.0 — NAVIGATION & TEACHER MODE
+   ============================================================================ */
+const navBtns = document.querySelectorAll('.nav-btn');
+const tabPanels = document.querySelectorAll('.tab-panel');
+
+function switchTab(tabId) {
+  navBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+  tabPanels.forEach(p => p.classList.toggle('active', p.id === tabId));
+  requestAnimationFrame(() => {
+    if (tabId === 'tab1') updateFluidity();
+    if (tabId === 'tab2') { updateTransportDG(); drawFickPlot(); drawHydropathyIfVisible(); }
+    if (tabId === 'tab4') { resize3D(); resizeLIM(); }
+    if (tabId === 'tab5') { updateOsmosis(); updateNernst(); drawLabMonitor(); }
+  });
+}
+navBtns.forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+document.getElementById('teacherToggle').addEventListener('click', () => {
+  document.body.classList.toggle('teacher-mode');
+});
+
+function setupHDCanvas(canvas) {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  const w = Math.max(300, rect.width);
+  const h = Math.max(150, rect.height);
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h };
+}
+
+/* ============================================================================
+   MODULO 1 — LIPIDI, FLUIDITÀ & CURVA Tm
+   ============================================================================ */
+const lipClassMap = {
+  glicero: '<b>Glicerofosfolipidi (i più abbondanti):</b> scheletro di glicerolo-3-fosfato esterificato con 2 acidi grassi (C1 spesso saturo, C2 spesso insaturo <i>cis</i>) e una testa polare (Colina → PC, Etanolammina → PE, Serina → PS⁻, Inositolo → PI). La loro forma cilindrica favorisce la formazione spontanea del <b>doppio strato</b>.',
+  sfingo: '<b>Sfingolipidi & Zattere Lipidiche (Lipid Rafts):</b> basati sulla <i>sfingosina</i> anziché sul glicerolo (es. Sfingomielina e Glicolipidi). Hanno catene più lunghe e sature: insieme al colesterolo formano microdomini più spessi e ordinati (<b>Lipid Rafts</b>) che concentrano recettori di segnalazione.',
+  chol: '<b>Colesterolo (Tampone di Fluidità):</b> anello steroideo rigido planare con un solo –OH polare orientato verso le teste fosfolipidiche. <b>Sotto Tₘ</b> impedisce la cristallizzazione (aumenta fluidità); <b>sopra Tₘ</b> limita l\'agitazione delle code (riduce fluidità e permeabilità a piccoli soluti).',
+  asim: '<b>Asimmetria dei Foglietti & Movimenti:</b><br>• <i>Foglietto Esterno:</i> Fosfatidilcolina (PC), Sfingomielina, Glicolipidi (glicocalice).<br>• <i>Foglietto Citosolico:</i> Fosfatidiletanolammina (PE) e <b>Fosfatidilserina (PS⁻)</b> carica negativamente.<br>• L\'esposizione di PS⁻ all\'esterno è il segnale "mangiami" dell\'<b>apoptosi</b>! Il passaggio tra foglietti (<i>flip-flop</i>) è catalizzato da <b>flippasi</b> (out→in, ATP) e <b>floppasi</b> (in→out, ATP).'
+};
+document.getElementById('lipClassInfo').innerHTML = lipClassMap.glicero;
+document.querySelectorAll('#lipClassBtns button').forEach(btn => btn.addEventListener('click', () => {
+  document.querySelectorAll('#lipClassBtns button').forEach(b => b.classList.remove('active-pill'));
+  btn.classList.add('active-pill');
+  document.getElementById('lipClassInfo').innerHTML = lipClassMap[btn.dataset.lc];
+}));
+
+function updateFluidity() {
+  const T = parseFloat(document.getElementById('flTemp').value);
+  const len = parseFloat(document.getElementById('flLen').value);
+  const unsat = parseFloat(document.getElementById('flUnsat').value);
+  const chol = parseFloat(document.getElementById('flChol').value);
+
+  document.getElementById('flTempVal').textContent = T + ' °C';
+  document.getElementById('flLenVal').textContent = len + ' C';
+  document.getElementById('flUnsatVal').textContent = unsat + '%';
+  document.getElementById('flCholVal').textContent = chol + '%';
+
+  // Stima didattica realistica di Tm (°C)
+  const tm = 42 + (len - 18) * 3.8 - (unsat * 0.58);
+  // Pendenza transizione (colesterolo appiattisce la curva!)
+  const slope = Math.max(0.04, 0.35 - chol * 0.0062);
+  const fluidity = 100 / (1 + Math.exp(-slope * (T - tm)));
+  const state = fluidity > 65 ? 'Liquido-Disordinato (Fluido)' : (fluidity < 35 ? 'Stato Gel (Rigido)' : 'Liquido-Ordinato (Intermedio)');
+
+  document.getElementById('fluidTelemetry').innerHTML = `
+    <div class="metric-box"><div class="m-label">Tₘ Stimata</div><div class="m-val">${tm.toFixed(1)} °C</div></div>
+    <div class="metric-box"><div class="m-label">Indice Fluidità</div><div class="m-val" style="color:var(--teal);">${fluidity.toFixed(0)}%</div></div>
+    <div class="metric-box"><div class="m-label">Stato Fisico</div><div class="m-val" style="font-size:12px;">${state}</div></div>
+  `;
+  drawTmPlot(T, tm, slope, chol);
+}
+
+function drawTmPlot(curT, tm, slope, chol) {
+  const c = document.getElementById('tmCanvas');
+  if (!c || !c.parentElement.offsetWidth) return;
+  const { ctx, w, h } = setupHDCanvas(c);
+  ctx.clearRect(0, 0, w, h);
+
+  const pL = 44, pR = 18, pT = 20, pB = 34;
+  const gw = w - pL - pR, gh = h - pT - pB;
+  const tx = t => pL + ((t + 10) / 90) * gw;
+  const ty = f => h - pB - (f / 100) * gh;
+
+  // Assi
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(pL, pT); ctx.lineTo(pL, h - pB); ctx.lineTo(w - pR, h - pB); ctx.stroke();
+
+  // Curva senza colesterolo (tratteggiata riferimento)
+  ctx.setLineDash([4, 4]); ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let t = -10; t <= 80; t += 1) {
+    const f = 100 / (1 + Math.exp(-0.35 * (t - tm)));
+    t === -10 ? ctx.moveTo(tx(t), ty(f)) : ctx.lineTo(tx(t), ty(f));
+  }
+  ctx.stroke(); ctx.setLineDash([]);
+
+  // Curva attuale
+  ctx.strokeStyle = '#0d9488'; ctx.lineWidth = 3;
+  ctx.beginPath();
+  for (let t = -10; t <= 80; t += 1) {
+    const f = 100 / (1 + Math.exp(-slope * (t - tm)));
+    t === -10 ? ctx.moveTo(tx(t), ty(f)) : ctx.lineTo(tx(t), ty(f));
+  }
+  ctx.stroke();
+
+  // Linea verticale T attuale
+  const curF = 100 / (1 + Math.exp(-slope * (curT - tm)));
+  ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]);
+  ctx.beginPath(); ctx.moveTo(tx(curT), pT); ctx.lineTo(tx(curT), h - pB); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#e11d48'; ctx.beginPath(); ctx.arc(tx(curT), ty(curF), 6, 0, Math.PI * 2); ctx.fill();
+
+  ctx.fillStyle = '#334155'; ctx.font = '10.5px sans-serif';
+  [0, 20, 37, 60, 80].forEach(t => ctx.fillText(t + '°C', tx(t) - 10, h - 12));
+  ctx.fillText('Fluidità %', 4, 14);
+  ctx.fillStyle = '#0f766e'; ctx.font = 'bold 11px sans-serif';
+  ctx.fillText(`Con Colesterolo (${chol}%)`, w - 150, 30);
+  ctx.fillStyle = '#94a3b8'; ctx.fillText('Senza Colesterolo (0%)', w - 150, 46);
+}
+
+['flTemp', 'flLen', 'flUnsat', 'flChol'].forEach(id => document.getElementById(id).addEventListener('input', updateFluidity));
+document.querySelectorAll('#fluidPresets button').forEach(btn => btn.addEventListener('click', () => {
+  document.querySelectorAll('#fluidPresets button').forEach(b => b.classList.remove('active-pill'));
+  btn.classList.add('active-pill');
+  const p = btn.dataset.fp;
+  if (p === 'mammal') { flTemp.value = 37; flLen.value = 18; flUnsat.value = 45; flChol.value = 25; }
+  else if (p === 'arctic') { flTemp.value = 4; flLen.value = 14; flUnsat.value = 85; flChol.value = 20; }
+  else if (p === 'thermo') { flTemp.value = 65; flLen.value = 22; flUnsat.value = 10; flChol.value = 0; }
+  updateFluidity();
+}));
+
+/* ============================================================================
+   MODULO 2 — PROTEINE, KYTE-DOOLITTLE & TERMODINAMICA TRASPORTO
+   ============================================================================ */
+let curProtSub = 'class';
+const protViews = {
+  class: `<div class="grid-3">
+    <div style="background:var(--surface-alt);padding:12px;border-radius:10px;">
+      <span class="pill violet">1. Proteine Integrali</span>
+      <p style="font-size:12.5px;margin-top:6px;">Attraversano il doppio strato con una o più <b>α-eliche idrofobiche</b> (20–25 residui apolari, ~3 nm) o un <b>barile β</b> (porine). Per estrarle servono <b>detergenti</b> (SDS, Triton X-100) che disgregano i lipidi.</p>
+    </div>
+    <div style="background:var(--surface-alt);padding:12px;border-radius:10px;">
+      <span class="pill teal">2. Proteine Periferiche</span>
+      <p style="font-size:12.5px;margin-top:6px;">Associate solo alla superficie tramite legami elettrostatici o a idrogeno con teste polari o proteine integrali. Si staccano facilmente variando <b>pH</b> o <b>forza ionica</b> (NaCl ad alta concentrazione).</p>
+    </div>
+    <div style="background:var(--surface-alt);padding:12px;border-radius:10px;">
+      <span class="pill amber">3. Ancorate a Lipidi</span>
+      <p style="font-size:12.5px;margin-top:6px;">Legate covalentemente a catene lipidiche inserite nel doppio strato: ancore <b>GPI</b> (foglietto esterno) oppure gruppi miristoile, palmitoile o farnesile (foglietto citosolico, es. proteina Ras).</p>
+    </div>
+  </div>`,
+  hydro: `<div class="grid-2" style="align-items:center;">
+    <div>
+      <p style="font-size:13px;margin-bottom:8px;">L'<b>indice idropatico di Kyte-Doolittle</b> calcola l'idrofobicità media su una finestra di ~20 amminoacidi lungo la sequenza proteica. Ogni picco positivo sopra <b>+1.6</b> predice una probabile <b>α-elica transmembrana</b>!</p>
+      <div class="btn-group" id="hydroSelectBtns">
+        <button class="btn active-pill" data-hy="glic">Glicoforina A (1 elica TM)</button>
+        <button class="btn" data-hy="gpcr">Rodopsina / GPCR (7 eliche TM)</button>
+      </div>
+      <p style="font-size:12px;color:var(--text-muted);" id="hydroCaption">La Glicoforina A eritrocitaria presenta un singolo picco netto (+2.4) tra i residui 73 e 95: è una proteina monopasso.</p>
+    </div>
+    <div class="canvas-box" style="height:185px;"><canvas id="hydroCanvas"></canvas></div>
+  </div>`,
+  perm: `<div style="font-size:13px;">
+    <p style="margin-bottom:8px;"><b>Scala di permeabilità spontanea attraverso un doppio strato fosfolipidico puro (senza proteine):</b></p>
+    <div class="grid-4">
+      <div style="background:#d1fae5;padding:10px;border-radius:8px;"><b>1. Altissima (Libera)</b><br>Gas apolari: $\\text{O}_2$, $\\text{CO}_2$, $\\text{N}_2$, benzene, steroidi.</div>
+      <div style="background:#ccfbf1;padding:10px;border-radius:8px;"><b>2. Moderata</b><br>Piccole molecole polari neutre: $\\text{H}_2\\text{O}$ (veloce via AQP), urea, glicerolo, etanolo.</div>
+      <div style="background:#fef3c7;padding:10px;border-radius:8px;"><b>3. Quasi Nulla</b><br>Grosse molecole polari neutre: glucosio, saccarosio, nucleosidi.</div>
+      <div style="background:#ffe4e6;padding:10px;border-radius:8px;"><b>4. Impermeabile!</b><br>Ioni carichi ($\\text{Na}^+, \\text{K}^+, \\text{Ca}^{2+}, \\text{Cl}^-, \\text{H}^+$) e ATP (guscio di idratazione!).</div>
+    </div>
+  </div>`
+};
+
+let hydroMode = 'glic';
+function renderProtSub() {
+  document.getElementById('protDetailBox').innerHTML = protViews[curProtSub];
+  if (curProtSub === 'hydro') {
+    document.querySelectorAll('#hydroSelectBtns button').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('#hydroSelectBtns button').forEach(x => x.classList.remove('active-pill'));
+      b.classList.add('active-pill');
+      hydroMode = b.dataset.hy;
+      document.getElementById('hydroCaption').textContent = hydroMode === 'glic'
+        ? 'La Glicoforina A eritrocitaria presenta un singolo picco netto (+2.4) tra i residui 73 e 95: è una proteina monopasso.'
+        : 'I recettori accoppiati a proteine G (GPCR, es. Rodopsina) mostrano 7 picchi idrofobici distinti → 7 eliche transmembrana!';
+      drawHydropathy();
+    }));
+    drawHydropathy();
+  }
+}
+function drawHydropathyIfVisible() { if (curProtSub === 'hydro') drawHydropathy(); }
+function drawHydropathy() {
+  const c = document.getElementById('hydroCanvas');
+  if (!c || !c.parentElement.offsetWidth) return;
+  const { ctx, w, h } = setupHDCanvas(c);
+  ctx.clearRect(0, 0, w, h);
+  const pL = 36, pR = 14, pT = 16, pB = 24;
+  const gw = w - pL - pR, gh = h - pT - pB;
+  const ty = v => pT + ((3.2 - v) / 6.4) * gh;
+
+  // Linea soglia +1.6 (TM) e 0
+  ctx.strokeStyle = '#e11d48'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(pL, ty(1.6)); ctx.lineTo(w - pR, ty(1.6)); ctx.stroke(); ctx.setLineDash([]);
+  ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(pL, ty(0)); ctx.lineTo(w - pR, ty(0)); ctx.stroke();
+
+  ctx.strokeStyle = '#0d9488'; ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  const N = 140;
+  for (let i = 0; i <= N; i++) {
+    const x = pL + (i / N) * gw;
+    let val = -0.8 + Math.sin(i * 0.25) * 0.45;
+    if (hydroMode === 'glic') {
+      val += 3.3 * Math.exp(-Math.pow((i - 78) / 10, 2));
+    } else {
+      [16, 35, 55, 75, 95, 112, 128].forEach(pk => { val += 3.1 * Math.exp(-Math.pow((i - pk) / 4.2, 2)); });
+    }
+    i === 0 ? ctx.moveTo(x, ty(val)) : ctx.lineTo(x, ty(val));
+  }
+  ctx.stroke();
+
+  ctx.fillStyle = '#be123c'; ctx.font = 'bold 9.5px sans-serif'; ctx.fillText('+1.6 (Soglia TM)', pL + 4, ty(1.6) - 4);
+  ctx.fillStyle = '#475569'; ctx.font = '9.5px sans-serif';
+  ctx.fillText('+3', 8, ty(3)); ctx.fillText('0', 14, ty(0) + 3); ctx.fillText('-3', 8, ty(-3));
+  ctx.fillText('Sequenza amminoacidica (N → C)', w / 2 - 70, h - 6);
+}
+
+document.querySelectorAll('#protSubtabs button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#protSubtabs button').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  curProtSub = b.dataset.pt;
+  renderProtSub();
+}));
+renderProtSub();
+
+// Calcolatore ΔGt elettrochimico
+const R_KJ = 8.3145e-3, T_37 = 310.15, F_KJ = 96.485;
+function updateTransportDG() {
+  const cOut = parseFloat(document.getElementById('cOut').value);
+  const cIn = parseFloat(document.getElementById('cIn').value);
+  const z = parseInt(document.getElementById('zIon').value);
+  const psiMv = parseFloat(document.getElementById('psiMv').value);
+
+  document.getElementById('cOutVal').textContent = cOut + ' mM';
+  document.getElementById('cInVal').textContent = cIn + ' mM';
+  document.getElementById('zIonVal').textContent = (z > 0 ? '+' : '') + z;
+  document.getElementById('psiVal').textContent = (psiMv > 0 ? '+' : '') + psiMv + ' mV';
+
+  const dgChem = R_KJ * T_37 * Math.log(cIn / cOut);
+  const dgElec = z * F_KJ * (psiMv / 1000);
+  const dgTot = dgChem + dgElec;
+  const passivo = dgTot < 0;
+
+  document.getElementById('transTelemetry').innerHTML = `
+    <div class="metric-box"><div class="m-label">Termine Chimico</div><div class="m-val">${dgChem>0?'+':''}${dgChem.toFixed(1)} kJ</div></div>
+    <div class="metric-box"><div class="m-label">Termine Elettrico</div><div class="m-val">${dgElec>0?'+':''}${dgElec.toFixed(1)} kJ</div></div>
+    <div class="metric-box"><div class="m-label">ΔGₜ Totale</div><div class="m-val" style="color:${passivo?'var(--emerald)':'var(--rose)'};">${dgTot>0?'+':''}${dgTot.toFixed(1)} kJ/mol</div></div>
+    <div class="metric-box"><div class="m-label">Tipo Ingresso</div><div class="m-val" style="font-size:12px;">${passivo ? '✅ PASSIVO (Spontaneo)' : '⚡ ATTIVO (Richiede Energia)'}</div></div>
+  `;
+}
+['cOut', 'cIn', 'zIon', 'psiMv'].forEach(id => document.getElementById(id).addEventListener('input', updateTransportDG));
+document.querySelectorAll('#ionPresets button').forEach(btn => btn.addEventListener('click', () => {
+  document.querySelectorAll('#ionPresets button').forEach(b => b.classList.remove('active-pill'));
+  btn.classList.add('active-pill');
+  const p = btn.dataset.ip;
+  if (p === 'na') { cOut.value = 145; cIn.value = 12; zIon.value = 1; psiMv.value = -70; }
+  else if (p === 'k') { cOut.value = 4; cIn.value = 140; zIon.value = 1; psiMv.value = -70; }
+  else if (p === 'glc') { cOut.value = 5; cIn.value = 1; zIon.value = 0; psiMv.value = -70; }
+  else if (p === 'cl') { cOut.value = 115; cIn.value = 8; zIon.value = -1; psiMv.value = -70; }
+  updateTransportDG();
+}));
+updateTransportDG();
+
+// Plot Fick vs Saturazione
+function drawFickPlot() {
+  const c = document.getElementById('fickCanvas');
+  if (!c || !c.parentElement.offsetWidth) return;
+  const { ctx, w, h } = setupHDCanvas(c);
+  ctx.clearRect(0, 0, w, h);
+  const kt = parseFloat(document.getElementById('ktSlider').value);
+  document.getElementById('ktVal').textContent = kt.toFixed(1) + ' mM';
+
+  const pL = 44, pR = 16, pT = 18, pB = 34;
+  const gw = w - pL - pR, gh = h - pT - pB;
+  const maxS = 20, jmax = 100;
+  const tx = s => pL + (s / maxS) * gw;
+  const ty = j => h - pB - (j / 115) * gh;
+
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(pL, pT); ctx.lineTo(pL, h - pB); ctx.lineTo(w - pR, h - pB); ctx.stroke();
+
+  // Jmax asintoto
+  ctx.setLineDash([4, 4]); ctx.strokeStyle = '#94a3b8';
+  ctx.beginPath(); ctx.moveTo(pL, ty(jmax)); ctx.lineTo(w - pR, ty(jmax)); ctx.stroke(); ctx.setLineDash([]);
+
+  // Diffusione facilitata (iperbole)
+  ctx.strokeStyle = '#0d9488'; ctx.lineWidth = 3;
+  ctx.beginPath();
+  for (let s = 0; s <= maxS; s += 0.2) {
+    const j = (jmax * s) / (kt + s);
+    s === 0 ? ctx.moveTo(tx(s), ty(j)) : ctx.lineTo(tx(s), ty(j));
+  }
+  ctx.stroke();
+
+  // Punto Kt, Jmax/2
+  ctx.fillStyle = '#6366f1'; ctx.beginPath(); ctx.arc(tx(kt), ty(jmax / 2), 5, 0, Math.PI * 2); ctx.fill();
+
+  // Diffusione semplice (retta lineare)
+  ctx.strokeStyle = '#d97706'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(tx(0), ty(0)); ctx.lineTo(tx(maxS), ty(maxS * 2.2)); ctx.stroke();
+
+  ctx.fillStyle = '#0f766e'; ctx.font = 'bold 11px sans-serif'; ctx.fillText('Diffusione Facilitata (Saturabile, J_max)', pL + 10, pT + 12);
+  ctx.fillStyle = '#b45309'; ctx.fillText('Diffusione Semplice (Lineare, Legge di Fick)', pL + 10, pT + 28);
+  ctx.fillStyle = '#334155'; ctx.font = '10px sans-serif';
+  ctx.fillText('Gradiente [S]_out − [S]_in (mM)', w / 2 - 70, h - 8);
+  ctx.fillText('Flusso J', 4, 14);
+}
+document.getElementById('ktSlider').addEventListener('input', drawFickPlot);
+
+/* ============================================================================
+   MODULO 3 — ATLANTE TRASPORTATORI & POMPE
+   ============================================================================ */
+const transAtlasData = [
+  { name: 'GLUT1 (Uniporto)', cat: 'passivo', mode: 'Passivo (Carrier)', stoich: '1 Glucosio secondo gradiente', detail: 'Trasportatore eritrocitario a 12 α-eliche TM (Kₜ ≈ 1.5 mM). Opera con meccanismo ad accesso alternato (T1 aperto all\'esterno ⇌ T2 aperto all\'interno) senza consumo di ATP.' },
+  { name: 'Acquaporina (AQP1)', cat: 'passivo', mode: 'Canale H₂O', stoich: '~3×10⁹ molecole H₂O/s', detail: 'Tetramero dove ogni subunità forma un poro selettivo per l\'acqua. I residui conservati Asn (motivo NPA) impediscono il salto protonico ("filo d\'acqua"), bloccando il passaggio di H₃O⁺!' },
+  { name: 'Canale K⁺ (KcsA)', cat: 'passivo', mode: 'Canale Ionico', stoich: '10⁸ ioni K⁺/s (1000× più di Na⁺)', detail: 'Il filtro di selettività (sequenza TVGYG) espone ossigeni carbonilici distanziati esattamente per coordinare K⁺ disidratato. Na⁺ è troppo piccolo: il costo di disidratazione non viene compensato!' },
+  { name: 'Scambiatore Banda 3', cat: 'passivo', mode: 'Antiporto Passivo', stoich: '1 Cl⁻ ⇌ 1 HCO₃⁻', detail: 'Elettroneutro. Fondamentale nei globuli rossi per il trasporto della CO₂ dai tessuti ai polmoni (effetto cloruro / scambio di Hamburger).' },
+  { name: 'Pompa Na⁺/K⁺-ATPasi', cat: 'att1', mode: 'Pompa Tipo P', stoich: '3 Na⁺ out / 2 K⁺ in / 1 ATP', detail: 'Elettrogenica! Si autofosforila su un residuo di Aspartato (tipo P). Consuma ~25–30% dell\'ATP basale dell\'organismo (fino al 70% nei neuroni). Inibita specificamente da ouabaina e digitale.' },
+  { name: 'Pompa Ca²⁺ (SERCA)', cat: 'att1', mode: 'Pompa Tipo P', stoich: '2 Ca²⁺ nel RS / 1 ATP', detail: 'Mantiene la concentrazione citosolica di Ca²⁺ bassissima (~100 nM) pompando Ca²⁺ nel reticolo sarcoplasmatico per permettere il rilassamento muscolare.' },
+  { name: 'Pompa H⁺ Lisosomiale', cat: 'att1', mode: 'Pompa Tipo V', stoich: 'H⁺ nel lume / ATP', detail: 'Acidifica lisosomi (pH ~4.8), endosomi e vacuoli vegetali senza intermedio fosforilato. Strutturalmente omologa all\'ATP sintasi mitocondriale (tipo F) ma opera al contrario.' },
+  { name: 'Trasportatori ABC (MDR1)', cat: 'att1', mode: 'Pompa ABC', stoich: 'Xenobiotici out / 2 ATP', detail: 'ATP-Binding Cassette: esportano farmaci antitumorali (multidrug resistance) o lipidi. A questa superfamiglia appartiene anche il canale Cl⁻ CFTR (mutato nella fibrosi cistica).' },
+  { name: 'SGLT1 (Simporto)', cat: 'att2', mode: 'Attivo Secondario', stoich: '2 Na⁺ + 1 Glucosio (in)', detail: 'Nell\'orletto a spazzola intestinale sfrutta il forte gradiente elettrochimico di Na⁺ (creato dalla Na⁺/K⁺-ATPasi basolaterale) per concentrare il glucosio contro gradiente.' },
+  { name: 'Scambiatore NCX', cat: 'att2', mode: 'Antiporto Secondario', stoich: '3 Na⁺ in / 1 Ca²⁺ out', detail: 'Espelle calcio dai cardiomiociti sfruttando l\'ingresso di 3 ioni Na⁺ secondo gradiente (motivo per cui la digitale, inibendo Na⁺/K⁺, aumenta indirettamente il Ca²⁺ e la forza contrattile del cuore!).' }
+];
+
+function renderTransAtlas(filter = 'all') {
+  const grid = document.getElementById('transAtlasGrid');
+  const list = transAtlasData.filter(d => filter === 'all' || d.cat === filter);
+  grid.innerHTML = list.map(d => `
+    <div class="info-card" data-tname="${d.name}">
+      <span class="pill ${d.cat==='passivo'?'teal':(d.cat==='att1'?'rose':'amber')}">${d.mode}</span>
+      <div style="font-weight:800;font-size:13.5px;color:var(--indigo);margin:7px 0 3px;">${d.name}</div>
+      <div style="font-size:11.5px;color:var(--text-muted);">${d.stoich}</div>
+    </div>
+  `).join('');
+  grid.querySelectorAll('.info-card').forEach(card => card.addEventListener('click', () => {
+    grid.querySelectorAll('.info-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    const item = transAtlasData.find(x => x.name === card.dataset.tname);
+    const det = document.getElementById('transAtlasDetail');
+    det.style.display = 'block';
+    det.innerHTML = `<h4 style="color:var(--teal);margin-bottom:4px;">${item.name} — ${item.mode}</h4>
+      <p style="font-size:13px;"><b>Stechiometria:</b> ${item.stoich}</p>
+      <p style="font-size:13px;color:var(--text-muted);margin-top:4px;"><b>Meccanismo e rilevanza fisiologica:</b> ${item.detail}</p>`;
+  }));
+}
+document.querySelectorAll('#trFilterBtns button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#trFilterBtns button').forEach(x => x.classList.remove('active-pill'));
+  b.classList.add('active-pill');
+  renderTransAtlas(b.dataset.tf);
+}));
+renderTransAtlas('all');
+
+/* ============================================================================
+   MODULO 4A — MOTORE MOLECOLARE 3D NATIVO (60 FPS)
+   ============================================================================ */
+const canvas3d = document.getElementById('canvas3d');
+const ctx3d = canvas3d.getContext('2d');
+let w3d = 800, h3d = 570;
+let rotX = 0.22, rotY = -0.32, zoom3d = 1.0;
+let autoRot = true, showHBonds = true, showLabels = true, style3d = 'ballstick';
+let currentModel = 'bilayer';
+
+let bilayerChol = 1;  // 0 senza colesterolo (impacchettato), 1 con colesterolo + cis
+let nakStep = 0;      // 0: E1 (3 Na+ in), 1: E1-P (ATP), 2: E2-P (3 Na+ out, 2 K+ in), 3: E2 (rilascio 2 K+)
+let kIonType = 0;     // 0: K+ (passa perfetto), 1: Na+ (bloccato/idratato)
+let sgltPhase = 0.0;  // 0: aperto fuori -> 1: aperto dentro
+
+function resize3D() {
+  const rect = canvas3d.parentElement.getBoundingClientRect();
+  if (!rect.width) return;
+  const dpr = window.devicePixelRatio || 1;
+  w3d = rect.width; h3d = rect.height;
+  canvas3d.width = w3d * dpr; canvas3d.height = h3d * dpr;
+  ctx3d.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+let isDrag3d = false, lastX3d = 0, lastY3d = 0;
+canvas3d.addEventListener('pointerdown', e => {
+  isDrag3d = true; lastX3d = e.clientX; lastY3d = e.clientY;
+  autoRot = false; document.getElementById('btnAutoRot').classList.remove('active');
+});
+window.addEventListener('pointerup', () => isDrag3d = false);
+window.addEventListener('pointermove', e => {
+  if (!isDrag3d) return;
+  rotY += (e.clientX - lastX3d) * 0.008;
+  rotX += (e.clientY - lastY3d) * 0.008;
+  lastX3d = e.clientX; lastY3d = e.clientY;
+});
+canvas3d.addEventListener('wheel', e => {
+  e.preventDefault();
+  zoom3d = Math.max(0.45, Math.min(2.2, zoom3d - e.deltaY * 0.001));
+}, { passive: false });
+
+document.getElementById('m3dStyle').addEventListener('change', e => style3d = e.target.value);
+document.getElementById('btnHbond').addEventListener('click', e => { showHBonds = !showHBonds; e.target.classList.toggle('active', showHBonds); });
+document.getElementById('btnLabels').addEventListener('click', e => { showLabels = !showLabels; e.target.classList.toggle('active', showLabels); });
+document.getElementById('btnAutoRot').addEventListener('click', e => { autoRot = !autoRot; e.target.classList.toggle('active', autoRot); });
+document.getElementById('btnZoomIn').addEventListener('click', () => zoom3d = Math.min(2.2, zoom3d + 0.15));
+document.getElementById('btnZoomOut').addEventListener('click', () => zoom3d = Math.max(0.45, zoom3d - 0.15));
+document.getElementById('btnReset3d').addEventListener('click', () => { rotX = 0.22; rotY = -0.32; zoom3d = 1.0; });
+
+document.querySelectorAll('#model3dBtns button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#model3dBtns button').forEach(b => b.classList.remove('active-pill'));
+    btn.classList.add('active-pill');
+    currentModel = btn.dataset.m3d;
+    rotX = 0.22; rotY = -0.32; zoom3d = 1.0;
+    buildModelControls();
+  });
+});
+
+function buildModelControls() {
+  const wrap = document.getElementById('m3dControls');
+  const title = document.getElementById('m3dTitle');
+  const sub = document.getElementById('m3dSubtitle');
+
+  if (currentModel === 'bilayer') {
+    title.textContent = 'Doppio Strato Fosfolipidico — Geometria cis & Colesterolo';
+    sub.textContent = bilayerChol === 1
+      ? 'Stato Fluido Fisiologico: le code insature cis creano spazio e il colesterolo (oro) si intercala come tampone di fluidità.'
+      : 'Stato Gel Saturo: code dritte impacchettate strettamente da forze di Van der Waals (membrana rigida).';
+    wrap.innerHTML = `
+      <button class="hud-btn ${bilayerChol===0?'active':''}" data-bc="0">Stato Gel (Solo Catene Sature)</button>
+      <button class="hud-btn ${bilayerChol===1?'active':''}" data-bc="1">Stato Fluido (Gomiti cis + Colesterolo)</button>
+    `;
+    wrap.querySelectorAll('[data-bc]').forEach(b => b.addEventListener('click', () => { bilayerChol = parseInt(b.dataset.bc); buildModelControls(); }));
+  } else if (currentModel === 'helix') {
+    title.textContent = 'α-Elica Transmembrana (~22 Residui Apolari, Spessore 3 nm)';
+    sub.textContent = 'Le catene laterali idrofobiche (Leu, Ile, Val, Phe — giallo/ambra) sporgono verso le code lipidiche; i legami H interni saturano il backbone polare.';
+    wrap.innerHTML = `<span style="font-size:12px;color:#5eead4;"><b>Regola strutturale:</b> 3.6 residui per giro × 1.5 Å/residuo → servono ~20 amminoacidi apolari per attraversare i 30 Å del core idrofobico.</span>`;
+  } else if (currentModel === 'nak') {
+    const msgs = [
+      '1. Stato E1 (Aperto al Citosol): alta affinità per 3 Na⁺; i 3 ioni sodio si legano alle tasche interne.',
+      '2. Stato E1-P (Fosforilazione): l\'idrolisi di ATP trasferisce un fosfato su Asp → chiusura e transizione conformazionale.',
+      '3. Stato E2-P (Aperto all\'Esterno): bassa affinità per Na⁺ (rilasciati fuori!), alta affinità per 2 K⁺ extracellulari.',
+      '4. Stato E2 (Defosforilazione): il distacco di Pᵢ riporta la pompa verso il citosol rilasciando i 2 K⁺ all\'interno!'
+    ];
+    title.textContent = 'Pompa Na⁺/K⁺-ATPasi — Ciclo Elettrogenico (3 Na⁺ out / 2 K⁺ in)';
+    sub.textContent = msgs[nakStep];
+    wrap.innerHTML = `
+      <button class="hud-btn ${nakStep===0?'active':''}" data-nk="0">1. E1 (Lega 3 Na⁺)</button>
+      <button class="hud-btn ${nakStep===1?'active':''}" data-nk="1">2. E1-P (+ATP)</button>
+      <button class="hud-btn ${nakStep===2?'active':''}" data-nk="2">3. E2-P (Esce Na⁺ / Lega 2 K⁺)</button>
+      <button class="hud-btn ${nakStep===3?'active':''}" data-nk="3">4. E2 (Entra 2 K⁺)</button>
+    `;
+    wrap.querySelectorAll('[data-nk]').forEach(b => b.addEventListener('click', () => { nakStep = parseInt(b.dataset.nk); buildModelControls(); }));
+  } else if (currentModel === 'kchan') {
+    title.textContent = 'Canale del Potassio (KcsA) — Filtro di Selettività TVGYG';
+    sub.textContent = kIonType === 0
+      ? 'Ione K⁺ (raggio 1.33 Å): si incastra alla perfezione tra gli ossigeni carbonilici (rossi) sostituendo energeticamente il suo guscio d\'acqua!'
+      : 'Ione Na⁺ (raggio 0.95 Å): troppo piccolo per toccare tutti gli ossigeni del filtro → resta idratato e NON passa!';
+    wrap.innerHTML = `
+      <button class="hud-btn ${kIonType===0?'active':''}" data-ki="0">Testa Ione K⁺ (1.33 Å — PASSA!)</button>
+      <button class="hud-btn ${kIonType===1?'active':''}" data-ki="1">Testa Ione Na⁺ (0.95 Å — BLOCCATO!)</button>
+    `;
+    wrap.querySelectorAll('[data-ki]').forEach(b => b.addEventListener('click', () => { kIonType = parseInt(b.dataset.ki); buildModelControls(); }));
+  } else if (currentModel === 'sglt') {
+    title.textContent = 'Simporto SGLT1 (2 Na⁺ + 1 Glucosio) — Trasporto Attivo Secondario';
+    sub.textContent = 'Scorri il cursore: l\'ingresso spontaneo di 2 Na⁺ trascina il Glucosio contro gradiente dal lume intestinale al citosol!';
+    wrap.innerHTML = `
+      <span style="font-size:12px;font-weight:700;">Aperto Esterno</span>
+      <input type="range" id="sgltSlider" min="0" max="1" step="0.01" value="${sgltPhase}" style="flex:1;max-width:340px;">
+      <span style="font-size:12px;font-weight:700;color:#5eead4;">${sgltPhase > 0.7 ? 'Rilascio nel Citosol!' : 'Transizione: ' + Math.round(sgltPhase*100) + '%'}</span>
+    `;
+    document.getElementById('sgltSlider').addEventListener('input', e => { sgltPhase = parseFloat(e.target.value); buildModelControls(); });
+  }
+}
+buildModelControls();
+
+function proj3D(x, y, z) {
+  const cy = Math.cos(rotY), sy = Math.sin(rotY);
+  const cx = Math.cos(rotX), sx = Math.sin(rotX);
+  let x1 = x * cy - z * sy;
+  let z1 = x * sy + z * cy;
+  let y2 = y * cx - z1 * sx;
+  let z2 = y * sx + z1 * cx;
+  const fov = 560 * zoom3d;
+  const scale = fov / (520 + z2);
+  return { sx: w3d / 2 + x1 * scale, sy: h3d / 2 + y2 * scale, z: z2, scale };
+}
+
+function drawSphere3D(p, radius, color, label) {
+  const r = Math.max(2, radius * p.scale * (style3d === 'spacefill' ? 1.8 : 1.0));
+  const grad = ctx3d.createRadialGradient(p.sx - r * 0.35, p.sy - r * 0.35, r * 0.1, p.sx, p.sy, r);
+  grad.addColorStop(0, '#ffffff');
+  grad.addColorStop(0.28, color);
+  grad.addColorStop(1, '#020617');
+  ctx3d.fillStyle = grad;
+  ctx3d.beginPath(); ctx3d.arc(p.sx, p.sy, r, 0, Math.PI * 2); ctx3d.fill();
+
+  if (showLabels && label) {
+    ctx3d.fillStyle = '#f8fafc';
+    ctx3d.font = `bold ${Math.max(9, Math.min(13, 11 * p.scale))}px sans-serif`;
+    ctx3d.fillText(label, p.sx + r + 3, p.sy + 4);
+  }
+}
+
+function getSceneObjects(ts) {
+  const atoms = [], bonds = [], hbonds = [];
+  if (currentModel === 'bilayer') {
+    const spacing = bilayerChol === 1 ? 66 : 48;
+    const cols = [-1.5, -0.5, 0.5, 1.5];
+    const rows = [-0.6, 0.6];
+    rows.forEach((rz, ri) => {
+      cols.forEach((cx, ci) => {
+        const bx = cx * spacing, bz = rz * 75;
+        // Fosfolipide superiore
+        const h1 = atoms.length;
+        atoms.push({ x: bx, y: -115, z: bz, r: 14, col: '#0d9488', label: (ri===0&&ci===0)?'Testa Polare (PO₄⁻)':'' });
+        const t1a = atoms.length;
+        atoms.push({ x: bx - 8, y: -65, z: bz, r: 7, col: '#94a3b8' });
+        const kink = (bilayerChol === 1 && (ci % 2 === 1)) ? 18 : 0;
+        const t1b = atoms.length;
+        atoms.push({ x: bx - 8 + kink, y: -18, z: bz + kink * 0.4, r: 7, col: kink ? '#38bdf8' : '#94a3b8', label: (kink&&ri===0&&ci===1)?'Gomito cis':'' });
+        bonds.push([h1, t1a, '#cbd5e1'], [t1a, t1b, kink ? '#38bdf8' : '#cbd5e1']);
+
+        // Fosfolipide inferiore
+        const h2 = atoms.length;
+        atoms.push({ x: bx, y: 115, z: bz, r: 14, col: '#0284c7', label: (ri===0&&ci===3)?'Foglietto Interno':'' });
+        const t2a = atoms.length;
+        atoms.push({ x: bx + 8, y: 65, z: bz, r: 7, col: '#94a3b8' });
+        const t2b = atoms.length;
+        atoms.push({ x: bx + 8 - kink * 0.7, y: 18, z: bz, r: 7, col: '#94a3b8' });
+        bonds.push([h2, t2a, '#cbd5e1'], [t2a, t2b, '#cbd5e1']);
+      });
+    });
+    if (bilayerChol === 1) {
+      // Molecola di Colesterolo intercalata
+      const c0 = atoms.length;
+      atoms.push({ x: 0, y: -92, z: 0, r: 10, col: '#ef4444', label: '–OH Colesterolo' });
+      atoms.push({ x: 0, y: -55, z: 0, r: 14, col: '#f59e0b', label: 'Anelli Steroidei' });
+      atoms.push({ x: 0, y: -18, z: 0, r: 12, col: '#d97706' });
+      bonds.push([c0, c0+1, '#fbbf24'], [c0+1, c0+2, '#fbbf24']);
+    }
+  }
+  else if (currentModel === 'helix') {
+    const N = 22;
+    for (let i = 0; i < N; i++) {
+      const ang = i * (2 * Math.PI / 3.6);
+      const y = -135 + i * 13;
+      const x = Math.cos(ang) * 34, z = Math.sin(ang) * 34;
+      const idx = atoms.length;
+      atoms.push({ x, y, z, r: 10, col: '#6366f1', label: i===0?'N-term (Esterno)':(i===N-1?'C-term (Citosol)':'') });
+      if (i > 0) bonds.push([idx - 2, idx, '#818cf8']);
+      // Catena laterale idrofobica rivolta verso l'esterno
+      const sx = Math.cos(ang) * 70, sz = Math.sin(ang) * 70;
+      atoms.push({ x: sx, y, z: sz, r: 12, col: '#f59e0b', label: i===10?'Leu/Val (Apolare)':'' });
+      bonds.push([idx, idx + 1, '#fbbf24']);
+      if (i >= 4) hbonds.push([idx - 8, idx, '']); // Legami H i -> i+4
+    }
+  }
+  else if (currentModel === 'nak') {
+    // 2 lobi transmembrana della pompa che si aprono sotto (E1) o sopra (E2)
+    const openTop = (nakStep === 2);
+    const tilt = openTop ? 26 : -26;
+    // Lobo Sinistro & Destro
+    atoms.push({ x: -72 - tilt * 0.6, y: -85, z: 0, r: 24, col: '#4f46e5', label: 'Subunità α' });
+    atoms.push({ x: -65, y: 0, z: 0, r: 22, col: '#6366f1' });
+    atoms.push({ x: -72 + tilt * 0.6, y: 85, z: 0, r: 24, col: '#4f46e5' });
+    atoms.push({ x: 72 + tilt * 0.6, y: -85, z: 0, r: 24, col: '#0d9488' });
+    atoms.push({ x: 65, y: 0, z: 0, r: 22, col: '#14b8a6' });
+    atoms.push({ x: 72 - tilt * 0.6, y: 85, z: 0, r: 24, col: '#0d9488' });
+    bonds.push([0,1,'#818cf8'],[1,2,'#818cf8'],[3,4,'#5eead4'],[4,5,'#5eead4']);
+
+    // Gruppo Fosfato su Asp in E1-P e E2-P
+    if (nakStep === 1 || nakStep === 2) {
+      atoms.push({ x: -115, y: 95, z: 25, r: 15, col: '#ef4444', label: 'Asp–PO₃²⁻ (Fosforilata!)' });
+      bonds.push([2, 6, '#f87171']);
+    }
+    // Ioni Na+ (ambra) e K+ (viola)
+    if (nakStep <= 1) {
+      [-22, 0, 22].forEach((dx, i) => atoms.push({ x: dx, y: nakStep===0 ? 35 : 0, z: 12, r: 11, col: '#f59e0b', label: i===1?'3 Na⁺':'' }));
+    } else if (nakStep === 2) {
+      [-35, 0, 35].forEach((dx, i) => atoms.push({ x: dx, y: -135, z: 10, r: 11, col: '#f59e0b', label: i===1?'3 Na⁺ ESPULSI!':'' }));
+      [-18, 18].forEach((dx, i) => atoms.push({ x: dx, y: -25, z: 12, r: 12, col: '#a855f7', label: i===0?'2 K⁺ in ingresso':'' }));
+    } else {
+      [-20, 20].forEach((dx, i) => atoms.push({ x: dx, y: 125, z: 12, r: 12, col: '#a855f7', label: i===0?'2 K⁺ NEL CITOSOL!':'' }));
+    }
+  }
+  else if (currentModel === 'kchan') {
+    // 4 subunità del filtro di selettività con ossigeni carbonilici rivolti verso il centro
+    const levels = [-65, -20, 25, 70];
+    levels.forEach((y, li) => {
+      for (let q = 0; q < 4; q++) {
+        const ang = q * Math.PI / 2 + Math.PI / 4;
+        atoms.push({ x: Math.cos(ang) * 44, y, z: Math.sin(ang) * 44, r: 10, col: '#ef4444', label: (li===0&&q===0)?'C=O Filtro TVGYG':'' });
+      }
+    });
+    // Ioni nel canale
+    if (kIonType === 0) {
+      const shift = Math.sin(ts * 0.003) * 14;
+      atoms.push({ x: 0, y: -42 + shift, z: 0, r: 17, col: '#a855f7', label: 'K⁺ (1.33 Å — Perfetto!)' });
+      atoms.push({ x: 0, y: 48 + shift, z: 0, r: 17, col: '#a855f7', label: 'K⁺' });
+      hbonds.push([0, 16, 'Coord.'], [1, 16, ''], [2, 16, ''], [3, 16, '']);
+    } else {
+      atoms.push({ x: 0, y: -118, z: 0, r: 11, col: '#f59e0b', label: 'Na⁺ (0.95 Å — Troppo piccolo!)' });
+      // Guscio di acqua attorno a Na+
+      [0, 1, 2, 3].forEach(k => {
+        const a = k * Math.PI / 2;
+        atoms.push({ x: Math.cos(a) * 32, y: -118, z: Math.sin(a) * 32, r: 8, col: '#38bdf8', label: k===0?'Guscio H₂O':'' });
+        hbonds.push([16, 17 + k, '']);
+      });
+    }
+  }
+  else if (currentModel === 'sglt') {
+    const ang = (sgltPhase - 0.5) * 34;
+    atoms.push({ x: -75 - ang, y: -75, z: 0, r: 22, col: '#0d9488', label: 'SGLT1' });
+    atoms.push({ x: -75 + ang, y: 75, z: 0, r: 22, col: '#0d9488' });
+    atoms.push({ x: 75 + ang, y: -75, z: 0, r: 22, col: '#0284c7' });
+    atoms.push({ x: 75 - ang, y: 75, z: 0, r: 22, col: '#0284c7' });
+    bonds.push([0,1,'#5eead4'],[2,3,'#38bdf8']);
+    const py = -100 + sgltPhase * 210;
+    atoms.push({ x: -24, y: py, z: 14, r: 11, col: '#f59e0b', label: '2 Na⁺ (motore)' });
+    atoms.push({ x: 24, y: py, z: 14, r: 11, col: '#f59e0b' });
+    atoms.push({ x: 0, y: py - 24, z: -10, r: 16, col: '#10b981', label: 'Glucosio (contro grad.)' });
+    hbonds.push([4, 6, 'Accoppiato'], [5, 6, '']);
+  }
+  return { atoms, bonds, hbonds };
+}
+
+function animate3D(ts) {
+  requestAnimationFrame(animate3D);
+  if (!document.getElementById('tab4').classList.contains('active')) return;
+  if (autoRot) rotY += 0.0045;
+
+  ctx3d.clearRect(0, 0, w3d, h3d);
+  const { atoms, bonds, hbonds } = getSceneObjects(ts);
+  const projAtoms = atoms.map((a, idx) => ({ ...a, idx, p: proj3D(a.x, a.y, a.z) }));
+
+  bonds.forEach(([i, j, col]) => {
+    if (!projAtoms[i] || !projAtoms[j]) return;
+    const p1 = projAtoms[i].p, p2 = projAtoms[j].p;
+    ctx3d.strokeStyle = col; ctx3d.lineWidth = 4 * ((p1.scale + p2.scale) / 2);
+    ctx3d.beginPath(); ctx3d.moveTo(p1.sx, p1.sy); ctx3d.lineTo(p2.sx, p2.sy); ctx3d.stroke();
+  });
+
+  if (showHBonds) {
+    hbonds.forEach(([i, j, txt]) => {
+      if (!projAtoms[i] || !projAtoms[j]) return;
+      const p1 = projAtoms[i].p, p2 = projAtoms[j].p;
+      ctx3d.strokeStyle = '#5eead4'; ctx3d.lineWidth = 2;
+      ctx3d.setLineDash([5, 5]); ctx3d.lineDashOffset = -(ts * 0.02);
+      ctx3d.beginPath(); ctx3d.moveTo(p1.sx, p1.sy); ctx3d.lineTo(p2.sx, p2.sy); ctx3d.stroke();
+      ctx3d.setLineDash([]);
+      if (showLabels && txt) {
+        ctx3d.fillStyle = '#99f6e4'; ctx3d.font = '10.5px monospace';
+        ctx3d.fillText(txt, (p1.sx + p2.sx) / 2, (p1.sy + p2.sy) / 2 - 5);
+      }
+    });
+  }
+
+  projAtoms.sort((a, b) => b.p.z - a.p.z);
+  projAtoms.forEach(a => drawSphere3D(a.p, a.r, a.col, a.label));
+}
+
+/* ============================================================================
+   MODULO 4B — GALLERIA 4 TAVOLE LIM HD
+   ============================================================================ */
+const limBg = document.getElementById('limBgCanvas');
+const limDraw = document.getElementById('limDrawCanvas');
+const ctxLimBg = limBg.getContext('2d');
+const ctxLimDraw = limDraw.getContext('2d');
+let limPlate = 0, limTool = 'pen', limColor = '#e11d48';
+let limStrokes = [], curStroke = null, isLimDrawing = false;
+
+function resizeLIM() {
+  const rect = limBg.parentElement.getBoundingClientRect();
+  if (!rect.width) return;
+  const dpr = window.devicePixelRatio || 1;
+  [limBg, limDraw].forEach(c => {
+    c.width = rect.width * dpr; c.height = rect.height * dpr;
+    c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+  });
+  drawLimPlate(rect.width, rect.height);
+  redrawLimStrokes();
+}
+
+function drawLimPlate(w, h) {
+  const c = ctxLimBg;
+  c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h);
+  c.fillStyle = '#1e1b4b'; c.font = 'bold 17px sans-serif';
+
+  if (limPlate === 0) {
+    c.fillText('TAVOLA 1 — Mosaico Fluido, Asimmetria & Regolazione della Fluidità', 20, 34);
+    const items = [
+      { t: '1. Doppio Strato Anfipatico (~4–5 nm)', d: 'Guidato dall\'effetto idrofobico: teste polari esposte all\'acqua, code apolari schermate nel core.' },
+      { t: '2. Asimmetria dei Foglietti', d: 'Esterno: PC, Sfingomielina, Glicolipidi (glicocalice). Interno: PE, PS⁻ (carica negativa; esposizione = apoptosi!).' },
+      { t: '3. Movimenti dei Lipidi', d: 'Diffusione laterale rapidissima (10⁷/s); Flip-flop trasversale lentissimo (richiede Flippasi / Floppasi ATP-dip.).' },
+      { t: '4. Ruolo del Colesterolo', d: 'Tampone bidirezionale: impedisce il congelamento sotto Tₘ e limita l\'eccessiva fluidità sopra Tₘ.' }
+    ];
+    items.forEach((it, i) => {
+      const y = 65 + i * 102;
+      c.fillStyle = '#f0fdfa'; c.strokeStyle = '#0d9488'; c.lineWidth = 2;
+      c.fillRect(24, y, w - 48, 86); c.strokeRect(24, y, w - 48, 86);
+      c.fillStyle = '#0f766e'; c.font = 'bold 14px sans-serif'; c.fillText(it.t, 38, y + 30);
+      c.fillStyle = '#334155'; c.font = '13px sans-serif'; c.fillText(it.d, 38, y + 58);
+    });
+  } else if (limPlate === 1) {
+    c.fillText('TAVOLA 2 — Confronto Diffusione Semplice, Facilitata & Trasporto Attivo', 20, 34);
+    const rows = [
+      ['Tipo di Trasporto', 'Direzione', 'Energia / Cinetica', 'Esempio Chiave'],
+      ['Diffusione Semplice', 'Secondo gradiente', 'Passivo • Lineare (Fick)', 'O₂, CO₂, ormoni steroidei'],
+      ['Diffusione Facilitata', 'Secondo gradiente', 'Passivo • Saturabile (J_max, K_t)', 'GLUT1 (Glucosio), Canali K⁺'],
+      ['Attivo Primario', 'Contro gradiente', 'Idrolisi diretta ATP', 'Pompa Na⁺/K⁺ (3:2), SERCA'],
+      ['Attivo Secondario', 'Contro gradiente', 'Gradiente elettrochimico Na⁺/H⁺', 'Simporto SGLT1 (Na⁺/Glc)']
+    ];
+    rows.forEach((r, ri) => {
+      const y = 70 + ri * 76;
+      c.fillStyle = ri === 0 ? '#e0e7ff' : (ri % 2 ? '#f8fafc' : '#fff');
+      c.fillRect(20, y, w - 40, 68); c.strokeStyle = '#cbd5e1'; c.strokeRect(20, y, w - 40, 68);
+      c.fillStyle = ri === 0 ? '#1e1b4b' : '#0f172a';
+      c.font = ri === 0 ? 'bold 13px sans-serif' : '12.5px sans-serif';
+      r.forEach((cell, ci) => c.fillText(cell, 30 + ci * ((w - 60) / 4), y + 39));
+    });
+  } else if (limPlate === 2) {
+    c.fillText('TAVOLA 3 — Ciclo della Pompa Na⁺/K⁺-ATPasi (Tipo P, Elettrogenica)', 20, 34);
+    const steps = [
+      'STEP 1 (Stato E1, aperto al citosol): Alta affinità per Na⁺ → si legano 3 Na⁺ intracellulari.',
+      'STEP 2 (Fosforilazione E1 → E1-P): Idrolisi di 1 ATP → trasferimento di Pᵢ su un Aspartato.',
+      'STEP 3 (Transizione E1-P → E2-P): La pompa si apre all\'esterno → 3 Na⁺ rilasciati fuori!',
+      'STEP 4 (Legame K⁺): Lo stato E2-P ha alta affinità per il potassio → si legano 2 K⁺ esterni.',
+      'STEP 5 (Defosforilazione E2-P → E2): Il rilascio di Pᵢ riporta l\'apertura interna → 2 K⁺ nel citosol.',
+      'BILANCIO NETTO: 3 Na⁺ ESPULSI + 2 K⁺ IMPORTATI + 1 ATP → ADP + Pᵢ  (carica netta −1 interna!)'
+    ];
+    steps.forEach((s, i) => {
+      c.fillStyle = i === 5 ? '#be123c' : '#0f172a';
+      c.font = i === 5 ? 'bold 13.5px monospace' : 'bold 13px sans-serif';
+      c.fillText(s, 28, 92 + i * 64);
+    });
+  } else {
+    c.fillText('TAVOLA 4 — Equazione di Nernst, Gradiente Elettrochimico & Osmosi', 20, 34);
+    const lines = [
+      '• Gradiente Elettrochimico:  ΔGₜ = R·T·ln(C_in / C_out) + z·F·Δψ',
+      '• Potenziale di Nernst (37 °C):  E_ion = (61.5 mV / z) · log₁₀([Ion]_out / [Ion]_in)',
+      '• Valori Fisiologici:  E_K⁺ ≈ −95 mV  |  E_Na⁺ ≈ +67 mV  |  Δψ_riposo ≈ −70 mV',
+      '• Pressione Osmotica (van \'t Hoff):  Π = i · M · R · T',
+      '• Soluzione Fisiologica Isotonica (NaCl 0.9%): ≈ 308 mOsm/L (nessuna emolisi né crenazione)'
+    ];
+    lines.forEach((l, i) => {
+      c.fillStyle = i % 2 === 0 ? '#0f766e' : '#1e1b4b';
+      c.font = 'bold 13.5px monospace';
+      c.fillText(l, 28, 100 + i * 72);
+    });
+  }
+}
+
+function redrawLimStrokes() {
+  const rect = limDraw.parentElement.getBoundingClientRect();
+  ctxLimDraw.clearRect(0, 0, rect.width, rect.height);
+  limStrokes.forEach(st => {
+    ctxLimDraw.save();
+    ctxLimDraw.lineCap = 'round'; ctxLimDraw.lineJoin = 'round';
+    if (st.tool === 'eraser') { ctxLimDraw.globalCompositeOperation = 'destination-out'; ctxLimDraw.lineWidth = 22; }
+    else if (st.tool === 'high') { ctxLimDraw.globalAlpha = 0.32; ctxLimDraw.strokeStyle = st.color; ctxLimDraw.lineWidth = 18; }
+    else { ctxLimDraw.strokeStyle = st.color; ctxLimDraw.lineWidth = 3; }
+    ctxLimDraw.beginPath();
+    st.pts.forEach((p, i) => i === 0 ? ctxLimDraw.moveTo(p.x, p.y) : ctxLimDraw.lineTo(p.x, p.y));
+    ctxLimDraw.stroke();
+    ctxLimDraw.restore();
+  });
+}
+
+limDraw.addEventListener('pointerdown', e => {
+  const r = limDraw.getBoundingClientRect();
+  isLimDrawing = true;
+  curStroke = { tool: limTool, color: limColor, pts: [{ x: e.clientX - r.left, y: e.clientY - r.top }] };
+  limStrokes.push(curStroke);
+});
+limDraw.addEventListener('pointermove', e => {
+  if (!isLimDrawing) return;
+  const r = limDraw.getBoundingClientRect();
+  curStroke.pts.push({ x: e.clientX - r.left, y: e.clientY - r.top });
+  redrawLimStrokes();
+});
+window.addEventListener('pointerup', () => isLimDrawing = false);
+
+document.querySelectorAll('#limPlateBtns button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#limPlateBtns button').forEach(x => x.classList.remove('active-pill'));
+  b.classList.add('active-pill');
+  limPlate = parseInt(b.dataset.plate);
+  resizeLIM();
+}));
+document.getElementById('limPen').addEventListener('click', () => { limTool = 'pen'; updateLimTools('limPen'); });
+document.getElementById('limHigh').addEventListener('click', () => { limTool = 'high'; updateLimTools('limHigh'); });
+document.getElementById('limEraser').addEventListener('click', () => { limTool = 'eraser'; updateLimTools('limEraser'); });
+function updateLimTools(activeId) {
+  ['limPen', 'limHigh', 'limEraser'].forEach(id => document.getElementById(id).classList.toggle('active', id === activeId));
+}
+document.querySelectorAll('.color-swatch').forEach(sw => sw.addEventListener('click', () => {
+  document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+  sw.classList.add('active'); limColor = sw.dataset.col;
+}));
+document.getElementById('limUndo').addEventListener('click', () => { limStrokes.pop(); redrawLimStrokes(); });
+document.getElementById('limClear').addEventListener('click', () => { limStrokes = []; redrawLimStrokes(); });
+document.getElementById('limExport').addEventListener('click', () => {
+  const tmp = document.createElement('canvas');
+  tmp.width = limBg.width; tmp.height = limBg.height;
+  const tc = tmp.getContext('2d');
+  tc.drawImage(limBg, 0, 0); tc.drawImage(limDraw, 0, 0);
+  const a = document.createElement('a');
+  a.download = `MembranLab_Tavola_${limPlate + 1}.png`;
+  a.href = tmp.toDataURL('image/png');
+  a.click();
+});
+
+/* ============================================================================
+   MODULO 5 — OSMOSI, NERNST & LAB VIRTUALE
+   ============================================================================ */
+function updateOsmosis() {
+  const osm = parseInt(document.getElementById('osmSlider').value);
+  document.getElementById('osmVal').textContent = osm + ' mOsm/L';
+  const c = document.getElementById('osmCanvas');
+  if (!c || !c.parentElement.offsetWidth) return;
+  const { ctx, w, h } = setupHDCanvas(c);
+  ctx.clearRect(0, 0, w, h);
+
+  // Sfondo soluzione (più azzurro/concentrato a osmolarità alta)
+  const alpha = 0.08 + (osm / 600) * 0.25;
+  ctx.fillStyle = `rgba(2, 132, 199, ${alpha})`;
+  ctx.fillRect(0, 0, w, h);
+
+  const cx = w / 2, cy = h / 2;
+  let status = '';
+  if (osm < 250) {
+    // Ipotonica -> rigonfiamento / emolisi
+    const r = Math.min(82, 55 + (250 - osm) * 0.18);
+    ctx.fillStyle = osm < 130 ? 'rgba(225, 29, 72, 0.55)' : '#e11d48';
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+    if (osm < 130) {
+      ctx.strokeStyle = '#9f1239'; ctx.lineWidth = 3; ctx.setLineDash([8, 6]);
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+      status = '<b>Soluzione IPOTONICA CRITICA → EMOLISI!</b> L\'acqua entra massicciamente attraverso le acquaporine (AQP1) fino a rompere la membrana plasmatica.';
+    } else {
+      status = '<b>Soluzione IPOTONICA → Rigonfiamento:</b> flusso netto di H₂O verso l\'interno (da minore a maggiore osmolarità).';
+    }
+    ctx.fillStyle = '#0369a1'; ctx.font = 'bold 12px sans-serif';
+    ctx.fillText('H₂O → →', cx - r - 66, cy + 4); ctx.fillText('← ← H₂O', cx + r + 14, cy + 4);
+  } else if (osm <= 350) {
+    // Isotonica -> disco biconcavo sano
+    ctx.fillStyle = '#e11d48';
+    ctx.beginPath(); ctx.ellipse(cx, cy, 62, 46, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#9f1239';
+    ctx.beginPath(); ctx.ellipse(cx, cy, 28, 18, 0, 0, Math.PI * 2); ctx.fill();
+    status = '<b>Soluzione ISOTONICA (~300 mOsm/L, es. NaCl 0.9%):</b> flusso netto di acqua = 0. Il globulo rosso mantiene la sua forma biconcava fisiologica.';
+  } else {
+    // Ipertonica -> crenazione (raggrinzito)
+    ctx.fillStyle = '#be123c';
+    ctx.beginPath();
+    const spikes = 16;
+    for (let i = 0; i <= spikes * 2; i++) {
+      const ang = (i / (spikes * 2)) * Math.PI * 2;
+      const rad = i % 2 === 0 ? 46 : 30;
+      const px = cx + Math.cos(ang) * rad, py = cy + Math.sin(ang) * rad;
+      i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#0369a1'; ctx.font = 'bold 12px sans-serif';
+    ctx.fillText('← ← H₂O', cx - 115, cy + 4); ctx.fillText('H₂O → →', cx + 58, cy + 4);
+    status = '<b>Soluzione IPERTONICA → CRENAZIONE (Raggrinzimento):</b> l\'acqua esce dalla cellula verso l\'esterno più concentrato.';
+  }
+  document.getElementById('osmStatus').innerHTML = status;
+}
+document.getElementById('osmSlider').addEventListener('input', updateOsmosis);
+document.querySelectorAll('#osmPresets button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#osmPresets button').forEach(x => x.classList.remove('active-pill'));
+  b.classList.add('active-pill');
+  document.getElementById('osmSlider').value = b.dataset.os;
+  updateOsmosis();
+}));
+
+// Calcolatore Nernst
+const nernstSel = document.getElementById('nernstIon');
+const nernstDefaults = { k: { z: 1, out: 4, in: 140 }, na: { z: 1, out: 145, in: 12 }, cl: { z: -1, out: 115, in: 8 }, ca: { z: 2, out: 2.0, in: 0.5 } };
+let curZ = 1;
+nernstSel.addEventListener('change', () => {
+  const d = nernstDefaults[nernstSel.value];
+  curZ = d.z;
+  document.getElementById('nOut').value = d.out;
+  document.getElementById('nIn').value = d.in;
+  updateNernst();
+});
+function updateNernst() {
+  const outC = parseFloat(document.getElementById('nOut').value);
+  const inC = parseFloat(document.getElementById('nIn').value);
+  document.getElementById('nOutVal').textContent = outC.toFixed(1) + ' mM';
+  document.getElementById('nInVal').textContent = inC.toFixed(1) + ' mM';
+  const eIon = (61.5 / curZ) * Math.log10(outC / inC);
+  document.getElementById('nernstTelemetry').innerHTML = `
+    <div class="metric-box"><div class="m-label">Carica (z)</div><div class="m-val">${curZ>0?'+':''}${curZ}</div></div>
+    <div class="metric-box"><div class="m-label">Rapporto out/in</div><div class="m-val">${(outC/inC).toFixed(2)}</div></div>
+    <div class="metric-box"><div class="m-label">Potenziale E_ion</div><div class="m-val" style="color:var(--teal);">${eIon>0?'+':''}${eIon.toFixed(1)} mV</div></div>
+  `;
+}
+['nOut', 'nIn'].forEach(id => document.getElementById(id).addEventListener('input', updateNernst));
+
+// Banco Lab Virtuale (4 Casi)
+const labCases = [
+  {
+    prompt: '<b>Caso 1:</b> Misuri la velocità di ingresso del D-glucosio in globuli rossi al variare di [Glucosio]_out. Con L-glucosio il flusso resta quasi nullo.',
+    table: [['[D-Glucosio] (mM)', 'Flusso J (μmol/min)', 'Con L-Glucosio'], ['0.5', '25', '0.1'], ['1.5', '50', '0.2'], ['5.0', '77', '0.5'], ['15.0', '91', '1.1']],
+    opts: ['Diffusione semplice attraverso i fosfolipidi', 'Diffusione facilitata stereospecifica e saturabile mediata da GLUT1 (J_max ≈ 100, Kₜ ≈ 1.5 mM)', 'Endocitosi aspecifica'],
+    ans: 1,
+    fb: 'Perfetto! La curva raggiunge un plateau (saturazione, $J_{max} \approx 100$, $K_t = 1.5\text{ mM}$) ed è altamente <b>stereospecifica</b> per l\'isomero D: sono le firme inconfondibili della diffusione facilitata tramite carrier (GLUT1).'
+  },
+  {
+    prompt: '<b>Caso 2:</b> Aggiungi <b>Ouabaina</b> (inibitore selettivo della pompa Na⁺/K⁺-ATPasi) a una coltura di cellule umane e monitori [Na⁺]_in e Δψ dopo 30 minuti.',
+    table: [['Parametro', 'Controllo', '+ Ouabaina (30 min)'], ['[Na⁺]_in (mM)', '12 mM', '95 mM'], ['[K⁺]_in (mM)', '140 mM', '45 mM'], ['Potenziale Δψ', '−70 mV', '−18 mV']],
+    opts: ['La pompa Na⁺/K⁺ è bloccata: i gradienti ionici collassano e la membrana si depolarizza', 'L\'ouabaina attiva la sintesi di ATP', 'L\'ouabaina chiude le acquaporine'],
+    ans: 0,
+    fb: 'Esatto! Bloccando l\'estrusione attiva di 3 Na⁺ e l\'ingresso di 2 K⁺, gli ioni diffondono passivamente secondo gradiente annullando il potenziale di riposo (−70 → −18 mV).'
+  },
+  {
+    prompt: '<b>Caso 3:</b> Confronti i lipidi di membrana di batteri coltivati a 15 °C rispetto a batteri della stessa specie coltivati a 42 °C.',
+    table: [['Coltura', 'Acidi Grassi Insaturi (cis)', 'Catene Lunghe (>C18)', 'Tₘ misurata'], ['15 °C (Freddo)', '72%', '12%', '4 °C'], ['42 °C (Caldo)', '24%', '58%', '31 °C']],
+    opts: ['Adattamento omeoviscoso: al freddo le cellule aumentano le insaturazioni cis per abbassare Tₘ e restare fluide', 'Al caldo aumentano i doppi legami cis per irrigidire la membrana', 'La composizione lipidica è sempre costante'],
+    ans: 0,
+    fb: 'Corretto! L\'<b>adattamento omeoviscoso</b> regola la composizione degli acidi grassi: al freddo si inseriscono più legami <i>cis</i> e catene più corte per abbassare $T_m$ ed evitare la transizione allo stato gel!'
+  },
+  {
+    prompt: '<b>Caso 4:</b> Nell\'epitelio intestinale misuri l\'assorbimento di glucosio contro gradiente via SGLT1 in presenza di Na⁺ normale (145 mM) oppure in un tampone privo di Na⁺ (sostituito da colina).',
+    table: [['Condizione', '[Na⁺]_out', 'Assorbimento Glucosio (contro grad.)'], ['Tampone fisiologico', '145 mM', '100% (attivo)'], ['Tampone senza Na⁺', '0 mM', '4% (bloccato!)']],
+    opts: ['SGLT1 idrolizza direttamente ATP e non usa il sodio', 'Trasporto attivo secondario: senza il gradiente elettrochimico di Na⁺ il simporto SGLT1 non ha forza motrice per concentrare il glucosio', 'Il glucosio entra per diffusione semplice'],
+    ans: 1,
+    fb: 'Esatto! Anche in presenza di ATP cellulare, SGLT1 non consuma ATP direttamente: dipende interamente dal <b>gradiente di Na⁺</b> come forza motrice (trasporto attivo secondario).'
+  }
+];
+
+let curLabCase = 0, labAssayRun = false, labSolved = new Set();
+function renderLabCase() {
+  const c = labCases[curLabCase];
+  labAssayRun = false;
+  document.getElementById('labCasePrompt').innerHTML = c.prompt;
+  document.getElementById('labDataTableWrap').innerHTML = '<p style="font-size:12px;color:var(--text-muted);">Premi "Esegui Esperimento" per acquisire i dati sul monitor.</p>';
+  document.getElementById('labDiagWrap').style.display = 'none';
+  drawLabMonitor();
+}
+document.querySelectorAll('#labCaseBtns button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#labCaseBtns button').forEach(x => x.classList.remove('active-pill'));
+  b.classList.add('active-pill');
+  curLabCase = parseInt(b.dataset.lcase);
+  renderLabCase();
+}));
+document.getElementById('runAssayBtn').addEventListener('click', () => {
+  labAssayRun = true;
+  const c = labCases[curLabCase];
+  document.getElementById('labDataTableWrap').innerHTML = `<table class="data-table">
+    <tr>${c.table[0].map(h => `<th>${h}</th>`).join('')}</tr>
+    ${c.table.slice(1).map(r => `<tr>${r.map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}
+  </table>`;
+  const diag = document.getElementById('labDiagWrap');
+  diag.style.display = 'block';
+  const fb = document.getElementById('labFeedback'); fb.className = 'quiz-feedback'; fb.innerHTML = '';
+  document.getElementById('labOptions').innerHTML = c.opts.map((o, i) => `<button class="quiz-opt" data-lo="${i}">${o}</button>`).join('');
+  document.querySelectorAll('#labOptions button').forEach(btn => btn.addEventListener('click', () => {
+    const idx = parseInt(btn.dataset.lo);
+    document.querySelectorAll('#labOptions button').forEach(x => x.classList.remove('correct', 'wrong'));
+    if (idx === c.ans) {
+      btn.classList.add('correct');
+      labSolved.add(curLabCase);
+      document.getElementById('labScoreBadge').textContent = `Casi risolti: ${labSolved.size} / 4`;
+    } else btn.classList.add('wrong');
+    fb.innerHTML = idx === c.ans ? c.fb : 'Riprova osservando con attenzione i dati sperimentali nella tabella.';
+    fb.classList.add('show');
+  }));
+  drawLabMonitor();
+});
+
+function drawLabMonitor() {
+  const c = document.getElementById('labCanvas');
+  if (!c || !c.parentElement.offsetWidth) return;
+  const { ctx, w, h } = setupHDCanvas(c);
+  ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1;
+  for (let x = 20; x < w; x += 30) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+  for (let y = 20; y < h; y += 30) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+  if (!labAssayRun) {
+    ctx.fillStyle = '#5eead4'; ctx.font = 'bold 13px monospace';
+    ctx.fillText('MONITOR ELETTROFISIOLOGICO — IN ATTESA...', 24, h / 2);
+    return;
+  }
+  ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(40, 20); ctx.lineTo(40, h - 30); ctx.lineTo(w - 20, h - 30); ctx.stroke();
+
+  if (curLabCase === 0) {
+    ctx.strokeStyle = '#5eead4'; ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let x = 0; x <= 100; x++) {
+      const px = 40 + (x / 100) * (w - 70);
+      const py = (h - 30) - ((x * 160) / (10 + x));
+      x === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(40, h - 30); ctx.lineTo(w - 30, h - 38); ctx.stroke();
+    ctx.fillStyle = '#f8fafc'; ctx.font = '11px monospace';
+    ctx.fillText('D-Glucosio (Saturazione) vs L-Glucosio (~0)', 48, 32);
+  } else if (curLabCase === 1) {
+    ctx.fillStyle = '#10b981'; ctx.fillRect(85, 65, 65, h - 95);
+    ctx.fillStyle = '#e11d48'; ctx.fillRect(210, h - 68, 65, 38);
+    ctx.fillStyle = '#f8fafc'; ctx.font = '11px monospace';
+    ctx.fillText('Ctrl (−70 mV)', 75, h - 12); ctx.fillText('+Ouabaina (−18 mV)', 185, h - 12);
+  } else if (curLabCase === 2) {
+    ctx.fillStyle = '#38bdf8'; ctx.fillRect(85, 55, 65, h - 85);
+    ctx.fillStyle = '#f59e0b'; ctx.fillRect(210, h - 95, 65, 65);
+    ctx.fillStyle = '#f8fafc'; ctx.font = '11px monospace';
+    ctx.fillText('15°C (72% cis)', 75, h - 12); ctx.fillText('42°C (24% cis)', 195, h - 12);
+  } else {
+    ctx.fillStyle = '#10b981'; ctx.fillRect(85, 55, 65, h - 85);
+    ctx.fillStyle = '#64748b'; ctx.fillRect(210, h - 42, 65, 12);
+    ctx.fillStyle = '#f8fafc'; ctx.font = '11px monospace';
+    ctx.fillText('145 mM Na⁺', 80, h - 12); ctx.fillText('0 mM Na⁺ (Blocco)', 185, h - 12);
+  }
+}
+renderLabCase();
+
+/* ============================================================================
+   MODULO 6 — ESAME (12 QUESITI + 4 PROBLEMI)
+   ============================================================================ */
+const quizData = [
+  { q: '1. Qual è la principale forza termodinamica che guida l\'auto-assemblaggio spontaneo del doppio strato lipidico in acqua?', opts: ['Legami covalenti tra le code degli acidi grassi', 'L\'effetto idrofobico (aumento dell\'entropia delle molecole d\'acqua liberate dalle code apolari)', 'L\'attrazione elettrostatica tra le code idrocarburiche'], a: 1, exp: 'L\'esclusione delle code apolari dal contatto con l\'acqua massimizza il disordine (entropia) del solvente acquoso.' },
+  { q: '2. Come modifica la fluidità di membrana l\'aumento dei doppi legami CIS negli acidi grassi?', opts: ['Aumenta la fluidità (abbassa Tₘ) perché i gomiti cis ostacolano l\'impacchettamento delle code', 'Riduce la fluidità perché rafforza le interazioni di Van der Waals', 'Non ha alcun effetto su Tₘ'], a: 0, exp: 'Ogni doppio legame cis introduce una piega rigida di ~30° che impedisce alle catene di impacchettarsi strettamente.' },
+  { q: '3. Qual è il ruolo del colesterolo rispetto alla fluidità delle membrane animali?', opts: ['Irrigidisce sempre la membrana a qualsiasi temperatura', 'Agisce da tampone bidirezionale: riduce la fluidità ad alte T e impedisce la cristallizzazione a basse T', 'Aumenta la permeabilità agli ioni Na⁺ e K⁺'], a: 1, exp: 'Il colesterolo elimina la transizione di fase brusca (gel ⇌ fluido), stabilizzando la fluidità in un ampio intervallo termico.' },
+  { q: '4. Quale fosfolipide carico negativamente risiede normalmente sul foglietto citosolico e, se esposto all\'esterno, segnala l\'apoptosi?', opts: ['Fosfatidilcolina (PC)', 'Fosfatidilserina (PS⁻)', 'Sfingomielina'], a: 1, exp: 'Le flippasi mantengono la fosfatidilserina sul lato citosolico; durante l\'apoptosi le scramblasi la espongono all\'esterno per richiamare i macrofagi.' },
+  { q: '5. Cosa serve sperimentalmente per estrarre una proteina INTEGRALE dalla membrana plasmatica?', opts: ['Un semplice lavaggio con soluzione fisiologica', 'Detergenti anfipatici (es. Triton X-100, SDS) che disgregano il doppio strato lipidico', 'Una leggera variazione di pH'], a: 1, exp: 'Le proteine integrali hanno domini idrofobici immersi nel core lipidico; solo i detergenti possono solubilizzarle formando micelle miste.' },
+  { q: '6. Quanti residui amminoacidici apolari servono mediamente in una singola α-elica per attraversare il core idrofobico (~3 nm)?', opts: ['5–7 residui', '20–25 residui', '80–100 residui'], a: 1, exp: 'Con un passo assiale di 1.5 Å per residuo, ~20 residui coprono esattamente i 30 Å (3 nm) della regione apolare del doppio strato.' },
+  { q: '7. Quale delle seguenti molecole attraversa PIÙ FACILMENTE un doppio strato fosfolipidico puro per diffusione semplice?', opts: ['Ione Na⁺', 'Glucosio', 'Ossigeno molecolare (O₂)'], a: 2, exp: 'I gas piccoli e apolari (O₂, CO₂, N₂) diffondono liberamente, mentre ioni e grandi molecole polari incontrano un\'enorme barriera energetica.' },
+  { q: '8. Quale caratteristica cinetica distingue la diffusione facilitata (es. GLUT1) dalla diffusione semplice?', opts: ['Richiede idrolisi diretta di ATP', 'Mostra saturazione (J_max) e stereospecificità per il substrato', 'Trasporta sempre contro gradiente'], a: 1, exp: 'Poiché il numero di proteine carrier è finito, ad alte concentrazioni di substrato il flusso raggiunge un plateau (J_max).' },
+  { q: '9. Qual è la stechiometria esatta della pompa Na⁺/K⁺-ATPasi per ogni molecola di ATP idrolizzata?', opts: ['2 Na⁺ fuori e 3 K⁺ dentro', '3 Na⁺ fuori e 2 K⁺ dentro (pompa elettrogenica)', '3 Na⁺ dentro e 2 K⁺ fuori'], a: 1, exp: 'Esportando 3 cariche positive e importandone 2, la pompa genera una corrente netta negativa interna (elettrogenica).' },
+  { q: '10. Perché il canale del K⁺ esclude lo ione Na⁺ pur essendo Na⁺ più piccolo di K⁺?', opts: ['Perché Na⁺ ha carica negativa', 'Perché Na⁺ è troppo piccolo per coordinare tutti gli ossigeni carbonilici del filtro di selettività e quindi non recupera l\'energia di disidratazione', 'Perché il canale del K⁺ usa ATP per respingere Na⁺'], a: 1, exp: 'La geometria rigida del filtro TVGYG compensa l\'energia di disidratazione solo per il raggio di K⁺ (1.33 Å), rendendo sfavorito l\'ingresso di Na⁺ (0.95 Å).' },
+  { q: '11. Il cotrasportatore SGLT1 (2 Na⁺ + 1 Glucosio) nell\'epitelio intestinale è un esempio di:', opts: ['Diffusione semplice', 'Trasporto attivo secondario (simporto)', 'Trasporto attivo primario'], a: 1, exp: 'SGLT1 non idrolizza ATP direttamente ma accoppia l\'ingresso spontaneo di Na⁺ al trasporto contro gradiente del glucosio.' },
+  { q: '12. Cosa succede a un globulo rosso immerso in una soluzione fortemente IPOTONICA (es. acqua distillata)?', opts: ['Subisce crenazione (raggrinzimento)', 'L\'acqua entra rapidamente causando rigonfiamento e lisi osmotica (emolisi)', 'Non subisce alcuna variazione di volume'], a: 1, exp: 'L\'acqua fluisce per osmosi verso l\'interno più concentrato di soluti fino a superare la resistenza elastica della membrana.' }
+];
+
+let quizAnswers = {};
+function renderQuiz() {
+  const cont = document.getElementById('quizContainer');
+  cont.innerHTML = quizData.map((item, idx) => `
+    <div class="quiz-item">
+      <b style="font-size:14px;color:var(--indigo);">${item.q}</b>
+      ${item.opts.map((o, oi) => `<button class="quiz-opt" data-qi="${idx}" data-oi="${oi}">${o}</button>`).join('')}
+      <div class="quiz-feedback" id="qfb-${idx}"></div>
+    </div>
+  `).join('');
+  cont.querySelectorAll('.quiz-opt').forEach(btn => btn.addEventListener('click', () => {
+    const qi = parseInt(btn.dataset.qi), oi = parseInt(btn.dataset.oi);
+    if (quizAnswers[qi] !== undefined) return;
+    quizAnswers[qi] = (oi === quizData[qi].a);
+    btn.classList.add(oi === quizData[qi].a ? 'correct' : 'wrong');
+    if (oi !== quizData[qi].a) cont.querySelector(`[data-qi="${qi}"][data-oi="${quizData[qi].a}"]`).classList.add('correct');
+    const fb = document.getElementById(`qfb-${qi}`);
+    fb.innerHTML = quizData[qi].exp; fb.classList.add('show');
+    const score = Object.values(quizAnswers).filter(Boolean).length;
+    document.getElementById('quizScoreText').textContent = `Punteggio: ${score} / 12`;
+    document.getElementById('quizProg').style.width = `${(Object.keys(quizAnswers).length / 12) * 100}%`;
+  }));
+}
+document.getElementById('resetQuizBtn').addEventListener('click', () => {
+  quizAnswers = {};
+  document.getElementById('quizScoreText').textContent = 'Punteggio: 0 / 12';
+  document.getElementById('quizProg').style.width = '0%';
+  renderQuiz();
+});
+renderQuiz();
+
+const problemsData = [
+  {
+    t: 'Problema 1 — Calcolo di ΔGₜ per l\'ingresso del Sodio (Na⁺) a 37 °C',
+    text: 'In un neurone a 37 °C (310 K), [Na⁺]_out = 145 mM, [Na⁺]_in = 12 mM e Δψ = −70 mV (interno negativo). Calcola ΔGₜ per l\'ingresso di 1 mole di Na⁺ (R = 8.314×10⁻³ kJ/mol·K, F = 96.485 kJ/V·mol).',
+    sol: '1) Termine chimico: R·T·ln(12 / 145) = (8.314×10⁻³ × 310) × ln(0.0828) = 2.577 × (−2.492) = <b>−6.42 kJ/mol</b>.<br>2) Termine elettrico: z·F·Δψ = (+1) × 96.485 × (−0.070 V) = <b>−6.75 kJ/mol</b>.<br>3) ΔGₜ = −6.42 + (−6.75) = <b>−13.17 kJ/mol</b> → Ingresso fortemente <b>spontaneo (passivo)</b>, usato come motore dai cotrasportatori!'
+  },
+  {
+    t: 'Problema 2 — Potenziale di Equilibrio di Nernst per K⁺ e Na⁺',
+    text: 'Usando l\'equazione di Nernst a 37 °C [E = (61.5/z)·log₁₀(out/in)], calcola E_K⁺ ([K⁺]_out = 4 mM, [K⁺]_in = 140 mM) ed E_Na⁺ ([Na⁺]_out = 145 mM, [Na⁺]_in = 12 mM).',
+    sol: '1) <b>E_K⁺</b> = 61.5 × log₁₀(4 / 140) = 61.5 × (−1.544) = <b>−95.0 mV</b>.<br>2) <b>E_Na⁺</b> = 61.5 × log₁₀(145 / 12) = 61.5 × (+1.082) = <b>+66.5 mV</b>.<br><i>Nota clinica:</i> poiché a riposo sono aperti soprattutto canali di perdita per K⁺, il potenziale cellulare (−70 mV) è molto vicino a E_K⁺.'
+  },
+  {
+    t: 'Problema 3 — Costo Energetico della Pompa Na⁺/K⁺-ATPasi',
+    text: 'Sapendo che l\'estrusione di 3 moli di Na⁺ richiede +39.5 kJ e l\'importazione di 2 moli di K⁺ richiede +4.8 kJ, verifica se l\'idrolisi reale di 1 mole di ATP in cellula (ΔG = −50 kJ/mol) è sufficiente a guidare l\'intero ciclo.',
+    sol: '1) Lavoro totale richiesto dalla pompa: ΔG_pompa = +39.5 + 4.8 = <b>+44.3 kJ/mol</b>.<br>2) Energia fornita da 1 ATP reale in cellula: <b>−50.0 kJ/mol</b>.<br>3) ΔG_netto = +44.3 − 50.0 = <b>−5.7 kJ/mol < 0</b> → Sì! 1 molecola di ATP basta a spingere l\'intero ciclo (efficienza termodinamica quasi del 90%!).'
+  },
+  {
+    t: 'Problema 4 — Calcolo Osmolarità della Soluzione Fisiologica (NaCl 0.9%)',
+    text: 'Verifica perché una flebo di NaCl allo 0.9% p/v (9 g/L; MM NaCl = 58.44 g/mol; coefficiente di dissociazione i ≈ 2) è isotonica rispetto al plasma sanguigno (~300 mOsm/L).',
+    sol: '1) Molarità M = 9.0 g/L / 58.44 g/mol = <b>0.154 mol/L (154 mM)</b>.<br>2) Poiché NaCl si dissocia completamente in Na⁺ + Cl⁻ (i = 2): Osmolarità = 2 × 154 mM = <b>308 mOsm/L</b>.<br>3) Valore pressoché identico ai ~300 mOsm/L intracellulari → nessun flusso netto d\'acqua (soluzione isotonica sicura!).'
+  }
+];
+document.getElementById('problemsContainer').innerHTML = problemsData.map((p, i) => `
+  <div class="info-card" style="cursor:default;">
+    <b style="color:var(--indigo);font-size:14px;">${p.t}</b>
+    <p style="font-size:13px;margin:8px 0;color:var(--text-muted);">${p.text}</p>
+    <button class="btn indigo" onclick="document.getElementById('psol-${i}').classList.toggle('show')">Mostra Svolgimento Passo-Passo</button>
+    <div class="quiz-feedback" id="psol-${i}" style="margin-top:10px;">${p.sol}</div>
+  </div>
+`).join('');
+
+/* ============================================================================
+   INIT & RESIZE
+   ============================================================================ */
+window.addEventListener('resize', () => {
+  updateFluidity();
+  drawFickPlot();
+  drawHydropathyIfVisible();
+  resize3D();
+  resizeLIM();
+  updateOsmosis();
+  drawLabMonitor();
+});
+
+window.onload = () => {
+  updateFluidity();
+  drawFickPlot();
+  resize3D();
+  resizeLIM();
+  updateOsmosis();
+  updateNernst();
+  requestAnimationFrame(animate3D);
+};
+</script>
+</body>
+</html>
