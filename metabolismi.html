@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MetabolLab 5.0 — Modulo 9: Metabolismi, Ciclo di Krebs e Conversione dell'Energia</title>
+<style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --indigo: #1e1b4b;
+  --teal: #0d9488;
+  --teal-light: #ccfbf1;
+  --amber: #d97706;
+  --amber-light: #fef3c7;
+  --violet: #6366f1;
+  --violet-light: #e0e7ff;
+  --rose: #e11d48;
+  --rose-light: #ffe4e6;
+  --emerald: #059669;
+  --emerald-light: #d1fae5;
+  --cyan: #0284c7;
+  --radius: 12px;
+  --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+  --shadow-lg: 0 12px 34px rgba(15, 23, 42, 0.14);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.55;
+  padding-top: 68px; overflow-x: hidden;
+}
+
+/* HEADER */
+header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  background: linear-gradient(135deg, #090d1f 0%, #1e1b4b 52%, #0f3b4a 100%);
+  color: #fff; height: 68px; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 16px; box-shadow: 0 4px 24px rgba(0,0,0,0.32); gap: 10px;
+}
+.brand { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.brand-icon {
+  width: 38px; height: 38px; border-radius: 10px;
+  background: linear-gradient(135deg, #f59e0b 0%, #0d9488 55%, #6366f1 100%);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 900; font-size: 13px; color: #fff;
+  box-shadow: 0 0 16px rgba(245,158,11,0.5);
+}
+.brand h1 { font-size: 15.5px; font-weight: 800; line-height: 1.15; }
+.brand span { font-size: 10.5px; color: #94a3b8; display: block; font-weight: 500; }
+
+.nav-tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding: 4px 0; }
+.nav-tabs::-webkit-scrollbar { display: none; }
+.nav-btn {
+  background: transparent; border: 1px solid transparent; color: #cbd5e1;
+  padding: 8px 11px; border-radius: 8px; font-size: 12.2px; font-weight: 600;
+  cursor: pointer; white-space: nowrap; transition: all 0.2s;
+}
+.nav-btn:hover { background: rgba(255,255,255,0.09); color: #fff; }
+.nav-btn.active {
+  background: linear-gradient(135deg, rgba(245,158,11,0.24), rgba(13,148,136,0.3));
+  color: #fde68a; border-color: rgba(251,191,36,0.55);
+}
+
+.teacher-toggle {
+  display: flex; align-items: center; gap: 7px; flex-shrink: 0;
+  background: rgba(255,255,255,0.08); padding: 6px 12px; border-radius: 20px;
+  border: 1px solid rgba(255,255,255,0.16); cursor: pointer; font-size: 12px; font-weight: 600;
+  color: #e2e8f0; transition: all 0.2s;
+}
+body.teacher-mode .teacher-toggle { background: #d97706; border-color: #fbbf24; color: #fff; }
+.switch-dot { width: 10px; height: 10px; border-radius: 50%; background: #94a3b8; }
+body.teacher-mode .switch-dot { background: #fef08a; box-shadow: 0 0 8px #fef08a; }
+
+/* MAIN */
+main { max-width: 1380px; margin: 0 auto; padding: 20px 18px 64px; }
+.tab-panel { display: none; animation: fadeIn 0.26s ease; }
+.tab-panel.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+.section-header {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+  margin-bottom: 16px; border-bottom: 2px solid var(--border); padding-bottom: 10px; gap: 10px;
+}
+.section-header h2 { font-size: 21px; font-weight: 800; color: var(--indigo); }
+.section-badge {
+  background: var(--amber-light); color: #b45309; font-size: 12px;
+  font-weight: 700; padding: 4px 12px; border-radius: 20px; border: 1px solid #fcd34d;
+}
+
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); margin-bottom: 18px;
+}
+.card h3 { font-size: 16px; font-weight: 800; color: var(--indigo); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+@media (max-width: 980px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+
+/* TEACHER BOX */
+.teacher-box {
+  display: none;
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+  border: 1.5px solid #f59e0b; border-left: 5px solid #d97706;
+  border-radius: var(--radius); padding: 14px 18px; margin-bottom: 16px;
+  color: #78350f; font-size: 13.5px;
+}
+body.teacher-mode .teacher-box { display: block; }
+.teacher-box strong.tb-title { display: block; font-size: 13px; color: #92400e; margin-bottom: 5px; text-transform: uppercase; }
+
+/* BUTTONS & PILLS */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 7px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+  border: 1px solid var(--border); background: #fff; color: var(--text); cursor: pointer; transition: all 0.18s;
+}
+.btn:hover { background: var(--surface-alt); border-color: #cbd5e1; }
+.btn.primary { background: var(--teal); color: #fff; border-color: var(--teal); }
+.btn.indigo { background: var(--violet); color: #fff; border-color: var(--violet); }
+.btn.amber { background: var(--amber); color: #fff; border-color: var(--amber); }
+.btn.active-pill { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+.btn-group { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+
+.pill { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 12px; background: var(--surface-alt); color: var(--text-muted); }
+.pill.teal { background: var(--teal-light); color: #0f766e; }
+.pill.amber { background: var(--amber-light); color: #b45309; }
+.pill.violet { background: var(--violet-light); color: #4338ca; }
+.pill.rose { background: var(--rose-light); color: #be123c; }
+.pill.emerald { background: var(--emerald-light); color: #065f46; }
+
+/* TABLES & CHIPS */
+.data-table { width: 100%; border-collapse: collapse; font-size: 12.6px; }
+.data-table th { background: var(--surface-alt); color: var(--indigo); text-align: left; padding: 8px 10px; border-bottom: 2px solid var(--border); font-weight: 700; }
+.data-table td { padding: 7.5px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.data-table tr:hover td { background: #f8fafc; }
+
+.step-chip {
+  padding: 7px 9px; border-radius: 8px; border: 1px solid var(--border); background: #fff;
+  font-size: 11.5px; font-weight: 700; cursor: pointer; text-align: left; transition: all 0.16s;
+}
+.step-chip:hover { border-color: var(--teal); background: #f0fdfa; }
+.step-chip.irrev { border-left: 4px solid var(--rose); }
+.step-chip.decarb { border-left: 4px solid var(--amber); }
+.step-chip.selected { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+
+.info-card {
+  border: 1px solid var(--border); border-radius: 10px; padding: 13px; background: #fff;
+}
+.formula-box {
+  background: #0f172a; color: #fde68a; font-family: ui-monospace, monospace;
+  padding: 10px 14px; border-radius: 8px; font-size: 12.6px; margin: 8px 0 12px; overflow-x: auto;
+}
+.telemetry-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 10px; margin-top: 10px; }
+.metric-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 9px; }
+.metric-box .m-label { font-size: 10.5px; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
+.metric-box .m-val { font-size: 15.5px; font-weight: 800; color: var(--indigo); font-family: ui-monospace, monospace; margin-top: 2px; }
+
+/* CANVASES */
+.canvas-box { position: relative; width: 100%; background: #fff; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.canvas-box canvas { display: block; width: 100%; height: 100%; }
+.canvas-dark { background: radial-gradient(circle at 50% 45%, #111c3a 0%, #070d1f 75%, #02050d 100%); border: 1px solid #1e293b; }
+
+/* 3D STUDIO */
+.viewport-3d-wrap {
+  position: relative; width: 100%; height: 550px;
+  background: radial-gradient(circle at 50% 42%, #132145 0%, #070d1e 72%, #02050d 100%);
+  border-radius: 14px; overflow: hidden; border: 1px solid #1e293b; box-shadow: var(--shadow-lg);
+}
+#canvas3d { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+#canvas3d:active { cursor: grabbing; }
+.hud-3d-top {
+  position: absolute; top: 12px; left: 12px; right: 12px;
+  display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; gap: 10px;
+}
+.hud-3d-badge {
+  background: rgba(9,13,31,0.84); backdrop-filter: blur(8px);
+  border: 1px solid rgba(251,191,36,0.45); color: #f8fafc;
+  padding: 9px 14px; border-radius: 10px; pointer-events: auto; max-width: 490px;
+}
+.hud-3d-badge h4 { font-size: 14px; color: #fde68a; margin-bottom: 2px; }
+.hud-3d-badge p { font-size: 12px; color: #cbd5e1; }
+.hud-3d-actions { display: flex; gap: 6px; flex-wrap: wrap; pointer-events: auto; }
+.hud-btn {
+  background: rgba(15,23,42,0.85); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.2);
+  padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.hud-btn.active { background: #0d9488; border-color: #5eead4; color: #fff; }
+.hud-3d-bottom {
+  position: absolute; bottom: 12px; left: 12px; right: 12px;
+  background: rgba(9,13,31,0.86); border: 1px solid rgba(255,255,255,0.16); border-radius: 10px;
+  padding: 9px 14px; color: #f1f5f9; display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+}
+
+/* LIM */
+.lim-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: #0f172a; color: #fff; padding: 10px 14px; border-radius: 10px 10px 0 0; }
+.color-swatch { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; cursor: pointer; }
+.color-swatch.active { transform: scale(1.2); box-shadow: 0 0 8px #fff; }
+.lim-stage { position: relative; width: 100%; height: 480px; background: #fff; border: 1px solid var(--border); border-top: none; border-radius: 0 0 10px 10px; overflow: hidden; }
+#limBgCanvas, #limDrawCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; }
+#limDrawCanvas { cursor: crosshair; touch-action: none; }
+
+/* QUIZ */
+.quiz-item { border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 12px; background: #fff; }
+.quiz-opt {
+  display: block; width: 100%; text-align: left; padding: 8px 12px; margin-top: 6px;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--surface-alt);
+  cursor: pointer; font-size: 13px; transition: all 0.15s;
+}
+.quiz-opt:hover { border-color: var(--violet); background: #eef2ff; }
+.quiz-opt.correct { background: var(--emerald-light); border-color: var(--emerald); color: #065f46; font-weight: 600; }
+.quiz-opt.wrong { background: var(--rose-light); border-color: var(--rose); color: #9f1239; }
+.quiz-feedback { margin-top: 8px; padding: 9px 12px; border-radius: 8px; font-size: 12.8px; display: none; }
+.quiz-feedback.show { display: block; background: #f8fafc; border-left: 4px solid var(--violet); }
+.progress-bar-wrap { width: 100%; height: 10px; background: #e2e8f0; border-radius: 10px; overflow: hidden; margin: 8px 0; }
+.progress-bar-fill { height: 100%; background: linear-gradient(90deg, #f59e0b, #0d9488, #6366f1); transition: width 0.3s; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">M9</div>
+    <div>
+      <h1>MetabolLab 5.0 — Modulo 9</h1>
+      <span>Glicolisi • Ciclo di Krebs (9 Tappe) • Gluconeogenesi • β-Ossidazione • Amminoacidi</span>
+    </div>
+  </div>
+  <nav class="nav-tabs" id="mainNav">
+    <button class="nav-btn" data-tab="tab1">1. Glicolisi & Piruvato</button>
+    <button class="nav-btn active" data-tab="tab2">2. ★ CICLO DI KREBS (9 Tappe)</button>
+    <button class="nav-btn" data-tab="tab3">3. Glicogeno & Gluconeogenesi</button>
+    <button class="nav-btn" data-tab="tab4">4. β-Ossidazione & Amminoacidi</button>
+    <button class="nav-btn" data-tab="tab5">5. Studio 3D & Tavole LIM</button>
+    <button class="nav-btn" data-tab="tab6">6. Verifica Modulo 9</button>
+  </nav>
+  <button class="teacher-toggle" id="teacherToggle">
+    <span class="switch-dot"></span> Modalità Docente
+  </button>
+</header>
+
+<main>
+<!-- ==================== MODULO 1: GLICOLISI & PIRUVATO ==================== -->
+<section id="tab1" class="tab-panel">
+  <div class="section-header">
+    <h2>Modulo 1 — Generalità, Glicolisi (10 Tappe) e Destini del Piruvato</h2>
+    <span class="section-badge">Slide 1–19 • 3 Chinasi Irreversibili • Fermentazioni • Ciclo di Cori</span>
+  </div>
+
+  <div class="teacher-box">
+    <strong class="tb-title">Nota Docente — Allineamento Slide 1–19</strong>
+    Punti chiave del tuo PDF: (1) la fosforilazione del glucosio in C6 da parte di <b>esochinasi</b> (muscolo/cervello) o <b>glucochinasi</b> (fegato) richiede ioni $\text{Mg}^{2+}$ e intrappola il glucosio nella cellula; (2) le 3 chinasi irreversibili (Esochinasi, PFK-1, Piruvato chinasi) sono i presidi allosterici; (3) nella tappa 6 si producono 2 NADH che nelle tue slide valgono $2 \times 3 = 6\text{ ATP}$ in aerobiosi, mentre in anaerobiosi vanno riossidati tramite fermentazione lattica (muscolo $\rightarrow$ Ciclo di Cori nel fegato) o alcolica (lieviti, con coenzima TPP).
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Esploratore delle 10 Tappe della Glicolisi (Citosol)</h3>
+      <p style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">Bordo <b style="color:var(--rose);">rosso</b> = le 3 chinasi irreversibili (presidi allosterici). Clicca ogni tappa!</p>
+      <div class="grid-2" style="gap:6px;" id="glycGrid"></div>
+      <div id="glycDetail" style="margin-top:12px;background:#f0fdfa;border:1px solid var(--teal);border-radius:8px;padding:11px;font-size:12.8px;"></div>
+    </div>
+
+    <div class="card">
+      <h3>Destini del Piruvato & Ciclo di Cori (Slide 14–19)</h3>
+      <div class="btn-group" id="pyrBtns">
+        <button class="btn active-pill" data-pf="aero">Via Aerobica (PDH → Krebs)</button>
+        <button class="btn" data-pf="lact">Fermentazione Lattica & Cori</button>
+        <button class="btn" data-pf="alco">Fermentazione Alcolica (TPP)</button>
+      </div>
+      <div id="pyrInfo" style="background:var(--surface-alt);padding:14px;border-radius:10px;font-size:13px;border-left:4px solid var(--violet);margin-bottom:12px;"></div>
+      <div class="formula-box">Bilancio Netto Glicolisi: Glucosio + 2 Pᵢ + 2 ADP + 2 NAD⁺ → 2 Piruvato + 2 ATP + 2 NADH + 2 H⁺ + 2 H₂O</div>
+      <p style="font-size:12.5px;color:var(--text-muted);"><b>Perché la fermentazione è indispensabile senza O₂?</b> Nella tappa 6 (GAPDH) il NAD⁺ viene ridotto a NADH. Senza una reazione che riossidi il NADH a NAD⁺, tutto il NAD⁺ si esaurirebbe e la glicolisi si bloccherebbe!</p>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== MODULO 2: CICLO DI KREBS (PROTAGONISTA!) ==================== -->
+<section id="tab2" class="tab-panel active">
+  <div class="section-header">
+    <h2>Modulo 2 — IL CICLO DI KREBS (Ciclo dell'Acido Citrico • 9 Passaggi)</h2>
+    <span class="section-badge">Slide 20–27 & 41 • Complesso PDH • Tracciatore 6 CO₂ • Bilancio 38 ATP</span>
+  </div>
+
+  <div class="teacher-box">
+    <strong class="tb-title">Nota Docente — Ciclo di Krebs esattamente come nelle Slide 20–27 & 41</strong>
+    Questa scheda rispecchia fedelmente l'impostazione delle tue slide: (1) ingresso mitocondriale tramite il <b>Complesso della Piruvato Deidrogenasi (PDH)</b> con i 3 enzimi $E_1$ (TPP), $E_2$ (acido lipoico) ed $E_3$ (FAD/NAD); (2) numerazione in <b>9 passaggi</b> (dove le tappe 2 e 3 separano la disidratazione a <i>cis</i>-aconitato e la successiva idratazione a isocitrato); (3) legame tioestere del Succinil-CoA ($\Delta G^{\circ\prime} = -35\text{ kJ/mol}$) che genera GTP; (4) bilancio energetico completo a <b>38 moli di ATP</b> ($38 \times 7{,}3 = 277{,}4\text{ kcal/mol} \approx 40\%$ dei $680\text{ kcal/mol}$ alla bomba calorimetrica), con pulsante per confrontarlo anche con la stima moderna da 30–32 ATP.
+  </div>
+
+  <!-- COMPLESSO PDH -->
+  <div class="card">
+    <h3>0. La Porta d'Ingresso: Complesso della Piruvato Deidrogenasi (PDH — Slide 20–22)</h3>
+    <div class="formula-box">Piruvato (C3) + CoA-SH + NAD⁺  ──[ E₁(TPP) • E₂(Lipoato) • E₃(FAD) ]──▶  Acetil-CoA (C2) + CO₂ + NADH + H⁺</div>
+    <div class="grid-3">
+      <div class="info-card" style="border-left:4px solid var(--amber);">
+        <b style="color:var(--indigo);">Enzima E₁ (Tiamina Pirofosfato — TPP)</b>
+        <p style="font-size:12.5px;margin-top:4px;">Trasportatore di unità monocarboniose: opera la <b>decarbossilazione ossidativa</b> del piruvato liberando le prime <b>2 CO₂</b> (una per ogni piruvato).</p>
+      </div>
+      <div class="info-card" style="border-left:4px solid var(--teal);">
+        <b style="color:var(--indigo);">Enzima E₂ (Acido Lipoico)</b>
+        <p style="font-size:12.5px;margin-top:4px;">Trasferisce il gruppo acetile al <b>Coenzima A (CoA-SH)</b> formando il legame tioestere dell'<b>Acetil-CoA</b>.</p>
+      </div>
+      <div class="info-card" style="border-left:4px solid var(--violet);">
+        <b style="color:var(--indigo);">Enzima E₃ + Regolazione Allosterica</b>
+        <p style="font-size:12.5px;margin-top:4px;">Rigenera l'acido lipoico riducendo NAD⁺ → <b>NADH</b>. <b>Inibizione:</b> eccesso di ATP, NADH e Acetil-CoA spengono la PDH (reazione irreversibile negli animali!).</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- RUOTA INTERATTIVA DEL CICLO DI KREBS (9 TAPPE) -->
+  <div class="grid-2">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+        <h3 style="margin:0;">Ruota Interattiva del Ciclo di Krebs (9 Tappe — Slide 23–24 & 41)</h3>
+        <button class="btn primary" id="krebsStepPlayBtn">▶ Avanza Tappa per Tappa</button>
+      </div>
+      <div class="canvas-box canvas-dark" style="height:370px;"><canvas id="krebsWheelCanvas"></canvas></div>
+      <p style="font-size:12px;color:var(--text-muted);margin-top:8px;">Clicca i pulsanti a destra o il pulsante "Avanza" per seguire l'ossidazione completa dei carboni da C6 (Citrato) a C4 (Ossalacetato)!</p>
+    </div>
+
+    <div class="card">
+      <h3>Dettaglio delle 9 Tappe (Matrice Mitocondriale • Succinato DH in Membrana)</h3>
+      <div class="grid-3" style="gap:6px;" id="krebs9Grid"></div>
+      <div id="krebs9Detail" style="margin-top:12px;background:#fffbeb;border:1.5px solid #f59e0b;border-radius:10px;padding:12px;font-size:13px;"></div>
+
+      <div style="margin-top:12px;background:#f0fdfa;border:1px solid var(--teal);border-radius:10px;padding:11px;font-size:12.5px;">
+        <b style="color:#0f766e;">Dove si formano le 6 molecole di CO₂ del Glucosio? (Slide 25)</b>
+        <ul style="margin:6px 0 0 18px;">
+          <li><b>2 CO₂</b> nella conversione Piruvato → Acetil-CoA (PDH, 1 per piruvato)</li>
+          <li><b>2 CO₂</b> nella Tappa 4: Isocitrato (C6) → α-Chetoglutarato (C5)</li>
+          <li><b>2 CO₂</b> nella Tappa 5: α-Chetoglutarato (C5) → Succinil-CoA (C4)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- BILANCIO ENERGETICO 38 ATP (SLIDE 26-27) + SWITCH CONFRONTO MODERNO -->
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+      <h3 style="margin:0;">Bilancio Energetico Completo del Glucosio (Slide 26–27)</h3>
+      <div class="btn-group" style="margin:0;" id="atpConvBtns">
+        <button class="btn active-pill" data-conv="38">Convenzione Slide (1 NADH=3, 1 FADH₂=2 → 38 ATP)</button>
+        <button class="btn" data-conv="32">Confronto Biochimica Moderna (2.5 / 1.5 → 32 ATP)</button>
+      </div>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="data-table" id="atpBalanceTable"></table>
+    </div>
+    <div class="telemetry-grid" id="atpBalanceMetrics"></div>
+  </div>
+</section>
+
+<!-- ==================== MODULO 3: GLICOGENOLISI & GLUCONEOGENESI ==================== -->
+<section id="tab3" class="tab-panel">
+  <div class="section-header">
+    <h2>Modulo 3 — Glicogenolisi & Gluconeogenesi (Controllo Ormonale e 3 Deviazioni)</h2>
+    <span class="section-badge">Slide 28–33 • Fosforilasi b ⇌ a • Le 3 Deviazioni • Regolazione Reciproca</span>
+  </div>
+
+  <div class="teacher-box">
+    <strong class="tb-title">Nota Docente — Slide 28–33</strong>
+    Evidenzia due aspetti chiave per l'interrogazione: (1) nella <b>glicogenolisi</b> la scissione dei legami $\alpha(1\rightarrow 4)$ avviene per <i>fosforolisi</i> (con $\text{P}_i$, producendo Glucosio-1-P senza spendere ATP!), mentre sui punti di ramificazione $\alpha(1\rightarrow 6)$ agisce l'<b>enzima deramificante</b> (transferasi + $\alpha\text{ 1-6}$ glicosidasi); (2) la <b>gluconeogenesi</b> ripercorre la glicolisi al contrario tranne nelle <b>3 deviazioni irreversibili</b> (e la prima deviazione è parzialmente mitocondriale!).
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Simulatore Ormonale della Glicogenolisi (Slide 28)</h3>
+      <div class="btn-group" id="glicogBtns">
+        <button class="btn active-pill" data-gg="musc">💪 Muscolo: Sforzo Intenso (Adrenalina)</button>
+        <button class="btn" data-gg="fegLow">🩸 Fegato: Ipoglicemia (Glucagone)</button>
+        <button class="btn" data-gg="fegHigh">🍽️ Fegato: Dopo un Pasto (Insulina)</button>
+      </div>
+      <div id="glicogInfo" style="background:var(--surface-alt);padding:14px;border-radius:10px;font-size:13px;border-left:4px solid var(--teal);"></div>
+      <div style="margin-top:12px;background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:11px;font-size:12.5px;">
+        <b>Meccanismo enzimatico:</b><br>
+        1) <b>Glicogeno fosforilasi a (attiva, fosforilata su Ser):</b> rompe i legami $\alpha(1\rightarrow 4)$ per aggiunta di $\text{P}_i$ (fino a 4 residui dal nodo) → <b>Glucosio-1-P</b>.<br>
+        2) <b>Enzima deramificante:</b> prima attività <i>transferasica</i>, poi attività <i>$\alpha(1\rightarrow 6)$ glicosidasica</i>.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Le 3 Deviazioni della Gluconeogenesi (Slide 29–31)</h3>
+      <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:8px;">Il cervello consuma ~120 g di glucosio/giorno. Per risintetizzare glucosio da piruvato (o alanina/lattato/glicerolo) nel fegato servono <b>3 bypass</b> sulle chinasi irreversibili:</p>
+      <div class="btn-group" id="devBtns">
+        <button class="btn active-pill" data-dv="1">1ª Deviazione: Piruvato → PEP</button>
+        <button class="btn" data-dv="2">2ª Deviazione: F-1,6-BP → F6P</button>
+        <button class="btn" data-dv="3">3ª Deviazione: G6P → Glucosio</button>
+      </div>
+      <div id="devInfo" style="background:#f0fdfa;border:1px solid var(--teal);border-radius:10px;padding:13px;font-size:13px;"></div>
+    </div>
+  </div>
+
+  <!-- REGOLAZIONE RECIPROCA ACETIL-COA -->
+  <div class="card">
+    <h3>Interruttore Reciproco Glicolisi ⇌ Gluconeogenesi (Slide 33)</h3>
+    <div class="btn-group" id="recipBtns">
+      <button class="btn active-pill" data-rc="low">Basso Acetil-CoA / Alto AMP → PREVALE GLICOLISI</button>
+      <button class="btn" data-rc="high">Alto Acetil-CoA / Alto ATP → PREVALE GLUCONEOGENESI</button>
+    </div>
+    <div id="recipBox" class="grid-3"></div>
+  </div>
+</section>
+
+<!-- ==================== MODULO 4: β-OSSIDAZIONE & AMMINOACIDI ==================== -->
+<section id="tab4" class="tab-panel">
+  <div class="section-header">
+    <h2>Modulo 4 — β-Ossidazione degli Acidi Grassi & Catabolismo degli Amminoacidi</h2>
+    <span class="section-badge">Slide 34–49 • Carnitina • Palmitico 131 ATP • Transaminasi GPT/PLP • Ciclo Urea</span>
+  </div>
+
+  <div class="teacher-box">
+    <strong class="tb-title">Nota Docente — Slide 34–49</strong>
+    Per i lipidi, sottolinea l'attivazione citosolica (consumo equivalente a 2 ATP: $\text{ATP}\rightarrow\text{AMP}+\text{PP}_i$), il trasporto via <b>carnitina</b> e i <b>7 cicli</b> sull'acido palmitico C16 (perché l'ultimo taglio della tiolasi libera direttamente 2 Acetil-CoA, generando 8 Acetil-CoA + 7 NADH + 7 $\text{FADH}_2$ = **131 ATP** nella tabella di pag. 40). Per gli amminoacidi, insisti sul meccanismo <b>ping-pong</b> del piridossalfosfato (PLP, vit. $\text{B}_6$), sul ruolo collettore del <b>glutammato</b> + GDH, e sul trasporto sicuro dell'$\text{NH}_3$ come <b>glutammina</b> e <b>alanina</b>.
+  </div>
+
+  <div class="grid-2">
+    <!-- BETA OSSIDAZIONE -->
+    <div class="card">
+      <h3>Spirale della β-Ossidazione: Acido Palmitico (C16) (Slide 36–40)</h3>
+      <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:8px;">Dopo emulsione (sali biliari), trasporto nei <b>chilomicroni</b>, attivazione ad <b>Acil-CoA</b> e ingresso tramite <b>carnitina</b>, la spirale ripete 4 passaggi sul carbonio β:</p>
+      <div class="btn-group" id="betaStepBtns">
+        <button class="btn active-pill" data-bs="0">1. Acil-CoA DH (+FADH₂)</button>
+        <button class="btn" data-bs="1">2. Enoil-CoA Idratasi (+H₂O)</button>
+        <button class="btn" data-bs="2">3. β-Idrossiacil-CoA DH (+NADH)</button>
+        <button class="btn" data-bs="3">4. Tiolasi (+CoA → −C₂)</button>
+      </div>
+      <div id="betaStepInfo" style="background:var(--surface-alt);padding:12px;border-radius:8px;font-size:12.8px;margin-bottom:12px;"></div>
+
+      <table class="data-table">
+        <thead><tr><th>Fonte Energetica (Palmitico C16 — Slide 40)</th><th>Coenzimi</th><th>ATP (Slide: 3/2)</th><th>ATP (Mod: 2.5/1.5)</th></tr></thead>
+        <tbody>
+          <tr><td>7 giri spirale: Acil-CoA DH</td><td>7 FADH₂</td><td><b>14</b></td><td>10.5</td></tr>
+          <tr><td>7 giri spirale: β-Idrossiacil-CoA DH</td><td>7 NADH</td><td><b>21</b></td><td>17.5</td></tr>
+          <tr><td>8 Acetil-CoA in Krebs (NADH)</td><td>24 NADH</td><td><b>72</b></td><td>60.0</td></tr>
+          <tr><td>8 Acetil-CoA in Krebs (FADH₂)</td><td>8 FADH₂</td><td><b>16</b></td><td>12.0</td></tr>
+          <tr><td>8 Acetil-CoA in Krebs (Succinil-CoA Sint.)</td><td>8 GTP</td><td><b>8</b></td><td>8.0</td></tr>
+          <tr style="background:#fef3c7;font-weight:800;"><td>TOTALE LORDO (Netto: −2 attivazione)</td><td>31 NADH + 15 FADH₂</td><td>131 (129 netti)</td><td>108 (106 netti)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- AMMINOACIDI -->
+    <div class="card">
+      <h3>Catabolismo Amminoacidi: Rimozione −NH₂ & Destino Scheletri (Slide 42–49)</h3>
+      <div class="btn-group" id="aaModeBtns">
+        <button class="btn active-pill" data-aa="trans">1. Transaminazione (GPT / PLP Ping-Pong)</button>
+        <button class="btn" data-aa="gdh">2. Deaminazione (GDH) & Urea</button>
+        <button class="btn" data-aa="transp">3. Trasporto NH₃ (Glutammina & Alanina)</button>
+        <button class="btn" data-aa="skel">4. Mappa 20 AA (Glucogenici / Chetogenici)</button>
+      </div>
+      <div id="aaInfoBox" style="background:var(--surface-alt);padding:14px;border-radius:10px;font-size:13px;border-left:4px solid var(--rose);"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== MODULO 5: STUDIO 3D & TAVOLE LIM ==================== -->
+<section id="tab5" class="tab-panel">
+  <div class="section-header">
+    <h2>Modulo 5 — Studio 3D del Modulo 9 (60 FPS) & 4 Tavole LIM HD</h2>
+    <span class="section-badge">4 Modelli 3D Interattivi (Krebs 9 Tappe, PDH, β-Ossidazione, PLP) + Lavagna LIM</span>
+  </div>
+
+  <div class="card" style="padding:16px;">
+    <div class="btn-group" id="model3dBtns">
+      <button class="btn active-pill" data-m3d="krebs9_3d">1. ★ Ciclo di Krebs 3D (9 Tappe & 2 CO₂)</button>
+      <button class="btn" data-m3d="pdh3d">2. Complesso PDH 3D (E₁ • E₂ • E₃)</button>
+      <button class="btn" data-m3d="beta3d">3. Spirale β-Ossidazione 3D (C16 → 8 C2)</button>
+      <button class="btn" data-m3d="plp3d">4. Transaminasi Ping-Pong 3D (PLP / Vit. B₆)</button>
+    </div>
+
+    <div class="viewport-3d-wrap">
+      <canvas id="canvas3d"></canvas>
+      <div class="hud-3d-top">
+        <div class="hud-3d-badge">
+          <h4 id="m3dTitle">Ciclo di Krebs 3D — 9 Intermedi nella Matrice Mitocondriale</h4>
+          <p id="m3dSubtitle">Trascina per ruotare in 3D • Rotella per zoom • Osserva i 2 carboni uscire come CO₂ (rosso) generando 3 NADH, 1 FADH₂ e 1 GTP!</p>
+        </div>
+        <div class="hud-3d-actions">
+          <button class="hud-btn active" id="btnLabels">Etichette</button>
+          <button class="hud-btn active" id="btnAutoRot">Auto-Rot</button>
+          <button class="hud-btn" id="btnZoomIn">+</button>
+          <button class="hud-btn" id="btnZoomOut">−</button>
+          <button class="hud-btn" id="btnReset3d">Reset</button>
+        </div>
+      </div>
+      <div class="hud-3d-bottom" id="m3dControls"></div>
+    </div>
+  </div>
+
+  <!-- 4 TAVOLE LIM HD -->
+  <div class="card">
+    <h3>Galleria 4 Tavole LIM HD del Modulo 9 (Annotabili con Export PNG)</h3>
+    <div class="btn-group" id="limPlateBtns">
+      <button class="btn active-pill" data-plate="0">Tavola 1: Ciclo di Krebs (9 Tappe) & 6 CO₂</button>
+      <button class="btn" data-plate="1">Tavola 2: Bilancio 38 ATP (Slide 26–27)</button>
+      <button class="btn" data-plate="2">Tavola 3: Gluconeogenesi (3 Deviazioni) & Glicogeno</button>
+      <button class="btn" data-plate="3">Tavola 4: β-Ossidazione (131 ATP) & Amminoacidi</button>
+    </div>
+    <div class="lim-toolbar">
+      <button class="hud-btn active" id="limPen">✏️ Penna</button>
+      <button class="hud-btn" id="limHigh">🖍️ Evidenziatore</button>
+      <button class="hud-btn" id="limEraser">🧽 Gomma</button>
+      <span style="width:1px;height:20px;background:#334155;"></span>
+      <div class="color-swatch active" data-col="#e11d48" style="background:#e11d48;"></div>
+      <div class="color-swatch" data-col="#0284c7" style="background:#0284c7;"></div>
+      <div class="color-swatch" data-col="#059669" style="background:#059669;"></div>
+      <div class="color-swatch" data-col="#d97706" style="background:#d97706;"></div>
+      <span style="flex:1;"></span>
+      <button class="hud-btn" id="limUndo">↩️ Annulla</button>
+      <button class="hud-btn" id="limClear">🗑️ Pulisci</button>
+      <button class="hud-btn active" id="limExport">💾 Esporta PNG</button>
+    </div>
+    <div class="lim-stage">
+      <canvas id="limBgCanvas"></canvas>
+      <canvas id="limDrawCanvas"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== MODULO 6: VERIFICA MODULO 9 ==================== -->
+<section id="tab6" class="tab-panel">
+  <div class="section-header">
+    <h2>Modulo 6 — Verifica Sommativa Modulo 9 & 4 Problemi Svolti</h2>
+    <span class="section-badge">12 Quesiti Autocorrettivi + 4 Esercizi Svolti sulle Slide 1–49</span>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <h3 style="margin:0;">Sezione A — 12 Quesiti a Scelta Multipla (Modulo 9)</h3>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <span class="pill violet" id="quizScoreText">Punteggio: 0 / 12</span>
+        <button class="btn" id="resetQuizBtn">↺ Ricomincia Quiz</button>
+      </div>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="quizProg" style="width:0%;"></div></div>
+    <div id="quizContainer" style="margin-top:14px;"></div>
+  </div>
+
+  <div class="card">
+    <h3>Sezione B — 4 Problemi Quantitativi Svolti (Allineati alle Tabelle del Modulo 9)</h3>
+    <div id="problemsContainer" class="grid-2"></div>
+  </div>
+</section>
+</main>
+
+<script>
+/* ================= NAVIGATION ================= */
+const navBtns = document.querySelectorAll('.nav-btn');
+const tabPanels = document.querySelectorAll('.tab-panel');
+function switchTab(id) {
+  navBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+  tabPanels.forEach(p => p.classList.toggle('active', p.id === id));
+  requestAnimationFrame(() => {
+    if (id === 'tab2') drawKrebsWheel();
+    if (id === 'tab5') { resize3D(); resizeLIM(); }
+  });
+}
+navBtns.forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+document.getElementById('teacherToggle').addEventListener('click', () => document.body.classList.toggle('teacher-mode'));
+
+function setupHDCanvas(canvas) {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  const w = Math.max(300, rect.width), h = Math.max(150, rect.height);
+  canvas.width = w * dpr; canvas.height = h * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h };
+}
+
+/* ================= MODULO 1: GLICOLISI & PIRUVATO ================= */
+const glycSteps = [
+  { n: 1, name: 'Esochinasi / Glucochinasi', sub: 'Glucosio → G6P (−1 ATP)', irrev: true, info: '<b>Tappa 1 (Irreversibile • Mg²⁺):</b> fosforila il glucosio in C6 intrappolandolo nella cellula (non può più uscire dalla membrana). Glucochinasi nel fegato, esochinasi in muscolo/cervello.' },
+  { n: 2, name: 'Fosfoglucoso Isomerasi', sub: 'G6P ⇌ F6P', irrev: false, info: '<b>Tappa 2:</b> converte l\'anello piranosico del glucosio in quello furanosico del fruttosio-6-P, più instabile.' },
+  { n: 3, name: 'Fosfofruttochinasi (PFK)', sub: 'F6P → F-1,6-BP (−1 ATP)', irrev: true, info: '<b>Tappa 3 (Irreversibile • Controllo Master):</b> obbliga la molecola alla rottura. Enzima allosterico inibito a feedback da <b>ATP</b> e <b>acido citrico</b> (primo intermedio di Krebs)!' },
+  { n: 4, name: 'Aldolasi', sub: 'F-1,6-BP ⇌ DHAP + GAP', irrev: false, info: '<b>Tappa 4:</b> rompe lo zucchero C6 in due triosi fosforilati (diidrossiacetone fosfato e gliceraldeide-3-fosfato).' },
+  { n: 5, name: 'Trioso Fosfato Isomerasi', sub: 'DHAP ⇌ GAP (×2!)', irrev: false, info: '<b>Tappa 5:</b> converte DHAP in GAP. Da qui in poi <b>tutto si moltiplica per 2</b>!' },
+  { n: 6, name: 'GAP Deidrogenasi', sub: '2 GAP → 2 1,3-BPG (+2 NADH)', irrev: false, info: '<b>Tappa 6 (Ossidazione NAD-dipendente):</b> aggiunge Pᵢ in C1 e trasferisce uno ione idruro al NAD⁺ formando <b>2 NADH</b> citoplasmatici (potenzialmente 6 ATP in aerobiosi!).' },
+  { n: 7, name: 'Fosfoglicerato Chinasi', sub: '2 1,3-BPG → 2 3-PG (+2 ATP)', irrev: false, info: '<b>Tappa 7 (Pareggio ATP):</b> fosforilazione a livello del substrato: genera 2 ATP pareggiando i 2 spesi in T1 e T3.' },
+  { n: 8, name: 'Fosfogliceromutasi', sub: '2 3-PG ⇌ 2 2-PG', irrev: false, info: '<b>Tappa 8:</b> riarrangiamento del gruppo fosfato dal carbonio 3 al carbonio 2.' },
+  { n: 9, name: 'Enolasi', sub: '2 2-PG ⇌ 2 PEP (+2 H₂O)', irrev: false, info: '<b>Tappa 9 (Deidratazione):</b> crea un doppio legame formando il <b>Fosfoenolpiruvato (PEP)</b>, ad altissimo potenziale di trasferimento del fosfato.' },
+  { n: 10, name: 'Piruvato Chinasi', sub: '2 PEP → 2 Piruvato (+2 ATP)', irrev: true, info: '<b>Tappa 10 (Irreversibile • Guadagno Netto):</b> trasferisce il fosfato dal PEP all\'ADP (+2 ATP netti). Il piruvato tautomerizza dalla forma enolica alla forma chetonica più stabile!' }
+];
+let selGlyc = 2;
+function renderGlyc() {
+  const g = document.getElementById('glycGrid');
+  g.innerHTML = glycSteps.map((s, i) => `
+    <button class="step-chip ${s.irrev?'irrev':''} ${i===selGlyc?'selected':''}" data-gi="${i}">${s.n}. ${s.name}<br><span style="opacity:0.85;font-weight:500;">${s.sub}</span></button>
+  `).join('');
+  g.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { selGlyc = parseInt(b.dataset.gi); renderGlyc(); }));
+  document.getElementById('glycDetail').innerHTML = glycSteps[selGlyc].info;
+}
+renderGlyc();
+
+const pyrMap = {
+  aero: '<b>Via Aerobica (Mitocondri • Slide 16–17):</b> in presenza di O₂ il piruvato entra nei mitocondri dove il <b>complesso della piruvato deidrogenasi (PDH)</b> lo decarbossila, lo ossida e lo lega al CoA formando <b>Acetil-CoA</b>, innesco del <b>Ciclo di Krebs</b>.',
+  lact: '<b>Fermentazione Lattica & Ciclo di Cori (Slide 14–15, 18):</b> nel muscolo in sforzo intenso/ipossia la <b>lattato deidrogenasi</b> riduce il piruvato a <b>L-lattato</b> riossidando NADH → NAD⁺. Il lattato (tossico se accumulato) passa nel sangue e raggiunge il <b>fegato</b>, che tramite gluconeogenesi lo riconverte in glucosio (<b>Ciclo di Cori</b>).',
+  alco: '<b>Fermentazione Alcolica (Lieviti • Slide 14):</b> avviene in 2 passaggi: (1) <b>decarbossilazione</b> (enzima con coenzima <b>tiamina pirofosfato — TPP</b>, vitamina B₁) che libera CO₂; (2) <b>riduzione</b> NAD-dipendente ad <b>etanolo</b> che rigenera NAD⁺.'
+};
+document.getElementById('pyrInfo').innerHTML = pyrMap.aero;
+document.querySelectorAll('#pyrBtns button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#pyrBtns button').forEach(x => x.classList.remove('active-pill'));
+  b.classList.add('active-pill');
+  document.getElementById('pyrInfo').innerHTML = pyrMap[b.dataset.pf];
+}));
+
+/* ================= MODULO 2: CICLO DI KREBS (9 TAPPE!) ================= */
+const krebs9 = [
+  { n: 1, title: '1. Citrato Sintasi', sub: 'OAA (C4) + Acetil-CoA (C2) → Citrato (C6)', c: 6, badge: 'Condensazione', col: '#0d9488',
+    desc: '<b>Tappa 1 (Slide 23):</b> l\'unità acetile (C2) condensa con l\'<b>ossalacetato (C4)</b> formando il primo acido tricarbossilico a 6 atomi di carbonio: il <b>Citrato</b>. Il CoA-SH si libera pronto per un nuovo acetato.' },
+  { n: 2, title: '2. Aconitasi (Deidrat.)', sub: 'Citrato (C6) ⇌ cis-Aconitato (C6)', c: 6, badge: '−H₂O', col: '#14b8a6',
+    desc: '<b>Tappa 2 (Slide 23 & 41):</b> prima fase dell\'isomerizzazione: una <b>deidratazione</b> crea un doppio legame formando l\'intermedio <b>cis-Aconitato</b>.' },
+  { n: 3, title: '3. Aconitasi (Idrat.)', sub: 'cis-Aconitato (C6) ⇌ Isocitrato (C6)', c: 6, badge: '+H₂O', col: '#0284c7',
+    desc: '<b>Tappa 3 (Slide 23 & 41):</b> la successiva <b>addizione di acqua</b> sposta il gruppo −OH in posizione 2 formando l\'<b>Isocitrato</b>, preparando la molecola alla decarbossilazione ossidativa.' },
+  { n: 4, title: '4. Isocitrato DH', sub: 'Isocitrato (C6) → α-KG (C5) + CO₂ + NADH', c: 5, badge: 'CO₂ + NADH', col: '#f59e0b', decarb: true,
+    desc: '<b>Tappa 4 — 1ª Decarbossilazione Ossidativa (Slide 23):</b> deidrogenasi NAD-dipendente! Un atomo di C viene completamente ossidato a <b>CO₂</b>, si forma <b>1 NADH</b> e nasce l\'<b>α-Chetoglutarato (C5)</b>, chetoacido crocevia anche del metabolismo degli amminoacidi.' },
+  { n: 5, title: '5. α-KG Deidrogenasi', sub: 'α-KG (C5) → Succinil-CoA (C4) + CO₂ + NADH', c: 4, badge: 'CO₂ + NADH', col: '#ea580c', decarb: true,
+    desc: '<b>Tappa 5 — 2ª Decarbossilazione Ossidativa (Slide 24):</b> complesso enzimatico molto simile alla PDH! Addiziona CoA, libera la <b>2ª CO₂</b> (completando l\'ossidazione di tutti i 6 C del glucosio!), produce <b>1 NADH</b> e forma <b>Succinil-CoA (C4)</b>.' },
+  { n: 6, title: '6. Succinil-CoA Sint.', sub: 'Succinil-CoA → Succinato + GTP', c: 4, badge: '+1 GTP (≡ATP)', col: '#10b981',
+    desc: '<b>Tappa 6 — Fosforilazione a livello del substrato (Slide 24):</b> l\'idrolisi del legame tioestere del Succinil-CoA (<b>ΔG°\' = −35 kJ/mol</b>) fornisce l\'energia per sintetizzare <b>1 GTP</b> (analogo dell\'ATP) formando <b>Succinato (C4)</b>.' },
+  { n: 7, title: '7. Succinato DH', sub: 'Succinato → Fumarato + FADH₂', c: 4, badge: '+1 FADH₂', col: '#8b5cf6',
+    desc: '<b>Tappa 7 — Flavoproteina di Membrana (Slide 22 & 24):</b> è l\'<b>unico enzima del ciclo legato alla membrana mitocondriale interna</b> (Complesso II)! Ossida il succinato a <b>Fumarato</b> riducendo il FAD a <b>FADH₂</b>.' },
+  { n: 8, title: '8. Fumarasi', sub: 'Fumarato + H₂O ⇌ Malato (C4)', c: 4, badge: '+H₂O', col: '#06b6d4',
+    desc: '<b>Tappa 8 (Slide 41):</b> idratazione del doppio legame del fumarato per formare <b>L-Malato (C4)</b>.' },
+  { n: 9, title: '9. Malato DH', sub: 'Malato → Ossalacetato + NADH', c: 4, badge: '+1 NADH', col: '#6366f1',
+    desc: '<b>Tappa 9 — Rigenerazione OAA (Slide 24):</b> ultima ossidazione NAD-dipendente che genera il <b>3° NADH</b> e rigenera l\'<b>Ossalacetato (C4)</b>, pronto ad accettare un nuovo Acetil-CoA!' }
+];
+
+let selK9 = 0;
+function renderKrebs9() {
+  const g = document.getElementById('krebs9Grid');
+  g.innerHTML = krebs9.map((k, i) => `
+    <button class="step-chip ${k.decarb?'decarb':''} ${i===selK9?'selected':''}" data-k9="${i}">
+      ${k.title}<br><span style="opacity:0.85;font-weight:500;">${k.badge}</span>
+    </button>
+  `).join('');
+  g.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    selK9 = parseInt(b.dataset.k9); renderKrebs9(); drawKrebsWheel();
+  }));
+  const cur = krebs9[selK9];
+  document.getElementById('krebs9Detail').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <b style="color:var(--indigo);font-size:14px;">${cur.title}</b>
+      <span class="pill amber">${cur.sub}</span>
+    </div>
+    <p>${cur.desc}</p>
+  `;
+}
+renderKrebs9();
+
+document.getElementById('krebsStepPlayBtn').addEventListener('click', () => {
+  selK9 = (selK9 + 1) % 9; renderKrebs9(); drawKrebsWheel();
+});
+
+function drawKrebsWheel() {
+  const c = document.getElementById('krebsWheelCanvas');
+  if (!c || !c.parentElement.offsetWidth) return;
+  const { ctx, w, h } = setupHDCanvas(c);
+  ctx.clearRect(0, 0, w, h);
+
+  const cx = w / 2, cy = h / 2 + 8, R = Math.min(w, h) * 0.35;
+  // Anello luminoso
+  ctx.strokeStyle = 'rgba(94,234,212,0.35)'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+
+  // Centro
+  ctx.fillStyle = '#fde68a'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('CICLO DI KREBS', cx, cy - 22);
+  ctx.fillStyle = '#94a3b8'; ctx.font = '11px monospace';
+  ctx.fillText('1 giro (1 Acetil-CoA):', cx, cy - 4);
+  ctx.fillStyle = '#5eead4'; ctx.font = 'bold 12px monospace';
+  ctx.fillText('3 NADH • 1 FADH₂ • 1 GTP', cx, cy + 14);
+  ctx.fillStyle = '#fb7185';
+  ctx.fillText('2 CO₂ liberate', cx, cy + 32);
+
+  // Ingresso Acetil-CoA in alto
+  ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 11.5px sans-serif';
+  ctx.fillText('↓ Acetil-CoA (C2) da PDH', cx, 22);
+
+  // 9 Nodi
+  const names = ['Citrato (C6)', 'cis-Aconitato', 'Isocitrato (C6)', 'α-KG (C5)', 'Succinil-CoA', 'Succinato (C4)', 'Fumarato', 'Malato', 'Ossalacetato'];
+  krebs9.forEach((k, i) => {
+    const a = -Math.PI / 2 + (i * Math.PI * 2) / 9;
+    const x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R;
+    const active = (i === selK9);
+
+    if (active) { ctx.shadowColor = '#fde047'; ctx.shadowBlur = 18; }
+    ctx.fillStyle = active ? '#fde047' : k.col;
+    ctx.beginPath(); ctx.arc(x, y, active ? 18 : 13, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowBlur = 0;
+
+    ctx.fillStyle = active ? '#0f172a' : '#fff'; ctx.font = 'bold 11px sans-serif';
+    ctx.fillText(k.n, x, y + 4);
+
+    // Etichetta esterna
+    const lx = cx + Math.cos(a) * (R + 38), ly = cy + Math.sin(a) * (R + 30);
+    ctx.fillStyle = active ? '#fde68a' : '#e2e8f0';
+    ctx.font = active ? 'bold 11.5px sans-serif' : '10.5px sans-serif';
+    ctx.fillText(names[i], lx, ly);
+    if (k.decarb || k.n === 6 || k.n === 7 || k.n === 9) {
+      ctx.fillStyle = k.decarb ? '#fb7185' : '#34d399';
+      ctx.font = 'bold 9.5px monospace';
+      ctx.fillText(k.badge, lx, ly + 12);
+    }
+  });
+  ctx.textAlign = 'left';
+}
+
+// Tabella Bilancio 38 ATP (Slide 26-27) vs 32 ATP
+let atpConv = '38';
+function renderAtpBalance() {
+  const is38 = atpConv === '38';
+  const nadhF = is38 ? 3 : 2.5, fadhF = is38 ? 2 : 1.5;
+  const rows = [
+    ['Glicolisi (substrato)', '2 ATP diretti', 2],
+    ['Glicolisi (2 NADH citoplasmatici)', `2 × ${nadhF}`, 2 * nadhF],
+    ['Piruvato → Acetil-CoA (PDH, 2 NADH)', `2 × ${nadhF}`, 2 * nadhF],
+    ['Ciclo di Krebs (substrato, 2 GTP)', '2 GTP (≡ ATP)', 2],
+    ['Ciclo di Krebs (3×2 = 6 NADH)', `6 × ${nadhF}`, 6 * nadhF],
+    ['Ciclo di Krebs (2 FADH₂)', `2 × ${fadhF}`, 2 * fadhF]
+  ];
+  const tot = rows.reduce((s, r) => s + r[2], 0);
+  const kcal = tot * 7.3;
+  const eff = (kcal / 680) * 100;
+
+  document.getElementById('atpBalanceTable').innerHTML = `
+    <thead><tr><th>Tappa di Produzione (1 Mole di Glucosio)</th><th>Calcolo (${is38?'Slide 26: 3/2':'Moderna: 2.5/1.5'})</th><th>Moli di ATP</th></tr></thead>
+    <tbody>
+      ${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td><b>${r[2]}</b></td></tr>`).join('')}
+      <tr style="background:#fef3c7;font-weight:800;"><td colspan="2">TOTALE OSSIDAZIONE COMPLETA DEL GLUCOSIO</td><td style="font-size:15px;color:#92400e;">${tot} moli ATP</td></tr>
+    </tbody>
+  `;
+  document.getElementById('atpBalanceMetrics').innerHTML = `
+    <div class="metric-box"><div class="m-label">Totale ATP</div><div class="m-val" style="color:var(--teal);">${tot} ATP</div></div>
+    <div class="metric-box"><div class="m-label">Energia Catturata (×7.3 kcal)</div><div class="m-val">${kcal.toFixed(1)} kcal/mol</div></div>
+    <div class="metric-box"><div class="m-label">Bomba Calorimetrica</div><div class="m-val">680 kcal/mol</div></div>
+    <div class="metric-box"><div class="m-label">Rendimento Energetico</div><div class="m-val" style="color:var(--amber);">~${eff.toFixed(1)}%</div></div>
+  `;
+}
+renderAtpBalance();
+document.querySelectorAll('#atpConvBtns button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#atpConvBtns button').forEach(x => x.classList.remove('active-pill'));
+  b.classList.add('active-pill'); atpConv = b.dataset.conv; renderAtpBalance();
+}));
+
+/* ================= MODULO 3: GLICOGENOLISI & GLUCONEOGENESI ================= */
+const glicogData = {
+  musc: '<b>Muscolo sotto sforzo (Adrenalina — Slide 28):</b> l\'adrenalina induce la fosforilazione di un residuo di serina trasformando la <b>glicogeno fosforilasi b (inattiva)</b> in <b>fosforilasi a (attiva)</b>. Il glucosio-1-P liberato alimenta direttamente la glicolisi muscolare.',
+  fegLow: '<b>Fegato in ipoglicemia (Glucagone — Slide 28):</b> quando la glicemia scende, il <b>glucagone</b> attiva la <i>fosforilasi b chinasi</i> → fosforilasi b diventa <b>fosforilasi a</b> → il fegato libera glucosio libero nel sangue per nutrire il cervello!',
+  fegHigh: '<b>Fegato dopo un pasto (Insulina — Slide 28):</b> l\'<b>insulina</b> agisce in senso opposto, promuovendo la <b>defosforilazione</b> degli enzimi e riportando la fosforilasi nella forma inattiva <b>b</b> (favorendo l\'accumulo di glicogeno).'
+};
+document.getElementById('glicogInfo').innerHTML = glicogData.musc;
+document.querySelectorAll('#glicogBtns button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#glicogBtns button').forEach(x => x.classList.remove('active-pill'));
+  b.classList.add('active-pill'); document.getElementById('glicogInfo').innerHTML = glicogData[b.dataset.gg];
+}));
+
+const devData = {
+  1: '<b>1ª Deviazione: Piruvato → PEP (Mitocondrio + Citosol — Slide 31):</b><br>1) Nei <b>mitocondri</b>, la <b>piruvato carbossilasi</b> (attivata dall\'<b>Acetil-CoA!</b>) carbossila il piruvato in <b>Ossalacetato</b> (+ATP, +CO₂).<br>2) L\'ossalacetato esce nel citosol come <b>Malato</b> e si ritrasforma in ossalacetato.<br>3) Nel <b>citosol</b>, la <b>PEP carbossichinasi</b> (usa <b>GTP</b> e libera CO₂) lo converte in <b>Fosfoenolpiruvato (PEP)</b>.',
+  2: '<b>2ª Deviazione: Fruttosio-1,6-bisfosfato → Fruttosio-6-fosfato (Slide 31):</b><br>Bypassa la PFK-1 irreversibile tramite la <b>fruttosio-1,6-difosfatasi</b>: stacca il gruppo fosfato in C1 per <b>semplice idrolisi</b> (rilasciando Pᵢ libero, senza rigenerare ATP!).',
+  3: '<b>3ª Deviazione: Glucosio-6-fosfato → Glucosio libero (Slide 31):</b><br>Bypassa l\'esochinasi tramite la <b>glucosio-6-fosfatasi</b> (presente nel fegato e nel rene!): idrolizza il fosfato in C6 liberando glucosio pronto per essere immesso nel sangue!'
+};
+document.getElementById('devInfo').innerHTML = devData[1];
+document.querySelectorAll('#devBtns button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#devBtns button').forEach(x => x.classList.remove('active-pill'));
+  b.classList.add('active-pill'); document.getElementById('devInfo').innerHTML = devData[b.dataset.dv];
+}));
+
+function renderRecip(mode) {
+  const isHigh = mode === 'high';
+  document.getElementById('recipBox').innerHTML = `
+    <div class="info-card" style="border-top:4px solid ${isHigh?'var(--rose)':'var(--emerald)'};">
+      <b>PFK-1 & PDH (Glicolisi)</b>
+      <p style="font-size:12.5px;margin-top:4px;">${isHigh ? '🛑 <b>INIBITE!</b> Eccesso di ATP, Citrato e Acetil-CoA bloccano la demolizione del glucosio.' : '✅ <b>ATTIVE!</b> AMP e F-2,6-BP spingono il glucosio verso Piruvato → Acetil-CoA → Krebs.'}</p>
+    </div>
+    <div class="info-card" style="border-top:4px solid ${isHigh?'var(--emerald)':'var(--rose)'};">
+      <b>Piruvato Carbossilasi (Gluconeogenesi)</b>
+      <p style="font-size:12.5px;margin-top:4px;">${isHigh ? '✅ <b>ATTIVATA dall\'Acetil-CoA!</b> Il piruvato viene deviato verso Ossalacetato → Glucosio.' : '🛑 <b>A RIPOSO</b>: il piruvato serve a produrre energia, non a sintetizzare glucosio.'}</p>
+    </div>
+    <div class="info-card" style="border-top:4px solid var(--amber);">
+      <b>Logica Metabolica (Slide 33)</b>
+      <p style="font-size:12.5px;margin-top:4px;">Glicolisi e Gluconeogenesi non girano mai insieme: si evita un <b>ciclo futile</b> che brucerebbe ATP inutilmente!</p>
+    </div>
+  `;
+}
+renderRecip('low');
+document.querySelectorAll('#recipBtns button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#recipBtns button').forEach(x => x.classList.remove('active-pill'));
+  b.classList.add('active-pill'); renderRecip(b.dataset.rc);
+}));
+
+/* ================= MODULO 4: β-OSSIDAZIONE & AMMINOACIDI ================= */
+const betaSteps = [
+  '<b>Passaggio 1 — Ossidazione (Acil-CoA Deidrogenasi):</b> deidrogena i carboni α e β creando un doppio legame (<i>trans</i>-Δ²-Enoil-CoA) e riducendo il FAD a <b>1 FADH₂</b>.',
+  '<b>Passaggio 2 — Idratazione (Enoil-CoA Idratasi):</b> addiziona una molecola d\'acqua al doppio legame inserendo un gruppo −OH sul carbonio β (L-β-Idrossiacil-CoA).',
+  '<b>Passaggio 3 — Ossidazione (β-Idrossiacil-CoA Deidrogenasi):</b> ossida l\'−OH in β a gruppo chetonico C=O (β-Chetoacil-CoA) producendo <b>1 NADH + H⁺</b>.',
+  '<b>Passaggio 4 — Scissione Tiolitica (Tiolasi):</b> addiziona un nuovo <b>CoA-SH</b> staccando <b>1 Acetil-CoA (C2)</b>! Resta un acil-CoA accorciato di 2 carboni (da C16 a C14) che ricomincia la spirale (7 giri totali = 8 Acetil-CoA!).'
+];
+document.getElementById('betaStepInfo').innerHTML = betaSteps[0];
+document.querySelectorAll('#betaStepBtns button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#betaStepBtns button').forEach(x => x.classList.remove('active-pill'));
+  b.classList.add('active-pill'); document.getElementById('betaStepInfo').innerHTML = betaSteps[parseInt(b.dataset.bs)];
+}));
+
+const aaMap = {
+  trans: '<b>1. Transaminazione (ALAT / GPT — Slide 43–44):</b><br><code>L-Alanina + α-Chetoglutarato ⇌ Piruvato + L-Glutammato</code><br>• Coenzima indispensabile: <b>Piridossalfosfato (PLP)</b>, derivato dalla <b>Vitamina B₆</b>.<br>• <b>Meccanismo a Ping-Pong:</b> l\'amminoacido cede −NH₂ al PLP e se ne va come chetoacido; poi entra il secondo chetoacido e ritira −NH₂ dal PLP!<br>• Il <b>Glutammato</b> funge da collettore centrale dei gruppi amminici.',
+  gdh: '<b>2. Deaminazione Ossidativa (GDH — Slide 45–46):</b><br>Nei <b>mitocondri epatici</b>, la <b>Glutammato Deidrogenasi (GDH)</b> rimuove definitivamente il gruppo amminico dal glutammato liberando <b>ione ammonio (NH₄⁺)</b> (diretto al <b>Ciclo dell\'Urea</b>, $\text{H}_2\text{N}-\text{CO}-\text{NH}_2$) e rigenerando α-chetoglutarato.<br>• <b>Regolazione allosterica GDH:</b> attivata da <b>ADP</b> (serve energia!) e inibita da <b>GTP</b>.',
+  transp: '<b>3. Trasporto Sicuro dell\'NH₃ al Fegato (Slide 45–47):</b><br>L\'ammoniaca ($\text{NH}_3$) è altamente <b>neurotossica</b>! I tessuti extraepatici la spediscono al fegato in due forme sicure:<br>1) <b>Glutammina (Cervello e tessuti):</b> la <i>glutammina sintetasi</i> (+ATP) converte il glutammato in glutammina neutra → nel fegato la <b>glutamminasi</b> libera NH₃ per l\'urea.<br>2) <b>Ciclo Glucosio-Alanina (Muscolo):</b> transaminazione del glutammato su piruvato → <b>Alanina</b> va al fegato → cede −NH₂ all\'urea e il piruvato rigenera glucosio!',
+  skel: '<b>4. Destino dei 20 Scheletri Carboniosi (Slide 48–49):</b><br>Tutte le 20 vie convergono in soli <b>5 intermedi</b> legati al Ciclo di Krebs:<br>• <b>10 AA → Acetil-CoA</b> (es. Leu, Lys, Trp, Phe, Tyr, Ala, Ser, Gly, Cys, Ile)<br>• <b>5 AA → α-Chetoglutarato</b> (Glu, Gln, Arg, His, Pro)<br>• <b>4 AA → Succinil-CoA</b> (Ile, Met, Thr, Val)<br>• <b>2 AA → Fumarato</b> (Phe, Tyr) • <b>2 AA → Ossalacetato</b> (Asp, Asn)<br><b>Regola chiave:</b> quelli che danno piruvato o intermedi di Krebs sono <b>Glucogenici</b> (danno glucosio); quelli che danno acetoacetato/Acetil-CoA sono <b>Chetogenici</b> (corpi chetonici)!'
+};
+document.getElementById('aaInfoBox').innerHTML = aaMap.trans;
+document.querySelectorAll('#aaModeBtns button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#aaModeBtns button').forEach(x => x.classList.remove('active-pill'));
+  b.classList.add('active-pill'); document.getElementById('aaInfoBox').innerHTML = aaMap[b.dataset.aa];
+}));
+
+/* ================= MODULO 5A: MOTORE 3D NATIVO ================= */
+const canvas3d = document.getElementById('canvas3d');
+const ctx3d = canvas3d.getContext('2d');
+let w3d = 800, h3d = 550, rotX = 0.3, rotY = -0.35, zoom3d = 1.0;
+let autoRot = true, showLabels = true, currentModel = 'krebs9_3d';
+let isDrag3d = false, lastX3d = 0, lastY3d = 0;
+
+function resize3D() {
+  const rect = canvas3d.parentElement.getBoundingClientRect();
+  if (!rect.width) return;
+  const dpr = window.devicePixelRatio || 1;
+  w3d = rect.width; h3d = rect.height;
+  canvas3d.width = w3d * dpr; canvas3d.height = h3d * dpr;
+  ctx3d.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+canvas3d.addEventListener('pointerdown', e => { isDrag3d = true; lastX3d = e.clientX; lastY3d = e.clientY; autoRot = false; document.getElementById('btnAutoRot').classList.remove('active'); });
+window.addEventListener('pointerup', () => isDrag3d = false);
+window.addEventListener('pointermove', e => { if (!isDrag3d) return; rotY += (e.clientX - lastX3d) * 0.008; rotX += (e.clientY - lastY3d) * 0.008; lastX3d = e.clientX; lastY3d = e.clientY; });
+canvas3d.addEventListener('wheel', e => { e.preventDefault(); zoom3d = Math.max(0.5, Math.min(2.1, zoom3d - e.deltaY * 0.001)); }, { passive: false });
+
+document.getElementById('btnLabels').addEventListener('click', e => { showLabels = !showLabels; e.target.classList.toggle('active', showLabels); });
+document.getElementById('btnAutoRot').addEventListener('click', e => { autoRot = !autoRot; e.target.classList.toggle('active', autoRot); });
+document.getElementById('btnZoomIn').addEventListener('click', () => zoom3d = Math.min(2.1, zoom3d + 0.15));
+document.getElementById('btnZoomOut').addEventListener('click', () => zoom3d = Math.max(0.5, zoom3d - 0.15));
+document.getElementById('btnReset3d').addEventListener('click', () => { rotX = 0.3; rotY = -0.35; zoom3d = 1.0; });
+
+document.querySelectorAll('#model3dBtns button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#model3dBtns button').forEach(x => x.classList.remove('active-pill'));
+  b.classList.add('active-pill'); currentModel = b.dataset.m3d; rotX = 0.3; rotY = -0.35; zoom3d = 1.0; update3dHud();
+}));
+
+function update3dHud() {
+  const t = document.getElementById('m3dTitle'), s = document.getElementById('m3dSubtitle'), c = document.getElementById('m3dControls');
+  if (currentModel === 'krebs9_3d') {
+    t.textContent = 'Ciclo di Krebs 3D — I 9 Passaggi nella Matrice Mitocondriale';
+    s.textContent = 'Osserva l\'anello a 9 intermedi (con cis-Aconitato) e le 2 CO₂ (rosse) che si staccano alle tappe 4 e 5!';
+    c.innerHTML = '<span style="font-size:12px;color:#fde68a;"><b>Per 1 Acetil-CoA:</b> 3 NADH (oro) + 1 FADH₂ (viola) + 1 GTP (verde) + 2 CO₂ (rosso) → 12 ATP (Slide) / 10 ATP (Mod).</span>';
+  } else if (currentModel === 'pdh3d') {
+    t.textContent = 'Complesso della Piruvato Deidrogenasi 3D (E₁ • E₂ • E₃)';
+    s.textContent = 'Il braccio mobile di acido lipoico (E₂) trasporta il gruppo acetile da E₁ (TPP, libera CO₂) fino al CoA, rigenerato da E₃!';
+    c.innerHTML = '<span style="font-size:12px;color:#5eead4;"><b>Reazione irreversibile:</b> Piruvato + CoA-SH + NAD⁺ → Acetil-CoA + CO₂ + NADH.</span>';
+  } else if (currentModel === 'beta3d') {
+    t.textContent = 'Spirale della β-Ossidazione 3D — Acido Palmitico (C16 → 8 Acetil-CoA)';
+    s.textContent = '7 giri di spirale tagliano unità C2 (Acetil-CoA) liberando a ogni giro 1 FADH₂ e 1 NADH!';
+    c.innerHTML = '<span style="font-size:12px;color:#fde68a;"><b>Bilancio Slide 40:</b> 7 FADH₂ (14) + 7 NADH (21) + 8 Krebs (96) = 131 ATP lordi!</span>';
+  } else {
+    t.textContent = 'Transaminazione Meccanismo Ping-Pong 3D (ALAT/GPT + PLP Vit. B₆)';
+    s.textContent = 'Il gruppo amminico (−NH₂, blu) salta dall\'Alanina sul coenzima PLP e poi sull\'α-Chetoglutarato formando Glutammato!';
+    c.innerHTML = '<span style="font-size:12px;color:#fda4af;"><b>Reazione:</b> L-Alanina + α-Chetoglutarato ⇌ Piruvato + L-Glutammato (PLP = ponte temporaneo!).</span>';
+  }
+}
+update3dHud();
+
+function proj3D(x, y, z) {
+  const cy = Math.cos(rotY), sy = Math.sin(rotY), cx = Math.cos(rotX), sx = Math.sin(rotX);
+  let x1 = x * cy - z * sy, z1 = x * sy + z * cy;
+  let y2 = y * cx - z1 * sx, z2 = y * sx + z1 * cx;
+  const scale = (540 * zoom3d) / (540 + z2);
+  return { sx: w3d / 2 + x1 * scale, sy: h3d / 2 + y2 * scale, z: z2, scale };
+}
+
+function animate3D(ts) {
+  requestAnimationFrame(animate3D);
+  if (!document.getElementById('tab5').classList.contains('active')) return;
+  if (autoRot) rotY += 0.0045;
+  ctx3d.clearRect(0, 0, w3d, h3d);
+
+  const atoms = [], bonds = [];
+  if (currentModel === 'krebs9_3d') {
+    const lbls = ['1.Citrato', '2.cis-Acon.', '3.Isocitrato', '4.α-KG (+NADH)', '5.Succ-CoA (+NADH)', '6.Succinato (+GTP)', '7.Fumarato (+FADH₂)', '8.Malato', '9.OAA (+NADH)'];
+    krebs9.forEach((k, i) => {
+      const a = -Math.PI / 2 + (i * Math.PI * 2) / 9;
+      atoms.push({ x: Math.cos(a) * 135, y: Math.sin(a) * 115, z: Math.sin(a * 2) * 32, r: 16, col: k.col, label: lbls[i] });
+      if (i > 0) bonds.push([i - 1, i, '#94a3b8']);
+    });
+    bonds.push([8, 0, '#94a3b8']);
+    const d = (ts * 0.045) % 65;
+    atoms.push({ x: 140 + d, y: -10, z: 25, r: 11, col: '#f43f5e', label: 'CO₂ (T4)', glow: true });
+    atoms.push({ x: 105 + d, y: 85, z: -20, r: 11, col: '#f43f5e', label: 'CO₂ (T5)', glow: true });
+  } else if (currentModel === 'pdh3d') {
+    atoms.push({ x: -130, y: 20, z: 0, r: 34, col: '#f59e0b', label: 'E₁ (TPP • −CO₂)' });
+    atoms.push({ x: 0, y: -25, z: 20, r: 36, col: '#0d9488', label: 'E₂ (Ac. Lipoico → CoA)' });
+    atoms.push({ x: 130, y: 20, z: 0, r: 34, col: '#6366f1', label: 'E₃ (FAD → NADH)' });
+    bonds.push([0, 1, '#fde047'], [1, 2, '#38bdf8']);
+    const swing = Math.sin(ts * 0.003) * 115;
+    atoms.push({ x: swing, y: -90, z: 35, r: 12, col: '#fde047', label: 'Gruppo Acetile (C2)', glow: true });
+  } else if (currentModel === 'beta3d') {
+    for (let i = 0; i < 8; i++) {
+      const a = i * 1.15;
+      atoms.push({ x: Math.cos(a) * 95, y: -135 + i * 38, z: Math.sin(a) * 95, r: 16, col: i % 2 === 0 ? '#0d9488' : '#f59e0b', label: `Acetil-CoA #${i + 1}` });
+      if (i > 0) bonds.push([i - 1, i, '#94a3b8']);
+    }
+  } else {
+    atoms.push({ x: 0, y: 0, z: 0, r: 32, col: '#e11d48', label: 'PLP (Vit. B₆)' });
+    atoms.push({ x: -140, y: -30, z: 20, r: 24, col: '#0284c7', label: 'L-Alanina → Piruvato' });
+    atoms.push({ x: 140, y: 30, z: -20, r: 24, col: '#10b981', label: 'α-KG → L-Glutammato' });
+    bonds.push([0, 1, '#94a3b8'], [0, 2, '#94a3b8']);
+    const p = Math.sin(ts * 0.0025);
+    atoms.push({ x: p * 125, y: p * 26 - 30, z: 30, r: 12, col: '#38bdf8', label: '−NH₂ (Ping-Pong!)', glow: true });
+  }
+
+  const proj = atoms.map((a, i) => ({ ...a, i, p: proj3D(a.x, a.y, a.z) }));
+  bonds.forEach(([i, j, col]) => {
+    const p1 = proj[i].p, p2 = proj[j].p;
+    ctx3d.strokeStyle = col; ctx3d.lineWidth = 4;
+    ctx3d.beginPath(); ctx3d.moveTo(p1.sx, p1.sy); ctx3d.lineTo(p2.sx, p2.sy); ctx3d.stroke();
+  });
+  proj.sort((a, b) => b.p.z - a.p.z);
+  proj.forEach(a => {
+    const r = Math.max(3, a.r * a.p.scale);
+    if (a.glow) { ctx3d.shadowColor = a.col; ctx3d.shadowBlur = 16; }
+    const g = ctx3d.createRadialGradient(a.p.sx - r * 0.35, a.p.sy - r * 0.35, r * 0.1, a.p.sx, a.p.sy, r);
+    g.addColorStop(0, '#fff'); g.addColorStop(0.35, a.col); g.addColorStop(1, '#020617');
+    ctx3d.fillStyle = g; ctx3d.beginPath(); ctx3d.arc(a.p.sx, a.p.sy, r, 0, Math.PI * 2); ctx3d.fill();
+    ctx3d.shadowBlur = 0;
+    if (showLabels && a.label) {
+      ctx3d.fillStyle = '#f8fafc'; ctx3d.font = 'bold 11px sans-serif';
+      ctx3d.fillText(a.label, a.p.sx + r + 5, a.p.sy + 4);
+    }
+  });
+}
+
+/* ================= MODULO 5B: 4 TAVOLE LIM HD ================= */
+const limBg = document.getElementById('limBgCanvas'), limDraw = document.getElementById('limDrawCanvas');
+const ctxLimBg = limBg.getContext('2d'), ctxLimDraw = limDraw.getContext('2d');
+let limPlate = 0, limTool = 'pen', limColor = '#e11d48', limStrokes = [], curStroke = null, isLimDraw = false;
+
+function resizeLIM() {
+  const rect = limBg.parentElement.getBoundingClientRect();
+  if (!rect.width) return;
+  const dpr = window.devicePixelRatio || 1;
+  [limBg, limDraw].forEach(c => { c.width = rect.width * dpr; c.height = rect.height * dpr; c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0); });
+  drawLimPlate(rect.width, rect.height); redrawLimStrokes();
+}
+function drawLimPlate(w, h) {
+  const c = ctxLimBg; c.fillStyle = '#fff'; c.fillRect(0, 0, w, h);
+  c.fillStyle = '#1e1b4b'; c.font = 'bold 16px sans-serif';
+  const plates = [
+    { t: 'TAVOLA 1 — Ciclo di Krebs (9 Tappe) & Origine delle 6 Molecole di CO₂ (Slide 20–25)', lines: [
+      '• PDH (Matrice): 2 Piruvato + 2 CoA + 2 NAD⁺ → 2 Acetil-CoA + 2 CO₂ + 2 NADH [E₁(TPP), E₂(Lipoato), E₃]',
+      '• T1–T3: Ossalacetato (C4) + Acetil-CoA (C2) → Citrato (C6) → cis-Aconitato → Isocitrato (C6)',
+      '• T4 (Isocitrato DH): Isocitrato → α-Chetoglutarato (C5) + CO₂ + NADH (×2 = 2 CO₂)',
+      '• T5 (α-KG DH): α-Chetoglutarato → Succinil-CoA (C4) + CO₂ + NADH (×2 = 2 CO₂ → Tutti i 6 C ossidati!)',
+      '• T6–T9: Succinil-CoA (ΔG°\'=−35 kJ) → Succinato (+GTP) → Fumarato (+FADH₂) → Malato → Ossalacetato (+NADH)'
+    ]},
+    { t: 'TAVOLA 2 — Bilancio Energetico Completo del Glucosio: 38 Moli di ATP (Slide 26–27)', lines: [
+      '• Glicolisi (substrato): 2 ATP | 2 NADH citoplasmatici (2 × 3) = 6 ATP',
+      '• Piruvato Deidrogenasi (PDH): 2 NADH mitocondriali (2 × 3) = 6 ATP',
+      '• Ciclo di Krebs (2 giri): 2 GTP (substrato) + 6 NADH (6 × 3 = 18 ATP) + 2 FADH₂ (2 × 2 = 4 ATP) = 24 ATP',
+      '• TOTALE: 2 + 6 + 6 + 2 + 18 + 4 = 38 MOLI DI ATP (38 × 7.3 kcal/mol = 277.4 kcal/mol)',
+      '• RENDIMENTO: 277.4 / 680 kcal/mol (bomba calorimetrica) ≈ 40% di efficienza biologica!'
+    ]},
+    { t: 'TAVOLA 3 — Glicogenolisi & Le 3 Deviazioni della Gluconeogenesi (Slide 28–33)', lines: [
+      '• Glicogenolisi: Adrenalina (muscolo) / Glucagone (fegato) → Fosforilasi b → a (attiva) + Enzima deramificante',
+      '• Insulina: defosforilazione → riporta la fosforilasi alla forma inattiva b',
+      '• 1ª Deviazione (Piruvato → PEP): Piruvato carbossilasi (mitocondrio, attivata da Acetil-CoA) + PEP carbossichinasi (GTP)',
+      '• 2ª Deviazione (F-1,6-BP → F6P): Fruttosio-1,6-difosfatasi (idrolisi semplice del Pᵢ in C1)',
+      '• 3ª Deviazione (G6P → Glucosio): Glucosio-6-fosfatasi (fegato/rene → immissione nel sangue)'
+    ]},
+    { t: 'TAVOLA 4 — β-Ossidazione (131 ATP) & Catabolismo degli Amminoacidi (Slide 34–49)', lines: [
+      '• Acido Palmitico (C16): attivazione ad Acil-CoA → navetta Carnitina → 7 cicli → 8 Acetil-CoA + 7 NADH + 7 FADH₂',
+      '• Resa Slide 40: 14 (7 FADH₂) + 21 (7 NADH) + 72 (24 NADH Krebs) + 16 (8 FADH₂) + 8 (8 GTP) = 131 ATP lordi!',
+      '• Transaminasi (ALAT/GPT + PLP Vit. B₆, ping-pong): L-Alanina + α-KG ⇌ Piruvato + L-Glutammato',
+      '• Deaminazione mitocondriale (GDH, +ADP/−GTP): Glutammato → α-KG + NH₄⁺ → Ciclo dell\'Urea',
+      '• Trasporto sicuro NH₃: Glutammina (glutammina sintetasi/glutamminasi) e Ciclo Glucosio-Alanina (muscolo → fegato)'
+    ]}
+  ];
+  const p = plates[limPlate];
+  c.fillText(p.t, 20, 36);
+  p.lines.forEach((l, i) => { c.fillStyle = i % 2 === 0 ? '#0f766e' : '#0f172a'; c.font = 'bold 12.8px sans-serif'; c.fillText(l, 22, 92 + i * 74); });
+}
+function redrawLimStrokes() {
+  const r = limDraw.parentElement.getBoundingClientRect();
+  ctxLimDraw.clearRect(0, 0, r.width, r.height);
+  limStrokes.forEach(st => {
+    ctxLimDraw.save(); ctxLimDraw.lineCap = 'round'; ctxLimDraw.lineJoin = 'round';
+    if (st.tool === 'eraser') { ctxLimDraw.globalCompositeOperation = 'destination-out'; ctxLimDraw.lineWidth = 22; }
+    else if (st.tool === 'high') { ctxLimDraw.globalAlpha = 0.3; ctxLimDraw.strokeStyle = st.color; ctxLimDraw.lineWidth = 18; }
+    else { ctxLimDraw.strokeStyle = st.color; ctxLimDraw.lineWidth = 3; }
+    ctxLimDraw.beginPath(); st.pts.forEach((p, i) => i === 0 ? ctxLimDraw.moveTo(p.x, p.y) : ctxLimDraw.lineTo(p.x, p.y)); ctxLimDraw.stroke(); ctxLimDraw.restore();
+  });
+}
+limDraw.addEventListener('pointerdown', e => { const r = limDraw.getBoundingClientRect(); isLimDraw = true; curStroke = { tool: limTool, color: limColor, pts: [{ x: e.clientX - r.left, y: e.clientY - r.top }] }; limStrokes.push(curStroke); });
+limDraw.addEventListener('pointermove', e => { if (!isLimDraw) return; const r = limDraw.getBoundingClientRect(); curStroke.pts.push({ x: e.clientX - r.left, y: e.clientY - r.top }); redrawLimStrokes(); });
+window.addEventListener('pointerup', () => isLimDraw = false);
+document.querySelectorAll('#limPlateBtns button').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('#limPlateBtns button').forEach(x => x.classList.remove('active-pill')); b.classList.add('active-pill'); limPlate = parseInt(b.dataset.plate); resizeLIM(); }));
+['limPen', 'limHigh', 'limEraser'].forEach(id => document.getElementById(id).addEventListener('click', () => { limTool = id === 'limPen' ? 'pen' : (id === 'limHigh' ? 'high' : 'eraser'); ['limPen', 'limHigh', 'limEraser'].forEach(x => document.getElementById(x).classList.toggle('active', x === id)); }));
+document.querySelectorAll('.color-swatch').forEach(sw => sw.addEventListener('click', () => { document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active')); sw.classList.add('active'); limColor = sw.dataset.col; }));
+document.getElementById('limUndo').addEventListener('click', () => { limStrokes.pop(); redrawLimStrokes(); });
+document.getElementById('limClear').addEventListener('click', () => { limStrokes = []; redrawLimStrokes(); });
+document.getElementById('limExport').addEventListener('click', () => { const tmp = document.createElement('canvas'); tmp.width = limBg.width; tmp.height = limBg.height; const tc = tmp.getContext('2d'); tc.drawImage(limBg, 0, 0); tc.drawImage(limDraw, 0, 0); const a = document.createElement('a'); a.download = `Modulo9_Tavola_${limPlate + 1}.png`; a.href = tmp.toDataURL('image/png'); a.click(); });
+
+/* ================= MODULO 6: VERIFICA MODULO 9 ================= */
+const quizData = [
+  { q: '1. Quale coenzima (vitamina idrosolubile) utilizza l\'enzima E₁ della Piruvato Deidrogenasi (e la piruvato decarbossilasi nei lieviti) per staccare CO₂?', opts: ['Tiamina pirofosfato (TPP)', 'Piridossalfosfato (PLP)', 'Carnitina'], a: 0, exp: 'La TPP (derivata dalla vitamina B₁) è il trasportatore di unità monocarboniose che catalizza la decarbossilazione del piruvato (Slide 14 e 20).' },
+  { q: '2. Quale enzima del Ciclo di Krebs è l\'UNICO legato alla membrana mitocondriale interna anziché disciolto nella matrice?', opts: ['Citrato sintasi', 'Succinico (Succinato) deidrogenasi', 'Isocitrato deidrogenasi'], a: 1, exp: 'La succinico deidrogenasi è una flavoproteina integrata nella membrana interna del mitocondrio e genera FADH₂ (Slide 22).' },
+  { q: '3. Quale intermedio si forma tra Citrato e Isocitrato nei passaggi 2 e 3 del Ciclo di Krebs?', opts: ['cis-Aconitato', 'Fumarato', 'Succinil-CoA'], a: 0, exp: 'Il citrato viene prima deidratato a cis-aconitato e poi reidratato a isocitrato per spostare l\'−OH in posizione 2 (Slide 23 e 41).' },
+  { q: '4. Nel Ciclo di Krebs, da quale reazione si ottiene 1 mole di GTP a livello del substrato (grazie a ΔG°\' = −35 kJ del legame tioestere)?', opts: ['Citrato → Isocitrato', 'Succinil-CoA → Succinato', 'Malato → Ossalacetato'], a: 1, exp: 'L\'idrolisi del legame tioestere del Succinil-CoA libera −35 kJ/mol, sufficienti a sintetizzare GTP (Slide 24).' },
+  { q: '5. Secondo la tabella del Modulo 9 (1 NADH = 3 ATP, 1 FADH₂ = 2 ATP), quante moli di ATP totali si ricavano dall\'ossidazione completa di 1 mole di glucosio?', opts: ['24 moli di ATP', '38 moli di ATP (~40% dei 680 kcal/mol)', '131 moli di ATP'], a: 1, exp: '2 (glicolisi) + 6 (2 NADH glic.) + 6 (2 NADH PDH) + 2 (GTP) + 18 (6 NADH Krebs) + 4 (2 FADH₂) = 38 moli di ATP (Slide 26–27).' },
+  { q: '6. Nel fegato in condizioni di ipoglicemia, quale ormone trasforma la glicogeno fosforilasi b (inattiva) in fosforilasi a (attiva)?', opts: ['Insulina', 'Glucagone', 'Ossalacetato'], a: 1, exp: 'Il glucagone attiva la fosforilasi b chinasi nel fegato; l\'adrenalina svolge un ruolo analogo nel muscolo (Slide 28).' },
+  { q: '7. Qual è il primo enzima regolatore della gluconeogenesi (1ª deviazione mitocondriale), attivato allostericamente dall\'Acetil-CoA?', opts: ['Piruvato carbossilasi (Piruvato → Ossalacetato)', 'Esochinasi', 'Aldolasi'], a: 0, exp: 'Quando l\'Acetil-CoA è abbondante, inibisce la PDH e attiva la piruvato carbossilasi indirizzando il piruvato alla gluconeogenesi (Slide 31 e 33).' },
+  { q: '8. Quale molecola funge da trasportatore per far attraversare agli acil-CoA la membrana mitocondriale interna prima della β-ossidazione?', opts: ['Glutammina', 'Carnitina', 'Tiamina pirofosfato'], a: 1, exp: 'Dopo l\'attivazione ad acil-CoA sulla membrana esterna, l\'acido grasso si lega reversibilmente alla carnitina per entrare nella matrice (Slide 36).' },
+  { q: '9. Quanti giri della spirale di β-ossidazione e quante molecole di Acetil-CoA produce 1 molecola di acido palmitico (C16)?', opts: ['8 giri e 16 Acetil-CoA', '7 giri (7 NADH, 7 FADH₂) e 8 Acetil-CoA', '6 giri e 6 Acetil-CoA'], a: 1, exp: 'Il 7° e ultimo taglio della tiolasi spezza il C4 finale liberando direttamente due molecole di Acetil-CoA (Slide 39).' },
+  { q: '10. Quale coenzima (derivato dalla vitamina B₆) consente il meccanismo a "ping-pong" delle transaminasi come ALAT (GPT)?', opts: ['Piridossalfosfato (PLP)', 'Acido lipoico', 'Coenzima A'], a: 0, exp: 'Il PLP accetta temporaneamente il gruppo amminico dall\'amminoacido (es. alanina) per poi cederlo all\'α-chetoglutarato (Slide 44).' },
+  { q: '11. Come viene regolato allostericamente l\'enzima mitocondriale Glutammato Deidrogenasi (GDH) che libera NH₄⁺ nel fegato?', opts: ['Attivato da ADP, inibito da GTP', 'Attivato da GTP, inibito da ADP', 'Non è un enzima allosterico'], a: 0, exp: 'Quando l\'energia è bassa (↑ADP) la GDH accelera; quando è alta (↑GTP) viene inibita (Slide 45).' },
+  { q: '12. Come vengono definiti gli amminoacidi il cui scheletro carbonioso genera acetoacetato (precursore di corpi chetonici nel fegato)?', opts: ['Glucogenici', 'Chetogenici', 'Anfibolici'], a: 1, exp: 'Gli amminoacidi che formano acetoacetato sono chetogenici; quelli che danno piruvato o intermedi di Krebs sono glucogenici (Slide 49).' }
+];
+
+let qAns = {};
+function renderQuiz() {
+  const c = document.getElementById('quizContainer');
+  c.innerHTML = quizData.map((it, idx) => `
+    <div class="quiz-item">
+      <b style="font-size:13.5px;color:var(--indigo);">${it.q}</b>
+      ${it.opts.map((o, oi) => `<button class="quiz-opt" data-qi="${idx}" data-oi="${oi}">${o}</button>`).join('')}
+      <div class="quiz-feedback" id="qfb-${idx}"></div>
+    </div>
+  `).join('');
+  c.querySelectorAll('.quiz-opt').forEach(b => b.addEventListener('click', () => {
+    const qi = parseInt(b.dataset.qi), oi = parseInt(b.dataset.oi);
+    if (qAns[qi] !== undefined) return;
+    qAns[qi] = (oi === quizData[qi].a);
+    b.classList.add(qAns[qi] ? 'correct' : 'wrong');
+    if (!qAns[qi]) c.querySelector(`[data-qi="${qi}"][data-oi="${quizData[qi].a}"]`).classList.add('correct');
+    const fb = document.getElementById(`qfb-${qi}`); fb.innerHTML = quizData[qi].exp; fb.classList.add('show');
+    const sc = Object.values(qAns).filter(Boolean).length;
+    document.getElementById('quizScoreText').textContent = `Punteggio: ${sc} / 12`;
+    document.getElementById('quizProg').style.width = `${(Object.keys(qAns).length / 12) * 100}%`;
+  }));
+}
+document.getElementById('resetQuizBtn').addEventListener('click', () => { qAns = {}; document.getElementById('quizScoreText').textContent = 'Punteggio: 0 / 12'; document.getElementById('quizProg').style.width = '0%'; renderQuiz(); });
+renderQuiz();
+
+const probs = [
+  { t: 'Problema 1 — Tracciamento delle 6 CO₂ e Bilancio 38 ATP (Slide 25–27)', text: 'Ricostruisci esattamente dove si formano le 6 molecole di CO₂ da 1 mole di glucosio e verifica il rendimento percentuale rispetto ai 680 kcal/mol della bomba calorimetrica.',
+    sol: '• <b>6 CO₂:</b> 2 nella PDH (2 Piruvato → 2 Acetil-CoA) + 2 nella Tappa 4 di Krebs (2 Isocitrato → 2 α-KG) + 2 nella Tappa 5 di Krebs (2 α-KG → 2 Succinil-CoA).<br>• <b>38 ATP × 7.3 kcal/mol = 277.4 kcal/mol</b> → 277.4 / 680 = <b>40.8%</b> (~40%!).' },
+  { t: 'Problema 2 — Bilancio ATP dell\'Acido Palmitico C16 (Slide 39–40)', text: 'Dimostra perché nella tabella del Modulo 9 un acido grasso saturo a 16 atomi di carbonio genera 131 moli di ATP lordi (129 netti).',
+    sol: '• <b>7 giri β-ossidazione:</b> 7 FADH₂ (×2 = 14) + 7 NADH (×3 = 21) = <b>35 ATP</b>.<br>• <b>8 Acetil-CoA in Krebs:</b> 24 NADH (×3 = 72) + 8 FADH₂ (×2 = 16) + 8 GTP (8) = <b>96 ATP</b>.<br>• <b>Totale lordo:</b> 35 + 96 = <b>131 ATP</b> (−2 equivalenti ATP spesi nell\'attivazione iniziale ad acil-CoA = <b>129 ATP netti</b>).' },
+  { t: 'Problema 3 — Controllo Reciproco Glicolisi / Gluconeogenesi (Slide 33)', text: 'Se nel fegato la concentrazione di Acetil-CoA (proveniente da β-ossidazione) è molto alta, quali due enzimi vengono inibiti e quale viene attivato?',
+    sol: '1) <b>Inibiti:</b> complesso della <b>PDH</b> (e indirettamente via citrato/ATP la <b>PFK</b>) → la glicolisi e la conversione di piruvato in acetil-CoA si fermano.<br>2) <b>Attivato:</b> la <b>piruvato carbossilasi</b> → il piruvato diventa ossalacetato avviando la <b>gluconeogenesi</b>!' },
+  { t: 'Problema 4 — Percorso dell\'Azoto Amminico dal Muscolo alle Urine (Slide 44–47)', text: 'Descrivi il percorso chimico che porta un gruppo −NH₂ dall\'alanina muscolare fino all\'urea escreta dal rene.',
+    sol: '1) Nel <b>muscolo</b>, il glutammato transamina sul piruvato (ALAT/GPT + PLP) formando <b>L-Alanina</b>.<br>2) L\'alanina viaggia nel sangue fino al <b>fegato</b>.<br>3) Nel fegato avviene la transaminazione inversa sull\'α-chetoglutarato riformando <b>Glutammato</b> (e piruvato → glucosio!).<br>4) Nei mitocondri epatici la <b>GDH</b> libera <b>NH₄⁺</b> → <b>Ciclo dell\'Urea</b> → urine.' }
+];
+document.getElementById('problemsContainer').innerHTML = probs.map((p, i) => `
+  <div class="info-card">
+    <b style="color:var(--indigo);font-size:13.8px;">${p.t}</b>
+    <p style="font-size:12.8px;margin:7px 0;color:var(--text-muted);">${p.text}</p>
+    <button class="btn indigo" onclick="document.getElementById('ps-${i}').classList.toggle('show')">Mostra Svolgimento</button>
+    <div class="quiz-feedback" id="ps-${i}">${p.sol}</div>
+  </div>
+`).join('');
+
+window.addEventListener('resize', () => { drawKrebsWheel(); resize3D(); resizeLIM(); });
+window.onload = () => { drawKrebsWheel(); resize3D(); resizeLIM(); requestAnimationFrame(animate3D); };
+</script>
+</body>
+</html>
