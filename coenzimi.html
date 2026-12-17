@@ -1,0 +1,1790 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CoenzimLab 3.0 — Laboratorio Interattivo di Bioenergetica, ATP & Coenzimi</title>
+<style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --primary: #0f172a;
+  --indigo: #1e1b4b;
+  --teal: #0d9488;
+  --teal-light: #ccfbf1;
+  --amber: #d97706;
+  --amber-light: #fef3c7;
+  --violet: #6366f1;
+  --violet-light: #e0e7ff;
+  --rose: #e11d48;
+  --rose-light: #ffe4e6;
+  --emerald: #059669;
+  --emerald-light: #d1fae5;
+  --radius: 12px;
+  --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+  --shadow-lg: 0 10px 30px rgba(15, 23, 42, 0.12);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+  padding-top: 68px;
+  overflow-x: hidden;
+}
+
+/* HEADER FISSO */
+header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+  color: #fff;
+  height: 68px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 18px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+  gap: 12px;
+}
+.brand { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.brand-icon {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: linear-gradient(135deg, #0d9488, #f59e0b);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 15px; color: #fff;
+  box-shadow: 0 0 14px rgba(13,148,136,0.5);
+}
+.brand h1 { font-size: 16px; font-weight: 800; letter-spacing: 0.2px; line-height: 1.15; }
+.brand span { font-size: 11px; color: #94a3b8; display: block; font-weight: 500; }
+
+.nav-tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding: 4px 0; }
+.nav-tabs::-webkit-scrollbar { display: none; }
+.nav-btn {
+  background: transparent; border: 1px solid transparent; color: #cbd5e1;
+  padding: 8px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+  cursor: pointer; white-space: nowrap; transition: all 0.2s;
+}
+.nav-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+.nav-btn.active {
+  background: rgba(13,148,136,0.22); color: #5eead4;
+  border-color: rgba(94,234,212,0.45);
+  box-shadow: 0 0 12px rgba(13,148,136,0.25);
+}
+
+.teacher-toggle {
+  display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+  background: rgba(255,255,255,0.08); padding: 6px 12px; border-radius: 20px;
+  border: 1px solid rgba(255,255,255,0.15); cursor: pointer; font-size: 12px; font-weight: 600;
+  color: #e2e8f0; transition: all 0.2s;
+}
+.teacher-toggle:hover { background: rgba(255,255,255,0.14); }
+body.teacher-mode .teacher-toggle { background: #d97706; border-color: #fbbf24; color: #fff; }
+.switch-dot { width: 10px; height: 10px; border-radius: 50%; background: #94a3b8; transition: background 0.2s; }
+body.teacher-mode .switch-dot { background: #fef08a; box-shadow: 0 0 8px #fef08a; }
+
+/* LAYOUT PRINCIPALE */
+main { max-width: 1380px; margin: 0 auto; padding: 22px 18px 60px; }
+.tab-panel { display: none; animation: fadeIn 0.28s ease; }
+.tab-panel.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+.section-header {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+  margin-bottom: 18px; border-bottom: 2px solid var(--border); padding-bottom: 10px; gap: 10px;
+}
+.section-header h2 { font-size: 22px; font-weight: 800; color: var(--indigo); }
+.section-badge {
+  background: var(--violet-light); color: var(--violet); font-size: 12px;
+  font-weight: 700; padding: 4px 10px; border-radius: 20px;
+}
+
+/* CARDS & GRIDS */
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow);
+  margin-bottom: 18px;
+}
+.card h3 { font-size: 16px; font-weight: 700; color: var(--indigo); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+@media (max-width: 980px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+@media (max-width: 768px) {
+  header { padding: 0 10px; }
+  .brand span { display: none; }
+}
+
+/* TEACHER BOX */
+.teacher-box {
+  display: none;
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+  border: 1.5px solid #f59e0b; border-left: 5px solid #d97706;
+  border-radius: var(--radius); padding: 16px 18px; margin-bottom: 18px;
+  color: #78350f; font-size: 13.5px;
+}
+body.teacher-mode .teacher-box { display: block; }
+.teacher-box strong.tb-title {
+  display: block; font-size: 14px; color: #92400e; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.4px;
+}
+
+/* BUTTONS & CONTROLS */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600;
+  border: 1px solid var(--border); background: #fff; color: var(--text);
+  cursor: pointer; transition: all 0.18s;
+}
+.btn:hover { background: var(--surface-alt); border-color: #cbd5e1; }
+.btn.primary { background: var(--teal); color: #fff; border-color: var(--teal); }
+.btn.primary:hover { background: #0f766e; }
+.btn.indigo { background: var(--violet); color: #fff; border-color: var(--violet); }
+.btn.indigo:hover { background: #4f46e5; }
+.btn.amber { background: var(--amber); color: #fff; border-color: var(--amber); }
+.btn.active-pill { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+.btn-group { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+
+/* SUBTABS */
+.subtabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+.subtab-btn {
+  padding: 7px 14px; border-radius: 20px; border: 1px solid var(--border);
+  background: var(--surface-alt); color: var(--text-muted); font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all 0.2s;
+}
+.subtab-btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+
+/* TABLES & CARDS INTERATTIVE */
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.data-table th {
+  background: var(--surface-alt); color: var(--indigo); text-align: left;
+  padding: 9px 12px; border-bottom: 2px solid var(--border); font-weight: 700;
+}
+.data-table td { padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.data-table tr:hover td { background: #f8fafc; }
+
+.info-card {
+  border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+  background: #fff; cursor: pointer; transition: all 0.2s;
+}
+.info-card:hover { border-color: var(--teal); transform: translateY(-2px); box-shadow: var(--shadow); }
+.info-card.selected { border: 2px solid var(--teal); background: #f0fdfa; }
+.pill {
+  display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px;
+  border-radius: 12px; background: var(--surface-alt); color: var(--text-muted);
+}
+.pill.teal { background: var(--teal-light); color: #0f766e; }
+.pill.amber { background: var(--amber-light); color: #b45309; }
+.pill.violet { background: var(--violet-light); color: #4338ca; }
+.pill.rose { background: var(--rose-light); color: #be123c; }
+.pill.emerald { background: var(--emerald-light); color: #065f46; }
+
+/* SLIDERS & INPUTS */
+.control-row { margin-bottom: 12px; }
+.control-row label {
+  display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600;
+  color: var(--text); margin-bottom: 4px;
+}
+.control-row label span.val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--teal); font-weight: 700; }
+input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; height: 6px; }
+select, input[type="number"], input[type="text"] {
+  width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px;
+  font-size: 13px; background: #fff; color: var(--text);
+}
+
+/* CANVAS CONTAINERS */
+.canvas-box {
+  position: relative; width: 100%; background: #ffffff;
+  border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+}
+.canvas-box canvas { display: block; width: 100%; height: 100%; }
+
+/* 3D STUDIO */
+.viewport-3d-wrap {
+  position: relative; width: 100%; height: 570px;
+  background: radial-gradient(circle at 50% 45%, #111c38 0%, #060b19 75%, #02050d 100%);
+  border-radius: 14px; overflow: hidden; border: 1px solid #1e293b;
+  box-shadow: var(--shadow-lg);
+}
+#canvas3d { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+#canvas3d:active { cursor: grabbing; }
+.hud-3d-top {
+  position: absolute; top: 12px; left: 12px; right: 12px;
+  display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; gap: 10px;
+}
+.hud-3d-badge {
+  background: rgba(15,23,42,0.78); backdrop-filter: blur(8px);
+  border: 1px solid rgba(94,234,212,0.3); color: #f8fafc;
+  padding: 8px 14px; border-radius: 10px; pointer-events: auto; max-width: 460px;
+}
+.hud-3d-badge h4 { font-size: 14px; color: #5eead4; margin-bottom: 2px; }
+.hud-3d-badge p { font-size: 12px; color: #cbd5e1; }
+.hud-3d-actions { display: flex; gap: 6px; flex-wrap: wrap; pointer-events: auto; }
+.hud-btn {
+  background: rgba(15,23,42,0.8); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.18);
+  padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.hud-btn:hover { background: rgba(30,41,59,0.95); color: #fff; }
+.hud-btn.active { background: #0d9488; border-color: #5eead4; color: #fff; }
+
+.hud-3d-bottom {
+  position: absolute; bottom: 12px; left: 12px; right: 12px;
+  background: rgba(15,23,42,0.84); backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.15); border-radius: 10px;
+  padding: 10px 14px; color: #f1f5f9; display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+}
+
+/* TELEMETRY */
+.telemetry-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; margin-top: 12px;
+}
+.metric-box {
+  background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 10px;
+}
+.metric-box .m-label { font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
+.metric-box .m-val { font-size: 16px; font-weight: 800; color: var(--indigo); font-family: ui-monospace, monospace; margin-top: 2px; }
+
+/* LIM WHITEBOARD */
+.lim-toolbar {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  background: #0f172a; color: #fff; padding: 10px 14px; border-radius: 10px 10px 0 0;
+}
+.color-swatch { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff; cursor: pointer; }
+.color-swatch.active { transform: scale(1.2); box-shadow: 0 0 8px #fff; }
+.lim-stage {
+  position: relative; width: 100%; height: 500px; background: #fff;
+  border: 1px solid var(--border); border-top: none; border-radius: 0 0 10px 10px; overflow: hidden;
+}
+#limBgCanvas, #limDrawCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; }
+#limDrawCanvas { cursor: crosshair; touch-action: none; }
+
+/* QUIZ & PROBLEMS */
+.quiz-item { border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 14px; background: #fff; }
+.quiz-opt {
+  display: block; width: 100%; text-align: left; padding: 9px 12px; margin-top: 7px;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--surface-alt);
+  cursor: pointer; font-size: 13.5px; transition: all 0.15s;
+}
+.quiz-opt:hover { border-color: var(--violet); background: #eef2ff; }
+.quiz-opt.correct { background: var(--emerald-light); border-color: var(--emerald); color: #065f46; font-weight: 600; }
+.quiz-opt.wrong { background: var(--rose-light); border-color: var(--rose); color: #9f1239; }
+.quiz-feedback { margin-top: 10px; padding: 10px 12px; border-radius: 8px; font-size: 13px; display: none; }
+.quiz-feedback.show { display: block; background: #f8fafc; border-left: 4px solid var(--violet); }
+
+.formula-box {
+  background: #0f172a; color: #5eead4; font-family: ui-monospace, monospace;
+  padding: 10px 14px; border-radius: 8px; font-size: 13px; margin: 10px 0; overflow-x: auto;
+}
+.progress-bar-wrap { width: 100%; height: 10px; background: #e2e8f0; border-radius: 10px; overflow: hidden; margin: 8px 0; }
+.progress-bar-fill { height: 100%; background: linear-gradient(90deg, #0d9488, #6366f1); transition: width 0.3s; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">C3</div>
+    <div>
+      <h1>CoenzimLab 3.0</h1>
+      <span>Laboratorio di Bioenergetica, ATP & Coenzimi • Modulo 7</span>
+    </div>
+  </div>
+  <nav class="nav-tabs" id="mainNav">
+    <button class="nav-btn active" data-tab="tab1">1. ATP & Bioenergetica</button>
+    <button class="nav-btn" data-tab="tab2">2. Coenzimi Redox</button>
+    <button class="nav-btn" data-tab="tab3">3. Trasportatori & Vitamine</button>
+    <button class="nav-btn" data-tab="tab4">4. Studio 3D & Tavole LIM</button>
+    <button class="nav-btn" data-tab="tab5">5. Spettro & Lab Virtuale</button>
+    <button class="nav-btn" data-tab="tab6">6. Esame & Problemi</button>
+  </nav>
+  <button class="teacher-toggle" id="teacherToggle" title="Attiva/Disattiva note per il docente">
+    <span class="switch-dot"></span> Modalità Docente
+  </button>
+</header>
+
+<main>
+<!-- ==================== MODULO 1 ==================== -->
+<section id="tab1" class="tab-panel active">
+  <div class="section-header">
+    <h2>Modulo 1 — ATP, Legami Fosfoanidridici & Accoppiamento Energetico</h2>
+    <span class="section-badge">Modulo 7 • Struttura ATP⁴⁻, ΔG reale & Potenziale di Fosforilazione</span>
+  </div>
+
+  <div class="teacher-box">
+    <strong class="tb-title">Nota Docente — Bioenergetica dell'ATP (Tempo stimato: 30 min)</strong>
+    Sfatare subito il mito scolastico del <em>"legame ad alta energia che esplode quando si rompe"</em>: la rottura di qualsiasi legame covalente richiede energia! L'idrolisi dell'ATP è fortemente esoergonica ($\Delta G'^\circ = -30.5\text{ kJ/mol}$) perché i <b>prodotti ($\text{ADP}^{3-} + \text{P}_i$) sono molto più stabili del reagente ($\text{ATP}^{4-}$)</b> grazie a 4 fattori: repulsione elettrostatica alleviata, stabilizzazione per risonanza del $\text{P}_i$, ionizzazione del prodotto ($\text{H}^+$) e maggiore solvatazione. Ricordare che in cellula l'ATP è sempre coordinato da <b>$\text{Mg}^{2+}$</b>.
+  </div>
+
+  <div class="card">
+    <h3>Architettura Chimica dell'ATP⁴⁻ (a pH 7.0) & Siti di Idrolisi</h3>
+    <div class="grid-2" style="align-items:center;">
+      <div>
+        <svg viewBox="0 0 560 195" style="width:100%;height:auto;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;">
+          <!-- Adenina -->
+          <rect x="18" y="48" width="95" height="62" rx="10" fill="#6366f1"/>
+          <text x="65" y="76" fill="#fff" font-size="13" font-weight="800" text-anchor="middle">Adenina</text>
+          <text x="65" y="93" fill="#e0e7ff" font-size="10" text-anchor="middle">(Base purinica)</text>
+          <line x1="113" y1="79" x2="140" y2="79" stroke="#334155" stroke-width="3"/>
+          <!-- Ribosio -->
+          <polygon points="140,79 168,48 216,48 232,79 210,112 162,112" fill="#0d9488"/>
+          <text x="186" y="77" fill="#fff" font-size="12.5" font-weight="800" text-anchor="middle">D-Ribosio</text>
+          <text x="186" y="92" fill="#ccfbf1" font-size="9.5" text-anchor="middle">(Pentoso)</text>
+          <!-- Legame fosfoestere -->
+          <line x1="232" y1="79" x2="275" y2="79" stroke="#475569" stroke-width="3"/>
+          <text x="254" y="68" fill="#475569" font-size="9.5" font-weight="700" text-anchor="middle">Estere</text>
+          <!-- P alfa -->
+          <circle cx="300" cy="79" r="24" fill="#0284c7"/>
+          <text x="300" y="77" fill="#fff" font-size="13" font-weight="800" text-anchor="middle">Pα</text>
+          <text x="300" y="92" fill="#bae6fd" font-size="10" text-anchor="middle">(O⁻)</text>
+          <!-- Legame fosfoanidridico 1 -->
+          <path d="M324,79 Q340,63 356,79 Q372,95 388,79" fill="none" stroke="#e11d48" stroke-width="3.5"/>
+          <text x="356" y="55" fill="#e11d48" font-size="9.5" font-weight="800" text-anchor="middle">~ (PPi)</text>
+          <!-- P beta -->
+          <circle cx="412" cy="79" r="24" fill="#d97706"/>
+          <text x="412" y="77" fill="#fff" font-size="13" font-weight="800" text-anchor="middle">Pβ</text>
+          <text x="412" y="92" fill="#fef3c7" font-size="10" text-anchor="middle">(O⁻)</text>
+          <!-- Legame fosfoanidridico 2 -->
+          <path d="M436,79 Q452,63 468,79 Q484,95 500,79" fill="none" stroke="#e11d48" stroke-width="3.5"/>
+          <text x="468" y="55" fill="#e11d48" font-size="9.5" font-weight="800" text-anchor="middle">~ (Pi)</text>
+          <!-- P gamma -->
+          <circle cx="524" cy="79" r="24" fill="#e11d48"/>
+          <text x="524" y="77" fill="#fff" font-size="13" font-weight="800" text-anchor="middle">Pγ</text>
+          <text x="524" y="92" fill="#ffe4e6" font-size="10" text-anchor="middle">(2 O⁻)</text>
+          <!-- Mg2+ -->
+          <circle cx="468" cy="145" r="18" fill="#059669"/>
+          <text x="468" y="149" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">Mg²⁺</text>
+          <line x1="454" y1="132" x2="424" y2="101" stroke="#059669" stroke-width="2" stroke-dasharray="4,3"/>
+          <line x1="482" y1="132" x2="512" y2="101" stroke="#059669" stroke-width="2" stroke-dasharray="4,3"/>
+          <!-- Etichette AMP/ADP/ATP -->
+          <line x1="18" y1="172" x2="324" y2="172" stroke="#64748b" stroke-width="1.5"/>
+          <text x="170" y="186" fill="#475569" font-size="10.5" font-weight="700" text-anchor="middle">AMP (1 fosfato)</text>
+          <line x1="330" y1="172" x2="436" y2="172" stroke="#d97706" stroke-width="1.5"/>
+          <text x="383" y="186" fill="#b45309" font-size="10.5" font-weight="700" text-anchor="middle">ADP</text>
+          <line x1="442" y1="172" x2="548" y2="172" stroke="#e11d48" stroke-width="1.5"/>
+          <text x="495" y="186" fill="#be123c" font-size="10.5" font-weight="700" text-anchor="middle">ATP⁴⁻</text>
+        </svg>
+      </div>
+      <div>
+        <div class="btn-group" id="atpModeBtns">
+          <button class="btn active-pill" data-atp="pi">Taglio Ortofosforico (→ ADP + Pi)</button>
+          <button class="btn" data-atp="ppi">Taglio Pirofosforico (→ AMP + PPi)</button>
+          <button class="btn" data-atp="why">Le 4 Cause di ΔG'° = −30.5</button>
+        </div>
+        <div id="atpModeInfo" style="background:var(--surface-alt);padding:14px;border-radius:10px;font-size:13.5px;border-left:4px solid var(--teal);"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Simulatore ΔG Reale di Idrolisi dell'ATP in Cellula (37 °C)</h3>
+      <div class="formula-box">ΔG = ΔG'° + R·T·ln( [ADP]·[Pᵢ] / [ATP] )   |   ΔG'° = −30.5 kJ/mol, T = 310 K</div>
+      <div class="btn-group" id="atpPresets">
+        <button class="btn" data-ap="std">Condizioni Standard (1 M)</button>
+        <button class="btn active-pill" data-ap="hep">Epatocita (Riposo)</button>
+        <button class="btn" data-ap="mus">Muscolo (Sforzo Intenso)</button>
+      </div>
+      <div class="control-row">
+        <label>[ATP] intracellulare <span class="val" id="atpCVal">5.0 mM</span></label>
+        <input type="range" id="atpC" min="0.5" max="10" step="0.1" value="5.0">
+      </div>
+      <div class="control-row">
+        <label>[ADP] intracellulare <span class="val" id="adpCVal">1.0 mM</span></label>
+        <input type="range" id="adpC" min="0.1" max="5" step="0.1" value="1.0">
+      </div>
+      <div class="control-row">
+        <label>[Pᵢ] fosfato inorganico <span class="val" id="piCVal">5.0 mM</span></label>
+        <input type="range" id="piC" min="0.5" max="20" step="0.5" value="5.0">
+      </div>
+      <div class="telemetry-grid" id="atpTelemetry"></div>
+    </div>
+
+    <div class="card">
+      <h3>Scala del Potenziale di Fosforilazione & Accoppiamento</h3>
+      <div class="canvas-box" style="height:220px;"><canvas id="phosScaleCanvas"></canvas></div>
+      <div style="margin-top:12px;">
+        <div class="control-row" style="margin-bottom:8px;">
+          <label>Simula una Reazione Accoppiata (Legge di Hess):</label>
+          <select id="coupledSelect">
+            <option value="hexo">1. Esochinasi: Glucosio + ATP → G6P + ADP</option>
+            <option value="ck">2. Creatina Chinasi: Fosfocreatina + ADP → Creatina + ATP</option>
+            <option value="pk">3. Piruvato Chinasi: PEP + ADP → Piruvato + ATP</option>
+            <option value="gln">4. Glutammina Sintetasi: Glu + NH₄⁺ + ATP → Gln + ADP + Pᵢ</option>
+          </select>
+        </div>
+        <div id="coupledBox" style="background:var(--surface-alt);padding:10px 12px;border-radius:8px;font-size:12.5px;"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== MODULO 2 ==================== -->
+<section id="tab2" class="tab-panel">
+  <div class="section-header">
+    <h2>Modulo 2 — Coenzimi Ossidoriduttivi (NAD⁺, NADP⁺, FAD, CoQ) & Nernst</h2>
+    <span class="section-badge">Modulo 7 • Trasferimento di Idruro (:H⁻), Semichinoni & ΔG'° = −nFΔE'°</span>
+  </div>
+
+  <div class="teacher-box">
+    <strong class="tb-title">Nota Docente — Bilanciamento Redox & Differenza NAD vs FAD (Tempo stimato: 35 min)</strong>
+    Insistere sulla stechiometria esatta: $\text{NAD}^+ + 2\text{H}^+ + 2\text{e}^- \rightleftharpoons \text{NADH} + \text{H}^+$ (l'anello nicotinammidico accetta uno <b>ione idruro $:H^-$</b> in posizione C4 e lascia il secondo $\text{H}^+$ libero in soluzione). Al contrario, $\text{FAD} + 2\text{H}^+ + 2\text{e}^- \rightleftharpoons \text{FADH}_2$ incorpora entrambi gli atomi di H sui due azoti N1 e N5 dell'anello isoallossazinico, passando anche attraverso il radicale <b>semichinonico $\text{FADH}^\bullet$</b> (trasferimenti a $1\text{ e}^-$).
+  </div>
+
+  <div class="card">
+    <div class="subtabs" id="redoxSubtabs">
+      <button class="subtab-btn active" data-rx="nad">NAD⁺ / NADP⁺ (Vitamina B₃)</button>
+      <button class="subtab-btn" data-rx="fad">FAD / FMN (Vitamina B₂)</button>
+      <button class="subtab-btn" data-rx="coq">Ubichinone (CoQ₁₀) & Lipoato</button>
+    </div>
+    <div id="redoxDetailBox"></div>
+  </div>
+
+  <div class="card">
+    <h3>Simulatore Termodinamico Redox: ΔE'° → ΔG'° = −n·F·ΔE'°</h3>
+    <div class="grid-2">
+      <div>
+        <div class="control-row">
+          <label>1. Semicoppia Donatrice (si OSSIDA, cede 2e⁻)</label>
+          <select id="rxDonor"></select>
+        </div>
+        <div class="control-row">
+          <label>2. Semicoppia Accettrice (si RIDUCE, acquista 2e⁻)</label>
+          <select id="rxAcceptor"></select>
+        </div>
+        <div class="formula-box" id="rxBalancedEq" style="font-size:12.5px;line-height:1.5;"></div>
+        <div class="telemetry-grid" id="rxTelemetry"></div>
+      </div>
+      <div>
+        <div style="font-size:12.5px;font-weight:700;color:var(--indigo);margin-bottom:6px;">Torre dei Potenziali Standard di Riduzione E'° (pH 7.0, 25 °C)</div>
+        <div class="canvas-box" style="height:290px;"><canvas id="redoxCanvas"></canvas></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== MODULO 3 ==================== -->
+<section id="tab3" class="tab-panel">
+  <div class="section-header">
+    <h2>Modulo 3 — Atlante dei Coenzimi Trasportatori di Gruppi & Vitamine</h2>
+    <span class="section-badge">Modulo 7 • CoA-SH, TPP, PLP, Biotina, THF, B₁₂, Lipoato, SAM</span>
+  </div>
+
+  <div class="teacher-box">
+    <strong class="tb-title">Nota Docente — Relazione Struttura-Funzione-Carenza (Tempo stimato: 30 min)</strong>
+    Far notare come quasi tutti i coenzimi organici derivino da <b>vitamine idrosolubili del gruppo B</b>. Evidenziare il parallelismo energetico tra il <b>legame tioestere dell'Acetil-CoA</b> ($\Delta G'^\circ = -31.4\text{ kJ/mol}$) e il legame fosfoanidridico dell'ATP ($-30.5\text{ kJ/mol}$): a differenza degli esteri con ossigeno, il tioestere ha pochissima stabilizzazione per risonanza perché l'orbitale $3p$ dello zolfo si sovrappone male al $2p$ del carbonio carbonilico.
+  </div>
+
+  <div class="card">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+      <h3 style="margin:0;">Esploratore Interattivo dei Coenzimi Metabolici (clicca una scheda)</h3>
+      <div class="btn-group" style="margin:0;" id="coenzFilterBtns">
+        <button class="btn active-pill" data-cf="all">Tutti (10)</button>
+        <button class="btn" data-cf="redox">Redox</button>
+        <button class="btn" data-cf="group">Trasporto Gruppi</button>
+        <button class="btn" data-cf="prost">Gruppi Prostetici</button>
+      </div>
+    </div>
+    <div class="grid-4" id="atlasGrid"></div>
+    <div id="atlasDetail" class="card" style="margin-top:14px;background:#f0fdfa;border-color:var(--teal);display:none;"></div>
+  </div>
+
+  <div class="card">
+    <h3>Tabella Sinottica: Vitamina → Coenzima → Gruppo Trasferito → Patologia da Carenza</h3>
+    <div style="overflow-x:auto;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Vitamina / Precursore</th>
+            <th>Coenzima Attivo</th>
+            <th>Gruppo Chimico Trasferito</th>
+            <th>Enzimi Chiave</th>
+            <th>Patologia da Carenza</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><b>Tiamina (B₁)</b></td><td>Tiamina pirofosfato (TPP)</td><td>Unità aldeidiche (C₂)</td><td>Piruvato deidrogenasi, Transchetolasi</td><td><b>Beriberi</b>, sindrome di Wernicke-Korsakoff</td></tr>
+          <tr><td><b>Riboflavina (B₂)</b></td><td>FAD / FMN</td><td>Elettroni ($1\text{e}^-$ o $2\text{e}^-$) + $\text{H}^+$</td><td>Succinato DH, Acil-CoA DH</td><td>Cheilosi, glossite, dermatite seborroica</td></tr>
+          <tr><td><b>Niacina (B₃)</b></td><td>$\text{NAD}^+$ / $\text{NADP}^+$</td><td>Ione idruro ($:\text{H}^-$)</td><td>Lattato DH, Gliceraldeide-3-P DH</td><td><b>Pellagra</b> (dermatite, diarrea, demenza)</td></tr>
+          <tr><td><b>Ac. Pantotenico (B₅)</b></td><td>Coenzima A (CoA-SH)</td><td>Gruppi acilici (tioestere)</td><td>Citrato sintasi, Acil-CoA sintetasi</td><td>Rara (astenia, parestesie)</td></tr>
+          <tr><td><b>Piridossina (B₆)</b></td><td>Piridossal fosfato (PLP)</td><td>Gruppi amminici ($-\text{NH}_2$)</td><td>Transaminasi (AST/ALT), Decarbossilasi</td><td>Neuropatie periferiche, anemia microcitica</td></tr>
+          <tr><td><b>Biotina (B₇ / H)</b></td><td>Biocitina</td><td>$\text{CO}_2$ (carbossilazione)</td><td>Piruvato carbossilasi, Acetil-CoA carbossilasi</td><td>Dermatite, alopecia (indotta da avidina)</td></tr>
+          <tr><td><b>Folato (B₉)</b></td><td>Tetraidrofolato (THF)</td><td>Unità monocarboniose ($-\text{CH}_3$, $-\text{CHO}$)</td><td>Timidilato sintasi, Sintesi purine</td><td><b>Anemia megaloblastica</b>, difetti tubo neurale</td></tr>
+          <tr><td><b>Cobalamina (B₁₂)</b></td><td>Deossiadenosil- / Metilcobalamina</td><td>Atomi H / gruppi metilici</td><td>Metilmalonil-CoA mutasi, Metionina sintasi</td><td><b>Anemia perniciosa</b>, demielinizzazione</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== MODULO 4 ==================== -->
+<section id="tab4" class="tab-panel">
+  <div class="section-header">
+    <h2>Modulo 4 — Studio Molecolare 3D & Tavole LIM HD</h2>
+    <span class="section-badge">Modulo 7 • Motore 3D Nativo 60 FPS + Lavagna LIM Esportabile</span>
+  </div>
+
+  <div class="teacher-box">
+    <strong class="tb-title">Nota Docente — Visualizzazione 3D & Proiezione LIM</strong>
+    Ruota le molecole 3D in aula per evidenziare: (1) la coordinazione di $\text{Mg}^{2+}$ sui fosfati $\beta$ e $\gamma$ dell'ATP; (2) la perdita di planarità aromatica nel passaggio $\text{NAD}^+$ ($sp^2$) $\rightarrow$ $\text{NADH}$ ($sp^3$ su C4); (3) la geometria del tioestere nell'Acetil-CoA. Sotto il viewport 3D trovi 4 tavole vettoriali HD pronte per annotazioni dirette sulla LIM.
+  </div>
+
+  <!-- SEZIONE A: MOTORE 3D -->
+  <div class="card" style="padding:16px;">
+    <div class="btn-group" id="model3dBtns">
+      <button class="btn active-pill" data-m3d="atp">1. ATP·Mg²⁺ (Idrolisi Pγ)</button>
+      <button class="btn" data-m3d="nad">2. NAD⁺ ⇌ NADH (Anello C4)</button>
+      <button class="btn" data-m3d="fad">3. FAD ⇌ FADH• ⇌ FADH₂</button>
+      <button class="btn" data-m3d="coa">4. Acetil-CoA (Tioestere)</button>
+      <button class="btn" data-m3d="plp">5. PLP (Base di Schiff)</button>
+    </div>
+
+    <div class="viewport-3d-wrap">
+      <canvas id="canvas3d"></canvas>
+      <div class="hud-3d-top">
+        <div class="hud-3d-badge">
+          <h4 id="m3dTitle">ATP·Mg²⁺ — Idrolisi del Legame Fosfoanidridico γ</h4>
+          <p id="m3dSubtitle">Trascina per ruotare • Rotella per zoom • Usa i controlli in basso per animare la reazione.</p>
+        </div>
+        <div class="hud-3d-actions">
+          <select id="m3dStyle" class="hud-btn" style="width:auto;">
+            <option value="ballstick">Ball & Stick</option>
+            <option value="spacefill">Space-Filling (VdW)</option>
+          </select>
+          <button class="hud-btn active" id="btnHbond">Interazioni / Coord.</button>
+          <button class="hud-btn active" id="btnLabels">Etichette & Cariche</button>
+          <button class="hud-btn active" id="btnAutoRot">Auto-Rot</button>
+          <button class="hud-btn" id="btnZoomIn">+</button>
+          <button class="hud-btn" id="btnZoomOut">−</button>
+          <button class="hud-btn" id="btnReset3d">Reset</button>
+        </div>
+      </div>
+
+      <div class="hud-3d-bottom" id="m3dControls"></div>
+    </div>
+  </div>
+
+  <!-- SEZIONE B: GALLERIA 4 TAVOLE LIM -->
+  <div class="card">
+    <h3>Galleria 4 Tavole Vettoriali HD con Lavagna LIM</h3>
+    <div class="btn-group" id="limPlateBtns">
+      <button class="btn active-pill" data-plate="0">Tavola 1: Anatomia ATP & 4 Cause ΔG'°</button>
+      <button class="btn" data-plate="1">Tavola 2: Ciclo Redox NAD⁺ & FAD</button>
+      <button class="btn" data-plate="2">Tavola 3: Mappa Vitamine B → Coenzimi</button>
+      <button class="btn" data-plate="3">Tavola 4: Scala Fosforilazione & Accoppiamento</button>
+    </div>
+
+    <div class="lim-toolbar">
+      <button class="hud-btn active" id="limPen">✏️ Penna</button>
+      <button class="hud-btn" id="limHigh">🖍️ Evidenziatore</button>
+      <button class="hud-btn" id="limEraser">🧽 Gomma</button>
+      <span style="width:1px;height:20px;background:#334155;"></span>
+      <div class="color-swatch active" data-col="#e11d48" style="background:#e11d48;"></div>
+      <div class="color-swatch" data-col="#0284c7" style="background:#0284c7;"></div>
+      <div class="color-swatch" data-col="#059669" style="background:#059669;"></div>
+      <div class="color-swatch" data-col="#d97706" style="background:#d97706;"></div>
+      <span style="flex:1;"></span>
+      <button class="hud-btn" id="limUndo">↩️ Annulla</button>
+      <button class="hud-btn" id="limClear">🗑️ Pulisci</button>
+      <button class="hud-btn active" id="limExport">💾 Esporta PNG</button>
+    </div>
+    <div class="lim-stage">
+      <canvas id="limBgCanvas"></canvas>
+      <canvas id="limDrawCanvas"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== MODULO 5 ==================== -->
+<section id="tab5" class="tab-panel">
+  <div class="section-header">
+    <h2>Modulo 5 — Spettrofotometria UV-Vis (340 nm) & Lab Virtuale</h2>
+    <span class="section-badge">Modulo 7 • Legge di Lambert-Beer, Carica Energetica & 4 Casi Diagnostici</span>
+  </div>
+
+  <div class="teacher-box">
+    <strong class="tb-title">Nota Docente — Applicazioni Analitiche (Tempo stimato: 35 min)</strong>
+    Collegare la teoria alla pratica di laboratorio chimico-clinico: poiché solo la forma ridotta <b>NADH/NADPH</b> assorbe a <b>340 nm</b> ($\varepsilon = 6220\text{ M}^{-1}\text{cm}^{-1}$), quasi tutti i saggi enzimatici ospedalieri (transaminasi, lattato deidrogenasi, glucosio) si misurano monitorando la variazione di assorbanza $\Delta A_{340}$ nel tempo!
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Simulatore Spettro UV-Vis NAD⁺ / NADH (220–400 nm)</h3>
+      <div class="canvas-box" style="height:260px;"><canvas id="uvCanvas"></canvas></div>
+      <div class="grid-2" style="margin-top:12px;">
+        <div class="control-row">
+          <label>% Riduzione (NADH / Totale) <span class="val" id="uvPctVal">50%</span></label>
+          <input type="range" id="uvPct" min="0" max="100" step="1" value="50">
+        </div>
+        <div class="control-row">
+          <label>Concentrazione Totale <span class="val" id="uvConcVal">100 μM</span></label>
+          <input type="range" id="uvConc" min="20" max="200" step="5" value="100">
+        </div>
+      </div>
+      <div class="telemetry-grid" id="uvTelemetry"></div>
+    </div>
+
+    <div class="card">
+      <h3>Carica Energetica Cellulare (Equazione di Atkinson)</h3>
+      <div class="formula-box">EC = ( [ATP] + 0.5·[ADP] ) / ( [ATP] + [ADP] + [AMP] )</div>
+      <div class="control-row">
+        <label>[ATP] <span class="val" id="ecAtpVal">5.0 mM</span></label>
+        <input type="range" id="ecAtp" min="0.2" max="8" step="0.1" value="5.0">
+      </div>
+      <div class="control-row">
+        <label>[ADP] <span class="val" id="ecAdpVal">1.0 mM</span></label>
+        <input type="range" id="ecAdp" min="0.1" max="5" step="0.1" value="1.0">
+      </div>
+      <div class="control-row">
+        <label>[AMP] <span class="val" id="ecAmpVal">0.2 mM</span></label>
+        <input type="range" id="ecAmp" min="0.05" max="3" step="0.05" value="0.2">
+      </div>
+      <div class="progress-bar-wrap" style="height:16px;"><div class="progress-bar-fill" id="ecBar" style="width:88%;"></div></div>
+      <div id="ecStatus" style="margin-top:10px;padding:12px;border-radius:8px;background:var(--surface-alt);font-size:13px;"></div>
+    </div>
+  </div>
+
+  <!-- BANCO DI LABORATORIO VIRTUALE -->
+  <div class="card">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+      <h3 style="margin:0;">Banco di Analisi Biochimica Incognita (4 Casi Sperimentali)</h3>
+      <span class="pill teal" id="labScoreBadge">Casi risolti: 0 / 4</span>
+    </div>
+    <div class="btn-group" id="labCaseBtns">
+      <button class="btn active-pill" data-lcase="0">Caso 1: Saggio Ottico a 340 nm</button>
+      <button class="btn" data-lcase="1">Caso 2: Accoppiamento con ATP</button>
+      <button class="btn" data-lcase="2">Caso 3: Coenzima & Transaminasi</button>
+      <button class="btn" data-lcase="3">Caso 4: Tioestere vs Estere</button>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <div id="labCasePrompt" style="background:var(--surface-alt);padding:12px;border-radius:8px;font-size:13px;margin-bottom:10px;"></div>
+        <button class="btn primary" id="runAssayBtn" style="margin-bottom:12px;">🔬 Esegui Analisi Strumentale</button>
+        <div id="labDataTableWrap" style="max-height:210px;overflow-y:auto;"></div>
+      </div>
+      <div>
+        <div class="canvas-box" style="height:260px;background:#0f172a;"><canvas id="labCanvas"></canvas></div>
+        <div id="labDiagWrap" style="margin-top:10px;display:none;">
+          <b style="font-size:13px;">Seleziona la Diagnosi Biochimica Corretta:</b>
+          <div id="labOptions"></div>
+          <div id="labFeedback" class="quiz-feedback"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== MODULO 6 ==================== -->
+<section id="tab6" class="tab-panel">
+  <div class="section-header">
+    <h2>Modulo 6 — Esame & Problemi Quantitativi su ATP e Coenzimi</h2>
+    <span class="section-badge">12 Quesiti Modulo 7 + 4 Problemi con Svolgimento Passo-Passo</span>
+  </div>
+
+  <div class="teacher-box">
+    <strong class="tb-title">Nota Docente — Valutazione Sommativa</strong>
+    I 12 quesiti testano la comprensione profonda di bioenergetica, coenzimi redox, trasportatori di gruppi e correlazioni cliniche vitaminiche. I 4 problemi quantitativi sono ideali per compiti in classe o preparazione all'esame di Stato / esame universitario.
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <h3 style="margin:0;">Sezione A — 12 Quesiti a Scelta Multipla</h3>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <span class="pill violet" id="quizScoreText">Punteggio: 0 / 12</span>
+        <button class="btn" id="resetQuizBtn">↺ Ricomincia Quiz</button>
+      </div>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="quizProg" style="width:0%;"></div></div>
+    <div id="quizContainer" style="margin-top:14px;"></div>
+  </div>
+
+  <div class="card">
+    <h3>Sezione B — 4 Problemi Quantitativi & Casi Clinici</h3>
+    <div id="problemsContainer" class="grid-2"></div>
+  </div>
+</section>
+</main>
+
+<script>
+/* ============================================================================
+   COENZIMLAB 3.0 — NAVIGATION & TEACHER MODE
+   ============================================================================ */
+const navBtns = document.querySelectorAll('.nav-btn');
+const tabPanels = document.querySelectorAll('.tab-panel');
+
+function switchTab(tabId) {
+  navBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+  tabPanels.forEach(p => p.classList.toggle('active', p.id === tabId));
+  requestAnimationFrame(() => {
+    if (tabId === 'tab1') drawPhosScale();
+    if (tabId === 'tab2') updateRedoxSim();
+    if (tabId === 'tab4') { resize3D(); resizeLIM(); }
+    if (tabId === 'tab5') { updateUV(); drawLabMonitor(); }
+  });
+}
+navBtns.forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+document.getElementById('teacherToggle').addEventListener('click', () => {
+  document.body.classList.toggle('teacher-mode');
+});
+
+function setupHDCanvas(canvas) {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  const w = Math.max(300, rect.width);
+  const h = Math.max(150, rect.height);
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h };
+}
+
+/* ============================================================================
+   MODULO 1 — ATP, ΔG REALE & ACCOPPIAMENTO
+   ============================================================================ */
+const atpModeMap = {
+  pi: '<b>Idrolisi Ortofosforica (taglio β–γ):</b><br><span style="font-family:monospace;color:var(--indigo);">ATP⁴⁻ + H₂O ⇌ ADP³⁻ + HPO₄²⁻ + H⁺</span><br><b>ΔG\'° = −30.5 kJ/mol</b>. È la reazione più comune per alimentare chinasi, pompe ioniche e contrazione muscolare.',
+  ppi: '<b>Idrolisi Pirofosforica (taglio α–β):</b><br><span style="font-family:monospace;color:var(--indigo);">ATP⁴⁻ + H₂O ⇌ AMP²⁻ + HP₂O₇³⁻ (PPᵢ) + H⁺</span><br><b>ΔG\'° = −45.6 kJ/mol</b>. Inoltre la pirofosfatasi inorganica idrolizza subito PPᵢ → 2 Pᵢ (altri −19.2 kJ/mol), rendendo <b>irreversibili</b> sintesi come DNA, RNA e attivazione acidi grassi!',
+  why: '<b>Perché ΔG\'° = −30.5 kJ/mol? (4 Cause Termodinamiche):</b><br>1. <b>Repulsione elettrostatica:</b> l\'idrolisi separa le 4 cariche negative adiacenti di ATP⁴⁻.<br>2. <b>Risonanza del Pᵢ:</b> lo ione ortofosfato libero ha più forme limite di risonanza rispetto al fosfato legato.<br>3. <b>Ionizzazione:</b> l\'ADP²⁻ appena formato rilascia subito un H⁺ in ambiente a pH 7 (effetto entropico).<br>4. <b>Solvatazione:</b> ADP³⁻ e Pᵢ sono idratati più efficacemente dall\'acqua rispetto all\'ATP⁴⁻.'
+};
+document.getElementById('atpModeInfo').innerHTML = atpModeMap.pi;
+document.querySelectorAll('#atpModeBtns button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#atpModeBtns button').forEach(b => b.classList.remove('active-pill'));
+    btn.classList.add('active-pill');
+    document.getElementById('atpModeInfo').innerHTML = atpModeMap[btn.dataset.atp];
+  });
+});
+
+// Calcolatore ΔG reale
+const R_CONST = 8.3145e-3; // kJ / (mol K)
+const T_PHYS = 310.15; // 37 °C
+function updateAtpDG() {
+  const atp = parseFloat(document.getElementById('atpC').value); // mM
+  const adp = parseFloat(document.getElementById('adpC').value); // mM
+  const pi  = parseFloat(document.getElementById('piC').value);  // mM
+  document.getElementById('atpCVal').textContent = atp.toFixed(1) + ' mM';
+  document.getElementById('adpCVal').textContent = adp.toFixed(1) + ' mM';
+  document.getElementById('piCVal').textContent = pi.toFixed(1) + ' mM';
+
+  // Conversione mM -> M per Q = ([ADP]*[Pi])/[ATP]
+  const Q = ((adp * 1e-3) * (pi * 1e-3)) / (atp * 1e-3);
+  const dg = -30.5 + R_CONST * T_PHYS * Math.log(Q);
+  const ratio = atp / adp;
+
+  document.getElementById('atpTelemetry').innerHTML = `
+    <div class="metric-box"><div class="m-label">ΔG'° Standard</div><div class="m-val">−30.5 kJ/mol</div></div>
+    <div class="metric-box"><div class="m-label">ΔG Reale (37 °C)</div><div class="m-val" style="color:var(--teal);">${dg.toFixed(1)} kJ/mol</div></div>
+    <div class="metric-box"><div class="m-label">Rapporto [ATP]/[ADP]</div><div class="m-val">${ratio.toFixed(2)}</div></div>
+    <div class="metric-box"><div class="m-label">Quoziente Q (M)</div><div class="m-val">${Q.toExponential(1)}</div></div>
+  `;
+}
+['atpC', 'adpC', 'piC'].forEach(id => document.getElementById(id).addEventListener('input', updateAtpDG));
+document.querySelectorAll('#atpPresets button').forEach(btn => btn.addEventListener('click', () => {
+  document.querySelectorAll('#atpPresets button').forEach(b => b.classList.remove('active-pill'));
+  btn.classList.add('active-pill');
+  const p = btn.dataset.ap;
+  if (p === 'std') { document.getElementById('atpC').value = 5; document.getElementById('adpC').value = 5; document.getElementById('piC').value = 20; }
+  else if (p === 'hep') { document.getElementById('atpC').value = 5.0; document.getElementById('adpC').value = 1.0; document.getElementById('piC').value = 5.0; }
+  else if (p === 'mus') { document.getElementById('atpC').value = 2.5; document.getElementById('adpC').value = 2.2; document.getElementById('piC').value = 14.0; }
+  updateAtpDG();
+}));
+updateAtpDG();
+
+// Scala potenziale fosforilazione
+const phosData = [
+  { name: 'PEP (Fosfoenolpiruvato)', val: -61.9, col: '#e11d48' },
+  { name: '1,3-Bisfosfoglicerato', val: -49.3, col: '#f43f5e' },
+  { name: 'Fosfocreatina', val: -43.0, col: '#d97706' },
+  { name: 'ATP → ADP + Pᵢ', val: -30.5, col: '#0d9488' },
+  { name: 'Glucosio-1-P', val: -20.9, col: '#6366f1' },
+  { name: 'Glucosio-6-P', val: -13.8, col: '#818cf8' },
+  { name: 'Glicerolo-3-P', val: -9.2, col: '#94a3b8' }
+];
+function drawPhosScale() {
+  const c = document.getElementById('phosScaleCanvas');
+  if (!c || !c.parentElement.offsetWidth) return;
+  const { ctx, w, h } = setupHDCanvas(c);
+  ctx.clearRect(0, 0, w, h);
+  const padL = 165, padR = 52, rowH = (h - 20) / phosData.length;
+  phosData.forEach((d, i) => {
+    const y = 12 + i * rowH;
+    const barW = (Math.abs(d.val) / 68) * (w - padL - padR);
+    ctx.fillStyle = d.name.includes('ATP') ? '#0f766e' : '#334155';
+    ctx.font = d.name.includes('ATP') ? 'bold 11.5px sans-serif' : '11px sans-serif';
+    ctx.fillText(d.name, 8, y + rowH * 0.62);
+    ctx.fillStyle = d.col;
+    ctx.fillRect(padL, y + 4, barW, rowH - 10);
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px monospace';
+    ctx.fillText(d.val.toFixed(1) + ' kJ', padL + barW + 6, y + rowH * 0.62);
+  });
+}
+
+// Reazioni accoppiate
+const coupledMap = {
+  hexo: '<b>Tappa 1 (Endoergonica):</b> Glucosio + Pᵢ → Glucosio-6-P + H₂O   (<b>+13.8 kJ/mol</b>)<br><b>Tappa 2 (Esoergonica):</b> ATP + H₂O → ADP + Pᵢ   (<b>−30.5 kJ/mol</b>)<br><b style="color:var(--emerald);">Somma (Esochinasi):</b> Glucosio + ATP → G6P + ADP   <b>ΔG\'° = −16.7 kJ/mol (Spontanea!)</b>',
+  ck: '<b>Tappa 1:</b> Fosfocreatina + H₂O → Creatina + Pᵢ   (<b>−43.0 kJ/mol</b>)<br><b>Tappa 2:</b> ADP + Pᵢ → ATP + H₂O   (<b>+30.5 kJ/mol</b>)<br><b style="color:var(--emerald);">Somma (Riserva muscolare):</b> Fosfocreatina + ADP → Creatina + ATP   <b>ΔG\'° = −12.5 kJ/mol</b>',
+  pk: '<b>Tappa 1:</b> PEP + H₂O → Piruvato + Pᵢ   (<b>−61.9 kJ/mol</b>)<br><b>Tappa 2:</b> ADP + Pᵢ → ATP + H₂O   (<b>+30.5 kJ/mol</b>)<br><b style="color:var(--emerald);">Somma (Fosforilazione a livello del substrato):</b> PEP + ADP → Piruvato + ATP   <b>ΔG\'° = −31.4 kJ/mol</b>',
+  gln: '<b>Tappa 1:</b> Glutammato + NH₄⁺ → Glutammina + H₂O   (<b>+14.2 kJ/mol</b>)<br><b>Tappa 2:</b> ATP + H₂O → ADP + Pᵢ   (<b>−30.5 kJ/mol</b>)<br><b style="color:var(--emerald);">Somma (Intermedio γ-glutammilfosfato):</b> ΔG\'° = <b>−16.3 kJ/mol (Spontanea!)</b>'
+};
+const coupledSel = document.getElementById('coupledSelect');
+function updateCoupled() { document.getElementById('coupledBox').innerHTML = coupledMap[coupledSel.value]; }
+coupledSel.addEventListener('change', updateCoupled);
+updateCoupled();
+
+/* ============================================================================
+   MODULO 2 — COENZIMI REDOX & NERNST
+   ============================================================================ */
+const redoxInfoViews = {
+  nad: `<div class="grid-2">
+    <div>
+      <h4 style="color:var(--indigo);margin-bottom:6px;">NAD⁺ / NADP⁺ (Nicotinammide Adenina Dinucleotide)</h4>
+      <p style="font-size:13px;margin-bottom:8px;">Deriva dalla <b>Niacina (Vitamina B₃)</b>. Agisce come <b>cosubstrato diffusibile</b> (si dissocia dall'enzima dopo la reazione). Il sito reattivo è il carbonio <b>C4</b> dell'anello nicotinammidico carico positivamente ($\text{N}^+$).</p>
+      <div class="formula-box">NAD⁺ + 2H⁺ + 2e⁻  ⇌  NADH + H⁺   (E'° = −0.320 V)</div>
+      <p style="font-size:12.5px;color:var(--text-muted);"><b>Meccanismo stereospecifico:</b> accetta sempre uno <b>ione idruro (:H⁻ = 1H⁺ + 2e⁻)</b> sul lato A (<em>pro-R</em>) o B (<em>pro-S</em>) del C4. Il secondo protone resta libero in soluzione.</p>
+    </div>
+    <div style="background:var(--surface-alt);padding:14px;border-radius:10px;font-size:13px;">
+      <b style="color:var(--teal);">Separazione Metabolica NAD⁺ vs NADP⁺:</b>
+      <ul style="margin:8px 0 0 18px;line-height:1.6;">
+        <li><b>NAD⁺ / NADH (Catabolismo):</b> rapporto cellulare [NAD⁺]/[NADH] ≈ <b>1000</b> (ambiente ossidante per raccogliere elettroni da glicolisi, ciclo di Krebs e β-ossidazione).</li>
+        <li><b>NADP⁺ / NADPH (Anabolismo):</b> ha un fosfato extra sul C2' del ribosio; rapporto [NADPH]/[NADP⁺] ≈ <b>100</b> (potere riducente per biosintesi acidi grassi, colesterolo e difesa antiossidante glutatione).</li>
+      </ul>
+    </div>
+  </div>`,
+  fad: `<div class="grid-2">
+    <div>
+      <h4 style="color:var(--indigo);margin-bottom:6px;">FAD / FMN (Flavin Adenina Dinucleotide / Mononucleotide)</h4>
+      <p style="font-size:13px;margin-bottom:8px;">Derivano dalla <b>Riboflavina (Vitamina B₂)</b>. Sono quasi sempre <b>gruppi prostetici</b> legati saldamente (o covalentemente) alle flavoproteine. Il loro potenziale $E'^\circ$ varia fortemente in base al microambiente proteico (da −0.22 V fino a +0.05 V).</p>
+      <div class="formula-box">FAD + H⁺ + e⁻ ⇌ FADH• (semichinone) + H⁺ + e⁻ ⇌ FADH₂</div>
+      <p style="font-size:12.5px;color:var(--text-muted);"><b>Versatilità redox:</b> l'anello triciclico isoallossazinico può accettare <b>1 elettrone alla volta</b> (passando per il radicale semichinonico stabile) o <b>2 elettroni insieme</b>. Funge da ponte tra donatori a 2e⁻ (NADH) e accettori a 1e⁻ (centri Fe–S, eme).</p>
+    </div>
+    <div style="background:var(--surface-alt);padding:14px;border-radius:10px;font-size:13px;">
+      <b style="color:var(--amber);">Confronto Rapido NAD⁺ vs FAD:</b>
+      <table class="data-table" style="margin-top:6px;">
+        <tr><th>Proprietà</th><th>NAD⁺</th><th>FAD</th></tr>
+        <tr><td>Legame all'enzima</td><td>Cosubstrato libero</td><td>Gruppo prostetico</td></tr>
+        <tr><td>Trasferimento e⁻</td><td>Solo 2e⁻ (:H⁻)</td><td>1e⁻ o 2e⁻</td></tr>
+        <tr><td>Reazione tipica</td><td>Ossidazione –OH → C=O</td><td>Ossidazione –CH₂–CH₂– → –CH=CH–</td></tr>
+      </table>
+    </div>
+  </div>`,
+  coq: `<div class="grid-2">
+    <div>
+      <h4 style="color:var(--indigo);margin-bottom:6px;">Ubichinone (Coenzima Q₁₀)</h4>
+      <p style="font-size:13px;">Benzochinone <b>liposolubile</b> dotato di una lunga coda isoprenoide (10 unità nell'uomo) che gli permette di diffondere liberamente nel doppio strato lipidico della membrana mitocondriale interna. Come il FAD, accetta 1e⁻ (semichinone $\text{QH}^\bullet$) o 2e⁻ (ubichinolo $\text{QH}_2$).</p>
+      <div class="formula-box">CoQ + 2H⁺ + 2e⁻  ⇌  CoQH₂   (E'° = +0.045 V)</div>
+    </div>
+    <div>
+      <h4 style="color:var(--indigo);margin-bottom:6px;">Lipoato (Acido Lipoico)</h4>
+      <p style="font-size:13px;">Legato covalentemente a una Lys formando un lungo <b>braccio oscillante (lipoammide)</b> nel complesso della Piruvato Deidrogenasi (PDH) e α-chetoglutarato DH. Possiede un ponte disolfuro ciclico (–S–S–) che si riduce a ditiolo (–SH / –SH) trasportando contemporaneamente <b>elettroni e gruppi acilici</b>.</p>
+    </div>
+  </div>`
+};
+document.getElementById('redoxDetailBox').innerHTML = redoxInfoViews.nad;
+document.querySelectorAll('#redoxSubtabs button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#redoxSubtabs button').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  document.getElementById('redoxDetailBox').innerHTML = redoxInfoViews[b.dataset.rx];
+}));
+
+// Simulatore Redox Nernst
+const redoxCouples = [
+  { id: 'akg', name: 'α-Chetoglutarato + CO₂ / Isocitrato', ox: 'α-Chetoglutarato + CO₂', red: 'Isocitrato', E0: -0.380 },
+  { id: 'nad', name: 'NAD⁺ / NADH + H⁺', ox: 'NAD⁺', red: 'NADH + H⁺', E0: -0.320 },
+  { id: 'fad', name: 'FAD / FADH₂ (libero)', ox: 'FAD', red: 'FADH₂', E0: -0.219 },
+  { id: 'pyr', name: 'Piruvato / Lattato', ox: 'Piruvato', red: 'Lattato', E0: -0.185 },
+  { id: 'oxa', name: 'Ossalacetato / Malato', ox: 'Ossalacetato', red: 'Malato', E0: -0.166 },
+  { id: 'fum', name: 'Fumarato / Succinato', ox: 'Fumarato', red: 'Succinato', E0: +0.031 },
+  { id: 'coq', name: 'Ubichinone (CoQ) / CoQH₂', ox: 'CoQ', red: 'CoQH₂', E0: +0.045 },
+  { id: 'cytc', name: '2 Citocromo c (Fe³⁺) / 2 Cit c (Fe²⁺)', ox: '2 Cit c (Fe³⁺)', red: '2 Cit c (Fe²⁺)', E0: +0.254 },
+  { id: 'o2', name: '½ O₂ + 2H⁺ / H₂O', ox: '½ O₂ + 2H⁺', red: 'H₂O', E0: +0.816 }
+];
+const rxDonorSel = document.getElementById('rxDonor');
+const rxAccSel = document.getElementById('rxAcceptor');
+rxDonorSel.innerHTML = redoxCouples.map((c, i) => `<option value="${i}" ${c.id==='nad'?'selected':''}>${c.name} (${c.E0>0?'+':''}${c.E0.toFixed(3)} V)</option>`).join('');
+rxAccSel.innerHTML = redoxCouples.map((c, i) => `<option value="${i}" ${c.id==='o2'?'selected':''}>${c.name} (${c.E0>0?'+':''}${c.E0.toFixed(3)} V)</option>`).join('');
+
+function updateRedoxSim() {
+  const d = redoxCouples[parseInt(rxDonorSel.value)];
+  const a = redoxCouples[parseInt(rxAccSel.value)];
+  const n = 2; // 2 elettroni bilanciati
+  const F = 96.485; // kJ / (V mol)
+  const dE = a.E0 - d.E0;
+  const dG = -n * F * dE;
+  const spont = dG < 0;
+
+  document.getElementById('rxBalancedEq').innerHTML =
+    `<b>Semireaz. Ossidazione (ceduti 2e⁻):</b> ${d.red} → ${d.ox} + 2e⁻ (+ 2H⁺)<br>` +
+    `<b>Semireaz. Riduzione (acquistati 2e⁻):</b> ${a.ox} + 2e⁻ → ${a.red}<br>` +
+    `<span style="color:#fbbf24;"><b>Reazione Globale Bilanciata (n = 2):</b> ${d.red} + ${a.ox} ⇌ ${d.ox} + ${a.red}</span>`;
+
+  document.getElementById('rxTelemetry').innerHTML = `
+    <div class="metric-box"><div class="m-label">ΔE'° (Acc − Don)</div><div class="m-val" style="color:${spont?'var(--emerald)':'var(--rose)'};">${dE>0?'+':''}${dE.toFixed(3)} V</div></div>
+    <div class="metric-box"><div class="m-label">ΔG'° (−nFΔE'°)</div><div class="m-val" style="color:${spont?'var(--emerald)':'var(--rose)'};">${dG>0?'+':''}${dG.toFixed(1)} kJ/mol</div></div>
+    <div class="metric-box"><div class="m-label">Spontaneità Standard</div><div class="m-val" style="font-size:13px;">${spont ? '✅ ESOERGONICA' : (dE===0 ? '⚖️ EQUILIBRIO' : '❌ ENDOERGONICA')}</div></div>
+  `;
+  drawRedoxTower(d, a);
+}
+rxDonorSel.addEventListener('change', updateRedoxSim);
+rxAccSel.addEventListener('change', updateRedoxSim);
+
+function drawRedoxTower(donor, acc) {
+  const c = document.getElementById('redoxCanvas');
+  if (!c || !c.parentElement.offsetWidth) return;
+  const { ctx, w, h } = setupHDCanvas(c);
+  ctx.clearRect(0, 0, w, h);
+
+  const pL = 55, pT = 22, pB = 20, gh = h - pT - pB;
+  const ty = e0 => pT + ((e0 - (-0.42)) / (0.90 - (-0.42))) * gh;
+
+  // Asse verticale E'° (dall'alto negativo al basso positivo, cascata elettronica!)
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(pL, pT); ctx.lineTo(pL, h - pB); ctx.stroke();
+  ctx.fillStyle = '#475569'; ctx.font = 'bold 10px sans-serif';
+  [-0.4, -0.2, 0.0, 0.2, 0.4, 0.6, 0.8].forEach(v => {
+    const y = ty(v);
+    ctx.fillText((v > 0 ? '+' : '') + v.toFixed(1) + 'V', 8, y + 3);
+    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pL, y); ctx.lineTo(w - 14, y); ctx.stroke();
+  });
+
+  // Tacche coppie
+  redoxCouples.forEach(cp => {
+    const y = ty(cp.E0);
+    const isD = cp.id === donor.id, isA = cp.id === acc.id;
+    ctx.fillStyle = isD ? '#d97706' : (isA ? '#0d9488' : '#94a3b8');
+    ctx.beginPath(); ctx.arc(pL + 18, y, isD || isA ? 6 : 3.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = isD ? '#b45309' : (isA ? '#0f766e' : '#64748b');
+    ctx.font = (isD || isA) ? 'bold 11.5px sans-serif' : '10px sans-serif';
+    ctx.fillText(cp.name.split('/')[0].trim() + ` (${cp.E0>0?'+':''}${cp.E0.toFixed(2)}V)`, pL + 30, y + 4);
+  });
+
+  // Freccia flusso elettroni
+  const y1 = ty(donor.E0), y2 = ty(acc.E0);
+  const fx = w - 45;
+  ctx.strokeStyle = y2 > y1 ? '#059669' : '#e11d48';
+  ctx.lineWidth = 3.5;
+  ctx.beginPath(); ctx.moveTo(fx, y1); ctx.lineTo(fx, y2); ctx.stroke();
+  // Punta freccia
+  const dir = y2 >= y1 ? 1 : -1;
+  ctx.fillStyle = y2 > y1 ? '#059669' : '#e11d48';
+  ctx.beginPath();
+  ctx.moveTo(fx, y2); ctx.lineTo(fx - 7, y2 - 10 * dir); ctx.lineTo(fx + 7, y2 - 10 * dir); ctx.closePath(); ctx.fill();
+  ctx.font = 'bold 11px sans-serif';
+  ctx.fillText('2e⁻', fx - 12, (y1 + y2) / 2);
+}
+
+/* ============================================================================
+   MODULO 3 — ATLANTE COENZIMI TRASPORTATORI DI GRUPPI
+   ============================================================================ */
+const atlasData = [
+  { name: 'NAD⁺ / NADP⁺', vit: 'Niacina (B₃)', cat: 'redox', bind: 'Cosubstrato', grp: 'Ione idruro (:H⁻)', detail: 'Trasporta 2 elettroni e 1 protone sul carbonio C4 dell\'anello nicotinammidico. NAD⁺ domina il catabolismo ossidativo, NADPH sostiene le biosintesi riduttive.' },
+  { name: 'FAD / FMN', vit: 'Riboflavina (B₂)', cat: 'redox', bind: 'Prostetico', grp: '1e⁻ o 2e⁻ + H⁺', detail: 'Gruppo prostetico flavinico capace di formare il radicale semichinonico FADH•. Essenziale in succinato deidrogenasi (Complesso II) e acil-CoA deidrogenasi.' },
+  { name: 'Coenzima A (CoA-SH)', vit: 'Ac. Pantotenico (B₅)', cat: 'group', bind: 'Cosubstrato', grp: 'Gruppi acilici', detail: 'Il gruppo tiolico terminale –SH della β-mercaptoetilammina forma legami tioestere ad alta energia (Acetil-CoA: ΔG\'° idrolisi = −31.4 kJ/mol, paragonabile all\'ATP!).' },
+  { name: 'Tiamina Pirofosfato (TPP)', vit: 'Tiamina (B₁)', cat: 'group', bind: 'Prostetico', grp: 'Gruppi aldeidici (C₂)', detail: 'Il carbonio C2 dell\'anello tiazolico si deprotona facilmente a carbanione nucleofilo, attaccando gli α-chetoacidi (es. piruvato) per decarbossilarli.' },
+  { name: 'Piridossal Fosfato (PLP)', vit: 'Piridossina (B₆)', cat: 'group', bind: 'Prostetico', grp: 'Gruppi amminici (–NH₂)', detail: 'Forma una base di Schiff (aldimmina) con il substrato amminoacidico. L\'anello piridinico protonato agisce da "pozzo di elettroni" stabilizzando i carbanioni intermedi.' },
+  { name: 'Biocitina (Biotina)', vit: 'Biotina (B₇/H)', cat: 'group', bind: 'Prostetico', grp: 'CO₂ (carbossile)', detail: 'Legata covalentemente a una Lys dell\'enzima, forma carbossibiotina usando ATP per attivare HCO₃⁻ e trasferire CO₂ (es. piruvato carbossilasi).' },
+  { name: 'Tetraidrofolato (THF)', vit: 'Acido Folico (B₉)', cat: 'group', bind: 'Cosubstrato', grp: 'Unità C₁ (–CH₃, –CHO)', detail: 'Trasporta frammenti monocarboniosi a vari stati di ossidazione tra N5 e N10. Cruciale per la biosintesi di purine e dTMP (bersaglio del metotrexato).' },
+  { name: 'Coenzima B₁₂', vit: 'Cobalamina (B₁₂)', cat: 'group', bind: 'Prostetico', grp: 'H / Metili (radicalico)', detail: 'Contiene un atomo di Cobalto (Co) in un anello corrinico con un raro legame covalente Co–C. Catalizza riarrangiamenti intramolecolari (metilmalonil-CoA mutasi).' },
+  { name: 'Lipoato (Lipoammide)', vit: 'Endogeno', cat: 'redox', bind: 'Prostetico', grp: 'Elettroni + Acili', detail: 'Braccio flessibile di 14 Å nel complesso PDH: il disolfuro accetta il gruppo acetile dalla TPP e si riduce a diidrolipoato trasferendo elettroni al FAD.' },
+  { name: 'S-Adenosilmetionina (SAM)', vit: 'Metionina + ATP', cat: 'group', bind: 'Cosubstrato', grp: 'Metili (–CH₃)', detail: 'Lo zolfo solfonio carico positivamente rende il gruppo metilico fortemente elettrofilo: è il donatore universale di metili (DNA, adrenalina, fosfatidilcolina).' }
+];
+
+function renderAtlas(filter = 'all') {
+  const grid = document.getElementById('atlasGrid');
+  const filtered = atlasData.filter(d => {
+    if (filter === 'all') return true;
+    if (filter === 'prost') return d.bind === 'Prostetico';
+    return d.cat === filter;
+  });
+  grid.innerHTML = filtered.map((d, idx) => `
+    <div class="info-card" data-aname="${d.name}">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+        <span class="pill ${d.cat==='redox'?'amber':'teal'}">${d.vit}</span>
+        <span class="pill violet">${d.bind}</span>
+      </div>
+      <div style="font-weight:800;font-size:13.5px;color:var(--indigo);margin:7px 0 3px;">${d.name}</div>
+      <div style="font-size:12px;color:var(--text-muted);">Trasferisce: <b>${d.grp}</b></div>
+    </div>
+  `).join('');
+  grid.querySelectorAll('.info-card').forEach(card => card.addEventListener('click', () => {
+    grid.querySelectorAll('.info-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    const item = atlasData.find(x => x.name === card.dataset.aname);
+    const det = document.getElementById('atlasDetail');
+    det.style.display = 'block';
+    det.innerHTML = `<h4 style="color:var(--teal);margin-bottom:4px;">${item.name} (${item.vit} — ${item.bind})</h4>
+      <p style="font-size:13px;"><b>Gruppo funzionale trasferito:</b> ${item.grp}</p>
+      <p style="font-size:13px;color:var(--text-muted);margin-top:4px;"><b>Meccanismo chimico e ruolo:</b> ${item.detail}</p>`;
+  }));
+}
+document.querySelectorAll('#coenzFilterBtns button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#coenzFilterBtns button').forEach(x => x.classList.remove('active-pill'));
+  b.classList.add('active-pill');
+  renderAtlas(b.dataset.cf);
+}));
+renderAtlas('all');
+
+/* ============================================================================
+   MODULO 4A — MOTORE MOLECOLARE 3D NATIVO (60 FPS)
+   ============================================================================ */
+const canvas3d = document.getElementById('canvas3d');
+const ctx3d = canvas3d.getContext('2d');
+let w3d = 800, h3d = 570;
+let rotX = 0.25, rotY = -0.35, zoom3d = 1.0;
+let autoRot = true, showHBonds = true, showLabels = true, style3d = 'ballstick';
+let currentModel = 'atp';
+
+let atpHydro = 0.0;   // 0 intact ATP -> 1 ADP + Pi
+let nadState = 0;     // 0 NAD+ (planare) -> 1 NADH (C4 sp3)
+let fadState = 0;     // 0 FAD, 1 FADH., 2 FADH2
+let coaHydro = 0.0;   // 0 Acetyl-CoA -> 1 CoA-SH + Acetate
+let plpState = 0;     // 0 Aldimmina interna (Lys), 1 Aldimmina esterna (AA), 2 Intermedio chinoide
+
+function resize3D() {
+  const rect = canvas3d.parentElement.getBoundingClientRect();
+  if (!rect.width) return;
+  const dpr = window.devicePixelRatio || 1;
+  w3d = rect.width; h3d = rect.height;
+  canvas3d.width = w3d * dpr; canvas3d.height = h3d * dpr;
+  ctx3d.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+let isDrag3d = false, lastX3d = 0, lastY3d = 0;
+canvas3d.addEventListener('pointerdown', e => {
+  isDrag3d = true; lastX3d = e.clientX; lastY3d = e.clientY;
+  autoRot = false; document.getElementById('btnAutoRot').classList.remove('active');
+});
+window.addEventListener('pointerup', () => isDrag3d = false);
+window.addEventListener('pointermove', e => {
+  if (!isDrag3d) return;
+  rotY += (e.clientX - lastX3d) * 0.008;
+  rotX += (e.clientY - lastY3d) * 0.008;
+  lastX3d = e.clientX; lastY3d = e.clientY;
+});
+canvas3d.addEventListener('wheel', e => {
+  e.preventDefault();
+  zoom3d = Math.max(0.45, Math.min(2.2, zoom3d - e.deltaY * 0.001));
+}, { passive: false });
+
+document.getElementById('m3dStyle').addEventListener('change', e => style3d = e.target.value);
+document.getElementById('btnHbond').addEventListener('click', e => { showHBonds = !showHBonds; e.target.classList.toggle('active', showHBonds); });
+document.getElementById('btnLabels').addEventListener('click', e => { showLabels = !showLabels; e.target.classList.toggle('active', showLabels); });
+document.getElementById('btnAutoRot').addEventListener('click', e => { autoRot = !autoRot; e.target.classList.toggle('active', autoRot); });
+document.getElementById('btnZoomIn').addEventListener('click', () => zoom3d = Math.min(2.2, zoom3d + 0.15));
+document.getElementById('btnZoomOut').addEventListener('click', () => zoom3d = Math.max(0.45, zoom3d - 0.15));
+document.getElementById('btnReset3d').addEventListener('click', () => { rotX = 0.25; rotY = -0.35; zoom3d = 1.0; });
+
+document.querySelectorAll('#model3dBtns button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#model3dBtns button').forEach(b => b.classList.remove('active-pill'));
+    btn.classList.add('active-pill');
+    currentModel = btn.dataset.m3d;
+    rotX = 0.25; rotY = -0.35; zoom3d = 1.0;
+    buildModelControls();
+  });
+});
+
+function buildModelControls() {
+  const wrap = document.getElementById('m3dControls');
+  const title = document.getElementById('m3dTitle');
+  const sub = document.getElementById('m3dSubtitle');
+
+  if (currentModel === 'atp') {
+    title.textContent = 'ATP·Mg²⁺ — Idrolisi del Legame Fosfoanidridico γ (ΔG\'° = −30.5 kJ/mol)';
+    sub.textContent = 'Scorri il cursore per simulare l\'attacco nucleofilo di H₂O su Pγ e il rilascio del fosfato inorganico Pᵢ stabilizzato per risonanza.';
+    wrap.innerHTML = `
+      <span style="font-size:12px;font-weight:700;">ATP⁴⁻ + H₂O</span>
+      <input type="range" id="atpHSlider" min="0" max="1" step="0.01" value="${atpHydro}" style="flex:1;max-width:340px;">
+      <span style="font-size:12px;font-weight:700;color:#5eead4;" id="atpHPct">${atpHydro > 0.7 ? 'ADP³⁻ + Pᵢ (Rilasciato!)' : 'Progresso: ' + Math.round(atpHydro*100) + '%'}</span>
+    `;
+    document.getElementById('atpHSlider').addEventListener('input', e => {
+      atpHydro = parseFloat(e.target.value);
+      document.getElementById('atpHPct').textContent = atpHydro > 0.7 ? 'ADP³⁻ + Pᵢ (Rilasciato!)' : 'Progresso: ' + Math.round(atpHydro*100) + '%';
+    });
+  } else if (currentModel === 'nad') {
+    title.textContent = 'NAD⁺ ⇌ NADH — Anello Nicotinammidico & Trasferimento Idruro (:H⁻)';
+    sub.textContent = nadState === 0
+      ? 'NAD⁺ (Ossidato): anello piridinico aromatico PLANARE, azoto N1 carico positivamente (+), C4 ibridato sp².'
+      : 'NADH (Ridotto): l\'idruro (:H⁻) su C4 rompe l\'aromaticità; C4 diventa tetraedrico sp³ con due idrogeni (pro-R e pro-S)!';
+    wrap.innerHTML = `
+      <button class="hud-btn ${nadState===0?'active':''}" data-ns="0">Forma Ossidatata: NAD⁺ (Planare, N⁺)</button>
+      <button class="hud-btn ${nadState===1?'active':''}" data-ns="1">Forma Ridotta: NADH (+ :H⁻ su C4 sp³)</button>
+    `;
+    wrap.querySelectorAll('[data-ns]').forEach(b => b.addEventListener('click', () => { nadState = parseInt(b.dataset.ns); buildModelControls(); }));
+  } else if (currentModel === 'fad') {
+    title.textContent = 'FAD / FMN — Anello Isoallossazinico (Redox a 1e⁻ e 2e⁻)';
+    sub.textContent = fadState === 0
+      ? 'FAD (Ossidato, giallo): sistema coniugato planare pronto ad accettare elettroni su N5 e N1.'
+      : (fadState === 1 ? 'FADH• (Radicale Semichinone, 1e⁻ + 1H⁺ su N5): intermedio paramagnetico stabile!'
+      : 'FADH₂ (Completamente ridotto, 2e⁻ + 2H⁺ su N5 e N1): l\'anello si piega leggermente a "farfalla".');
+    wrap.innerHTML = `
+      <button class="hud-btn ${fadState===0?'active':''}" data-fs="0">1. FAD (Ossidato)</button>
+      <button class="hud-btn ${fadState===1?'active':''}" data-fs="1">2. FADH• (Semichinone 1e⁻)</button>
+      <button class="hud-btn ${fadState===2?'active':''}" data-fs="2">3. FADH₂ (Ridotto 2e⁻)</button>
+    `;
+    wrap.querySelectorAll('[data-fs]').forEach(b => b.addEventListener('click', () => { fadState = parseInt(b.dataset.fs); buildModelControls(); }));
+  } else if (currentModel === 'coa') {
+    title.textContent = 'Acetil-CoA — Legame Tioestere ad Alta Energia (ΔG\'° = −31.4 kJ/mol)';
+    sub.textContent = 'Lo zolfo (giallo) della cisteammina forma un tioestere con l\'acetile. Scarsa risonanza C–S → altissimo potenziale di trasferimento acilico!';
+    wrap.innerHTML = `
+      <span style="font-size:12px;font-weight:700;">Acetil-CoA</span>
+      <input type="range" id="coaSlider" min="0" max="1" step="0.01" value="${coaHydro}" style="flex:1;max-width:340px;">
+      <span style="font-size:12px;font-weight:700;color:#fbbf24;">${coaHydro > 0.7 ? 'CoA-SH + Acetato rilasciato!' : 'Trasferimento Acile: ' + Math.round(coaHydro*100) + '%'}</span>
+    `;
+    document.getElementById('coaSlider').addEventListener('input', e => { coaHydro = parseFloat(e.target.value); buildModelControls(); });
+  } else if (currentModel === 'plp') {
+    title.textContent = 'Piridossal Fosfato (PLP) — Base di Schiff & "Pozzo di Elettroni"';
+    sub.textContent = plpState === 0
+      ? '1. Aldimmina Interna: PLP legato covalentemente al residuo di Lys del sito attivo.'
+      : (plpState === 1 ? '2. Aldimmina Esterna: l\'amminoacido substrato spiazza la Lys formando una nuova base di Schiff.'
+      : '3. Intermedio Chinoide: l\'anello piridinico (N⁺) delocalizza la carica negativa del carbanione Cα!');
+    wrap.innerHTML = `
+      <button class="hud-btn ${plpState===0?'active':''}" data-ps="0">1. Aldimmina Interna (Lys)</button>
+      <button class="hud-btn ${plpState===1?'active':''}" data-ps="1">2. Aldimmina Esterna (Substrato)</button>
+      <button class="hud-btn ${plpState===2?'active':''}" data-ps="2">3. Intermedio Chinoide (Pozzo e⁻)</button>
+    `;
+    wrap.querySelectorAll('[data-ps]').forEach(b => b.addEventListener('click', () => { plpState = parseInt(b.dataset.ps); buildModelControls(); }));
+  }
+}
+buildModelControls();
+
+function proj3D(x, y, z) {
+  const cy = Math.cos(rotY), sy = Math.sin(rotY);
+  const cx = Math.cos(rotX), sx = Math.sin(rotX);
+  let x1 = x * cy - z * sy;
+  let z1 = x * sy + z * cy;
+  let y2 = y * cx - z1 * sx;
+  let z2 = y * sx + z1 * cx;
+  const fov = 560 * zoom3d;
+  const scale = fov / (520 + z2);
+  return { sx: w3d / 2 + x1 * scale, sy: h3d / 2 + y2 * scale, z: z2, scale };
+}
+
+function drawSphere3D(p, radius, color, label, charge) {
+  const r = Math.max(2, radius * p.scale * (style3d === 'spacefill' ? 1.85 : 1.0));
+  const grad = ctx3d.createRadialGradient(p.sx - r * 0.35, p.sy - r * 0.35, r * 0.1, p.sx, p.sy, r);
+  grad.addColorStop(0, '#ffffff');
+  grad.addColorStop(0.28, color);
+  grad.addColorStop(1, '#020617');
+  ctx3d.fillStyle = grad;
+  ctx3d.beginPath(); ctx3d.arc(p.sx, p.sy, r, 0, Math.PI * 2); ctx3d.fill();
+
+  if (showLabels && label) {
+    ctx3d.fillStyle = '#f8fafc';
+    ctx3d.font = `bold ${Math.max(9, Math.min(13, 11 * p.scale))}px sans-serif`;
+    ctx3d.fillText(label + (charge ? ` (${charge})` : ''), p.sx + r + 3, p.sy + 4);
+  }
+}
+
+function getSceneObjects() {
+  const atoms = [], bonds = [], hbonds = [];
+  if (currentModel === 'atp') {
+    // Adenina (anello purinico semplificato)
+    atoms.push({ x: -160, y: -20, z: 0, r: 18, col: '#6366f1', label: 'Adenina' });
+    atoms.push({ x: -125, y: 20, z: 12, r: 16, col: '#4f46e5' });
+    // Ribosio
+    atoms.push({ x: -75, y: 15, z: 10, r: 16, col: '#0d9488', label: 'Ribosio' });
+    bonds.push([0, 1, '#818cf8'], [1, 2, '#94a3b8']);
+    // Fosfati alfa, beta, gamma
+    atoms.push({ x: -15, y: 0, z: 0, r: 16, col: '#f59e0b', label: 'Pα', charge: '−' });
+    atoms.push({ x: 45, y: -15, z: 15, r: 16, col: '#f59e0b', label: 'Pβ', charge: '−' });
+    const shift = atpHydro * 95;
+    atoms.push({ x: 105 + shift, y: 5 - shift * 0.15, z: 10, r: 17, col: '#ef4444', label: atpHydro > 0.6 ? 'Pᵢ (Libero!)' : 'Pγ', charge: '2−' });
+    // Ossigeni negativi sui fosfati
+    atoms.push({ x: 45, y: -52, z: 25, r: 10, col: '#e11d48', charge: 'O⁻' });
+    atoms.push({ x: 105 + shift, y: -32 - shift * 0.15, z: 25, r: 10, col: '#e11d48', charge: 'O⁻' });
+    // Mg2+ coordinatore
+    atoms.push({ x: 75, y: 45, z: 45, r: 14, col: '#10b981', label: 'Mg²⁺', charge: '2+' });
+    // H2O nucleofila
+    atoms.push({ x: 145 - (1 - atpHydro) * 20, y: 55 - atpHydro * 40, z: -20, r: 11, col: '#38bdf8', label: 'H₂O' });
+
+    bonds.push([2, 3, '#cbd5e1'], [3, 4, '#fbbf24'], [4, 6, '#f87171'], [5, 7, '#f87171']);
+    if (atpHydro < 0.45) bonds.push([4, 5, '#e11d48']); // Legame fosfoanidridico si rompe!
+    else bonds.push([5, 9, '#38bdf8']);
+    hbonds.push([8, 4, '2.1 Å'], [8, 5, atpHydro > 0.5 ? 'Dissoc.' : '2.1 Å']);
+  }
+  else if (currentModel === 'nad') {
+    // Anello a 6 termini nicotinammidico (N1, C2, C3, C4, C5, C6)
+    const R = 58;
+    const names = ['N1', 'C2', 'C3', 'C4', 'C5', 'C6'];
+    for (let i = 0; i < 6; i++) {
+      const ang = (i * Math.PI / 3) - Math.PI / 2;
+      const isC4 = (i === 3), isN1 = (i === 0);
+      const zBuckle = (nadState === 1 && isC4) ? 26 : 0; // Perdita planarità su C4!
+      atoms.push({
+        x: Math.cos(ang) * R,
+        y: Math.sin(ang) * R,
+        z: zBuckle,
+        r: isN1 ? 15 : (isC4 ? 15 : 13),
+        col: isN1 ? (nadState === 0 ? '#6366f1' : '#38bdf8') : (isC4 ? '#f59e0b' : '#94a3b8'),
+        label: names[i],
+        charge: isN1 ? (nadState === 0 ? 'N⁺' : 'N:') : (isC4 ? (nadState === 0 ? 'sp²' : 'sp³') : '')
+      });
+      bonds.push([i, (i + 1) % 6, '#cbd5e1']);
+    }
+    // Gruppo ammide su C3
+    atoms.push({ x: 105, y: 40, z: 0, r: 12, col: '#e11d48', label: '–CONH₂' });
+    bonds.push([2, 6, '#94a3b8']);
+    // Coda Ribosio-ADP su N1
+    atoms.push({ x: 0, y: -115, z: -10, r: 16, col: '#0d9488', label: 'Ribosio–ADP' });
+    bonds.push([0, 7, '#0d9488']);
+    // Idrogeni su C4
+    atoms.push({ x: 0, y: 98, z: nadState === 1 ? 52 : 12, r: 9, col: '#f8fafc', label: 'H (pro-R)' });
+    bonds.push([3, 8, '#f8fafc']);
+    if (nadState === 1) {
+      atoms.push({ x: 0, y: 85, z: -26, r: 10, col: '#5eead4', label: ':H⁻ (pro-S)' });
+      bonds.push([3, 9, '#5eead4']);
+    } else {
+      atoms.push({ x: 0, y: 125, z: -45, r: 10, col: '#5eead4', label: ':H⁻ in arrivo' });
+      hbonds.push([3, 9, 'Attacco :H⁻']);
+    }
+  }
+  else if (currentModel === 'fad') {
+    // 3 anelli fusi isoallossazinici (sinistra dimetilbenzene, centro pirazina N5/N10, destra pirimidina N1)
+    const bend = fadState === 2 ? 24 : 0; // Piegamento a farfalla in FADH2
+    const pts = [
+      [-115, -30, bend, '#94a3b8', 'C'], [-115, 30, bend, '#94a3b8', 'C'],
+      [-60, -40, 0, '#94a3b8', 'C'], [-60, 40, 0, '#94a3b8', 'C'],
+      [0, -45, 0, '#6366f1', 'N5'], [0, 45, 0, '#38bdf8', 'N10 (Ribitolo)'],
+      [60, -40, 0, '#94a3b8', 'C'], [60, 40, 0, '#6366f1', 'N1'],
+      [115, -25, bend, '#ef4444', 'C=O'], [115, 25, bend, '#ef4444', 'C=O']
+    ];
+    pts.forEach(p => atoms.push({ x: p[0], y: p[1], z: p[2], r: 13, col: p[3], label: p[4] }));
+    bonds.push([0,1,'#cbd5e1'],[0,2,'#cbd5e1'],[1,3,'#cbd5e1'],[2,3,'#cbd5e1'],[2,4,'#cbd5e1'],[3,5,'#cbd5e1'],[4,6,'#cbd5e1'],[5,7,'#cbd5e1'],[6,7,'#cbd5e1'],[6,8,'#cbd5e1'],[7,9,'#cbd5e1'],[8,9,'#cbd5e1']);
+    // Protoni/elettroni aggiunti
+    if (fadState >= 1) {
+      atoms.push({ x: 0, y: -92, z: 12, r: 10, col: '#5eead4', label: fadState===1 ? 'H• (Radicale)' : 'H (N5)' });
+      bonds.push([4, 10, '#5eead4']);
+    }
+    if (fadState === 2) {
+      atoms.push({ x: 78, y: 88, z: 12, r: 10, col: '#fbbf24', label: 'H (N1)' });
+      bonds.push([7, 11, '#fbbf24']);
+    }
+  }
+  else if (currentModel === 'coa') {
+    // Catena CoA-SH -> Zolfo -> C=O -> CH3
+    atoms.push({ x: -145, y: 10, z: 0, r: 18, col: '#6366f1', label: '3\'-P-ADP' });
+    atoms.push({ x: -85, y: -10, z: 10, r: 14, col: '#0d9488', label: 'Pantotenato' });
+    atoms.push({ x: -25, y: 15, z: 15, r: 13, col: '#94a3b8', label: 'Cisteammina' });
+    atoms.push({ x: 35, y: 0, z: 10, r: 18, col: '#facc15', label: 'S (Tiolo)', charge: coaHydro>0.5?'–SH':'Tioestere' });
+    const sh = coaHydro * 80;
+    atoms.push({ x: 95 + sh, y: -15, z: 10, r: 14, col: '#cbd5e1', label: 'C=O' });
+    atoms.push({ x: 100 + sh, y: -62, z: 15, r: 12, col: '#e11d48', label: 'O' });
+    atoms.push({ x: 148 + sh, y: 15, z: 5, r: 14, col: '#38bdf8', label: '–CH₃ (Acetile)' });
+    bonds.push([0,1,'#818cf8'],[1,2,'#0d9488'],[2,3,'#fbbf24'],[4,5,'#e11d48'],[4,6,'#38bdf8']);
+    if (coaHydro < 0.45) bonds.push([3, 4, '#f59e0b']);
+    else hbonds.push([3, 4, 'Idrolisi (−31.4 kJ)']);
+  }
+  else if (currentModel === 'plp') {
+    // Anello piridinico PLP con N+ in basso (electron sink)
+    const R = 55;
+    for (let i = 0; i < 6; i++) {
+      const ang = (i * Math.PI / 3) + Math.PI / 2;
+      const isN = (i === 0);
+      atoms.push({
+        x: Math.cos(ang) * R - 30, y: Math.sin(ang) * R + 10, z: 0,
+        r: isN ? 15 : 13,
+        col: isN ? (plpState===2 ? '#fbbf24' : '#6366f1') : '#94a3b8',
+        label: isN ? 'N (Piridina)' : '',
+        charge: isN ? (plpState===2 ? 'Pozzo e⁻' : 'H⁺') : ''
+      });
+      bonds.push([i, (i + 1) % 6, '#cbd5e1']);
+    }
+    // Gruppo fosfato di ancoraggio
+    atoms.push({ x: -125, y: -25, z: 10, r: 14, col: '#f59e0b', label: '–PO₃²⁻' });
+    bonds.push([2, 6, '#f59e0b']);
+    // C aldeidico -> =N- (Base di Schiff)
+    atoms.push({ x: 55, y: -35, z: 10, r: 13, col: '#5eead4', label: 'C4\'=N' });
+    bonds.push([4, 7, '#5eead4']);
+    const partnerCol = plpState === 0 ? '#0d9488' : (plpState === 1 ? '#e11d48' : '#fbbf24');
+    const partnerLbl = plpState === 0 ? 'Lys (Enzima)' : (plpState === 1 ? 'Cα–AA (Substrato)' : 'Cα⁻ delocalizzato!');
+    atoms.push({ x: 115, y: -20, z: 20, r: 16, col: partnerCol, label: partnerLbl });
+    bonds.push([7, 8, partnerCol]);
+    if (plpState === 2) hbonds.push([8, 0, 'Delocalizz. π']);
+  }
+  return { atoms, bonds, hbonds };
+}
+
+function animate3D(ts) {
+  requestAnimationFrame(animate3D);
+  if (!document.getElementById('tab4').classList.contains('active')) return;
+  if (autoRot) rotY += 0.0045;
+
+  ctx3d.clearRect(0, 0, w3d, h3d);
+  const { atoms, bonds, hbonds } = getSceneObjects();
+  const projAtoms = atoms.map((a, idx) => ({ ...a, idx, p: proj3D(a.x, a.y, a.z) }));
+
+  bonds.forEach(([i, j, col]) => {
+    if (!projAtoms[i] || !projAtoms[j]) return;
+    const p1 = projAtoms[i].p, p2 = projAtoms[j].p;
+    ctx3d.strokeStyle = col; ctx3d.lineWidth = 4.2 * ((p1.scale + p2.scale) / 2);
+    ctx3d.beginPath(); ctx3d.moveTo(p1.sx, p1.sy); ctx3d.lineTo(p2.sx, p2.sy); ctx3d.stroke();
+  });
+
+  if (showHBonds) {
+    hbonds.forEach(([i, j, txt]) => {
+      if (!projAtoms[i] || !projAtoms[j]) return;
+      const p1 = projAtoms[i].p, p2 = projAtoms[j].p;
+      ctx3d.strokeStyle = '#5eead4'; ctx3d.lineWidth = 2;
+      ctx3d.setLineDash([5, 5]); ctx3d.lineDashOffset = -(ts * 0.02);
+      ctx3d.beginPath(); ctx3d.moveTo(p1.sx, p1.sy); ctx3d.lineTo(p2.sx, p2.sy); ctx3d.stroke();
+      ctx3d.setLineDash([]);
+      if (showLabels) {
+        ctx3d.fillStyle = '#99f6e4'; ctx3d.font = '10.5px monospace';
+        ctx3d.fillText(txt, (p1.sx + p2.sx) / 2, (p1.sy + p2.sy) / 2 - 6);
+      }
+    });
+  }
+
+  projAtoms.sort((a, b) => b.p.z - a.p.z);
+  projAtoms.forEach(a => drawSphere3D(a.p, a.r, a.col, a.label, a.charge));
+}
+
+/* ============================================================================
+   MODULO 4B — GALLERIA 4 TAVOLE HD & LAVAGNA LIM
+   ============================================================================ */
+const limBg = document.getElementById('limBgCanvas');
+const limDraw = document.getElementById('limDrawCanvas');
+const ctxLimBg = limBg.getContext('2d');
+const ctxLimDraw = limDraw.getContext('2d');
+let limPlate = 0, limTool = 'pen', limColor = '#e11d48';
+let limStrokes = [], curStroke = null, isLimDrawing = false;
+
+function resizeLIM() {
+  const rect = limBg.parentElement.getBoundingClientRect();
+  if (!rect.width) return;
+  const dpr = window.devicePixelRatio || 1;
+  [limBg, limDraw].forEach(c => {
+    c.width = rect.width * dpr; c.height = rect.height * dpr;
+    c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+  });
+  drawLimPlate(rect.width, rect.height);
+  redrawLimStrokes();
+}
+
+function drawLimPlate(w, h) {
+  const c = ctxLimBg;
+  c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h);
+  c.fillStyle = '#1e1b4b'; c.font = 'bold 17px sans-serif';
+
+  if (limPlate === 0) {
+    c.fillText('TAVOLA 1 — Anatomia dell\'ATP⁴⁻ & Le 4 Cause di ΔG\'° = −30.5 kJ/mol', 20, 34);
+    const items = [
+      { t: '1. Repulsione Elettrostatica', d: 'A pH 7 le 4 cariche negative adiacenti dei fosfati si respingono; il taglio di Pγ riduce la tensione.' },
+      { t: '2. Risonanza del Fosfato (Pᵢ)', d: 'Lo ione HPO₄²⁻ libero possiede 4 strutture di risonanza equivalenti (molto più stabile dell\'anidride).' },
+      { t: '3. Ionizzazione del Prodotto', d: 'Il rilascio di un H⁺ da ADP²⁻ in ambiente tamponato a pH 7 sposta l\'equilibrio verso destra.' },
+      { t: '4. Solvatazione Maggiore', d: 'ADP³⁻ e Pᵢ separati legano meglio le molecole d\'acqua rispetto al polianione ATP⁴⁻.' }
+    ];
+    items.forEach((it, i) => {
+      const y = 65 + i * 102;
+      c.fillStyle = '#f0fdfa'; c.strokeStyle = '#0d9488'; c.lineWidth = 2;
+      c.fillRect(24, y, w - 48, 86); c.strokeRect(24, y, w - 48, 86);
+      c.fillStyle = '#0f766e'; c.font = 'bold 14px sans-serif'; c.fillText(it.t, 38, y + 30);
+      c.fillStyle = '#334155'; c.font = '13px sans-serif'; c.fillText(it.d, 38, y + 58);
+    });
+  } else if (limPlate === 1) {
+    c.fillText('TAVOLA 2 — Coenzimi Redox: Bilanciamento Rigoroso NAD⁺ vs FAD', 20, 34);
+    const rows = [
+      ['Caratteristica', 'NAD⁺ / NADP⁺ (Vit. B₃)', 'FAD / FMN (Vit. B₂)'],
+      ['Semireazione Bilanciata', 'NAD⁺ + 2H⁺ + 2e⁻ ⇌ NADH + H⁺', 'FAD + 2H⁺ + 2e⁻ ⇌ FADH₂'],
+      ['Meccanismo chimico', 'Solo 2e⁻ (ione idruro :H⁻ su C4)', '1e⁻ (semichinone FADH•) oppure 2e⁻'],
+      ['Legame con enzima', 'Cosubstrato libero diffusibile', 'Gruppo prostetico (legato saldamente)'],
+      ['Spettro UV-Vis', 'NADH assorbe a 340 nm (ε = 6220)', 'FAD giallo (~450 nm) → FADH₂ incolore']
+    ];
+    rows.forEach((r, ri) => {
+      const y = 70 + ri * 72;
+      c.fillStyle = ri === 0 ? '#e0e7ff' : (ri % 2 ? '#f8fafc' : '#fff');
+      c.fillRect(20, y, w - 40, 64); c.strokeStyle = '#cbd5e1'; c.strokeRect(20, y, w - 40, 64);
+      c.fillStyle = ri === 0 ? '#1e1b4b' : '#0f172a';
+      c.font = ri === 0 ? 'bold 13px sans-serif' : '12.5px sans-serif';
+      r.forEach((cell, ci) => c.fillText(cell, 30 + ci * ((w - 60) / 3), y + 38));
+    });
+  } else if (limPlate === 2) {
+    c.fillText('TAVOLA 3 — Mappa Sinottica Vitamine B → Coenzimi → Gruppi', 20, 34);
+    const list = [
+      '• B₁ (Tiamina) → TPP → Decarbossilazione α-chetoacidi (unità aldeidiche C₂)',
+      '• B₂ (Riboflavina) → FAD / FMN → Trasferimento 1e⁻ o 2e⁻ (flavoproteine)',
+      '• B₃ (Niacina) → NAD⁺ / NADP⁺ → Trasferimento ione idruro (:H⁻)',
+      '• B₅ (Ac. Pantotenico) → Coenzima A → Gruppi acilici via legame tioestere',
+      '• B₆ (Piridossina) → PLP → Transaminazione e decarbossilazione amminoacidi',
+      '• B₇ (Biotina) → Biocitina → Trasferimento di CO₂ (carbossilasi ATP-dip.)',
+      '• B₉ (Folato) → THF → Unità monocarboniose (sintesi purine e timidilato)',
+      '• B₁₂ (Cobalamina) → Coenzima B₁₂ → Riarrangiamenti radicalici & metili'
+    ];
+    list.forEach((line, i) => {
+      c.fillStyle = i % 2 === 0 ? '#0f172a' : '#1e1b4b';
+      c.font = 'bold 13.5px sans-serif';
+      c.fillText(line, 28, 82 + i * 48);
+    });
+  } else {
+    c.fillText('TAVOLA 4 — Scala del Potenziale di Fosforilazione & Accoppiamento', 20, 34);
+    const items = [
+      '• DONATORI AD ALTO POTENZIALE (rigenerano ATP da ADP):',
+      '    PEP (−61.9 kJ/mol)  >  1,3-BPG (−49.3 kJ/mol)  >  Fosfocreatina (−43.0 kJ/mol)',
+      '• MONETA INTERMEDIA UNIVERSALE:',
+      '    ATP → ADP + Pᵢ  (ΔG\'° = −30.5 kJ/mol  |  in cellula ΔG ≈ −50 kJ/mol)',
+      '• ACCETTORI A BASSO POTENZIALE (fosforilati grazie all\'ATP):',
+      '    Glucosio-1-P (−20.9 kJ/mol)  >  Glucosio-6-P (−13.8 kJ/mol)  >  Glicerolo-3-P (−9.2 kJ/mol)'
+    ];
+    items.forEach((it, i) => {
+      c.fillStyle = i % 2 === 0 ? '#0d9488' : '#0f172a';
+      c.font = i % 2 === 0 ? 'bold 14px sans-serif' : '13px monospace';
+      c.fillText(it, 28, 95 + i * 62);
+    });
+  }
+}
+
+function redrawLimStrokes() {
+  const rect = limDraw.parentElement.getBoundingClientRect();
+  ctxLimDraw.clearRect(0, 0, rect.width, rect.height);
+  limStrokes.forEach(st => {
+    ctxLimDraw.save();
+    ctxLimDraw.lineCap = 'round'; ctxLimDraw.lineJoin = 'round';
+    if (st.tool === 'eraser') { ctxLimDraw.globalCompositeOperation = 'destination-out'; ctxLimDraw.lineWidth = 22; }
+    else if (st.tool === 'high') { ctxLimDraw.globalAlpha = 0.32; ctxLimDraw.strokeStyle = st.color; ctxLimDraw.lineWidth = 18; }
+    else { ctxLimDraw.strokeStyle = st.color; ctxLimDraw.lineWidth = 3; }
+    ctxLimDraw.beginPath();
+    st.pts.forEach((p, i) => i === 0 ? ctxLimDraw.moveTo(p.x, p.y) : ctxLimDraw.lineTo(p.x, p.y));
+    ctxLimDraw.stroke();
+    ctxLimDraw.restore();
+  });
+}
+
+limDraw.addEventListener('pointerdown', e => {
+  const r = limDraw.getBoundingClientRect();
+  isLimDrawing = true;
+  curStroke = { tool: limTool, color: limColor, pts: [{ x: e.clientX - r.left, y: e.clientY - r.top }] };
+  limStrokes.push(curStroke);
+});
+limDraw.addEventListener('pointermove', e => {
+  if (!isLimDrawing) return;
+  const r = limDraw.getBoundingClientRect();
+  curStroke.pts.push({ x: e.clientX - r.left, y: e.clientY - r.top });
+  redrawLimStrokes();
+});
+window.addEventListener('pointerup', () => isLimDrawing = false);
+
+document.querySelectorAll('#limPlateBtns button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#limPlateBtns button').forEach(x => x.classList.remove('active-pill'));
+  b.classList.add('active-pill');
+  limPlate = parseInt(b.dataset.plate);
+  resizeLIM();
+}));
+document.getElementById('limPen').addEventListener('click', () => { limTool = 'pen'; updateLimTools('limPen'); });
+document.getElementById('limHigh').addEventListener('click', () => { limTool = 'high'; updateLimTools('limHigh'); });
+document.getElementById('limEraser').addEventListener('click', () => { limTool = 'eraser'; updateLimTools('limEraser'); });
+function updateLimTools(activeId) {
+  ['limPen', 'limHigh', 'limEraser'].forEach(id => document.getElementById(id).classList.toggle('active', id === activeId));
+}
+document.querySelectorAll('.color-swatch').forEach(sw => sw.addEventListener('click', () => {
+  document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+  sw.classList.add('active'); limColor = sw.dataset.col;
+}));
+document.getElementById('limUndo').addEventListener('click', () => { limStrokes.pop(); redrawLimStrokes(); });
+document.getElementById('limClear').addEventListener('click', () => { limStrokes = []; redrawLimStrokes(); });
+document.getElementById('limExport').addEventListener('click', () => {
+  const tmp = document.createElement('canvas');
+  tmp.width = limBg.width; tmp.height = limBg.height;
+  const tc = tmp.getContext('2d');
+  tc.drawImage(limBg, 0, 0); tc.drawImage(limDraw, 0, 0);
+  const a = document.createElement('a');
+  a.download = `CoenzimLab_Tavola_${limPlate + 1}.png`;
+  a.href = tmp.toDataURL('image/png');
+  a.click();
+});
+
+/* ============================================================================
+   MODULO 5 — SPETTRO UV-VIS (340 nm), CARICA ENERGETICA & LAB VIRTUALE
+   ============================================================================ */
+function updateUV() {
+  const pct = parseFloat(document.getElementById('uvPct').value) / 100;
+  const conc = parseFloat(document.getElementById('uvConc').value); // uM
+  document.getElementById('uvPctVal').textContent = Math.round(pct * 100) + '%';
+  document.getElementById('uvConcVal').textContent = conc + ' μM';
+
+  const cNADH = conc * pct; // uM
+  const A340 = 6220 * 1 * (cNADH * 1e-6);
+  const A260 = 16000 * 1 * (conc * 1e-6);
+
+  document.getElementById('uvTelemetry').innerHTML = `
+    <div class="metric-box"><div class="m-label">[NADH]</div><div class="m-val">${cNADH.toFixed(1)} μM</div></div>
+    <div class="metric-box"><div class="m-label">Assorbanza A₃₄₀</div><div class="m-val" style="color:var(--teal);">${A340.toFixed(3)}</div></div>
+    <div class="metric-box"><div class="m-label">Assorbanza A₂₆₀</div><div class="m-val">${A260.toFixed(2)}</div></div>
+  `;
+
+  const c = document.getElementById('uvCanvas');
+  if (!c || !c.parentElement.offsetWidth) return;
+  const { ctx, w, h } = setupHDCanvas(c);
+  ctx.clearRect(0, 0, w, h);
+
+  const pL = 42, pR = 16, pT = 18, pB = 30;
+  const gw = w - pL - pR, gh = h - pT - pB;
+  const tx = nm => pL + ((nm - 220) / (400 - 220)) * gw;
+  const ty = a => h - pB - (a / 3.5) * gh;
+
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(pL, pT); ctx.lineTo(pL, h - pB); ctx.lineTo(w - pR, h - pB); ctx.stroke();
+
+  // Linea 340 nm diagnostica
+  ctx.setLineDash([4, 4]); ctx.strokeStyle = '#d97706';
+  ctx.beginPath(); ctx.moveTo(tx(340), pT); ctx.lineTo(tx(340), h - pB); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#b45309'; ctx.font = 'bold 10.5px sans-serif'; ctx.fillText('340 nm (solo NADH!)', tx(340) - 52, pT + 10);
+
+  // Curva spettro
+  ctx.strokeStyle = '#0d9488'; ctx.lineWidth = 3;
+  ctx.beginPath();
+  for (let nm = 220; nm <= 400; nm += 1) {
+    const p260 = A260 * Math.exp(-Math.pow((nm - 260) / 16, 2));
+    const p340 = A340 * Math.exp(-Math.pow((nm - 340) / 22, 2));
+    const val = Math.min(3.4, p260 + p340);
+    nm === 220 ? ctx.moveTo(tx(nm), ty(val)) : ctx.lineTo(tx(nm), ty(val));
+  }
+  ctx.stroke();
+
+  ctx.fillStyle = '#334155'; ctx.font = '10px sans-serif';
+  [240, 260, 300, 340, 380].forEach(nm => ctx.fillText(nm + ' nm', tx(nm) - 14, h - 10));
+  ctx.fillText('Abs', 8, 16);
+}
+['uvPct', 'uvConc'].forEach(id => document.getElementById(id).addEventListener('input', updateUV));
+
+// Carica Energetica Atkinson
+function updateEC() {
+  const atp = parseFloat(document.getElementById('ecAtp').value);
+  const adp = parseFloat(document.getElementById('ecAdp').value);
+  const amp = parseFloat(document.getElementById('ecAmp').value);
+  document.getElementById('ecAtpVal').textContent = atp.toFixed(1) + ' mM';
+  document.getElementById('ecAdpVal').textContent = adp.toFixed(1) + ' mM';
+  document.getElementById('ecAmpVal').textContent = amp.toFixed(2) + ' mM';
+
+  const ec = (atp + 0.5 * adp) / (atp + adp + amp);
+  document.getElementById('ecBar').style.width = (ec * 100).toFixed(1) + '%';
+  let status = '';
+  if (ec >= 0.85) status = `<b>EC = ${ec.toFixed(2)} (Stato Fisiologico / Anabolico):</b> Elevata disponibilità energetica. Le vie cataboliche (es. PFK-1) sono rallentate, le biosintesi (anabolismo) sono attive.`;
+  else if (ec >= 0.70) status = `<b>EC = ${ec.toFixed(2)} (Richiesta Energetica):</b> L'aumento di AMP e ADP attiva allostericamente la glicolisi (PFK-1) e la fosforilazione ossidativa per rigenerare ATP.`;
+  else status = `<b>EC = ${ec.toFixed(2)} (Stress Energetico Critico):</b> Le biosintesi vengono bloccate; massima attivazione del catabolismo e della chinasi AMPK.`;
+  document.getElementById('ecStatus').innerHTML = status;
+}
+['ecAtp', 'ecAdp', 'ecAmp'].forEach(id => document.getElementById(id).addEventListener('input', updateEC));
+updateEC();
+
+// Banco Laboratorio Virtuale (4 Casi)
+const labCases = [
+  {
+    prompt: '<b>Caso 1:</b> Segui allo spettrofotometro a <b>340 nm</b> (cammino ottico 1 cm) una reazione catalizzata dalla Lattato Deidrogenasi (LDH). In 60 secondi l\'assorbanza <b>scende</b> da 0.933 a 0.311.',
+    table: [['Tempo (s)', 'A₃₄₀', 'ΔA₃₄₀'], ['0', '0.933', '0.000'], ['20', '0.726', '−0.207'], ['40', '0.518', '−0.415'], ['60', '0.311', '−0.622']],
+    opts: ['Si sta consumando NADH (100 μM ossidati a NAD⁺) per ridurre il piruvato a lattato', 'Si sta producendo NADH (100 μM) ossidando il lattato', 'Si sta idrolizzando ATP a pH 7'],
+    ans: 0,
+    fb: 'Perfetto! Poiché A₃₄₀ diminuisce di 0.622 e ε = 6220 M⁻¹cm⁻¹, Δc = 0.622 / 6220 = <b>1.0 × 10⁻⁴ M (100 μM) di NADH consumati</b> (ossidati a NAD⁺) nella riduzione Piruvato → Lattato.'
+  },
+  {
+    prompt: '<b>Caso 2:</b> In provetta mescoli Glucosio + Pᵢ + Esochinasi (senza ATP): nessuna formazione di Glucosio-6-P. Appena aggiungi ATP·Mg²⁺, la reazione procede rapidamente fino a completamento.',
+    table: [['Condizione', 'ΔG\'° (kJ/mol)', 'Prodotto G6P'], ['Solo Glucosio + Pᵢ', '+13.8', '0% (bloccata)'], ['Glucosio + ATP·Mg²⁺', '−16.7', '99% (completa)']],
+    opts: ['L\'ATP agisce solo da cofattore strutturale senza essere consumato', 'Accoppiamento energetico: il trasferimento diretto del gruppo Pγ rende ΔG\'° negativo (−16.7 kJ/mol)', 'L\'esochinasi cambia il ΔG\'° di Glucosio + Pᵢ'],
+    ans: 1,
+    fb: 'Esatto! Un enzima non può rendere spontanea una reazione endoergonica (+13.8 kJ/mol), ma può <b>accoppiarla chimicamente</b> al trasferimento del fosforile dall\'ATP (−30.5 kJ/mol) ottenendo ΔG\'° = −16.7 kJ/mol.'
+  },
+  {
+    prompt: '<b>Caso 3:</b> Un paziente con malassorbimento mostra attività bassissima delle transaminasi sieriche (AST/ALT). Aggiungendo in vitro un coenzima derivato dalla Vitamina B₆, l\'attività torna subito al 100%.',
+    table: [['Additivo in provetta', 'Attività ALT (U/L)'], ['Nessuno (controllo)', '14 U/L'], ['+ Niacina (NAD⁺)', '15 U/L'], ['+ Piridossal fosfato (PLP)', '88 U/L']],
+    opts: ['Il coenzima mancante è la Tiamina pirofosfato (TPP)', 'Il coenzima mancante è il Piridossal Fosfato (PLP), essenziale per formare la base di Schiff con gli amminoacidi', 'Il coenzima mancante è la Biotina'],
+    ans: 1,
+    fb: 'Corretto! Tutte le amminotransferasi (transaminasi) dipendono dal <b>Piridossal Fosfato (PLP, Vitamina B₆)</b> che trasporta reversibilmente il gruppo –NH₂ passando da PLP a piridossamina fosfato (PMP).'
+  },
+  {
+    prompt: '<b>Caso 4:</b> Confronti il ΔG\'° di idrolisi di un comune estere ossigenato (Acetato di etile) con quello dell\'Acetil-CoA (tioestere).',
+    table: [['Composto', 'Tipo di legame', 'ΔG\'° idrolisi (kJ/mol)'], ['Acetato di etile', 'Estere (C–O)', '−19.6'], ['Acetil-CoA', 'Tioestere (C–S)', '−31.4']],
+    opts: ['Il tioestere è meno stabilizzato per risonanza dell\'estere ossigenato, rendendo l\'Acetil-CoA un composto ad alto potenziale di trasferimento acilico', 'Il legame C–S è più forte del legame C–O', 'L\'Acetil-CoA contiene un gruppo fosfato γ'],
+    ans: 0,
+    fb: 'Esatto! Negli esteri C–O i doppietti dell\'ossigeno (2p) entrano in risonanza col carbonile (2p) stabilizzando il reagente. Nello zolfo (3p) questa sovrapposizione è pessima: il tioestere resta ad <b>alta energia libera</b> (−31.4 kJ/mol).'
+  }
+];
+let curLabCase = 0, labAssayRun = false, labSolved = new Set();
+
+function renderLabCase() {
+  const c = labCases[curLabCase];
+  labAssayRun = false;
+  document.getElementById('labCasePrompt').innerHTML = c.prompt;
+  document.getElementById('labDataTableWrap').innerHTML = '<p style="font-size:12px;color:var(--text-muted);">Premi "Esegui Analisi Strumentale" per visualizzare i dati sperimentali.</p>';
+  document.getElementById('labDiagWrap').style.display = 'none';
+  drawLabMonitor();
+}
+document.querySelectorAll('#labCaseBtns button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#labCaseBtns button').forEach(x => x.classList.remove('active-pill'));
+  b.classList.add('active-pill');
+  curLabCase = parseInt(b.dataset.lcase);
+  renderLabCase();
+}));
+
+document.getElementById('runAssayBtn').addEventListener('click', () => {
+  labAssayRun = true;
+  const c = labCases[curLabCase];
+  document.getElementById('labDataTableWrap').innerHTML = `<table class="data-table">
+    <tr>${c.table[0].map(h => `<th>${h}</th>`).join('')}</tr>
+    ${c.table.slice(1).map(r => `<tr>${r.map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}
+  </table>`;
+  const diag = document.getElementById('labDiagWrap');
+  diag.style.display = 'block';
+  const fb = document.getElementById('labFeedback'); fb.className = 'quiz-feedback'; fb.innerHTML = '';
+  document.getElementById('labOptions').innerHTML = c.opts.map((o, i) => `<button class="quiz-opt" data-lo="${i}">${o}</button>`).join('');
+  document.querySelectorAll('#labOptions button').forEach(btn => btn.addEventListener('click', () => {
+    const idx = parseInt(btn.dataset.lo);
+    document.querySelectorAll('#labOptions button').forEach(x => x.classList.remove('correct', 'wrong'));
+    if (idx === c.ans) {
+      btn.classList.add('correct');
+      labSolved.add(curLabCase);
+      document.getElementById('labScoreBadge').textContent = `Casi risolti: ${labSolved.size} / 4`;
+    } else btn.classList.add('wrong');
+    fb.innerHTML = idx === c.ans ? c.fb : 'Riprova analizzando i numeri nella tabella e il tracciato sul monitor.';
+    fb.classList.add('show');
+  }));
+  drawLabMonitor();
+});
+
+function drawLabMonitor() {
+  const c = document.getElementById('labCanvas');
+  if (!c || !c.parentElement.offsetWidth) return;
+  const { ctx, w, h } = setupHDCanvas(c);
+  ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1;
+  for (let x = 20; x < w; x += 30) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+  for (let y = 20; y < h; y += 30) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+  if (!labAssayRun) {
+    ctx.fillStyle = '#5eead4'; ctx.font = 'bold 13px monospace';
+    ctx.fillText('MONITOR ANALITICO — IN ATTESA DI ACQUISIZIONE...', 24, h / 2);
+    return;
+  }
+  ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(40, 20); ctx.lineTo(40, h - 30); ctx.lineTo(w - 20, h - 30); ctx.stroke();
+
+  if (curLabCase === 0) {
+    ctx.strokeStyle = '#5eead4'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(50, 50); ctx.lineTo(w - 30, h - 65); ctx.stroke();
+    ctx.fillStyle = '#f8fafc'; ctx.font = '11px monospace';
+    ctx.fillText('A₃₄₀ vs tempo: Decadimento lineare (Consumo NADH)', 52, 32);
+  } else if (curLabCase === 1) {
+    ctx.fillStyle = '#e11d48'; ctx.fillRect(80, h - 100, 60, 70);
+    ctx.fillStyle = '#10b981'; ctx.fillRect(210, 60, 60, h - 90);
+    ctx.fillStyle = '#f8fafc'; ctx.font = '11px monospace';
+    ctx.fillText('Senza ATP (+13.8)', 60, h - 12); ctx.fillText('Con ATP (−16.7)', 195, h - 12);
+  } else if (curLabCase === 2) {
+    ctx.fillStyle = '#64748b'; ctx.fillRect(70, h - 55, 50, 25);
+    ctx.fillStyle = '#64748b'; ctx.fillRect(150, h - 57, 50, 27);
+    ctx.fillStyle = '#fbbf24'; ctx.fillRect(230, 55, 50, h - 85);
+    ctx.fillStyle = '#f8fafc'; ctx.font = '11px monospace';
+    ctx.fillText('Ctrl', 82, h - 12); ctx.fillText('+NAD⁺', 155, h - 12); ctx.fillText('+PLP (100%)', 220, h - 12);
+  } else {
+    ctx.fillStyle = '#38bdf8'; ctx.fillRect(90, h - 115, 70, 85);
+    ctx.fillStyle = '#f59e0b'; ctx.fillRect(220, 55, 70, h - 85);
+    ctx.fillStyle = '#f8fafc'; ctx.font = '11px monospace';
+    ctx.fillText('Estere (−19.6)', 82, h - 12); ctx.fillText('Tioestere (−31.4)', 208, h - 12);
+  }
+}
+renderLabCase();
+
+/* ============================================================================
+   MODULO 6 — ESAME (12 QUESITI + 4 PROBLEMI)
+   ============================================================================ */
+const quizData = [
+  { q: '1. Perché l\'idrolisi dell\'ATP ad ADP + Pᵢ ha un ΔG\'° fortemente negativo (−30.5 kJ/mol)?', opts: ['Perché il legame fosfoanidridico libera energia chimica esplosiva quando si rompe', 'Perché i prodotti ADP³⁻ e Pᵢ sono molto più stabili per minor repulsione elettrostatica, risonanza del Pᵢ, ionizzazione e solvatazione', 'Perché l\'adenina si ossida durante l\'idrolisi'], a: 1, exp: 'La stabilizzazione dei prodotti (4 cause termodinamiche) rispetto al reagente ATP⁴⁻ spiega l\'elevato potenziale di trasferimento del gruppo fosforico.' },
+  { q: '2. Quale ione metallico è quasi sempre coordinato all\'ATP nelle reazioni enzimatiche cellulari?', opts: ['Ca²⁺', 'Mg²⁺', 'Fe³⁺'], a: 1, exp: 'Il complesso fisiologicamente attivo è MgATP²⁻: lo ione Mg²⁺ scherma le cariche negative dei fosfati β e γ favorendo l\'attacco nucleofilo.' },
+  { q: '3. Quale composto ha un potenziale di trasferimento del gruppo fosforico MAGGIORE dell\'ATP (e può quindi fosforilare l\'ADP)?', opts: ['Glucosio-6-fosfato (−13.8 kJ/mol)', 'Fosfoenolpiruvato (PEP, −61.9 kJ/mol)', 'Glicerolo-3-fosfato (−9.2 kJ/mol)'], a: 1, exp: 'PEP (−61.9), 1,3-BPG (−49.3) e Fosfocreatina (−43.0) si trovano sopra l\'ATP (−30.5) e possono rigenerare ATP tramite fosforilazione a livello del substrato.' },
+  { q: '4. Qual è la semireazione di riduzione correttamente bilanciata del NAD⁺?', opts: ['NAD⁺ + 2H⁺ + 2e⁻ ⇌ NADH + H⁺', 'NAD⁺ + H⁺ + e⁻ ⇌ NADH', 'NAD⁺ + 2H⁺ + 2e⁻ ⇌ NADH₂'], a: 0, exp: 'L\'anello nicotinammidico accetta uno ione idruro (:H⁻ = 1H⁺ + 2e⁻) su C4, mentre il secondo H⁺ viene rilasciato in soluzione.' },
+  { q: '5. A quale lunghezza d\'onda si misura selettivamente la formazione o il consumo di NADH/NADPH allo spettrofotometro?', opts: ['260 nm (assorbono sia NAD⁺ sia NADH)', '340 nm (assorbe solo la forma ridotta NADH/NADPH)', '540 nm'], a: 1, exp: 'A 260 nm assorbe l\'adenina (presente in entrambe le forme), mentre il picco a 340 nm (ε = 6220 M⁻¹cm⁻¹) è esclusivo dell\'anello nicotinammidico ridotto.' },
+  { q: '6. Qual è la differenza funzionale chiave tra FAD e NAD⁺?', opts: ['Il FAD è quasi sempre un gruppo prostetico e può trasferire 1e⁻ (semichinone) o 2e⁻; il NAD⁺ è un cosubstrato libero da 2e⁻', 'Il FAD deriva dalla Niacina (B₃)', 'Il FAD trasporta gruppi acilici'], a: 0, exp: 'Il FAD (da Vitamina B₂) resta legato all\'enzima e gestisce sia trasferimenti a 1 elettrone (FADH•) sia a 2 elettroni (FADH₂).' },
+  { q: '7. Quale vitamina è il precursore del Coenzima A (CoA-SH)?', opts: ['Tiamina (B₁)', 'Acido pantotenico (B₅)', 'Piridossina (B₆)'], a: 1, exp: 'Il CoA deriva dall\'acido pantotenico (B₅) legato a 3\'-fosfo-ADP e β-mercaptoetilammina (che fornisce il gruppo –SH reattivo).' },
+  { q: '8. Perché l\'Acetil-CoA ha un ΔG\'° di idrolisi (−31.4 kJ/mol) molto più negativo di un estere ossigenato (−19.6 kJ/mol)?', opts: ['Per la scarsa stabilizzazione per risonanza del legame tioestere C–S rispetto all\'estere C–O', 'Perché contiene 3 gruppi fosfato adiacenti', 'Perché il gruppo metilico è ionizzato'], a: 0, exp: 'La sovrapposizione orbitale tra C (2p) e S (3p) è inefficace: il tioestere resta ad alta energia libera e cede facilmente il gruppo acetile.' },
+  { q: '9. Quale coenzima forma una base di Schiff (aldimmina) fungendo da "pozzo di elettroni" nelle transaminasi?', opts: ['Biotina (B₇)', 'Piridossal fosfato (PLP, Vitamina B₆)', 'Tiamina pirofosfato (TPP, Vitamina B₁)'], a: 1, exp: 'Il PLP stabilizza i carbanioni intermedi degli amminoacidi delocalizzando gli elettroni nell\'anello piridinico protonato.' },
+  { q: '10. La carenza di Tiamina (Vitamina B₁, precursore della TPP) causa quale quadro clinico classico?', opts: ['Pellagra', 'Beriberi / Sindrome di Wernicke-Korsakoff', 'Anemia perniciosa'], a: 1, exp: 'La TPP è essenziale per la piruvato deidrogenasi e l\'α-chetoglutarato deidrogenasi: la sua carenza colpisce tessuti ad alto fabbisogno glucidico (sistema nervoso e cuore).' },
+  { q: '11. Quale coenzima trasporta unità di CO₂ nelle carbossilasi (es. piruvato carbossilasi)?', opts: ['Tetraidrofolato (THF)', 'Biocitina (Biotina, Vitamina B₇)', 'Ubichinone (CoQ₁₀)'], a: 1, exp: 'La biotina legata a una Lys (biocitina) fissa il bicarbonato attivato da ATP per carbossilare i substrati.' },
+  { q: '12. Se in una reazione redox ΔE\'° = +0.50 V (n = 2), qual è il segno di ΔG\'°?', opts: ['Positivo (reazione endoergonica)', 'Negativo (reazione fortemente esoergonica: ΔG\'° ≈ −96.5 kJ/mol)', 'Nullo'], a: 1, exp: 'Da ΔG\'° = −n·F·ΔE\'°, un ΔE\'° positivo implica sempre ΔG\'° negativo (flusso spontaneo di elettroni verso il potenziale più positivo).' }
+];
+
+let quizAnswers = {};
+function renderQuiz() {
+  const cont = document.getElementById('quizContainer');
+  cont.innerHTML = quizData.map((item, idx) => `
+    <div class="quiz-item">
+      <b style="font-size:14px;color:var(--indigo);">${item.q}</b>
+      ${item.opts.map((o, oi) => `<button class="quiz-opt" data-qi="${idx}" data-oi="${oi}">${o}</button>`).join('')}
+      <div class="quiz-feedback" id="qfb-${idx}"></div>
+    </div>
+  `).join('');
+  cont.querySelectorAll('.quiz-opt').forEach(btn => btn.addEventListener('click', () => {
+    const qi = parseInt(btn.dataset.qi), oi = parseInt(btn.dataset.oi);
+    if (quizAnswers[qi] !== undefined) return;
+    quizAnswers[qi] = (oi === quizData[qi].a);
+    btn.classList.add(oi === quizData[qi].a ? 'correct' : 'wrong');
+    if (oi !== quizData[qi].a) cont.querySelector(`[data-qi="${qi}"][data-oi="${quizData[qi].a}"]`).classList.add('correct');
+    const fb = document.getElementById(`qfb-${qi}`);
+    fb.innerHTML = quizData[qi].exp; fb.classList.add('show');
+    const score = Object.values(quizAnswers).filter(Boolean).length;
+    document.getElementById('quizScoreText').textContent = `Punteggio: ${score} / 12`;
+    document.getElementById('quizProg').style.width = `${(Object.keys(quizAnswers).length / 12) * 100}%`;
+  }));
+}
+document.getElementById('resetQuizBtn').addEventListener('click', () => {
+  quizAnswers = {};
+  document.getElementById('quizScoreText').textContent = 'Punteggio: 0 / 12';
+  document.getElementById('quizProg').style.width = '0%';
+  renderQuiz();
+});
+renderQuiz();
+
+const problemsData = [
+  {
+    t: 'Problema 1 — Calcolo del ΔG reale dell\'ATP in un epatocita (37 °C)',
+    text: 'In un epatocita a 37 °C (310 K), [ATP] = 3.5 mM, [ADP] = 1.5 mM e [Pᵢ] = 5.0 mM. Sapendo che ΔG\'° = −30.5 kJ/mol e R = 8.314 × 10⁻³ kJ/(mol·K), calcola il ΔG reale di idrolisi.',
+    sol: '1) Converti le concentrazioni in Molarità (M): Q = ([ADP]·[Pᵢ]) / [ATP] = (1.5×10⁻³ · 5.0×10⁻³) / (3.5×10⁻³) = <b>2.14 × 10⁻³ M</b>.<br>2) Calcola RT·ln(Q): (8.314×10⁻³ × 310) × ln(2.14×10⁻³) = 2.577 × (−6.146) = <b>−15.8 kJ/mol</b>.<br>3) ΔG = −30.5 + (−15.8) = <b>−46.3 kJ/mol</b> (molto più esoergonico rispetto al valore standard!).'
+  },
+  {
+    t: 'Problema 2 — Calcolo di ΔE\'° e ΔG\'° dell\'ossidazione del NADH da parte di O₂',
+    text: 'Bilancia la reazione tra NADH + H⁺ (E\'° = −0.320 V) e ½ O₂ (E\'° = +0.816 V) e calcola ΔG\'° (F = 96.485 kJ/V·mol). Quante molecole di ATP (ΔG\'° = 30.5 kJ/mol) potrebbe teoricamente sintetizzare?',
+    sol: '1) Reazione bilanciata (n = 2e⁻): <b>NADH + H⁺ + ½ O₂ → NAD⁺ + H₂O</b>.<br>2) ΔE\'° = E\'°(acc) − E\'°(don) = +0.816 − (−0.320) = <b>+1.136 V</b>.<br>3) ΔG\'° = −n·F·ΔE\'° = −2 × 96.485 × 1.136 = <b>−219.2 kJ/mol</b>.<br>4) Resa teorica standard: 219.2 / 30.5 ≈ 7.2 ATP (in vivo, con ΔG ≈ −50 kJ/mol e dissipazione termica, la catena respiratoria ne sintetizza ~<b>2.5 ATP</b> per NADH).'
+  },
+  {
+    t: 'Problema 3 — Dosaggio Spettrofotometrico del NADH (Lambert-Beer)',
+    text: 'Una cuvetta da 1.0 cm contiene una miscela di reazione con lattato e NAD⁺. Dopo l\'aggiunta di enzima, l\'assorbanza a 340 nm sale da 0.050 a 0.672. Calcola la concentrazione di NADH prodotto (ε₃₄₀ = 6220 M⁻¹cm⁻¹).',
+    sol: '1) ΔA₃₄₀ = 0.672 − 0.050 = <b>0.622</b>.<br>2) Legge di Lambert-Beer: ΔA = ε · l · Δc → Δc = ΔA / (ε · l).<br>3) Δc = 0.622 / (6220 × 1.0) = <b>1.00 × 10⁻⁴ M = 100 μM</b> di NADH formato.'
+  },
+  {
+    t: 'Problema 4 — Correlazione Clinica: Avidina, Metotrexato e Pellagra',
+    text: 'Spiega il meccanismo biochimico per cui: (a) consumare grandi quantità di albume d\'uovo crudo causa carenza di Biotina; (b) il farmaco Metotrexato rallenta la proliferazione tumorale; (c) una dieta basata solo su mais non trattato causava la Pellagra.',
+    sol: '<b>(a) Avidina:</b> proteina dell\'albume crudo che lega la <b>Biotina (B₇)</b> con altissima affinità (K_d ≈ 10⁻¹⁵ M) impedendone l\'assorbimento intestinale (la cottura denatura l\'avidina).<br><b>(b) Metotrexato:</b> analogo strutturale del folato che inibisce la diidrofolato reduttasi bloccando la rigenerazione del <b>THF (B₉)</b> e quindi la sintesi di dTMP/DNA.<br><b>(c) Pellagra:</b> il mais ha scarsa <b>Niacina (B₃)</b> biodisponibile e poco triptofano (suo precursore), causando deficit di <b>NAD⁺/NADP⁺</b>.'
+  }
+];
+document.getElementById('problemsContainer').innerHTML = problemsData.map((p, i) => `
+  <div class="info-card" style="cursor:default;">
+    <b style="color:var(--indigo);font-size:14px;">${p.t}</b>
+    <p style="font-size:13px;margin:8px 0;color:var(--text-muted);">${p.text}</p>
+    <button class="btn indigo" onclick="document.getElementById('psol-${i}').classList.toggle('show')">Mostra Svolgimento Passo-Passo</button>
+    <div class="quiz-feedback" id="psol-${i}" style="margin-top:10px;">${p.sol}</div>
+  </div>
+`).join('');
+
+/* ============================================================================
+   INIT & RESIZE
+   ============================================================================ */
+window.addEventListener('resize', () => {
+  drawPhosScale();
+  updateRedoxSim();
+  resize3D();
+  resizeLIM();
+  updateUV();
+  drawLabMonitor();
+});
+
+window.onload = () => {
+  drawPhosScale();
+  updateRedoxSim();
+  resize3D();
+  resizeLIM();
+  updateUV();
+  requestAnimationFrame(animate3D);
+};
+</script>
+</body>
+</html>
