@@ -1,0 +1,1651 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FusoLab 3D — Difetti di Fusione a Cera Persa</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #0b1120;
+      --bg-panel: #111827;
+      --bg-card: #1e293b;
+      --border-subtle: #334155;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --accent-cyan: #06b6d4;
+      --accent-gold: #eab308;
+      --accent-silver: #cbd5e1;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Modalità DSA / Alta Leggibilità */
+    body.dsa-mode {
+      font-family: 'Verdana', 'Arial', sans-serif !important;
+      letter-spacing: 0.04em !important;
+      word-spacing: 0.12em !important;
+      line-height: 1.8 !important;
+      background-color: #161b22 !important;
+      color: #f8fafc !important;
+    }
+    body.dsa-mode p,
+    body.dsa-mode li,
+    body.dsa-mode span,
+    body.dsa-mode button,
+    body.dsa-mode label,
+    body.dsa-mode input,
+    body.dsa-mode select {
+      line-height: 1.75 !important;
+      letter-spacing: 0.035em !important;
+    }
+    body.dsa-mode .dsa-card {
+      background-color: #1f2937 !important;
+      border-color: #475569 !important;
+    }
+
+    /* Scrollbar elegante */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+    /* Animazioni */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade { animation: fadeIn 0.3s ease-out forwards; }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(6, 182, 212, 0.35); }
+      50% { box-shadow: 0 0 0 8px rgba(6, 182, 212, 0); }
+    }
+    .pulse-cyan { animation: pulseGlow 2.2s infinite; }
+
+    /* Canvas 3D container */
+    #canvas3d-container canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      cursor: grab;
+      touch-action: none;
+    }
+    #canvas3d-container canvas:active {
+      cursor: grabbing;
+    }
+
+    /* Range slider custom */
+    input[type="range"] {
+      accent-color: #06b6d4;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b border-slate-800 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-500 via-blue-600 to-amber-500 flex items-center justify-center shadow-lg shadow-cyan-500/20 shrink-0">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 12l8-4.5M12 12v9M12 12L4 7.5" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white flex items-center gap-2">
+            FusoLab 3D
+            <span class="hidden sm:inline-block text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">Odontotecnico 4ª–5ª</span>
+          </h1>
+          <p class="text-xs text-slate-400">Atlante 3D, Simulatori &amp; RPG sui Difetti di Fusione a Cera Persa</p>
+        </div>
+      </div>
+
+      <!-- DSA Toggle -->
+      <button id="dsaToggleBtn" onclick="toggleDSAMode()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-semibold text-slate-200 transition-all cursor-pointer">
+        <span id="dsaDot" class="w-2.5 h-2.5 rounded-full bg-slate-500 transition-colors"></span>
+        <span>Modalità DSA / Alta Leggibilità</span>
+      </button>
+    </div>
+
+    <!-- TAB BAR -->
+    <nav class="max-w-7xl mx-auto px-4 pb-2.5 flex gap-2 overflow-x-auto no-scrollbar" aria-label="Sezioni principali">
+      <button onclick="switchTab('atlas')" id="tab-atlas" class="nav-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
+        <span>🧊</span> Atlante 3D Difetti
+      </button>
+      <button onclick="switchTab('labs')" id="tab-labs" class="nav-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-slate-900 text-slate-400 border border-slate-800 hover:text-slate-200 hover:bg-slate-800">
+        <span>🔬</span> Laboratori Interattivi
+      </button>
+      <button onclick="switchTab('rpg')" id="tab-rpg" class="nav-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-slate-900 text-slate-400 border border-slate-800 hover:text-slate-200 hover:bg-slate-800">
+        <span>🎮</span> Gioco di Ruolo (RPG)
+      </button>
+      <button onclick="switchTab('glossary')" id="tab-glossary" class="nav-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-slate-900 text-slate-400 border border-slate-800 hover:text-slate-200 hover:bg-slate-800">
+        <span>📖</span> Glossario Tecnico
+      </button>
+    </nav>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+
+    <!-- =========================================================
+         SEZIONE 1: ATLANTE 3D DEI DIFETTI
+         ========================================================= -->
+    <section id="section-atlas" class="animate-fade space-y-5">
+      <!-- Selector bar -->
+      <div class="dsa-card bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-cyan-400">Seleziona il Difetto da Ispezionare in 3D (10 Casi)</h2>
+          <span class="text-xs text-slate-400">Trascina per ruotare 360° • Rotellina o pulsanti per zoom</span>
+        </div>
+        <div id="defectSelectorGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+          <!-- Popolato da JS -->
+        </div>
+      </div>
+
+      <!-- 3D Viewer + Diagnostic Panel -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- 3D Canvas Column -->
+        <div class="lg:col-span-7 flex flex-col bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+          <div class="px-4 py-3 bg-slate-950/70 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+              <span id="viewerTitle" class="text-sm font-bold text-white">Modello 3D Interattivo</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button onclick="zoom3D(-0.8)" title="Zoom Avanti" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700">＋</button>
+              <button onclick="zoom3D(0.8)" title="Zoom Indietro" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700">－</button>
+              <button id="btnSectionView" onclick="toggleSectionView()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-amber-300 border border-slate-700">✂️ Vista Sezione</button>
+              <button id="btnAutoRotate" onclick="toggleAutoRotate()" class="px-2.5 py-1.5 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 text-xs font-semibold">🔄 Auto-Rotazione</button>
+              <button onclick="resetCamera3D()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700">↺ Reset</button>
+            </div>
+          </div>
+
+          <div id="canvas3d-container" class="relative w-full h-[360px] sm:h-[440px] lg:h-[500px] bg-gradient-to-b from-slate-900 via-slate-950 to-slate-900">
+            <!-- Three.js Canvas injected here -->
+            <div id="canvasHint" class="pointer-events-none absolute bottom-3 left-3 px-3 py-1.5 rounded-lg bg-slate-950/75 border border-slate-800 text-xs text-slate-300 backdrop-blur-sm">
+              🖱️ Trascina per ruotare • Scroll per zoom
+            </div>
+          </div>
+        </div>
+
+        <!-- Info Panel Column -->
+        <div id="defectInfoPanel" class="lg:col-span-5 dsa-card bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between space-y-4 overflow-y-auto max-h-[600px]">
+          <!-- Popolato da JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SEZIONE 2: LABORATORI INTERATTIVI
+         ========================================================= -->
+    <section id="section-labs" class="hidden animate-fade space-y-5">
+      <!-- Lab Switcher -->
+      <div class="flex flex-wrap gap-3">
+        <button onclick="switchLab('labA')" id="btn-labA" class="flex-1 sm:flex-none px-5 py-3 rounded-xl font-bold text-sm transition-all bg-cyan-500/20 text-cyan-300 border border-cyan-500/50">
+          🧪 Lab A: Cilindro Fosfatico &amp; Preriscaldamento
+        </button>
+        <button onclick="switchLab('labB')" id="btn-labB" class="flex-1 sm:flex-none px-5 py-3 rounded-xl font-bold text-sm transition-all bg-slate-900 text-slate-400 border border-slate-800 hover:bg-slate-800 hover:text-slate-200">
+          🔥 Lab B: Imperniatura &amp; Centro Termico
+        </button>
+      </div>
+
+      <!-- LAB A -->
+      <div id="labA-container" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Controls -->
+        <div class="lg:col-span-5 dsa-card bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h2 class="text-base font-bold text-white">Parametri di Processo</h2>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-cyan-300 border border-slate-700">Rivestimento Fosfatico</span>
+          </div>
+
+          <!-- Presets -->
+          <div class="space-y-1.5">
+            <label class="text-xs font-semibold uppercase text-slate-400">Preset Rapidi (Casi Didattici)</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="applyLabAPreset('perfect')" class="px-2.5 py-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-semibold">✅ Ciclo Perfetto</button>
+              <button onclick="applyLabAPreset('coldCrack')" class="px-2.5 py-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-semibold">❄️ Caso Reale: Crepa a Freddo</button>
+              <button onclick="applyLabAPreset('thermalShock')" class="px-2.5 py-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-semibold">⚡ Shock Termico</button>
+              <button onclick="applyLabAPreset('overheat')" class="px-2.5 py-2 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 text-purple-300 text-xs font-semibold">🔥 Lega Surriscaldata</button>
+            </div>
+          </div>
+
+          <!-- 1. Stato liquido speciale -->
+          <div class="space-y-1">
+            <label for="labA-liquid" class="text-xs font-semibold text-slate-300">1. Stato Liquido Speciale (Silice Colloidale)</label>
+            <select id="labA-liquid" onchange="updateLabAPreview()" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+              <option value="ok">Integro (18–22 °C, limpido)</option>
+              <option value="frozen">Esposto al gelo (&lt;4 °C — silice flocculata)</option>
+              <option value="expired">Scaduto / Polvere umida</option>
+            </select>
+          </div>
+
+          <!-- 2. Concentrazione liquido -->
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs font-semibold">
+              <label for="labA-conc" class="text-slate-300">2. Concentrazione Liquido Speciale</label>
+              <span id="labA-conc-val" class="text-cyan-400">75%</span>
+            </div>
+            <input id="labA-conc" type="range" min="50" max="100" step="5" value="75" oninput="updateLabAPreview()" class="w-full" />
+            <div class="flex justify-between text-[11px] text-slate-500">
+              <span>50% (Bassa esp.)</span>
+              <span>75% (Bilanciata)</span>
+              <span>100% (Max esp. Cr-Co)</span>
+            </div>
+          </div>
+
+          <!-- 3. Materiale modellato -->
+          <div class="space-y-1">
+            <label for="labA-pattern" class="text-xs font-semibold text-slate-300">3. Materiale del Modellato</label>
+            <select id="labA-pattern" onchange="updateLabAPreview()" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+              <option value="wax">Cera da modellazione standard</option>
+              <option value="resin">Resina calcinabile / Stampa 3D</option>
+            </select>
+          </div>
+
+          <!-- 4. Miscelazione e Debollatura -->
+          <div class="space-y-1">
+            <label for="labA-mix" class="text-xs font-semibold text-slate-300">4. Miscelazione e Debollatura</label>
+            <select id="labA-mix" onchange="updateLabAPreview()" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+              <option value="vacuum">Sottovuoto + Tensioattivo (debollatore)</option>
+              <option value="manual">Manuale senza tensioattivo</option>
+            </select>
+          </div>
+
+          <!-- 5. Rampa forno -->
+          <div class="space-y-1">
+            <label for="labA-ramp" class="text-xs font-semibold text-slate-300">5. Rampa Forno di Preriscaldamento</label>
+            <select id="labA-ramp" onchange="updateLabAPreview()" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+              <option value="slow">Lenta con soste (5 °C/min + soste 270 °C e 573 °C)</option>
+              <option value="fast">Rapida diretta (15 °C/min senza soste)</option>
+              <option value="hot">Cilindro inserito in forno già a 850 °C</option>
+            </select>
+          </div>
+
+          <!-- 6. Temperatura lega -->
+          <div class="space-y-1">
+            <label for="labA-alloy" class="text-xs font-semibold text-slate-300">6. Temperatura Lega in Colata</label>
+            <select id="labA-alloy" onchange="updateLabAPreview()" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+              <option value="optimal">Ottimale (Liquidus + 50–80 °C)</option>
+              <option value="low">Bassa (sotto-fusa / scarsa fluidità)</option>
+              <option value="high">Surriscaldata (+150 °C oltre liquidus)</option>
+            </select>
+          </div>
+
+          <button onclick="runLabASimulation()" class="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold text-sm shadow-lg shadow-cyan-500/20 transition-all cursor-pointer pulse-cyan">
+            ▶ Esegui Ciclo di Fusione
+          </button>
+        </div>
+
+        <!-- Visual + Diagnostic Output -->
+        <div class="lg:col-span-7 space-y-5">
+          <!-- Top: Curve SVG + Visual Cylinder -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+            <!-- Curve -->
+            <div class="md:col-span-7 dsa-card bg-slate-900 border border-slate-800 rounded-2xl p-4">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-cyan-400 mb-2">Curva Termica &amp; Espansione del Rivestimento</h3>
+              <svg id="labA-chart" viewBox="0 0 360 200" class="w-full h-48 bg-slate-950 rounded-xl border border-slate-800"></svg>
+              <p class="text-[11px] text-slate-400 mt-2">
+                Punti critici: <span class="text-amber-300 font-semibold">220–270 °C</span> (inversione α→β cristobalite) e <span class="text-cyan-300 font-semibold">573 °C</span> (inversione α→β quarzo).
+              </p>
+            </div>
+            <!-- Cylinder Visual -->
+            <div class="md:col-span-5 dsa-card bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400 w-full">Esito Cilindro &amp; Fuso</h3>
+              <svg id="labA-visual" viewBox="0 0 200 180" class="w-full h-44"></svg>
+              <div id="labA-score-badge" class="w-full text-center py-1.5 rounded-lg bg-slate-800 text-xs font-bold text-slate-300">
+                Premi "Esegui Ciclo di Fusione"
+              </div>
+            </div>
+          </div>
+
+          <!-- Diagnostic Report -->
+          <div id="labA-report" class="dsa-card bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">📋 Referto Diagnostico di Laboratorio</h3>
+            <p class="text-sm text-slate-400">Imposta i parametri a sinistra (oppure scegli un preset didattico) e avvia la simulazione per analizzare la risposta chimico-fisica del rivestimento fosfatico e della lega.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- LAB B -->
+      <div id="labB-container" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Controls -->
+        <div class="lg:col-span-5 dsa-card bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold text-white">Progettazione Imperniatura</h2>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">Centro Termico</span>
+          </div>
+
+          <!-- Diametro perno -->
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs font-semibold">
+              <label for="labB-diam" class="text-slate-300">Diametro Perno di Colata</label>
+              <span id="labB-diam-val" class="text-cyan-400">3.0 mm</span>
+            </div>
+            <input id="labB-diam" type="range" min="1.5" max="4.0" step="0.5" value="3.0" oninput="drawLabB()" class="w-full" />
+            <div class="flex justify-between text-[11px] text-slate-500"><span>1.5 mm (Sottile)</span><span>3.0 mm</span><span>4.0 mm (Massivo)</span></div>
+          </div>
+
+          <!-- Lunghezza perno -->
+          <div class="space-y-1">
+            <label for="labB-len" class="text-xs font-semibold text-slate-300">Lunghezza Perno</label>
+            <select id="labB-len" onchange="drawLabB()" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+              <option value="short">Corto (4–6 mm)</option>
+              <option value="medium" selected>Medio (7–9 mm)</option>
+              <option value="long">Lungo (12–15 mm)</option>
+            </select>
+          </div>
+
+          <!-- Camera di compensazione -->
+          <div class="space-y-1">
+            <label for="labB-reservoir" class="text-xs font-semibold text-slate-300">Camera di Compensazione (Riserva / Sfera)</label>
+            <select id="labB-reservoir" onchange="drawLabB()" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+              <option value="yes">Sì — Presente a 1–2 mm dalla corona</option>
+              <option value="no">No — Perno diretto senza riserva</option>
+            </select>
+          </div>
+
+          <!-- Posizione attacco -->
+          <div class="space-y-1">
+            <label for="labB-pos" class="text-xs font-semibold text-slate-300">Posizione e Angolo di Attacco</label>
+            <select id="labB-pos" onchange="drawLabB()" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+              <option value="thick45">Zona più massiva (cuspide) a 45°</option>
+              <option value="thin90">Zona più sottile a 90°</option>
+            </select>
+          </div>
+
+          <!-- Distanza dal fondo -->
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs font-semibold">
+              <label for="labB-bottom" class="text-slate-300">Distanza Modellato dal Fondo del Cilindro</label>
+              <span id="labB-bottom-val" class="text-cyan-400">7 mm</span>
+            </div>
+            <input id="labB-bottom" type="range" min="2" max="14" step="1" value="7" oninput="drawLabB()" class="w-full" />
+            <div class="flex justify-between text-[11px] text-slate-500"><span>2 mm (Rischio rottura)</span><span>6–8 mm (Ideale)</span><span>14 mm (Contropressione)</span></div>
+          </div>
+
+          <button onclick="simulateLabB()" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/20 transition-all cursor-pointer">
+            🔥 Simula Colata &amp; Solidificazione
+          </button>
+        </div>
+
+        <!-- SVG Cross-section + Diagnosis -->
+        <div class="lg:col-span-7 space-y-5">
+          <div class="dsa-card bg-slate-900 border border-slate-800 rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400">Sezione Cilindro &amp; Mappa Termica di Solidificazione</h3>
+              <span id="labB-status-pill" class="text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300">Pronto per la colata</span>
+            </div>
+            <svg id="labB-svg" viewBox="0 0 420 290" class="w-full h-72 bg-slate-950 rounded-xl border border-slate-800"></svg>
+            <div class="flex flex-wrap items-center justify-center gap-4 mt-3 text-xs text-slate-400">
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-red-500 inline-block"></span> Metallo liquido / Centro termico</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span> Zona in solidificazione</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-sky-400 inline-block"></span> Metallo già solidificato</span>
+            </div>
+          </div>
+
+          <div id="labB-report" class="dsa-card bg-slate-900 border border-slate-800 rounded-2xl p-5">
+            <h3 class="text-sm font-bold text-white mb-2">📊 Analisi Metallurgica del Ritiro</h3>
+            <p class="text-sm text-slate-400">Regola diametro, riserva e distanza dal fondo, poi avvia la simulazione per osservare dove cade il <strong>Centro Termico</strong> (l'ultima zona a solidificare).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SEZIONE 3: GIOCO DI RUOLO (RPG)
+         ========================================================= -->
+    <section id="section-rpg" class="hidden animate-fade space-y-5">
+      <!-- RPG HUD -->
+      <div class="dsa-card bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+            🎮 Turno in Laboratorio: Salva la Fusione!
+          </h2>
+          <p class="text-xs text-slate-400">Vesti i panni del Tecnico Responsabile: scegli materiali, strumenti o parametri corretti prima che il difetto rovini il lavoro.</p>
+        </div>
+        <div class="flex items-center gap-4">
+          <div class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-center">
+            <div class="text-[10px] uppercase text-slate-400 font-bold">Integrità Lab</div>
+            <div id="rpg-lives" class="text-sm font-bold text-rose-400">❤️❤️❤️</div>
+          </div>
+          <div class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-center">
+            <div class="text-[10px] uppercase text-slate-400 font-bold">Esperienza</div>
+            <div id="rpg-xp" class="text-sm font-extrabold text-amber-400">0 XP</div>
+          </div>
+          <div class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-center">
+            <div class="text-[10px] uppercase text-slate-400 font-bold">Missione</div>
+            <div id="rpg-progress" class="text-sm font-bold text-cyan-400">1 / 6</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RPG Stage -->
+      <div id="rpg-stage" class="dsa-card bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-5">
+        <!-- Popolato da JS -->
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SEZIONE 4: GLOSSARIO TECNICO-SCIENTIFICO
+         ========================================================= -->
+    <section id="section-glossary" class="hidden animate-fade space-y-5">
+      <div class="dsa-card bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+        <div class="relative flex-1">
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">🔍</span>
+          <input id="glossarySearch" type="text" oninput="renderGlossary()" placeholder="Cerca termine, formula o difetto (es. cristobalite, centro termico, flocculazione)..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500" />
+        </div>
+        <div class="flex flex-wrap gap-1.5" id="glossaryFilters">
+          <button onclick="setGlossaryCat('Tutti')" class="g-cat-btn px-3 py-2 rounded-xl text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">Tutti (24)</button>
+          <button onclick="setGlossaryCat('Chimica')" class="g-cat-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-950 text-slate-400 border border-slate-800 hover:text-white">Chimica</button>
+          <button onclick="setGlossaryCat('Fisica & Termica')" class="g-cat-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-950 text-slate-400 border border-slate-800 hover:text-white">Fisica &amp; Termica</button>
+          <button onclick="setGlossaryCat('Metallurgia')" class="g-cat-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-950 text-slate-400 border border-slate-800 hover:text-white">Metallurgia</button>
+          <button onclick="setGlossaryCat('Tecnica di Laboratorio')" class="g-cat-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-950 text-slate-400 border border-slate-800 hover:text-white">Tecnica di Laboratorio</button>
+        </div>
+      </div>
+
+      <div id="glossaryGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Popolato da JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-slate-800/80 bg-slate-950/60 py-4 mt-8">
+    <div class="max-w-7xl mx-auto px-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+      <span>FusoLab 3D • Strumento didattico per Scienza dei Materiali Dentali &amp; Laboratorio Odontotecnico</span>
+      <span>Classi 4ª e 5ª • Fusione a Cera Persa &amp; Rivestimenti Fosfatici</span>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       JAVASCRIPT APPLICAZIONE COMPLETA
+       ========================================================= -->
+  <script>
+    /* -----------------------------------------------------------
+       DATI: 10 DIFETTI PER ATLANTE 3D
+       ----------------------------------------------------------- */
+    const DEFECTS_DATA = [
+      {
+        id: 'cold_crack',
+        shortName: 'Crepa a Freddo',
+        title: '1. Fessurazione del Cilindro a Freddo',
+        phase: 'Rivestimento / Presa (prima del preriscaldamento)',
+        severity: 'Rifacimento obbligatorio',
+        severityClass: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
+        morphology: 'Fessura netta, rettilinea e passante lungo la generatrice verticale del cilindro in rivestimento fosfatico, spesso visibile anche sulla faccia superiore prima ancora di entrare in forno.',
+        causes: 'Tensione di trazione circonferenziale (hoop stress) superiore alla resistenza a verde (green strength). Cause frequenti: liquido speciale (silice colloidale) danneggiato dal gelo (<4 °C) con flocculazione irreversibile; picco esotermico della reazione MgO + NH₄H₂PO₄ + 5H₂O → NH₄MgPO₄·6H₂O (50–70 °C) che dilata modellati in resina/cera massiva; stress allo smuffolamento o essiccamento differenziale all\'aria secca.',
+        prevention: 'Conservare il liquido speciale tra 15 e 25 °C (mai sotto i 5 °C). Garantire almeno 5–6 mm di rivestimento attorno a resine 3D/calcinabili. Rispettare i tempi di smuffolamento (20–30 min) e non lasciare il cilindro scoperto per ore in ambienti secchi.'
+      },
+      {
+        id: 'fins',
+        shortName: 'Sbavature / Alette',
+        title: '2. Sbavature / Alette Metalliche (Fins / Flash)',
+        phase: 'Preriscaldamento / Fusione',
+        severity: 'Recuperabile solo se lievi (rifinitura)',
+        severityClass: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+        morphology: 'Sottili lamelle o creste di metallo fuso che sporgono dalla superficie della corona o del ponte, ricalcando fedelmente le micro-crepe createsi nella massa del rivestimento.',
+        causes: 'Frattura del rivestimento durante il preriscaldamento (shock termico) per riscaldamento troppo rapido attraverso le inversioni cristalline α→β della cristobalite (220–270 °C) e del quarzo (573 °C), oppure cilindro ancora umido inserito in forno caldo (pressione di vapore).',
+        prevention: 'Eseguire una rampa termica controllata (5–7 °C/min) con soste termiche a 270 °C e 573 °C. Attendere la completa presa prima di infornare ed evitare di far cadere o urtare il cilindro.'
+      },
+      {
+        id: 'shrinkage',
+        shortName: 'Cavità di Ritiro',
+        title: '3. Cavità di Ritiro / Risucchio (Shrinkage Porosity)',
+        phase: 'Imperniatura / Solidificazione',
+        severity: 'Rifacimento obbligatorio (struttura indebolita)',
+        severityClass: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
+        morphology: 'Porosità irregolari, ramificate (dendritiche) e concentrate tipicamente alla giunzione tra il perno di colata e la corona, oppure nelle zone più massive. Attiva "Vista Sezione" per osservarla all\'interno.',
+        causes: 'Il ritiro volumetrico di solidificazione della lega (1,5–2,3%) non viene compensato da metallo ancora liquido perché il perno è troppo sottile o lungo e solidifica prima della corona. Il "Centro Termico" cade dentro il manufatto.',
+        prevention: 'Usare perni di diametro adeguato (2,5–3,5 mm), attaccati alla zona più massiva con angolo di 45°, e inserire una camera di compensazione (riserva/barra) a 1–2 mm dal modellato.'
+      },
+      {
+        id: 'nodules',
+        shortName: 'Perle / Noduli',
+        title: '4. Perle / Noduli Metallici (Nodules)',
+        phase: 'Rivestimento / Debollatura',
+        severity: 'Recuperabile con fresatura (se esterni)',
+        severityClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
+        morphology: 'Piccole sfere o emisferi metallici positivi aderenti alla superficie della fusione (spesso nelle zone sottosquadro o all\'interno della corona, impedendone l\'inserimento sul moncone).',
+        causes: 'Bolle d\'aria rimaste intrappolate sulla superficie idrofobica della cera durante la colata del rivestimento, a causa di miscelazione non sottovuoto, mancato uso del tensioattivo (debollatore) o vibrazione eccessiva/errata.',
+        prevention: 'Applicare un sottile velo di tensioattivo (debollatore) sulla cera e soffiare delicatamente l\'eccesso. Miscelare sempre il rivestimento sottovuoto e colare lentamente con vibrazione moderata.'
+      },
+      {
+        id: 'incomplete',
+        shortName: 'Fusione Incompleta',
+        title: '5. Fusione Incompleta / Bordi Arrotondati',
+        phase: 'Fusione / Colata',
+        severity: 'Rifacimento obbligatorio',
+        severityClass: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
+        morphology: 'Margini cervicali corti, mancanti o visibilmente arrotondati e lucidi; sezioni sottili (come pareti palatali) non completamente riprodotte.',
+        causes: 'Temperatura della lega o del cilindro troppo bassa (solidificazione precoce), forza centrifuga/pressione di colata insufficiente, quantità di lega scarsa, oppure cera modellata troppo sottile (<0,3 mm).',
+        prevention: 'Rispettare la temperatura finale del forno e il tempo di mantenimento (heat soak). Fondere la lega fino alla fluidità ottimale, caricare correttamente la centrifuga e garantire spessori minimi in cera ≥0,4 mm.'
+      },
+      {
+        id: 'gas_porosity',
+        shortName: 'Porosità da Gas',
+        title: '6. Porosità da Gas / Contropressione (Back-Pressure)',
+        phase: 'Imperniatura / Fusione',
+        severity: 'Rifacimento obbligatorio',
+        severityClass: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
+        morphology: 'Superficie spugnosa con micro-bolle sferiche diffuse e margini incompleti/arrotondati. In sezione si osservano cavità rotondeggianti a pareti lisce.',
+        causes: 'I gas presenti nella cavità (aria e residui di combustione della cera) non riescono a sfuggire attraverso il rivestimento perché lo spessore sul fondo è eccessivo (>10 mm) o la permeabilità è bassa. Inoltre, lega surriscaldata assorbe O₂ e H₂ che si liberano in solidificazione.',
+        prevention: 'Posizionare il modellato a 6–8 mm dal fondo del cilindro. Usare canali di sfogo (sfiatatoi) nei casi complessi, evitare il surriscaldamento della lega e usare la zona riducente della fiamma.'
+      },
+      {
+        id: 'roughness',
+        shortName: 'Superficie Ruvida',
+        title: '7. Superficie Ruvida e Ossidazione',
+        phase: 'Preriscaldamento / Fusione',
+        severity: 'Parzialmente recuperabile (sabbiatura/lucidatura)',
+        severityClass: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+        morphology: 'Superficie metallica opaca, scura/nerastra, granulosa e ruvida al tatto, con strato di ossidi tenaci e reazione metallo-rivestimento (sinterizzazione).',
+        causes: 'Surriscaldamento della lega oltre il liquidus o temperatura del cilindro troppo alta (>950–1000 °C per i fosfatici), che provoca la decomposizione del legante fosfatico e reazione chimica con la lega. Rapporto liquido/polvere troppo alto.',
+        prevention: 'Rispettare rigorosamente il rapporto polvere/liquido pesato. Non superare la temperatura massima del rivestimento, usare disossidante (fondente) appropriato e fondere con fiamma riducente o induzione calibrata.'
+      },
+      {
+        id: 'distortion',
+        shortName: 'Distorsione / Gap',
+        title: '8. Distorsione / Imprecisione Dimensionale',
+        phase: 'Modellazione / Rivestimento',
+        severity: 'Rifacimento obbligatorio',
+        severityClass: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
+        morphology: 'La corona fusa non calza completamente sul moncone master, mostrando un gap marginale evidente (fusione troppo stretta) oppure risulta eccessivamente lasca e basculante.',
+        causes: 'Mancata compensazione del ritiro della lega: concentrazione errata del liquido speciale (silice colloidale troppo diluita = sotto-espansione; troppo concentrata = sovra-espansione), oppure rilascio di tensioni interne nella cera.',
+        prevention: 'Calibrare la diluizione del liquido speciale in base alla lega (es. 70–80% per leghe nobili, 85–100% per Cr-Co). Rivestire subito il modellato in cera per evitare deformazioni viscoelastiche.'
+      },
+      {
+        id: 'inclusions',
+        shortName: 'Inclusioni Scorie',
+        title: '9. Inclusioni di Scorie e Frammenti',
+        phase: 'Fusione / Preparazione Cilindro',
+        severity: 'Rifacimento (se su margini o zone occlusali)',
+        severityClass: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+        morphology: 'Macchie scure vetrose (scorie di ossidi/fondente) o puntini biancastri (frammenti di rivestimento) inglobati nella massa metallica o affioranti dopo la rifinitura.',
+        causes: 'Riutilizzo eccessivo di bottoni di lega già fusi e ossidati senza adeguata pulizia, crogiolo sporco o degradato, oppure frammenti di rivestimento staccatisi dal cono di colata durante l\'estrazione del formatore.',
+        prevention: 'Usare almeno il 50% di lega nuova, sabbiare e decapaggio dei bottoni riciclati. Mantenere il crogiolo dedicato per tipo di lega e pulire delicatamente il cono di colata prima del preriscaldamento.'
+      },
+      {
+        id: 'hot_tear',
+        shortName: 'Frattura a Caldo',
+        title: '10. Frattura a Caldo (Hot Tear)',
+        phase: 'Solidificazione / Raffreddamento',
+        severity: 'Rifacimento obbligatorio',
+        severityClass: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
+        morphology: 'Micro-fessura frastagliata intergranulare che si apre nei connettori di un ponte o nelle zone di passaggio tra sezioni sottili e spesse durante il raffreddamento.',
+        causes: 'Mentre la lega si contrae raffreddandosi allo stato quasi solido (ancora fragile), il rivestimento fosfatico molto rigido oppone resistenza meccanica, generando tensioni di trazione che lacerano il metallo.',
+        prevention: 'Evitare brusche variazioni di spessore nella modellazione (raccordi dolci nei connettori), non surriscaldare la lega e lasciare raffreddare il cilindro lentamente a temperatura ambiente prima di smuffolare.'
+      }
+    ];
+
+    /* -----------------------------------------------------------
+       THREE.JS ENGINE (ATLANTE 3D)
+       ----------------------------------------------------------- */
+    let scene, camera, renderer, currentGroup;
+    let isAutoRotate = true;
+    let isSectionView = false;
+    let currentDefectId = 'cold_crack';
+    let isDragging = false;
+    let prevPointer = { x: 0, y: 0 };
+    let targetRot = { x: 0.3, y: 0.4 };
+    let cameraDist = 5.4;
+
+    function initThreeJS() {
+      const container = document.getElementById('canvas3d-container');
+      if (!container || typeof THREE === 'undefined') return;
+
+      scene = new THREE.Scene();
+
+      const w = container.clientWidth || 600;
+      const h = container.clientHeight || 440;
+      camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
+      camera.position.set(0, 1.2, cameraDist);
+      camera.lookAt(0, 0, 0);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.appendChild(renderer.domElement);
+
+      // Illuminazione professionale da studio metallurgico
+      const ambient = new THREE.AmbientLight(0xdbeafe, 0.75);
+      scene.add(ambient);
+
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
+      keyLight.position.set(5, 8, 6);
+      scene.add(keyLight);
+
+      const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.85);
+      rimLight.position.set(-6, 3, -5);
+      scene.add(rimLight);
+
+      const warmLight = new THREE.PointLight(0xfbbf24, 0.65, 20);
+      warmLight.position.set(3, -4, 4);
+      scene.add(warmLight);
+
+      // Eventi mouse & touch per rotazione fluida
+      const dom = renderer.domElement;
+      dom.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        prevPointer = { x: e.clientX, y: e.clientY };
+      });
+      window.addEventListener('pointerup', () => { isDragging = false; });
+      window.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - prevPointer.x;
+        const dy = e.clientY - prevPointer.y;
+        targetRot.y += dx * 0.01;
+        targetRot.x = Math.max(-1.2, Math.min(1.2, targetRot.x + dy * 0.01));
+        prevPointer = { x: e.clientX, y: e.clientY };
+      });
+      dom.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        zoom3D(e.deltaY > 0 ? 0.45 : -0.45);
+      }, { passive: false });
+
+      window.addEventListener('resize', () => {
+        if (!container || !renderer) return;
+        const nw = container.clientWidth;
+        const nh = container.clientHeight;
+        if (nw > 0 && nh > 0) {
+          camera.aspect = nw / nh;
+          camera.updateProjectionMatrix();
+          renderer.setSize(nw, nh);
+        }
+      });
+
+      buildDefectModel(currentDefectId);
+      animate3D();
+    }
+
+    function animate3D() {
+      requestAnimationFrame(animate3D);
+      if (currentGroup) {
+        if (isAutoRotate && !isDragging) {
+          targetRot.y += 0.006;
+        }
+        currentGroup.rotation.y += (targetRot.y - currentGroup.rotation.y) * 0.12;
+        currentGroup.rotation.x += (targetRot.x - currentGroup.rotation.x) * 0.12;
+      }
+      camera.position.z += (cameraDist - camera.position.z) * 0.12;
+      renderer.render(scene, camera);
+    }
+
+    function zoom3D(delta) {
+      cameraDist = Math.max(2.8, Math.min(9.0, cameraDist + delta));
+    }
+
+    function resetCamera3D() {
+      targetRot = { x: 0.3, y: 0.4 };
+      cameraDist = 5.4;
+    }
+
+    function toggleAutoRotate() {
+      isAutoRotate = !isAutoRotate;
+      const btn = document.getElementById('btnAutoRotate');
+      if (isAutoRotate) {
+        btn.className = 'px-2.5 py-1.5 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 text-xs font-semibold';
+      } else {
+        btn.className = 'px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-400 border border-slate-700 text-xs font-semibold';
+      }
+    }
+
+    function toggleSectionView() {
+      isSectionView = !isSectionView;
+      const btn = document.getElementById('btnSectionView');
+      btn.className = isSectionView
+        ? 'px-2.5 py-1.5 rounded-lg bg-amber-500/25 text-amber-300 border border-amber-500/50 text-xs font-bold'
+        : 'px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-amber-300 border border-slate-700';
+      buildDefectModel(currentDefectId);
+    }
+
+    // Helper: crea una corona dentale stilizzata realistica
+    function createCrownMesh(material, section = false) {
+      const group = new THREE.Group();
+      const thetaLen = section ? Math.PI : Math.PI * 2;
+      // Corpo corona
+      const bodyGeo = new THREE.CylinderGeometry(0.95, 1.05, 1.35, 32, 1, false, 0, thetaLen);
+      const body = new THREE.Mesh(bodyGeo, material);
+      group.add(body);
+
+      // Cuspidi occlusali
+      const cuspPositions = [
+        [-0.38, 0.72, 0.35],
+        [0.38, 0.72, 0.35],
+        [-0.38, 0.70, -0.35],
+        [0.38, 0.70, -0.35]
+      ];
+      cuspPositions.forEach(([x, y, z]) => {
+        if (section && z < 0) return;
+        const cusp = new THREE.Mesh(new THREE.SphereGeometry(0.46, 20, 16), material);
+        cusp.scale.set(1, 0.55, 1);
+        cusp.position.set(x, y, z);
+        group.add(cusp);
+      });
+      return group;
+    }
+
+    function buildDefectModel(defectId) {
+      if (!scene) return;
+      if (currentGroup) scene.remove(currentGroup);
+      currentGroup = new THREE.Group();
+
+      const metalMat = new THREE.MeshStandardMaterial({
+        color: 0xd1d5db,
+        metalness: 0.88,
+        roughness: 0.22,
+        side: THREE.DoubleSide
+      });
+      const goldMat = new THREE.MeshStandardMaterial({
+        color: 0xeab308,
+        metalness: 0.85,
+        roughness: 0.25,
+        side: THREE.DoubleSide
+      });
+      const investmentMat = new THREE.MeshStandardMaterial({
+        color: 0xe5e7eb,
+        metalness: 0.05,
+        roughness: 0.88,
+        side: THREE.DoubleSide
+      });
+      const darkCrackMat = new THREE.MeshStandardMaterial({
+        color: 0x0f172a,
+        roughness: 0.95
+      });
+
+      if (defectId === 'cold_crack') {
+        // Cilindro in rivestimento fosfatico con crepa verticale netta
+        const cylGeo = new THREE.CylinderGeometry(1.35, 1.35, 2.3, 40, 1, false, 0.08, isSectionView ? Math.PI : Math.PI * 2 - 0.16);
+        const cyl = new THREE.Mesh(cylGeo, investmentMat);
+        currentGroup.add(cyl);
+
+        // Crepa verticale passante evidenziata
+        const crackGeo = new THREE.BoxGeometry(0.06, 2.34, 1.45);
+        const crack = new THREE.Mesh(crackGeo, darkCrackMat);
+        crack.position.set(0.02, 0, 0.7);
+        currentGroup.add(crack);
+
+        // Linea rossa/ciano didattica leggera sui bordi della crepa
+        const highlightMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e });
+        const edgeLine = new THREE.Mesh(new THREE.BoxGeometry(0.02, 2.35, 0.04), highlightMat);
+        edgeLine.position.set(0.02, 0, 1.36);
+        currentGroup.add(edgeLine);
+
+        // Se in sezione, mostra il modellato interno in resina
+        if (isSectionView) {
+          const resinMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.35, metalness: 0.1 });
+          const innerCrown = createCrownMesh(resinMat, false);
+          innerCrown.scale.set(0.55, 0.55, 0.55);
+          innerCrown.position.set(0, 0.1, 0);
+          currentGroup.add(innerCrown);
+        }
+      }
+      else if (defectId === 'fins') {
+        const crown = createCrownMesh(metalMat, isSectionView);
+        currentGroup.add(crown);
+        // Lamelle/sbavature sottili
+        const finMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.92, roughness: 0.18, side: THREE.DoubleSide });
+        const fin1 = new THREE.Mesh(new THREE.BoxGeometry(0.03, 1.2, 0.55), finMat);
+        fin1.position.set(0.95, 0.05, 0.45);
+        fin1.rotation.y = 0.4;
+        currentGroup.add(fin1);
+
+        const fin2 = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.85, 0.42), finMat);
+        fin2.position.set(-0.92, -0.1, 0.35);
+        fin2.rotation.y = -0.5;
+        currentGroup.add(fin2);
+      }
+      else if (defectId === 'shrinkage') {
+        const crown = createCrownMesh(goldMat, isSectionView);
+        currentGroup.add(crown);
+
+        // Perno di colata sottile
+        const sprue = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 1.3, 20), goldMat);
+        sprue.position.set(0.45, 1.25, 0.2);
+        sprue.rotation.z = -0.35;
+        currentGroup.add(sprue);
+
+        // Cavità di ritiro (pori scuri concentrati alla giunzione perno-corona)
+        const poreMat = new THREE.MeshStandardMaterial({ color: 0x1e1b18, roughness: 0.95, metalness: 0.2 });
+        const pores = [
+          [0.32, 0.72, 0.25, 0.18],
+          [0.20, 0.62, 0.32, 0.14],
+          [0.42, 0.65, 0.18, 0.12],
+          [0.28, 0.55, 0.20, 0.15]
+        ];
+        pores.forEach(([x, y, z, r]) => {
+          const p = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 0), poreMat);
+          p.position.set(x, y, z);
+          currentGroup.add(p);
+        });
+      }
+      else if (defectId === 'nodules') {
+        const crown = createCrownMesh(metalMat, isSectionView);
+        currentGroup.add(crown);
+        // Perle / noduli sferici
+        const nodules = [
+          [0.98, 0.2, 0.35, 0.14],
+          [0.85, -0.35, 0.62, 0.11],
+          [-0.95, 0.15, 0.42, 0.15],
+          [0.15, 0.88, 0.45, 0.10],
+          [-0.45, -0.45, 0.92, 0.12],
+          [0.45, 0.35, 0.90, 0.09]
+        ];
+        nodules.forEach(([x, y, z, r]) => {
+          const sphere = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 16), metalMat);
+          sphere.position.set(x, y, z);
+          currentGroup.add(sphere);
+        });
+      }
+      else if (defectId === 'incomplete') {
+        // Corona con margini cervicali mancanti e arrotondati
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.98, 0.95, 32, 1, false, 0, isSectionView ? Math.PI : Math.PI * 1.65), goldMat);
+        body.position.y = 0.2;
+        currentGroup.add(body);
+
+        // Bordo arrotondato
+        const torus = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.09, 12, 32, Math.PI * 1.55), goldMat);
+        torus.rotation.x = Math.PI / 2;
+        torus.position.y = -0.27;
+        currentGroup.add(torus);
+
+        // Indicatore zona mancante (wireframe rosso trasparente)
+        const ghostMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e, wireframe: true, transparent: true, opacity: 0.45 });
+        const missing = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.05, 0.5, 20), ghostMat);
+        missing.position.y = -0.52;
+        currentGroup.add(missing);
+      }
+      else if (defectId === 'gas_porosity') {
+        const spongyMat = new THREE.MeshStandardMaterial({ color: 0xb8c0cc, metalness: 0.78, roughness: 0.45, side: THREE.DoubleSide });
+        const crown = createCrownMesh(spongyMat, isSectionView);
+        currentGroup.add(crown);
+
+        // Bolle diffuse sferiche scure
+        const pitMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.9 });
+        for (let i = 0; i < 22; i++) {
+          const angle = (i / 22) * Math.PI * (isSectionView ? 1 : 2);
+          const y = -0.45 + (i % 5) * 0.24;
+          const r = 0.05 + (i % 3) * 0.025;
+          const pit = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 12), pitMat);
+          pit.position.set(Math.cos(angle) * 0.98, y, Math.sin(angle) * 0.98);
+          currentGroup.add(pit);
+        }
+      }
+      else if (defectId === 'roughness') {
+        const roughMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.45, roughness: 0.92, side: THREE.DoubleSide });
+        const crown = createCrownMesh(roughMat, isSectionView);
+        currentGroup.add(crown);
+
+        // Granulosità superficiale ossidata
+        const gritMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.98 });
+        for (let i = 0; i < 45; i++) {
+          const a = i * 1.7;
+          const y = -0.55 + (i % 9) * 0.14;
+          const g = new THREE.Mesh(new THREE.DodecahedronGeometry(0.055, 0), gritMat);
+          g.position.set(Math.cos(a) * 1.0, y, Math.sin(a) * 1.0);
+          currentGroup.add(g);
+        }
+      }
+      else if (defectId === 'distortion') {
+        // Moncone in gesso (die) sotto
+        const dieMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.65 });
+        const dieBase = new THREE.Mesh(new THREE.CylinderGeometry(0.88, 1.0, 1.2, 32), dieMat);
+        dieBase.position.y = -0.85;
+        currentGroup.add(dieBase);
+
+        // Corona sollevata con gap marginale visibile
+        const crown = createCrownMesh(metalMat, isSectionView);
+        crown.position.y = 0.42;
+        crown.rotation.z = 0.08;
+        currentGroup.add(crown);
+
+        // Anello rosso che evidenzia il gap marginale
+        const gapRing = new THREE.Mesh(new THREE.TorusGeometry(0.96, 0.045, 12, 36), new THREE.MeshBasicMaterial({ color: 0xf43f5e }));
+        gapRing.rotation.x = Math.PI / 2;
+        gapRing.position.y = -0.22;
+        currentGroup.add(gapRing);
+      }
+      else if (defectId === 'inclusions') {
+        const crown = createCrownMesh(goldMat, isSectionView);
+        currentGroup.add(crown);
+        // Scorie scure + frammenti bianchi di rivestimento
+        const slagMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.35 });
+        const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.9 });
+        const items = [
+          [0.96, 0.25, 0.25, slagMat, 0.14],
+          [-0.88, -0.15, 0.55, whiteMat, 0.12],
+          [0.25, 0.78, 0.45, slagMat, 0.11],
+          [-0.35, 0.35, 0.94, whiteMat, 0.10]
+        ];
+        items.forEach(([x, y, z, mat, s]) => {
+          const m = new THREE.Mesh(new THREE.OctahedronGeometry(s, 0), mat);
+          m.position.set(x, y, z);
+          currentGroup.add(m);
+        });
+      }
+      else if (defectId === 'hot_tear') {
+        // Ponte a 3 elementi con frattura a caldo nel connettore
+        const c1 = createCrownMesh(metalMat, isSectionView);
+        c1.scale.set(0.68, 0.72, 0.68);
+        c1.position.x = -1.15;
+        currentGroup.add(c1);
+
+        const c2 = createCrownMesh(metalMat, isSectionView);
+        c2.scale.set(0.68, 0.72, 0.68);
+        c2.position.x = 1.15;
+        currentGroup.add(c2);
+
+        // Elemento intermedio (pontic)
+        const pontic = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.75, 0.85), metalMat);
+        pontic.position.y = 0.05;
+        currentGroup.add(pontic);
+
+        // Frattura a caldo (linea scura/rossa nel connettore destro)
+        const tear = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.82, 0.92), new THREE.MeshBasicMaterial({ color: 0xf43f5e }));
+        tear.position.set(0.56, 0.05, 0);
+        tear.rotation.z = 0.18;
+        currentGroup.add(tear);
+      }
+
+      scene.add(currentGroup);
+    }
+
+    function renderDefectSelector() {
+      const grid = document.getElementById('defectSelectorGrid');
+      grid.innerHTML = DEFECTS_DATA.map((d, idx) => {
+        const active = d.id === currentDefectId;
+        return `
+          <button onclick="selectDefect('${d.id}')" class="text-left px-3 py-2.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
+            active
+              ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200 shadow-md shadow-cyan-500/10'
+              : 'bg-slate-950/70 border-slate-800 text-slate-300 hover:bg-slate-800 hover:text-white'
+          }">
+            <span class="text-cyan-400 font-bold mr-1">${idx + 1}.</span>${d.shortName}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectDefect(id) {
+      currentDefectId = id;
+      renderDefectSelector();
+      buildDefectModel(id);
+      renderDefectInfo(id);
+    }
+
+    function renderDefectInfo(id) {
+      const d = DEFECTS_DATA.find(x => x.id === id);
+      if (!d) return;
+      document.getElementById('viewerTitle').textContent = d.title;
+      document.getElementById('defectInfoPanel').innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <h3 class="text-lg font-extrabold text-white leading-snug">${d.title}</h3>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full border ${d.severityClass}">${d.severity}</span>
+          </div>
+
+          <div class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800">
+            <div class="text-[11px] uppercase font-bold text-slate-400">Fase Critica di Insorgenza</div>
+            <div class="text-sm font-semibold text-cyan-300 mt-0.5">${d.phase}</div>
+          </div>
+
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-1">🔎 Descrizione Morfologica</h4>
+            <p class="text-sm text-slate-300 leading-relaxed">${d.morphology}</p>
+          </div>
+
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-cyan-400 mb-1">⚗️ Cause Chimico-Fisiche</h4>
+            <p class="text-sm text-slate-300 leading-relaxed">${d.causes}</p>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-300 mb-1">✅ Protocollo di Prevenzione</h4>
+            <p class="text-sm text-emerald-100/90 leading-relaxed">${d.prevention}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    /* -----------------------------------------------------------
+       SEZIONE 2: LABORATORI INTERATTIVI (LAB A & LAB B)
+       ----------------------------------------------------------- */
+    function switchLab(lab) {
+      document.getElementById('labA-container').classList.toggle('hidden', lab !== 'labA');
+      document.getElementById('labB-container').classList.toggle('hidden', lab !== 'labB');
+      document.getElementById('btn-labA').className = lab === 'labA'
+        ? 'flex-1 sm:flex-none px-5 py-3 rounded-xl font-bold text-sm transition-all bg-cyan-500/20 text-cyan-300 border border-cyan-500/50'
+        : 'flex-1 sm:flex-none px-5 py-3 rounded-xl font-bold text-sm transition-all bg-slate-900 text-slate-400 border border-slate-800 hover:bg-slate-800';
+      document.getElementById('btn-labB').className = lab === 'labB'
+        ? 'flex-1 sm:flex-none px-5 py-3 rounded-xl font-bold text-sm transition-all bg-amber-500/20 text-amber-300 border border-amber-500/50'
+        : 'flex-1 sm:flex-none px-5 py-3 rounded-xl font-bold text-sm transition-all bg-slate-900 text-slate-400 border border-slate-800 hover:bg-slate-800';
+      if (lab === 'labB') drawLabB();
+    }
+
+    function applyLabAPreset(type) {
+      const liq = document.getElementById('labA-liquid');
+      const conc = document.getElementById('labA-conc');
+      const pat = document.getElementById('labA-pattern');
+      const mix = document.getElementById('labA-mix');
+      const ramp = document.getElementById('labA-ramp');
+      const alloy = document.getElementById('labA-alloy');
+
+      if (type === 'perfect') {
+        liq.value = 'ok'; conc.value = 75; pat.value = 'wax'; mix.value = 'vacuum'; ramp.value = 'slow'; alloy.value = 'optimal';
+      } else if (type === 'coldCrack') {
+        liq.value = 'frozen'; conc.value = 90; pat.value = 'resin'; mix.value = 'vacuum'; ramp.value = 'slow'; alloy.value = 'optimal';
+      } else if (type === 'thermalShock') {
+        liq.value = 'ok'; conc.value = 80; pat.value = 'wax'; mix.value = 'vacuum'; ramp.value = 'hot'; alloy.value = 'optimal';
+      } else if (type === 'overheat') {
+        liq.value = 'ok'; conc.value = 75; pat.value = 'wax'; mix.value = 'manual'; ramp.value = 'slow'; alloy.value = 'high';
+      }
+      updateLabAPreview();
+      runLabASimulation();
+    }
+
+    function updateLabAPreview() {
+      const conc = document.getElementById('labA-conc').value;
+      document.getElementById('labA-conc-val').textContent = conc + '%';
+      drawLabAChart();
+    }
+
+    function drawLabAChart() {
+      const ramp = document.getElementById('labA-ramp').value;
+      const svg = document.getElementById('labA-chart');
+      let pathD = '';
+      let strokeColor = '#06b6d4';
+
+      if (ramp === 'slow') {
+        // Rampa lenta con soste a 270°C e 573°C
+        pathD = 'M 35 170 L 115 122 L 155 122 L 225 75 L 265 75 L 330 30';
+        strokeColor = '#10b981';
+      } else if (ramp === 'fast') {
+        pathD = 'M 35 170 L 180 30 L 330 30';
+        strokeColor = '#f59e0b';
+      } else {
+        pathD = 'M 35 170 L 55 30 L 330 30';
+        strokeColor = '#f43f5e';
+      }
+
+      svg.innerHTML = `
+        <!-- Griglia -->
+        <line x1="35" y1="20" x2="35" y2="175" stroke="#334155" stroke-width="1.5"/>
+        <line x1="35" y1="175" x2="345" y2="175" stroke="#334155" stroke-width="1.5"/>
+        <!-- Linee inversione -->
+        <line x1="35" y1="122" x2="345" y2="122" stroke="#f59e0b" stroke-dasharray="4 4" stroke-opacity="0.45"/>
+        <text x="40" y="118" fill="#fbbf24" font-size="9">270 °C (Cristobalite)</text>
+        <line x1="35" y1="75" x2="345" y2="75" stroke="#06b6d4" stroke-dasharray="4 4" stroke-opacity="0.45"/>
+        <text x="40" y="71" fill="#38bdf8" font-size="9">573 °C (Quarzo)</text>
+        <text x="40" y="28" fill="#94a3b8" font-size="9">850 °C (Finale)</text>
+        <text x="275" y="192" fill="#94a3b8" font-size="9">Tempo →</text>
+        <!-- Curva -->
+        <path d="${pathD}" fill="none" stroke="${strokeColor}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      `;
+    }
+
+    function runLabASimulation() {
+      const liq = document.getElementById('labA-liquid').value;
+      const conc = parseInt(document.getElementById('labA-conc').value, 10);
+      const pat = document.getElementById('labA-pattern').value;
+      const mix = document.getElementById('labA-mix').value;
+      const ramp = document.getElementById('labA-ramp').value;
+      const alloy = document.getElementById('labA-alloy').value;
+
+      let score = 100;
+      let defects = [];
+      let cylinderCracked = false;
+      let hasFins = false;
+      let hasNodules = false;
+      let isRough = false;
+      let isIncomplete = false;
+
+      if (liq === 'frozen') {
+        score -= 55;
+        cylinderCracked = true;
+        defects.push({
+          name: 'Fessurazione del cilindro a freddo (prima del preriscaldamento)',
+          why: 'La silice colloidale esposta sotto i 4 °C è flocculata irreversibilmente: la resistenza a verde (green strength) è crollata e il cilindro si è spaccato sotto la propria espansione di presa.'
+        });
+      } else if (liq === 'expired') {
+        score -= 35;
+        cylinderCracked = true;
+        defects.push({
+          name: 'Scarsa resistenza a verde e micro-crepe',
+          why: 'Polvere umida o liquido degradato compromettono la reazione MgO + NH₄H₂PO₄ + 5H₂O, rendendo il cilindro friabile.'
+        });
+      }
+
+      if (pat === 'resin' && (conc >= 85 || ramp !== 'slow')) {
+        score -= 25;
+        cylinderCracked = true;
+        defects.push({
+          name: 'Crepa da espansione resina + picco esotermico',
+          why: 'La resina calcinabile/3D non fonde come la cera ma si espande termicamente prima di bruciare, spingendo dall\'interno sulle pareti del rivestimento.'
+        });
+      }
+
+      if (ramp === 'hot') {
+        score -= 45;
+        cylinderCracked = true;
+        hasFins = true;
+        defects.push({
+          name: 'Shock Termico severo e Sbavature / Esplosione',
+          why: 'Inserire il cilindro direttamente a 850 °C genera vapore istantaneo e brusca espansione delle inversioni α→β (270 °C e 573 °C), spaccando il cilindro.'
+        });
+      } else if (ramp === 'fast') {
+        score -= 25;
+        hasFins = true;
+        defects.push({
+          name: 'Sbavature / Alette metalliche (Fins)',
+          why: 'La rampa troppo rapida (15 °C/min senza soste) ha creato micro-fratture nel rivestimento durante il passaggio a 270 °C e 573 °C.'
+        });
+      }
+
+      if (mix === 'manual') {
+        score -= 20;
+        hasNodules = true;
+        defects.push({
+          name: 'Perle / Noduli metallici superficiali',
+          why: 'Senza miscelazione sottovuoto e senza tensioattivo, l\'aria intrappolata sulla cera idrofobica ha generato bolle riempite poi dalla lega.'
+        });
+      }
+
+      if (alloy === 'high') {
+        score -= 25;
+        isRough = true;
+        defects.push({
+          name: 'Superficie ruvida, ossidata e porosità da gas',
+          why: 'Il surriscaldamento (+150 °C) ha degradato il legante fosfatico provocando reazione metallo-rivestimento e assorbimento di gas.'
+        });
+      } else if (alloy === 'low') {
+        score -= 30;
+        isIncomplete = true;
+        defects.push({
+          name: 'Fusione incompleta con margini arrotondati',
+          why: 'La lega sotto-fusa ha avuto scarsa fluidità e ha solidificato prima di riempire i bordi cervicali sottili.'
+        });
+      }
+
+      if (conc <= 55) {
+        score -= 10;
+        defects.push({
+          name: 'Sotto-espansione (corona stretta / gap marginale)',
+          why: 'Con liquido speciale al ' + conc + '% l\'espansione del rivestimento è insufficiente a compensare il ritiro di solidificazione della lega.'
+        });
+      }
+
+      score = Math.max(0, score);
+
+      // Disegna anteprima cilindro & fuso
+      const vis = document.getElementById('labA-visual');
+      vis.innerHTML = `
+        <!-- Cilindro -->
+        <rect x="45" y="25" width="110" height="125" rx="10" fill="${cylinderCracked ? '#cbd5e1' : '#e2e8f0'}" stroke="#64748b" stroke-width="2"/>
+        <ellipse cx="100" cy="25" rx="55" ry="12" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+        ${cylinderCracked ? '<path d="M 102 25 L 98 65 L 104 105 L 99 150" stroke="#e11d48" stroke-width="3.5" fill="none"/>' : ''}
+        <!-- Corona fusa stilizzata -->
+        <g transform="translate(100, 95)">
+          <rect x="-24" y="-18" width="48" height="${isIncomplete ? 24 : 36}" rx="${isIncomplete ? 10 : 5}" fill="${isRough ? '#475569' : '#eab308'}" stroke="#1e293b" stroke-width="2"/>
+          ${hasFins ? '<line x1="24" y1="-8" x2="40" y2="-4" stroke="#f8fafc" stroke-width="3"/><line x1="-24" y1="6" x2="-38" y2="10" stroke="#f8fafc" stroke-width="3"/>' : ''}
+          ${hasNodules ? '<circle cx="-18" cy="-12" r="4" fill="#fef08a"/><circle cx="16" cy="8" r="4.5" fill="#fef08a"/><circle cx="0" cy="14" r="3.5" fill="#fef08a"/>' : ''}
+        </g>
+      `;
+
+      const badge = document.getElementById('labA-score-badge');
+      badge.textContent = `Qualità Fusione: ${score}% ${score >= 85 ? '— Eccellente' : score >= 50 ? '— Compromessa' : '— Da Rifare'}`;
+      badge.className = `w-full text-center py-1.5 rounded-lg text-xs font-bold ${
+        score >= 85 ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' :
+        score >= 50 ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' :
+        'bg-rose-500/20 text-rose-300 border border-rose-500/40'
+      }`;
+
+      const report = document.getElementById('labA-report');
+      if (defects.length === 0) {
+        report.innerHTML = `
+          <h3 class="text-sm font-bold text-emerald-400">✅ Fusione Riuscita — Nessun Difetto Rilevato (${score}%)</h3>
+          <p class="text-sm text-slate-300">Il rivestimento fosfatico ha sviluppato una corretta resistenza a verde, superato senza stress le inversioni α→β di cristobalite (270 °C) e quarzo (573 °C) e compensato il ritiro della lega.</p>
+        `;
+      } else {
+        report.innerHTML = `
+          <h3 class="text-sm font-bold text-rose-400">⚠️ Difetti Rilevati (${defects.length}) — Qualità ${score}%</h3>
+          <div class="space-y-2.5 mt-2">
+            ${defects.map(d => `
+              <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                <div class="text-xs font-bold text-amber-300">${d.name}</div>
+                <p class="text-xs text-slate-300 mt-1">${d.why}</p>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+      drawLabAChart();
+    }
+
+    /* LAB B: IMPERNIATURA & CENTRO TERMICO */
+    function drawLabB(simulated = false) {
+      const diam = parseFloat(document.getElementById('labB-diam').value);
+      const len = document.getElementById('labB-len').value;
+      const res = document.getElementById('labB-reservoir').value;
+      const pos = document.getElementById('labB-pos').value;
+      const bottom = parseInt(document.getElementById('labB-bottom').value, 10);
+
+      document.getElementById('labB-diam-val').textContent = diam.toFixed(1) + ' mm';
+      document.getElementById('labB-bottom-val').textContent = bottom + ' mm';
+
+      const svg = document.getElementById('labB-svg');
+      const bottomPx = bottom * 4.2; // scala visiva
+      const crownY = 265 - bottomPx - 28;
+      const sprueW = diam * 4.5;
+      const sprueTopY = len === 'short' ? crownY - 45 : len === 'medium' ? crownY - 68 : crownY - 95;
+
+      // Calcola dove cade il centro termico
+      const thermalInCrown = (diam < 2.5) || (res === 'no' && len === 'long') || (pos === 'thin90');
+      const tcY = thermalInCrown ? crownY : (res === 'yes' ? crownY - 32 : sprueTopY - 12);
+
+      const metalFill = simulated ? '#38bdf8' : '#eab308';
+
+      svg.innerHTML = `
+        <!-- Cilindro rivestimento -->
+        <rect x="85" y="18" width="250" height="247" rx="10" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+        <text x="95" y="34" fill="#94a3b8" font-size="10">Rivestimento Fosfatico</text>
+
+        <!-- Cono di colata (bottone) -->
+        <polygon points="165,18 255,18 225,${sprueTopY} 195,${sprueTopY}" fill="${metalFill}" opacity="0.9"/>
+
+        <!-- Perno di colata -->
+        <rect x="${210 - sprueW / 2}" y="${sprueTopY}" width="${sprueW}" height="${crownY - sprueTopY}" fill="${metalFill}" />
+
+        <!-- Camera di compensazione -->
+        ${res === 'yes' ? `<circle cx="210" cy="${crownY - 32}" r="${Math.max(11, sprueW * 0.9)}" fill="${simulated ? '#f59e0b' : '#facc15'}" stroke="#b45309" stroke-width="1.5"/>` : ''}
+
+        <!-- Corona -->
+        <rect x="175" y="${crownY - 14}" width="70" height="38" rx="8" fill="${metalFill}" stroke="#0f172a" stroke-width="2"/>
+        <text x="210" y="${crownY + 9}" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="bold">CORONA</text>
+
+        <!-- Quota distanza dal fondo -->
+        <line x1="275" y1="${crownY + 24}" x2="275" y2="265" stroke="#06b6d4" stroke-width="2"/>
+        <text x="282" y="${(crownY + 24 + 265) / 2 + 3}" fill="#22d3ee" font-size="10" font-weight="bold">${bottom} mm</text>
+
+        <!-- Centro Termico (se simulato) -->
+        ${simulated ? `
+          <circle cx="210" cy="${tcY}" r="18" fill="rgba(239,68,68,0.35)"/>
+          <circle cx="210" cy="${tcY}" r="8" fill="#ef4444" stroke="#ffffff" stroke-width="2"/>
+          <text x="232" y="${tcY + 4}" fill="#fca5a5" font-size="10" font-weight="bold">Centro Termico</text>
+        ` : ''}
+      `;
+    }
+
+    function simulateLabB() {
+      drawLabB(true);
+      const diam = parseFloat(document.getElementById('labB-diam').value);
+      const len = document.getElementById('labB-len').value;
+      const res = document.getElementById('labB-reservoir').value;
+      const pos = document.getElementById('labB-pos').value;
+      const bottom = parseInt(document.getElementById('labB-bottom').value, 10);
+
+      let issues = [];
+      if (diam < 2.5 || (res === 'no' && len === 'long') || pos === 'thin90') {
+        issues.push('⚠️ <strong>Cavità di ritiro (Risucchio) nella corona:</strong> il perno solidifica prima della corona e il <em>Centro Termico</em> cade dentro il manufatto, lasciando porosità dendritiche.');
+      }
+      if (bottom < 4) {
+        issues.push('⚠️ <strong>Rottura del fondo / Sbavatura:</strong> con soli ' + bottom + ' mm di rivestimento sul fondo, la spinta centrifuga della lega rischia di sfondare il cilindro.');
+      } else if (bottom > 10) {
+        issues.push('⚠️ <strong>Contropressione (Back-Pressure) e Fusione Incompleta:</strong> ' + bottom + ' mm di rivestimento riducono la fuga dei gas, impedendo il riempimento dei margini.');
+      }
+
+      const pill = document.getElementById('labB-status-pill');
+      const report = document.getElementById('labB-report');
+
+      if (issues.length === 0) {
+        pill.textContent = '✅ Solidificazione Direzionale Ottimale';
+        pill.className = 'text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        report.innerHTML = `
+          <h3 class="text-sm font-bold text-emerald-400 mb-1">✅ Imperniatura Corretta!</h3>
+          <p class="text-sm text-slate-300">La corona solidifica per prima mentre la camera di compensazione e il perno (Ø ${diam.toFixed(1)} mm) mantengono il <strong>Centro Termico</strong> fuori dal manufatto, alimentando il ritiro. Lo spessore sul fondo (${bottom} mm) permette un'ottima evacuazione dei gas senza rischio di rottura.</p>
+        `;
+      } else {
+        pill.textContent = '❌ Difetti Rilevati in Solidificazione';
+        pill.className = 'text-xs px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40';
+        report.innerHTML = `
+          <h3 class="text-sm font-bold text-rose-400 mb-2">❌ Problemi Rilevati nella Simulazione</h3>
+          <ul class="space-y-2 text-sm text-slate-300">${issues.map(i => `<li>${i}</li>`).join('')}</ul>
+        `;
+      }
+    }
+
+    /* -----------------------------------------------------------
+       SEZIONE 3: GIOCO DI RUOLO (RPG - 6 MISSIONI)
+       ----------------------------------------------------------- */
+    const RPG_MISSIONS = [
+      {
+        title: 'Missione 1: L\'inverno in laboratorio',
+        scenario: 'È una mattina di gennaio. Devi rivestire un ponte in Cr-Co con rivestimento fosfatico. Prendi il flacone del liquido speciale (silice colloidale) lasciato sul davanzale vicino alla finestra fredda: noti un lieve aspetto lattiginoso e un deposito biancastro sul fondo.',
+        hint: 'Ricorda cosa succede alla sospensione colloidale di SiO₂ quando scende sotto i 4–5 °C.',
+        options: [
+          { icon: '🔄', text: 'Agito energicamente il flacone per 2 minuti e lo uso comunque', correct: false, feedback: 'Errore! La flocculazione della silice colloidale da gelo è irreversibile. Il cilindro si è spaccato a freddo prima ancora di entrare in forno per crollo della resistenza a verde.' },
+          { icon: '🧪', text: 'Scarto il flacone congelato e uso un liquido speciale conservato a 20 °C', correct: true, feedback: 'Perfetto! Hai evitato la fessurazione a freddo del cilindro. La silice colloidale integra garantisce la corretta formazione del reticolo cristallino e un\'ottima resistenza a verde.' },
+          { icon: '💧', text: 'Lo diluisco al 50% con acqua calda per sciogliere il sedimento', correct: false, feedback: 'Errore! L\'acqua calda non ripristina il colloide flocculato e, inoltre, una diluizione eccessiva causa sotto-espansione e accelerazione anomala della presa.' },
+          { icon: '🔥', text: 'Metto subito il cilindro in forno caldo così si asciuga prima', correct: false, feedback: 'Errore doppio! Oltre al legante degradato, lo shock termico ha fatto esplodere il cilindro in forno.' }
+        ]
+      },
+      {
+        title: 'Missione 2: Il ponte in Cr-Co massivo',
+        scenario: 'Devi imperniare un ponte massivo in Cromo-Cobalto di 3 elementi. Il collega ti propone di usare un unico perno sottile da 1,5 mm lungo 14 mm attaccato a 90° sul margine sottile per risparmiare lega.',
+        hint: 'Dove deve cadere il Centro Termico per evitare la cavità di ritiro (risucchio)?',
+        options: [
+          { icon: '📏', text: 'Accetto il perno da 1,5 mm così rifinisco più velocemente', correct: false, feedback: 'Cavità di ritiro! Il perno sottile ha solidificato prima del ponte massivo, lasciando porosità dendritiche interne alla giunzione.' },
+          { icon: '⚙️', text: 'Uso perni da 3,0–3,5 mm a 45° sulle zone massive con barra/camera di compensazione', correct: true, feedback: 'Ottima scelta! Il calibro generoso e la camera di compensazione mantengono il Centro Termico fuori dal ponte, alimentando il ritiro di solidificazione.' },
+          { icon: '🧊', text: 'Raffreddo il cilindro subito in acqua fredda dopo la colata', correct: false, feedback: 'Sbagliato! Il raffreddamento brusco non evita la cavità di ritiro e può causare distorsioni o fratture a caldo.' },
+          { icon: '💨', text: 'Aumento al massimo i giri della centrifuga lasciando il perno da 1,5 mm', correct: false, feedback: 'Non basta! Anche se il metallo entra, durante la solidificazione il perno sottile si chiude subito provocando comunque il risucchio.' }
+        ]
+      },
+      {
+        title: 'Missione 3: La corona in resina da stampa 3D',
+        scenario: 'Hai appena stampato in 3D una corona calcinabile in resina fotopolimerizzabile. Devi rivestirla in fosfatico e portarla in forno.',
+        hint: 'A differenza della cera, la resina non fonde dolcemente ma si espande molto prima di bruciare.',
+        options: [
+          { icon: '🛡️', text: 'Garantisco almeno 6 mm di rivestimento, uso rivestimento per resine e ciclo con sosta di bruciatura', correct: true, feedback: 'Eccellente! Gli spessori adeguati resistono al picco esotermico e la rampa lenta con sosta permette alla resina di decomporsi senza spaccare il cilindro.' },
+          { icon: '⚡', text: 'Metto il cilindro in forno già a 850 °C (ciclo rapido shock)', correct: false, feedback: 'Disastro! La resina si è espansa violentemente mentre il rivestimento subiva shock termico, generando profonde crepe e sbavature.' },
+          { icon: '📐', text: 'Uso un anello molto stretto lasciando solo 2 mm di rivestimento sui lati', correct: false, feedback: 'Crepa del cilindro! 2 mm di rivestimento non resistono alla dilatazione della resina durante il picco esotermico.' },
+          { icon: '🧴', text: 'Spalmo uno strato spesso di olio isolante sulla resina', correct: false, feedback: 'Errore! L\'olio crea una barriera che produce superficie ruvida, bolle e imprecisione marginale.' }
+        ]
+      },
+      {
+        title: 'Missione 4: La corsa contro il tempo',
+        scenario: 'Il laboratorio è in ritardo sulle consegne. Un collega vuole inserire il cilindro appena smuffolato (ancora umido) nel forno di preriscaldamento impostato a 15 °C/min senza soste termiche.',
+        hint: 'Cosa succede alle inversioni α→β della cristobalite (270 °C) e del quarzo (573 °C) se si scalda troppo in fretta?',
+        options: [
+          { icon: '⏱️', text: 'Imposto una rampa controllata (5 °C/min) con soste a 270 °C e 573 °C', correct: true, feedback: 'Bravo! Hai salvato la fusione da shock termico e sbavature (fins), permettendo l\'evaporazione graduale dell\'acqua e le inversioni cristalline senza fratture.' },
+          { icon: '🚀', text: 'Accetto i 15 °C/min così guadagniamo 40 minuti', correct: false, feedback: 'Sbavature diffuse! Il rapido passaggio attraverso 270 °C e 573 °C ha micro-fratturato il rivestimento.' },
+          { icon: '🔥', text: 'Lo asciugo prima con il cannello a fiamma diretta', correct: false, feedback: 'Shock termico localizzato! La fiamma diretta spacca immediatamente lo strato superficiale del rivestimento.' },
+          { icon: '❄️', text: 'Lo metto in frigorifero per accelerare l\'indurimento', correct: false, feedback: 'Errore! Il freddo rallenta la reazione di presa e danneggia la struttura del legante.' }
+        ]
+      },
+      {
+        title: 'Missione 5: Bolle e superficie ruvida',
+        scenario: 'Le ultime due corone fuse in lega nobile presentavano fastidiose perle metalliche (noduli) all\'interno, impedendo la calzata sul moncone. Devi preparare il prossimo rivestimento.',
+        hint: 'La cera è idrofobica: come riduci la tensione superficiale ed elimini l\'aria?',
+        options: [
+          { icon: '🖌️', text: 'Applico tensioattivo (debollatore), miscelo sottovuoto e colo con vibrazione moderata', correct: true, feedback: 'Perfetto! Il tensioattivo rende bagnabile la cera, il sottovuoto elimina le bolle d\'aria e la vibrazione dolce evita la sedimentazione.' },
+          { icon: '🥣', text: 'Miscelo a mano con spatola molto velocemente e vibro al massimo per 3 minuti', correct: false, feedback: 'Pieno di noduli! La spatolazione manuale incorpora aria e la vibrazione eccessiva fa affiorare bolle sulla cera.' },
+          { icon: '💧', text: 'Aggiungo più acqua del previsto per rendere il rivestimento più fluido', correct: false, feedback: 'Superficie ruvida e scarsa resistenza! Alterare il rapporto polvere/liquido degrada la qualità superficiale.' },
+          { icon: '🔥', text: 'Surriscaldo la lega di +150 °C così "schiaccia" le bolle', correct: false, feedback: 'Errore grave! Il surriscaldamento causa ossidazione, ruvidità e porosità da gas.' }
+        ]
+      },
+      {
+        title: 'Missione 6: Margini corti nella colata finale',
+        scenario: 'Devi fondere una corona sottile. Nell\'ultima prova i margini cervicali sono venuti corti e arrotondati perché il modellato era a 13 mm dal fondo del cilindro.',
+        hint: 'Come permetti ai gas di uscire dal cilindro evitando la contropressione (back-pressure)?',
+        options: [
+          { icon: '📏', text: 'Posiziono il modellato a 6–8 mm dal fondo, uso fiamma riducente con fondente e temperatura ottimale', correct: true, feedback: 'Missione compiuta! 6–8 mm garantiscono permeabilità ai gas senza indebolire il fondo, e la fiamma riducente mantiene la lega fluida e pulita.' },
+          { icon: '📐', text: 'Avvicino il modellato a 1 mm dal fondo del cilindro', correct: false, feedback: 'Rottura del fondo! 1 mm di rivestimento non regge la spinta centrifuga della lega fusa.' },
+          { icon: '🔥', text: 'Uso la zona ossidante della fiamma senza fondente per scaldare prima', correct: false, feedback: 'Lega ossidata e viscosa! La fiamma ossidante rovina la fluidità e genera scorie e porosità.' },
+          { icon: '🧱', text: 'Lascio 14 mm dal fondo ma aumento la temperatura del forno a 1100 °C', correct: false, feedback: 'Decomposizione del rivestimento! Oltre i 950–1000 °C il fosfatico si degrada causando superficie ruvida e contropressione.' }
+        ]
+      }
+    ];
+
+    let rpgState = { index: 0, lives: 3, xp: 0, hintUsed: false, answered: false };
+
+    function initRPG() {
+      rpgState = { index: 0, lives: 3, xp: 0, hintUsed: false, answered: false };
+      renderRPG();
+    }
+
+    function renderRPG() {
+      document.getElementById('rpg-lives').textContent = '❤️'.repeat(rpgState.lives) + '🖤'.repeat(Math.max(0, 3 - rpgState.lives));
+      document.getElementById('rpg-xp').textContent = rpgState.xp + ' XP';
+      document.getElementById('rpg-progress').textContent = `${Math.min(rpgState.index + 1, RPG_MISSIONS.length)} / ${RPG_MISSIONS.length}`;
+
+      const stage = document.getElementById('rpg-stage');
+
+      // Schermata finale
+      if (rpgState.index >= RPG_MISSIONS.length || rpgState.lives <= 0) {
+        const won = rpgState.lives > 0;
+        let rank = 'Apprendista da Ripassare';
+        if (rpgState.xp >= 500 && rpgState.lives === 3) rank = '🏆 Maestro Odontotecnico';
+        else if (rpgState.xp >= 350 && won) rank = '🥇 Tecnico Specializzato';
+        else if (won) rank = '🥈 Tecnico di Laboratorio';
+
+        stage.innerHTML = `
+          <div class="text-center py-6 space-y-4">
+            <div class="text-5xl">${won ? '🏆' : '💥'}</div>
+            <h3 class="text-2xl font-extrabold text-white">${won ? 'Turno Completato!' : 'Laboratorio in Emergenza!'}</h3>
+            <div class="inline-block px-4 py-1.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 font-bold text-sm">${rank}</div>
+            <p class="text-sm text-slate-300 max-w-lg mx-auto">
+              Hai totalizzato <strong class="text-cyan-400">${rpgState.xp} XP</strong> con <strong class="text-rose-400">${rpgState.lives}/3</strong> vite residue.
+              ${won ? 'Hai dimostrato ottime competenze nella prevenzione dei difetti di fusione a cera persa!' : 'Nessun problema: rivedi i difetti nell\'Atlante 3D e riprova il turno!'}
+            </p>
+            <button onclick="initRPG()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold text-sm cursor-pointer">
+              🔄 Rigioca / Nuova Partita
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const m = RPG_MISSIONS[rpgState.index];
+      stage.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-lg font-extrabold text-cyan-300">${m.title}</h3>
+            <button onclick="showRPGHint()" ${rpgState.hintUsed ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
+              rpgState.hintUsed
+                ? 'bg-slate-800 text-slate-500 border-slate-700 cursor-not-allowed'
+                : 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border-amber-500/40 cursor-pointer'
+            }">💡 Chiedi Indizio Tutor (-25 XP bonus)</button>
+          </div>
+
+          <p class="text-sm sm:text-base text-slate-200 leading-relaxed bg-slate-950 p-4 rounded-xl border border-slate-800">${m.scenario}</p>
+
+          ${rpgState.hintUsed ? `<div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200"><strong>💡 Indizio Tutor:</strong> ${m.hint}</div>` : ''}
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+            ${m.options.map((opt, i) => `
+              <button onclick="chooseRPGOption(${i})" ${rpgState.answered ? 'disabled' : ''} class="text-left p-4 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 hover:border-cyan-400 transition-all flex items-start gap-3 cursor-pointer disabled:opacity-60">
+                <span class="text-xl shrink-0">${opt.icon}</span>
+                <span class="text-sm font-medium text-slate-200">${opt.text}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <div id="rpg-feedback"></div>
+        </div>
+      `;
+    }
+
+    function showRPGHint() {
+      rpgState.hintUsed = true;
+      renderRPG();
+    }
+
+    function chooseRPGOption(optIdx) {
+      if (rpgState.answered) return;
+      const m = RPG_MISSIONS[rpgState.index];
+      const opt = m.options[optIdx];
+      rpgState.answered = true;
+
+      const fb = document.getElementById('rpg-feedback');
+      if (opt.correct) {
+        const gained = rpgState.hintUsed ? 75 : 100;
+        rpgState.xp += gained;
+        fb.innerHTML = `
+          <div class="p-4 rounded-xl bg-emerald-500/15 border border-emerald-500/40 space-y-3 animate-fade">
+            <div class="text-sm font-bold text-emerald-300">✅ Scelta Corretta! (+${gained} XP)</div>
+            <p class="text-sm text-emerald-100/90">${opt.feedback}</p>
+            <button onclick="nextRPGMission()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs cursor-pointer">Prossima Missione →</button>
+          </div>
+        `;
+      } else {
+        rpgState.lives = Math.max(0, rpgState.lives - 1);
+        fb.innerHTML = `
+          <div class="p-4 rounded-xl bg-rose-500/15 border border-rose-500/40 space-y-3 animate-fade">
+            <div class="text-sm font-bold text-rose-300">❌ Difetto Provocato! (-1 Integrità Lab)</div>
+            <p class="text-sm text-rose-100/90">${opt.feedback}</p>
+            <div class="flex gap-2">
+              ${rpgState.lives > 0 ? `<button onclick="retryRPGMission()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs cursor-pointer">↺ Riprova Missione</button>` : ''}
+              <button onclick="nextRPGMission()" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-bold text-xs cursor-pointer">${rpgState.lives > 0 ? 'Avanti →' : 'Vedi Risultato Finale'}</button>
+            </div>
+          </div>
+        `;
+      }
+      document.getElementById('rpg-lives').textContent = '❤️'.repeat(rpgState.lives) + '🖤'.repeat(Math.max(0, 3 - rpgState.lives));
+      document.getElementById('rpg-xp').textContent = rpgState.xp + ' XP';
+    }
+
+    function retryRPGMission() {
+      rpgState.answered = false;
+      renderRPG();
+    }
+
+    function nextRPGMission() {
+      if (rpgState.lives <= 0) {
+        renderRPG();
+        return;
+      }
+      rpgState.index++;
+      rpgState.hintUsed = false;
+      rpgState.answered = false;
+      renderRPG();
+    }
+
+    /* -----------------------------------------------------------
+       SEZIONE 4: GLOSSARIO TECNICO-SCIENTIFICO (24 VOCI)
+       ----------------------------------------------------------- */
+    const GLOSSARY_DATA = [
+      { term: 'Rivestimento fosfatico', cat: 'Chimica', def: 'Materiale refrattario per alte temperature (>1100 °C) usato per leghe Cr-Co, metallo-ceramica e leghe nobili. Composto da silice (quarzo/cristobalite) e legante fosfatico.', formula: 'MgO + NH₄H₂PO₄ + 5H₂O → NH₄MgPO₄·6H₂O', impact: 'Se mal dosato o scaduto causa crepe del cilindro e superficie ruvida.' },
+      { term: 'Silice colloidale', cat: 'Chimica', def: 'Sospensione acquosa di nanoparticelle di SiO₂ (liquido speciale) che aumenta la resistenza a verde e regola l\'espansione del rivestimento fosfatico.', formula: 'Stoccaggio: 15–25 °C (mai < 4 °C)', impact: 'Se congela floccula irreversibilmente causando crepe a freddo.' },
+      { term: 'Flocculazione', cat: 'Chimica', def: 'Aggregazione irreversibile delle particelle colloidali di silice in grumi/sedimenti, causata dal gelo o da contaminazione.', formula: 'T < 4–5 °C', impact: 'Crollo drastico della resistenza a verde e rottura del cilindro.' },
+      { term: 'Reazione esotermica', cat: 'Chimica', def: 'Reazione chimica che libera calore. La presa del rivestimento fosfatico sviluppa un picco termico interno rilevante.', formula: 'ΔT nucleo: 50–70 °C', impact: 'Può dilatare cere massive o resine 3D spaccando il cilindro a freddo.' },
+      { term: 'Resistenza a verde (Green Strength)', cat: 'Fisica & Termica', def: 'Resistenza meccanica del rivestimento appena indurito a temperatura ambiente, prima del preriscaldamento in forno.', formula: 'Consolidamento: 20–30 min', impact: 'Se bassa, il cilindro si spacca allo smuffolamento o sotto la propria espansione.' },
+      { term: 'Espansione di presa', cat: 'Fisica & Termica', def: 'Aumento volumetrico del rivestimento durante la cristallizzazione a temperatura ambiente, utile per compensare il ritiro della lega.', formula: '0,4% – 1,2%', impact: 'Se vincolata da anelli rigidi può generare fratture longitudinali.' },
+      { term: 'Espansione igroscopica', cat: 'Fisica & Termica', def: 'Aumento dell\'espansione di presa che si verifica se il rivestimento entra in contatto con acqua durante la fase iniziale di indurimento.', formula: 'Bagno termostatico a 37 °C', impact: 'Se non controllata altera la precisione marginale della corona.' },
+      { term: 'Espansione termica', cat: 'Fisica & Termica', def: 'Dilatazione del rivestimento durante il riscaldamento in forno, dovuta soprattutto alle inversioni cristalline della silice.', formula: '1,0% – 1,5% fino a 850 °C', impact: 'Compensa il ritiro di solidificazione del metallo.' },
+      { term: 'Inversione α→β della cristobalite', cat: 'Fisica & Termica', def: 'Trasformazione cristallina rapida della cristobalite con forte salto di espansione volumetrica.', formula: '220 – 270 °C', impact: 'Riscaldare troppo in fretta in questa fascia provoca shock termico e sbavature.' },
+      { term: 'Inversione α→β del quarzo', cat: 'Fisica & Termica', def: 'Trasformazione allotropica del quarzo con marcata espansione dimensionale.', formula: '573 °C', impact: 'Richiede rampa controllata e sosta termica per evitare micro-crepe.' },
+      { term: 'Shock termico', cat: 'Fisica & Termica', def: 'Frattura del rivestimento dovuta a gradienti termici eccessivi tra esterno e nucleo del cilindro.', formula: 'Rampa sicura: 5–7 °C/min', impact: 'Causa sbavature metalliche (fins) o esplosione del cilindro in forno.' },
+      { term: 'Permeabilità', cat: 'Fisica & Termica', def: 'Capacità del rivestimento poroso di lasciar passare i gas (aria e vapori) spinti fuori dal metallo fuso.', formula: 'Fondo ideale: 6–8 mm', impact: 'Bassa permeabilità causa contropressione e fusione incompleta.' },
+      { term: 'Contropressione (Back-Pressure)', cat: 'Fisica & Termica', def: 'Pressione esercitata dai gas intrappolati nella cavità di fusione che si oppone all\'ingresso della lega liquida.', formula: 'Rischio se fondo > 10 mm', impact: 'Genera margini arrotondati, fusione incompleta e porosità da gas.' },
+      { term: 'Centro termico', cat: 'Metallurgia', def: 'La zona del sistema di fusione che rimane liquida più a lungo ed è l\'ultima a solidificare.', formula: 'Deve cadere nella riserva/perno', impact: 'Se cade dentro la corona provoca cavità di ritiro (risucchio).' },
+      { term: 'Ritiro di solidificazione', cat: 'Metallurgia', def: 'Contrazione volumetrica della lega nel passaggio dallo stato liquido allo stato solido e nel successivo raffreddamento.', formula: 'Nobili ~1,5% • Cr-Co ~2,2%', impact: 'Va compensato con espansione del rivestimento e camera di compensazione.' },
+      { term: 'Porosità dendritica', cat: 'Metallurgia', def: 'Cavità interna irregolare e ramificata formata tra i cristalli (dendriti) quando manca metallo liquido per alimentare il ritiro.', formula: 'Tipica alla giunzione perno-corona', impact: 'Indebolisce strutturalmente ponti e corone.' },
+      { term: 'Microstruttura dendritica', cat: 'Metallurgia', def: 'Crescita cristallina ad "albero" tipica delle leghe dentali durante la solidificazione.', formula: 'Dipende dalla velocità di raffreddamento', impact: 'Un surriscaldamento eccessivo ingrossa i grani riducendo la duttilità.' },
+      { term: 'Leghe Cromo-Cobalto (Cr-Co)', cat: 'Metallurgia', def: 'Leghe non nobili ad alta temperatura di fusione, elevato modulo elastico e resistenza alla corrosione.', formula: 'Fusione: 1300–1450 °C', impact: 'Richiedono rivestimento fosfatico ad alta espansione (85–100% liquido).' },
+      { term: 'Zona riducente della fiamma', cat: 'Metallurgia', def: 'Cono blu chiaro della fiamma del cannello, ricco di gas non ancora ossidato e privo di ossigeno libero.', formula: 'Temperatura massima utile', impact: 'Evita l\'ossidazione della lega e le porosità da gas.' },
+      { term: 'Disossidante (Fondente / Flux)', cat: 'Metallurgia', def: 'Sostanza (es. borace o fluoruri) che scioglie gli ossidi superficiali della lega fusa e la protegge dall\'aria.', formula: 'Uso moderato in crogiolo', impact: 'Se usato in eccesso può finire nella fusione come inclusione di scorie.' },
+      { term: 'Camera di compensazione (Riserva)', cat: 'Tecnica di Laboratorio', def: 'Sfera o barra di cera posta sul perno di colata a 1–2 mm dal modellato, di sezione maggiore rispetto alla corona.', formula: 'Distanza: 1–2 mm dal modellato', impact: 'Attira il Centro Termico prevenendo la cavità di ritiro.' },
+      { term: 'Perno di colata', cat: 'Tecnica di Laboratorio', def: 'Canale che collega il cono di colata al modellato per guidare la lega fusa nella cavità.', formula: 'Ø 2,5–3,5 mm • Angolo 45°', impact: 'Se troppo sottile solidifica precocemente causando risucchio.' },
+      { term: 'Canale di sfogo (Sfiatatoio)', cat: 'Tecnica di Laboratorio', def: 'Sottile filo di cera (0,8–1,0 mm) collegato al modellato per facilitare l\'evacuazione rapida dei gas.', formula: 'Utile in ponti ampi e sottili', impact: 'Riduce il rischio di contropressione e margini incompleti.' },
+      { term: 'Tensioattivo (Debollatore) & Ringless', cat: 'Tecnica di Laboratorio', def: 'Il tensioattivo riduce la tensione superficiale della cera; il sistema Ringless usa anelli in silicone rimovibili per espansione libera.', formula: 'Previene bolle e vincoli', impact: 'Elimina i noduli metallici e riduce gli stress di espansione vincolata.' }
+    ];
+
+    let activeGlossaryCat = 'Tutti';
+
+    function setGlossaryCat(cat) {
+      activeGlossaryCat = cat;
+      document.querySelectorAll('.g-cat-btn').forEach(btn => {
+        const isMatch = btn.textContent.startsWith(cat);
+        btn.className = isMatch
+          ? 'g-cat-btn px-3 py-2 rounded-xl text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
+          : 'g-cat-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-950 text-slate-400 border border-slate-800 hover:text-white';
+      });
+      renderGlossary();
+    }
+
+    function renderGlossary() {
+      const q = (document.getElementById('glossarySearch').value || '').toLowerCase().trim();
+      const filtered = GLOSSARY_DATA.filter(item => {
+        const matchCat = activeGlossaryCat === 'Tutti' || item.cat === activeGlossaryCat;
+        const matchText = !q ||
+          item.term.toLowerCase().includes(q) ||
+          item.def.toLowerCase().includes(q) ||
+          item.formula.toLowerCase().includes(q) ||
+          item.impact.toLowerCase().includes(q);
+        return matchCat && matchText;
+      });
+
+      const grid = document.getElementById('glossaryGrid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-10 text-slate-400 text-sm">Nessuna voce trovata per "${q}".</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => `
+        <article class="dsa-card bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between space-y-3 hover:border-slate-700 transition-colors">
+          <div class="space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="text-sm font-extrabold text-white">${item.term}</h3>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-cyan-300 shrink-0">${item.cat}</span>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">${item.def}</p>
+          </div>
+          <div class="space-y-2 pt-2 border-t border-slate-800">
+            <div class="text-[11px] font-mono text-amber-300 bg-slate-950 px-2.5 py-1.5 rounded-lg border border-slate-800">${item.formula}</div>
+            <div class="text-xs text-slate-400"><strong class="text-rose-300">Impatto in lab:</strong> ${item.impact}</div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    /* -----------------------------------------------------------
+       NAVIGAZIONE & MODALITÀ DSA
+       ----------------------------------------------------------- */
+    function switchTab(tab) {
+      ['atlas', 'labs', 'rpg', 'glossary'].forEach(t => {
+        document.getElementById('section-' + t).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById('tab-' + t);
+        btn.className = t === tab
+          ? 'nav-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
+          : 'nav-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-slate-900 text-slate-400 border border-slate-800 hover:text-slate-200 hover:bg-slate-800';
+      });
+      if (tab === 'atlas' && renderer) {
+        const c = document.getElementById('canvas3d-container');
+        if (c.clientWidth > 0) {
+          camera.aspect = c.clientWidth / c.clientHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(c.clientWidth, c.clientHeight);
+        }
+      }
+      if (tab === 'labs') {
+        drawLabAChart();
+        drawLabB();
+      }
+    }
+
+    function toggleDSAMode() {
+      const isOn = document.body.classList.toggle('dsa-mode');
+      const dot = document.getElementById('dsaDot');
+      dot.className = isOn ? 'w-2.5 h-2.5 rounded-full bg-emerald-400 transition-colors' : 'w-2.5 h-2.5 rounded-full bg-slate-500 transition-colors';
+    }
+
+    /* -----------------------------------------------------------
+       AVVIO APPLICAZIONE
+       ----------------------------------------------------------- */
+    window.onload = function () {
+      renderDefectSelector();
+      renderDefectInfo(currentDefectId);
+      initThreeJS();
+      updateLabAPreview();
+      drawLabB();
+      initRPG();
+      renderGlossary();
+    };
+  </script>
+</body>
+</html>
