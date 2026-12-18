@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Le Cronache di Vitriferra — Avventura Metallo-Ceramica & CAD/CAM</title>
+  <style>
+    :root {
+      --bg-deep: #090d16;
+      --bg-card: rgba(17, 24, 39, 0.88);
+      --bg-sidebar: rgba(11, 16, 28, 0.96);
+      --border: rgba(56, 189, 248, 0.25);
+      --cyan: #38bdf8;
+      --gold: #f59e0b;
+      --purple: #a855f7;
+      --green: #10b981;
+      --red: #ef4444;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 20% 20%, #172554 0%, #090d16 55%, #1e1b4b 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      line-height: 1.65;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 300px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      padding: 20px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(135deg, rgba(56,189,248,0.12), rgba(168,85,247,0.12));
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      letter-spacing: 0.5px;
+      color: #fff;
+    }
+
+    .brand span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--cyan);
+      margin-top: 4px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .progress-box {
+      padding: 14px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      font-size: 0.85rem;
+    }
+
+    .progress-bar-bg {
+      height: 8px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--purple), var(--gold));
+      transition: width 0.4s ease;
+    }
+
+    .chapter-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+    }
+
+    .chapter-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.86rem;
+      transition: all 0.2s;
+    }
+
+    .chapter-item:hover:not(.locked) {
+      background: rgba(56, 189, 248, 0.1);
+      color: #fff;
+    }
+
+    .chapter-item.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--cyan);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .chapter-item.completed {
+      color: #a7f3d0;
+    }
+
+    .chapter-item.locked {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .sidebar-footer {
+      padding: 14px 20px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .btn-reset {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.78rem;
+    }
+    .btn-reset:hover { background: rgba(239, 68, 68, 0.3); }
+
+    /* Main area */
+    .main {
+      flex: 1;
+      padding: 30px;
+      overflow-y: auto;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 860px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(10px);
+    }
+
+    .hero-visual {
+      position: relative;
+      width: 100%;
+      height: 290px;
+      background: #020617;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hero-visual svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .chapter-badge {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      background: rgba(9, 13, 22, 0.82);
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      backdrop-filter: blur(6px);
+    }
+
+    .arc-badge {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: rgba(9, 13, 22, 0.82);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .content {
+      padding: 28px 32px;
+    }
+
+    .chapter-title {
+      font-size: 1.75rem;
+      color: #fff;
+      margin-bottom: 16px;
+      line-height: 1.25;
+    }
+
+    .story-text p {
+      margin-bottom: 14px;
+      font-size: 1.03rem;
+      color: #dbeafe;
+    }
+
+    .story-quote {
+      border-left: 3px solid var(--gold);
+      background: rgba(245, 158, 11, 0.08);
+      padding: 12px 16px;
+      border-radius: 0 10px 10px 0;
+      margin: 16px 0;
+      font-style: italic;
+      color: #fde68a;
+    }
+
+    /* Quiz section */
+    .quiz-box {
+      margin-top: 26px;
+      padding: 22px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      border-radius: 14px;
+    }
+
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .quiz-tag {
+      color: var(--purple);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .btn-hint {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .btn-hint:hover { background: rgba(245, 158, 11, 0.25); }
+
+    .hint-box {
+      display: none;
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      background: rgba(245, 158, 11, 0.1);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      color: #fde68a;
+      border: 1px dashed rgba(245, 158, 11, 0.4);
+    }
+
+    .quiz-question {
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 16px;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+    }
+
+    .option-btn {
+      text-align: left;
+      padding: 13px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(30, 41, 59, 0.7);
+      color: var(--text);
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.14);
+      transform: translateX(3px);
+    }
+
+    .option-btn.correct {
+      border-color: var(--green);
+      background: rgba(16, 185, 129, 0.2);
+      color: #ecfdf5;
+    }
+
+    .option-btn.wrong {
+      border-color: var(--red);
+      background: rgba(239, 68, 68, 0.2);
+      color: #fef2f2;
+      animation: shake 0.3s;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .feedback {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      display: none;
+      font-size: 0.94rem;
+    }
+
+    .feedback.success {
+      display: block;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid var(--green);
+      color: #d1fae5;
+    }
+
+    .feedback.error {
+      display: block;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid var(--red);
+      color: #fee2e2;
+    }
+
+    .nav-actions {
+      margin-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      color: #fff;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.3);
+      transition: transform 0.2s;
+    }
+    .btn-primary:hover { transform: translateY(-2px); }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.15);
+      padding: 10px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    /* Diploma modal */
+    .victory-banner {
+      margin-top: 24px;
+      padding: 26px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(16,185,129,0.18), rgba(245,158,11,0.18));
+      border: 1px solid var(--gold);
+      text-align: center;
+    }
+    .victory-banner h2 { color: var(--gold); margin-bottom: 10px; }
+
+    .mobile-toggle {
+      display: none;
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 30;
+      background: var(--cyan);
+      color: #090d16;
+      border: none;
+      padding: 12px 16px;
+      border-radius: 99px;
+      font-weight: 700;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+      cursor: pointer;
+    }
+
+    @media (max-width: 900px) {
+      .sidebar {
+        position: fixed;
+        left: -310px;
+        transition: left 0.3s ease;
+      }
+      .sidebar.open { left: 0; }
+      .mobile-toggle { display: block; }
+      .main { padding: 16px; }
+      .content { padding: 20px; }
+      .hero-visual { height: 220px; }
+    }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <h1>Le Cronache di Vitriferra</h1>
+      <span>Metallo-Ceramica & CAD/CAM</span>
+    </div>
+    <div class="progress-box">
+      <div style="display:flex; justify-content:space-between;">
+        <span>Avanzamento</span>
+        <strong id="progress-label">0 / 20</strong>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progress-fill"></div>
+      </div>
+    </div>
+    <nav class="chapter-list" id="chapter-list"></nav>
+    <div class="sidebar-footer">
+      <span id="stats-label">Errori: 0</span>
+      <button class="btn-reset" onclick="resetProgress()">Ricomincia</button>
+    </div>
+  </aside>
+
+  <button class="mobile-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">
+    ☰ Capitoli
+  </button>
+
+  <main class="main">
+    <div class="container">
+      <article class="card" id="story-card"></article>
+    </div>
+  </main>
+
+  <script>
+    const CHAPTERS = [
+      {
+        id: 1,
+        arc: "Parte I: L'Alchimia Metallo-Ceramica",
+        title: "La Crepa nella Cupola di Vitriferra",
+        palette: ["#0ea5e9", "#f59e0b", "#1e1b4b"],
+        motif: "citadel",
+        paragraphs: [
+          "Anno 2142. Sospesa sopra le nuvole di silice, la Cittadella di Vitriferra deve la propria sopravvivenza alla Corona Armonica: un nucleo bio-meccanico composto da un'armatura metallica rivestita di cristallo ceramico luminescente. Questa mattina, però, un sibilante crepitio ha scosso la sala del Consiglio.",
+          "Il Gran Maestro Valerio Oricalco è scomparso nel nulla, lasciando sulla sua scrivania solo il tuo badge da Apprendista Tecnologo e un ologramma pulsante di nome Lyra. «Qualcuno ha sabotato la Matrice» sussurra Lyra. «Per forgiare una nuova sottostruttura capace di reggere i forni celesti, dobbiamo prima scegliere la lega corretta nel Caveau degli Elementi.»"
+        ],
+        quote: "Diario del Maestro: «Se il cuore di metallo cede al calore del forno, la veste di vetro non avrà mai una casa.»",
+        question: "Quale caratteristica termica fondamentale deve possedere una lega metallica per essere rivestita con ceramica senza deformarsi durante la cottura?",
+        options: [
+          "Un intervallo di fusione inferiore a quello della ceramica, per fondersi insieme ad essa.",
+          "Una temperatura di solidus superiore di almeno 100–150 °C rispetto alla temperatura di cottura della ceramica.",
+          "La capacità di sublimare rapidamente a 600 °C per rilasciare energia.",
+          "Un punto di fusione identico alla temperatura di glasura della ceramica."
+        ],
+        correct: 1,
+        hint: "Pensa a cosa accadrebbe all'armatura metallica nel forno se iniziasse a rammollire mentre cuoci la ceramica sopra di essa.",
+        explanation: "Esatto! La temperatura di inizio fusione (solidus) della lega deve superare di almeno 100–150 °C la temperatura di cottura della ceramica (in genere 850–980 °C), evitando deformazioni da scorrimento viscoso (sagging)."
+      },
+      {
+        id: 2,
+        arc: "Parte I: L'Alchimia Metallo-Ceramica",
+        title: "Il Corridoio delle Espansioni Opposte",
+        palette: ["#38bdf8", "#ec4899", "#0f172a"],
+        motif: "bridge",
+        paragraphs: [
+          "Oltrepassata la porta del Caveau, il pavimento è composto da lastre bimetalliche che si dilatano e si contraggono al passaggio di onde termiche bluastre. Ai lati, decine di prototipi scartati giacciono in frantumi: gusci ceramici esplosi in schegge affilate.",
+          "«Osserva le fratture» ti avverte Lyra proiettando un grafico termico nell'aria. «Il sabotatore ha alterato il Coefficiente di Espansione Termica (CET) del nucleo. Se sbagliamo il bilanciamento termico tra lega e rivestimento, la Corona si spaccherà durante il raffreddamento.»"
+        ],
+        quote: "Iscrizione sul portale: «La ceramica ama essere abbracciata dalla pressione, ma muore se viene stirata.»",
+        question: "Come devono essere bilanciati i Coefficienti di Espansione Termica (CET) di lega e ceramica per prevenire fratture da raffreddamento?",
+        options: [
+          "Il CET della ceramica deve essere molto più alto di quello della lega.",
+          "Il CET della lega deve essere leggermente superiore a quello della ceramica (di circa 0,5–1,0 × 10⁻⁶ K⁻¹).",
+          "I due CET devono differire di almeno 10 × 10⁻⁶ K⁻¹ per creare tensione.",
+          "Il CET non influenza l'integrità del rivestimento ceramico."
+        ],
+        correct: 1,
+        hint: "La ceramica resiste benissimo a compressione, ma è molto fragile a trazione. Se il metallo si contrae leggermente di più al raffreddamento, cosa fa alla ceramica?",
+        explanation: "Perfetto! Avendo un CET leggermente maggiore, la lega si contrae un po' di più durante il raffreddamento, ponendo la ceramica in uno stato favorevole di leggera compressione residua ed evitando cricche da trazione."
+      },
+      {
+        id: 3,
+        arc: "Parte I: L'Alchimia Metallo-Ceramica",
+        title: "La Forgia delle Sottostrutture",
+        palette: ["#f59e0b", "#ef4444", "#1c1917"],
+        motif: "forge",
+        paragraphs: [
+          "Raggiungi la Sala della Fusione, dove bracieri al plasma levitano silenziosi. Sul banco giace la cappetta metallica di una corona in lega non nobile al Cromo-Cobalto, ma appare sottile come carta velina e piena di spigoli vivi.",
+          "«Ecco un'altra traccia del sabotatore» mormora Lyra. «Ha assottigliato le pareti e lasciato angoli acuti: sotto il carico masticatorio dei guardiani meccanici, la struttura fletterà e concentrerà le tensioni fino a far saltare il rivestimento ceramico.»"
+        ],
+        quote: "Codice dei Forgiatori: «Curve dolci distribuiscono il peso del mondo; spigoli vivi chiamano la frattura.»",
+        question: "Qual è lo spessore minimo generalmente raccomandato per una sottostruttura (cappetta) in lega non nobile (es. Cr-Co) affinché sia sufficientemente rigida?",
+        options: [
+          "Circa 0,05 mm, per risparmiare metallo.",
+          "Circa 0,3 mm (con angoli interni ed esterni arrotondati).",
+          "Almeno 3,5 mm su tutta la superficie.",
+          "Non esiste uno spessore minimo, conta solo lo spessore dello smalto."
+        ],
+        correct: 1,
+        hint: "Le leghe non nobili hanno un modulo elastico molto elevato (sono più rigide delle leghe auree), quindi consentono spessori leggermente inferiori allo 0,5 mm, ma non sottili come un foglio.",
+        explanation: "Corretto! Grazie all'elevato modulo elastico delle leghe Cr-Co, uno spessore minimo di circa 0,3 mm (contro i 0,4–0,5 mm delle leghe nobili) assicura rigidità, purché le geometrie siano prive di spigoli vivi."
+      },
+      {
+        id: 4,
+        arc: "Parte I: L'Alchimia Metallo-Ceramica",
+        title: "La Tempesta di Corindone",
+        palette: ["#a855f7", "#38bdf8", "#0f172a"],
+        motif: "storm",
+        paragraphs: [
+          "La cappetta in Cromo-Cobalto è ora fusa e rifinita con forme armoniose, ma la sua superficie brilla come uno specchio liscio. Un sensore sul braccio di Lyra lampeggia in rosso: «Superficie troppo liscia e contaminata da residui di rifinitura! La ceramica scivolerebbe via come pioggia sul vetro.»",
+          "Davanti a te si apre la Camera delle Tempeste Controllate: un cilindro trasparente dove un getto ad alta pressione può scolpire micro-irregolarità invisibili a occhio nudo. Devi selezionare la polvere abrasiva corretta nei silos."
+        ],
+        quote: "Appunto di Valerio: «Non usare mai silice o carburo di silicio contaminanti: solo il bianco cristallo dell'alluminio prepara il terreno puro.»",
+        question: "Quale materiale abrasivo si impiega nella sabbiatura della sottostruttura metallica prima della cottura per aumentare la ritenzione micromeccanica e la bagnabilità?",
+        options: [
+          "Polvere di gesso extraduro.",
+          "Ossido di alluminio (Al₂O₃) puro con granulometria controllata (es. 50–110 µm).",
+          "Limatura di ferro riciclato.",
+          "Cera microcristallina nebulizzata."
+        ],
+        correct: 1,
+        hint: "Il nome minerale di questo ossido è corindone: è durissimo, chimicamente pulito e non contamina la lega.",
+        explanation: "Ottimo! La sabbiatura con ossido di alluminio (Al₂O₃) puro pulisce la superficie e crea micro-ritenzioni che aumentano l'area di contatto e migliorano la bagnabilità della ceramica."
+      },
+      {
+        id: 5,
+        arc: "Parte I: L'Alchimia Metallo-Ceramica",
+        title: "Il Respiro dell'Ossido",
+        palette: ["#fb923c", "#f43f5e", "#1e1b4b"],
+        motif: "furnace",
+        paragraphs: [
+          "Dopo la sabbiatura e la pulizia a vapore, il metallo è opaco e vellutato. Ma quando provi ad aprire la cassetta delle polveri ceramiche, un sigillo olografico ti blocca la mano: «PROTOCOLLO INCOMPLETO. RILEVATI GAS INTRAPPOLATI NEL RETICOLO METALLICO.»",
+          "Lyra indica il Forno Cremisi alle tue spalle. «Se saltiamo questo passaggio termico a vuoto o in aria controllata, gas nascosti erutteranno in seguito creando bolle mostruose dentro la ceramica, e mancherà il ponte invisibile tra i due mondi.»"
+        ],
+        quote: "Enigma del Forno Cremisi: «Brucia i fantasmi nascosti nel metallo e fa' fiorire un velo sottile di ossigeno legato.»",
+        question: "Qual è lo scopo principale del ciclo termico di degasaggio e ossidazione della struttura metallica prima dell'applicazione della ceramica?",
+        options: [
+          "Rifondere completamente la cappetta per renderla più sottile.",
+          "Eliminare gas e impurità superficiali e formare uno strato controllato di ossidi metallici per il legame chimico.",
+          "Raffreddare la lega sotto lo zero termico.",
+          "Lucidare a specchio il metallo eliminando le micro-ritenzioni."
+        ],
+        correct: 1,
+        hint: "Il nome stesso del processo («degasaggio e ossidazione») rivela le sue due funzioni fondamentali.",
+        explanation: "Esatto! Il ciclo di ossidazione/degasaggio rimuove i gas adsorbiti (evitando porosità) e genera uno strato sottile e controllato di ossidi metallici (es. ossidi di cromo, stagno, indio) essenziale per l'adesione chimica."
+      },
+      {
+        id: 6,
+        arc: "Parte I: L'Alchimia Metallo-Ceramica",
+        title: "Il Patto degli Atomi",
+        palette: ["#10b981", "#38bdf8", "#064e3b"],
+        motif: "atoms",
+        paragraphs: [
+          "La cappetta esce dal Forno Cremisi avvolta in una patina grigio-verdastra uniforme: lo strato di ossidi è perfetto. Improvvisamente, le luci del laboratorio si spengono e una voce metallica distorta risuona dagli altoparlanti: «Credete davvero che due regni così diversi — metallo duttile e vetro fragile — possano restare uniti per sempre? Dimostratemi cosa li lega davvero!»",
+          "Un campo di forza chiude le uscite. Lyra ingrandisce l'interfaccia metallo-ceramica su scala nanometrica: vedi atomi danzare e condividere elettroni lungo la frontiera."
+        ],
+        quote: "Voce misteriosa: «L'attrito aiuta, la pressione stringe, ma qual è la forza regina che fonde i due regni in un solo essere?»",
+        question: "Tra i meccanismi responsabili dell'adesione metallo-ceramica, qual è quello considerato più forte e determinante?",
+        options: [
+          "Il solo incastro macroscopico tramite viti metalliche.",
+          "Il legame chimico (covalente/ionico) che si instaura tra gli ossidi superficiali della lega e gli ossidi della ceramica.",
+          "La forza di gravità durante la stratificazione.",
+          "L'utilizzo di colle cianoacriliche dopo la cottura."
+        ],
+        correct: 1,
+        hint: "Ricorda perché nel capitolo precedente abbiamo faticato tanto per ottenere uno strato controllato di ossidi superficiali.",
+        explanation: "Bravissimo! Sebbene ritenzione micromeccanica, forze di Van der Waals e compressione termica contribuiscano, il legame chimico tra lo strato di ossidi della lega e gli ossidi della ceramica è il pilastro principale dell'interfaccia."
+      },
+      {
+        id: 7,
+        arc: "Parte I: L'Alchimia Metallo-Ceramica",
+        title: "Il Velo dell'Opacizzante",
+        palette: ["#fde047", "#38bdf8", "#1e293b"],
+        motif: "veil",
+        paragraphs: [
+          "Il campo di forza si dissolve, rivelando un indizio inciso sul tavolo: un simbolo a forma di pennello che dipinge una stella bianca su uno scudo nero. Tuttavia, guardando la cappetta ossidata, noti un problema evidente: è troppo scura. Se vi posassi direttamente la ceramica traslucente, il risultato sarebbe un grigio spettrale.",
+          "Lyra apre una fiala di pasta luminosa e densa, ricca di ossidi opacizzanti come il biossido di titanio e di zirconio. «Questo è il primo mantello. Stendilo in strati sottili e uniformi: ha un doppio destino.»"
+        ],
+        quote: "Nota del Maestro: «Senza questo velo, l'ombra del metallo divorerà la luce della vita.»",
+        question: "Qual è la doppia funzione fondamentale dello strato di ceramica opacizzante (opaque)?",
+        options: [
+          "Rendere la protesi trasparente e abbassare il peso specifico del metallo.",
+          "Mascherare il colore scuro del metallo sottostante e stabilire il legame chimico diretto con lo strato di ossidi.",
+          "Sostituire lo smalto esterno e fungere da lubrificante occlusale.",
+          "Sciogliere gli ossidi metallici per riportare il metallo lucido."
+        ],
+        correct: 1,
+        hint: "Pensa sia all'estetica (colore) sia all'interfaccia chimica essendo il primo strato a toccare il metallo.",
+        explanation: "Centrato! L'opaque (o opaco) scherma otticamente il colore grigio/scuro della sottostruttura metallica e, allo stesso tempo, reagisce chimicamente con lo strato di ossidi della lega creando il legame metallo-ceramica."
+      },
+      {
+        id: 8,
+        arc: "Parte I: L'Alchimia Metallo-Ceramica",
+        title: "I Cristalli di Leucite",
+        palette: ["#c084fc", "#38bdf8", "#1e1b4b"],
+        motif: "crystals",
+        paragraphs: [
+          "Con l'opaque cotto alla perfezione, entri nella Serra dei Feldspati. Qui, enormi colonne di polvere minerale brillano come polvere di stelle. In un microscopio olografico, osservi la microstruttura della ceramica feldspatica: una matrice vetrosa limpida in cui nuotano minuscoli cristalli sfaccettati di leucite.",
+          "Un drone di sicurezza corrotto dal sabotatore si avvicina: «Scegli la proporzione sbagliata tra vetro e cristallo, e la tua Corona sarà o troppo opaca come gesso o debole come ghiaccio sottile!»"
+        ],
+        quote: "Trattato di Vitriferra: «Il vetro dona l'anima alla luce; il cristallo frena il passo delle crepe e accorda il respiro del calore.»",
+        question: "Nella ceramica feldspatica per metallo-ceramica, qual è la funzione dei cristalli di leucite dispersi nella matrice vetrosa?",
+        options: [
+          "Rendere la ceramica malleabile come la gomma a temperatura ambiente.",
+          "Aumentare il CET per renderlo compatibile con la lega e migliorare la resistenza meccanica deviando le microfratture.",
+          "Eliminare completamente la traslucenza rendendo la ceramica nera.",
+          "Abbassare la temperatura di cottura a 100 °C."
+        ],
+        correct: 1,
+        hint: "La fase vetrosa da sola avrebbe un CET troppo basso per le leghe metalliche e si spezzerebbe facilmente.",
+        explanation: "Esatto! La leucite ha un elevato coefficiente di espansione termica (che permette alla ceramica di accordarsi al metallo) e funge da rinforzo cristallino ostacolando la propagazione delle cricche."
+      },
+      {
+        id: 9,
+        arc: "Parte I: L'Alchimia Metallo-Ceramica",
+        title: "Il Vuoto che Purifica",
+        palette: ["#06b6d4", "#6366f1", "#020617"],
+        motif: "vacuum",
+        paragraphs: [
+          "Con mano ferma stratifichi la dentina cromatica e lo smalto incisale, modellando una replica perfetta del segmento danneggiato della Corona. Ma al momento di inserire il manufatto nel Forno Orbitale, il pannello di controllo mostra un'avaria alla pompa del vuoto.",
+          "«Fermo!» grida Lyra. «Se cuociamo la dentina a pressione atmosferica normale, guarda cosa accadrà!» Sullo schermo compare una simulazione: la ceramica diventa lattiginosa, spugnosa e piena di micro-cavità interne. Devi riattivare manualmente la valvola del vuoto rispondendo al codice di sicurezza."
+        ],
+        quote: "Manuale del Forno Orbitale: «Dove l'aria scompare, la luce passa senza ostacoli e la materia si fa compatta.»",
+        question: "Perché la cottura della ceramica (dentina e smalto) viene eseguita sottovuoto nei forni odontotecnici?",
+        options: [
+          "Per far bollire l'acqua di impasto più lentamente.",
+          "Per aspirare l'aria intrappolata tra le particelle di polvere, riducendo la porosità e aumentando traslucenza e resistenza.",
+          "Per impedire alla ceramica di scaldarsi oltre i 300 °C.",
+          "Per far espandere le bolle d'aria e rendere il dente più leggero."
+        ],
+        correct: 1,
+        hint: "Le bolle d'aria intrappolate diffondono la luce (effetto gessoso) e rappresentano punti di innesco per le fratture.",
+        explanation: "Perfetto! La cottura sottovuoto rimuove i gas negli interstizi tra le particelle durante la sinterizzazione, riducendo drasticamente la porosità e migliorando estetica (traslucenza) e proprietà meccaniche."
+      },
+      {
+        id: 10,
+        arc: "Parte I: L'Alchimia Metallo-Ceramica",
+        title: "L'Incantesimo della Glasura",
+        palette: ["#38bdf8", "#fde047", "#0f172a"],
+        motif: "glaze",
+        paragraphs: [
+          "Il segmento in metallo-ceramica emerge compatto e luminoso, ma dopo i ritocchi occlusali con le frese diamantate la sua superficie appare leggermente ruvida e opaca. Se la installassi così nella Corona Armonica, le correnti atmosferiche — proprio come la placca batterica e i denti antagonisti — la corroderebbero in fretta.",
+          "Prima di passare alla seconda metà della Cittadella, dove ti attendono le macchine quantiche del Maestro, devi completare l'ultimo rito del fuoco: la sigillatura superficiale."
+        ],
+        quote: "Sigillo della Prima Torre: «Sotto un ultimo bacio termico senza vuoto, la pelle si fa specchio invulnerabile.»",
+        question: "Che cos'è e a cosa serve la glasura (o autoglasura) finale di un manufatto in metallo-ceramica?",
+        options: [
+          "Una sabbiatura aggressiva per rendere la superficie ruvida.",
+          "Un ciclo termico finale che vetrifica lo strato esterno rendendolo liscio, lucido, impermeabile e meno ritentivo per la placca.",
+          "Un bagno acido per sciogliere la sottostruttura metallica.",
+          "La rimozione meccanica dello strato di smalto."
+        ],
+        correct: 1,
+        hint: "Ricorda l'aspetto finale lucido e vetroso che deve avere la superficie esterna di una corona ceramica finita.",
+        explanation: "Fantastico! Hai completato la Parte I (Metallo-Ceramica). La glasura fonde superficialmente un sottilissimo strato vetroso che chiude le micro-porosità, conferisce lucentezza naturale, riduce l'usura dell'antagonista e ostacola l'adesione batterica."
+      },
+      {
+        id: 11,
+        arc: "Parte II: Il Regno Digitale CAD/CAM",
+        title: "Il Portale della Torre Digitale",
+        palette: ["#22d3ee", "#818cf8", "#090d16"],
+        motif: "digital_gate",
+        paragraphs: [
+          "Con il modulo metallo-ceramico al sicuro nella tua valigetta, attraversi il ponte sospeso verso la Torre Nord: il Santuario Digitale del Maestro Oricalco. Qui non ci sono fiamme né crogioli, ma fasci laser azzurri, bracci robotici a cinque giunti e schermi tridimensionali fluttuanti.",
+          "Un messaggio cifrato del Maestro lampeggia sul terminale principale: «Apprendista, se sei arrivato qui sai forgiare col fuoco. Ma il sabotatore si nasconde nel codice della Matrice! Per seguirmi nel cuore digitale di Vitriferra, devi padroneggiare i due pilastri gemelli dell'era moderna.»"
+        ],
+        quote: "Messaggio di Valerio: «Prima si sogna nella mente del computer, poi la macchina scolpisce il sogno nella materia.»",
+        question: "Cosa significano esattamente gli acronimi CAD e CAM applicati all'odontotecnica e alla scienza dei materiali?",
+        options: [
+          "Ceramic Alloy Design e Cast Alloy Molding.",
+          "Computer-Aided Design (progettazione assistita) e Computer-Aided Manufacturing (fabbricazione assistita).",
+          "Chemical Acid Deposition e Crystal Atomic Melting.",
+          "Clinical Analog Data e Ceramic Automatic Modeling."
+        ],
+        correct: 1,
+        hint: "Il primo termine riguarda il disegno/progettazione al computer (Design), il secondo la produzione/fabbricazione (Manufacturing).",
+        explanation: "Esatto! CAD (Computer-Aided Design) indica la progettazione virtuale 3D del dispositivo, mentre CAM (Computer-Aided Manufacturing) indica la sua produzione automatizzata tramite fresatura o stampa 3D."
+      },
+      {
+        id: 12,
+        arc: "Parte II: Il Regno Digitale CAD/CAM",
+        title: "Gli Occhi di Luce",
+        palette: ["#38bdf8", "#10b981", "#0f172a"],
+        motif: "scanner",
+        paragraphs: [
+          "Il ponte levatoio digitale richiede la scansione precisa di un cristallo-moncone custodito in una teca sigillata che non può essere toccata con paste da impronta tradizionali. Sul tavolo trovi due strumenti ottici: una bacchetta luminosa portatile e una camera chiusa a luce strutturata.",
+          "«Attenzione» avvisa Lyra. «Nel mondo reale dei clinici e dei laboratori, esistono due grandi famiglie di scanner 3D. Riconosci subito il loro ruolo per attivare il raggio di acquisizione giusto!»"
+        ],
+        quote: "Registro ottico: «Un raggio di luce cattura milioni di punti nello spazio senza deformare nulla.»",
+        question: "Qual è la differenza principale tra uno scanner intraorale (IOS) e uno scanner extraorale da laboratorio?",
+        options: [
+          "Lo scanner intraorale stampa direttamente il dente in bocca, quello da laboratorio no.",
+          "Lo scanner intraorale acquisisce l'impronta ottica direttamente nel cavo orale del paziente; quello da laboratorio digitalizza modelli fisici o impronte.",
+          "Lo scanner da laboratorio funziona solo sui metalli, quello intraorale solo sulla ceramica.",
+          "Non esiste alcuna differenza: entrambi sono fissati a un banco da lavoro."
+        ],
+        correct: 1,
+        hint: "Guarda il prefisso «intra-orale»: indica proprio il luogo in cui avviene la rilevazione ottica.",
+        explanation: "Corretto! Lo scanner intraorale (IOS) rileva direttamente le arcate del paziente in studio (flusso full-digital), mentre lo scanner da laboratorio digitalizza modelli in gesso o impronte tradizionali inviate dallo studio."
+      },
+      {
+        id: 13,
+        arc: "Parte II: Il Regno Digitale CAD/CAM",
+        title: "Il Labirinto dei Triangoli",
+        palette: ["#a855f7", "#22d3ee", "#090d16"],
+        motif: "mesh",
+        paragraphs: [
+          "La scansione riesce e nello spazio davanti a te appare un ologramma trasparente del moncone. Avvicinandoti, scopri che la sua superficie non è affatto curva: è tessuta da decine di migliaia di minuscole facce geometriche incastrate perfettamente tra loro come una ragnatela di diamanti.",
+          "«Il sabotatore ha corrotto l'intestazione del file!» avverte Lyra. «Per riparare il modello virtuale prima della progettazione, il compilatore chiede di identificare la struttura geometrica del formato universale .STL.»"
+        ],
+        quote: "Codice sorgente: «Più fitte sono le maglie, più fedele è la curva; se una maglia si apre, il solido svanisce nel nulla.»",
+        question: "Come rappresenta la geometria 3D di un oggetto un file standard in formato .STL (Standard Tessellation Language)?",
+        options: [
+          "Attraverso una semplice fotografia bidimensionale in bianco e nero.",
+          "Mediante una superficie a rete (mesh) composta da innumerevoli triangoli adiacenti definiti da vertici e vettori normali.",
+          "Come una sequenza di formule chimiche dei materiali.",
+          "Solo tramite sfere concentriche sovrapposte."
+        ],
+        correct: 1,
+        hint: "Pensa al poligono più semplice ed indeformabile usato nella grafica 3D per approssimare qualsiasi superficie curva.",
+        explanation: "Perfetto! Il formato STL approssima la superficie 3D con una mesh (tassellatura) di triangoli: maggiore è il numero di triangoli nelle zone critiche (come il margine di chiusura), maggiore è la risoluzione del dettaglio."
+      },
+      {
+        id: 14,
+        arc: "Parte II: Il Regno Digitale CAD/CAM",
+        title: "Il Parametro Invisibile",
+        palette: ["#f59e0b", "#38bdf8", "#0f172a"],
+        motif: "cad_screen",
+        paragraphs: [
+          "Riparato il file STL, apri la console CAD del Maestro. L'anatomia esterna della corona digitale prende forma con un tocco delle dita nello spazio olografico. Stai per confermare il progetto quando Lyra blocca il cursore: «Fermo! Hai impostato l'intercapedine interna a zero micrometri!»",
+          "«Se la corona calza a contatto zero su tutta la superficie interna, quando proveremo a fissarla con il legante bio-resinoso resterà sollevata al margine o si spaccherà per pressione idraulica!»"
+        ],
+        quote: "Legge della Calzata: «Uno spazio invisibile di pochi decimi di capello permette al sigillo di chiudersi alla perfezione.»",
+        question: "Nella progettazione CAD di una corona, qual è la funzione del parametro 'Cement Gap' (spazio cemento)?",
+        options: [
+          "Creare un foro sulla superficie occlusale per far passare la luce.",
+          "Ricavare uno spazio interno calibrato (in µm) tra moncone e corona per accogliere il cemento e garantire un corretto alloggiamento marginale.",
+          "Ridurre lo spessore dello smalto esterno fino a forarlo.",
+          "Aumentare la velocità di rotazione delle frese."
+        ],
+        correct: 1,
+        hint: "Il cemento di fissaggio occupa un volume fisico reale: dove si raccoglie se non gli lasciamo uno spazio calibrato all'interno della corona?",
+        explanation: "Esatto! Il Cement Gap (tipicamente 30–70 µm a partire da circa 1 mm sopra la linea di chiusura) crea spazio per lo strato di cemento, evitando attriti interni, tensioni e imprecisioni marginali."
+      },
+      {
+        id: 15,
+        arc: "Parte II: Il Regno Digitale CAD/CAM",
+        title: "La Scacchiera del Nesting",
+        palette: ["#ec4899", "#8b5cf6", "#090d16"],
+        motif: "nesting",
+        paragraphs: [
+          "Il progetto CAD è pronto, ma ora devi tradurlo in istruzioni per le macchine fresatrici nel modulo CAM. Sullo schermo ruota un disco cilindrico grezzo — chiamato cialda o blank — composto da strati cromatici sovrapposti.",
+          "Devi disporre la corona e altri cinque ponti di emergenza all'interno del disco senza sprechi, orientando le sfumature di colore e aggiungendo sottili ponticelli di collegamento affinché i pezzi non volino via durante la fresatura."
+        ],
+        quote: "Manuale CAM: «Come un orafo che incastra le gemme in una lastra preziosa, chi posiziona con astuzia non spreca materia né tempo.»",
+        question: "Che cosa si intende per 'nesting' nella fase di preparazione CAM prima della fresatura?",
+        options: [
+          "La cottura finale in forno della ceramica feldspatica.",
+          "Il posizionamento virtuale ottimizzato dei manufatti all'interno del disco grezzo (blank) con l'inserimento dei perni di sostegno (connettori/sprues).",
+          "La pulizia del fresatore con aria compressa a fine giornata.",
+          "L'acquisizione dell'impronta ottica nel paziente."
+        ],
+        correct: 1,
+        hint: "In inglese 'nest' significa nido: si tratta di 'annidare' in modo intelligente i vari pezzi dentro il blocco di materiale grezzo.",
+        explanation: "Ottimo! Il nesting ottimizza l'uso del materiale nel disco/blocco, posiziona correttamente eventuali strati cromatici (multilayer) e definisce i connettori (sprues) che tengono saldo il manufatto durante la fresatura."
+      },
+      {
+        id: 16,
+        arc: "Parte II: Il Regno Digitale CAD/CAM",
+        title: "La Danza dei Cinque Assi",
+        palette: ["#38bdf8", "#f43f5e", "#090d16"],
+        motif: "milling",
+        paragraphs: [
+          "La camera di fresatura si illumina. Un mandrino ad alta velocità inizia a scolpire il disco, muovendosi con una grazia ipnotica: non solo avanti, indietro, destra, sinistra e su/giù, ma inclinando simultaneamente il disco su due assi rotativi per raggiungere recessi e cavità inclinate.",
+          "All'improvviso una vecchia macchina a 3 assi accanto a te si attiva da sola — una trappola del sabotatore — e tenta di dirottare il tuo file! Devi confermare l'instradamento verso l'unità corretta."
+        ],
+        quote: "Incisione sul mandrino: «Tre direzioni disegnano la pianura; cinque domano le grotte e i sottosquadri.»",
+        question: "Qual è il principale vantaggio di un fresatore CAD/CAM a 5 assi rispetto a un sistema più semplice a 3 assi?",
+        options: [
+          "Consuma cinque volte più materiale per ogni corona.",
+          "Permette di orientare utensile e blocco lungo piani inclinati, fresando geometrie complesse, sottosquadri e canali vite angolati con elevata precisione.",
+          "Non utilizza frese ma solo colla a caldo.",
+          "Elimina la necessità di fare il file CAD."
+        ],
+        correct: 1,
+        hint: "Oltre agli spostamenti lineari X, Y e Z, gli assi 4 e 5 aggiungono due rotazioni che consentono alla fresa di entrare anche obliquamente.",
+        explanation: "Centrato! I 5 assi (3 lineari X, Y, Z + 2 rotativi A, B) permettono alla fresa di raggiungere aree sottosquadro, impianti con assi divergenti e dettagli occlusali complessi con precisione micrometrica."
+      },
+      {
+        id: 17,
+        arc: "Parte II: Il Regno Digitale CAD/CAM",
+        title: "Il Gigante di Zirconia",
+        palette: ["#e2e8f0", "#38bdf8", "#1e293b"],
+        motif: "zirconia",
+        paragraphs: [
+          "Il fresatore termina il lavoro e ti consegna una struttura in ossido di zirconio (zirconia, ZrO₂) dall'aspetto gessoso. Appena la prendi in mano, sobbalzi: è enorme! Sembra più grande del 20–25% rispetto al progetto originale!",
+          "«Non è un errore del sabotatore!» ride Lyra, sollevata. «È la magia della zirconia fresata allo stato presinterizzato (detto 'stato verde'). Guarda il forno ad alta temperatura da 1500 °C qui accanto: sai spiegare al sistema di controllo perché l'abbiamo fresata sovradimensionata?»"
+        ],
+        quote: "Segreto della Zirconia: «Nasco gigante e tenera come gesso; nel fuoco estremo mi restringo e divento dura come acciaio bianco.»",
+        question: "Perché un manufatto in zirconia presinterizzata viene fresato dal sistema CAM con dimensioni maggiorate di circa il 20–25%?",
+        options: [
+          "Per facilitare la presa con le dita durante il trasporto.",
+          "Per compensare esattamente la contrazione volumetrica lineare che avviene durante il successivo ciclo di sinterizzazione ad alta temperatura.",
+          "Perché la zirconia si espande del 25% quando entra in bocca.",
+          "Per compensare l'usura del gesso sul modello."
+        ],
+        correct: 1,
+        hint: "Durante la sinterizzazione (circa 1450–1550 °C) i pori tra le particelle di zirconia si chiudono e il materiale si densifica ritirandosi.",
+        explanation: "Esatto! La zirconia presinterizzata è tenera e facile da fresare (riducendo l'usura delle frese), ma durante la sinterizzazione finale subisce una contrazione calibrata del 20–25% (fattore di ingrandimento riportato sul disco) raggiungendo le dimensioni esatte."
+      },
+      {
+        id: 18,
+        arc: "Parte II: Il Regno Digitale CAD/CAM",
+        title: "La Metamorfosi Viola",
+        palette: ["#a855f7", "#f472b6", "#1e1b4b"],
+        motif: "lithium",
+        paragraphs: [
+          "Per le lenti estetiche anteriori della Corona Armonica serve un materiale ancora più traslucente: una vetroceramica al disilicato di litio. Quando il fresatore a umido termina la lavorazione del blocchetto, però, resti sbigottito: l'elemento è di un incredibile colore viola brillante!",
+          "Un ologramma del sabotatore appare sghignazzando: «Ah! Hai rovinato l'estetica della Cittadella con una gemma viola! O forse conosci il segreto della fase intermedia di metasilicato?»"
+        ],
+        quote: "Appunto alchemico: «Il viola è il sonno del cristallo; a ottocentoquaranta gradi si risveglia vestito di luce naturale.»",
+        question: "Perché i blocchetti CAD/CAM di disilicato di litio vengono spesso fresati in uno stato intermedio di colore viola (metasilicato di litio) e quale trattamento li completa?",
+        options: [
+          "Perché il colore viola resta definitivo come marchio estetico.",
+          "Perché allo stato intermedio sono più facili da fresare senza scheggiature; un successivo trattamento termico di cristallizzazione (≈840–850 °C) li trasforma in disilicato di litio estetico e resistente.",
+          "Perché devono essere immersi in acqua fredda per 24 ore per sbiancarsi.",
+          "Perché sono fatti di plastica verniciata di viola."
+        ],
+        correct: 1,
+        hint: "Fresare il disilicato già completamente cristallizzato consumerebbe subito le frese e causerebbe micro-scheggiature marginali.",
+        explanation: "Grandioso! Il 'blocchetto blu/viola' è allo stato parzialmente cristallizzato (metasilicato di litio), rapido e sicuro da fresare; il ciclo in forno di cristallizzazione lo trasforma nella fase definitiva di disilicato di litio, ottenendo colore naturale ed elevata resistenza."
+      },
+      {
+        id: 19,
+        arc: "Parte II: Il Regno Digitale CAD/CAM",
+        title: "Il Laser che Costruisce dal Nulla",
+        palette: ["#fb923c", "#22d3ee", "#090d16"],
+        motif: "slm",
+        paragraphs: [
+          "Sotto la sala principale scopri finalmente il nascondiglio segreto del Maestro Oricalco: non era stato rapito! Si era isolato nella Camera Additiva per contrastare un virus che aveva bloccato i vecchi fresatori sottrattivi. «Benvenuto, Apprendista!» esclama Valerio indicandoti una vasca piena di finissima polvere metallica grigia.",
+          "Un raggio laser lampeggia velocissimo sulla polvere, tracciando sezioni sottilissime e facendo emergere una complessa armatura reticolare in Cromo-Cobalto senza asportare alcun truciolo. «Prima di riunire i pezzi della Corona, attiva la sintesi finale riconoscendo questa tecnologia additiva.»"
+        ],
+        quote: "Maestro Valerio: «Non togliamo più materia da un blocco: aggiungiamo luce a strati di polvere finché la forma non nasce.»",
+        question: "Come realizza le sottostrutture metalliche (es. Cr-Co o Titanio) la tecnologia additiva SLM (Selective Laser Melting)?",
+        options: [
+          "Scavando un lingotto solido con frese diamantate raffreddate ad acqua.",
+          "Fondendo selettivamente, strato dopo strato, un letto di polvere metallica finissima tramite un fascio laser guidato dal modello digitale.",
+          "Versando metallo liquido in uno stampo di cera persa manuale.",
+          "Incollando fogli di carta stagnola con luce ultravioletta."
+        ],
+        correct: 1,
+        hint: "Il nome stesso 'Selective Laser Melting' significa 'fusione laser selettiva' ed è una tecnologia additiva (stampa 3D metallica).",
+        explanation: "Bravissimo! La tecnologia SLM (fusione laser selettiva) costruisce strutture metalliche strato su strato fondendo polveri metalliche con un laser ad alta energia, azzerando quasi del tutto gli sprechi e creando geometrie impossibili da fresare."
+      },
+      {
+        id: 20,
+        arc: "Capitolo Finale: L'Armonia di Vitriferra",
+        title: "La Rinascita della Corona Armonica",
+        palette: ["#f59e0b", "#38bdf8", "#10b981"],
+        motif: "finale",
+        paragraphs: [
+          "Il sabotatore si rivela essere un vecchio algoritmo dogmatico di nome *Monolith*, convinto che la precisione digitale dovesse cancellare per sempre l'arte della stratificazione ceramica manuale — o viceversa. Insieme al Maestro Valerio e a Lyra, inserisci nella Cupola di Vitriferra l'artefatto definitivo: una struttura di precisione micrometrica nata dal flusso CAD/CAM, vestita dalla maestria cromatica della ceramica stratificata.",
+          "Le crepe nella Cupola si richiudono con un'onda dorata. Resta un'ultima domanda di convalida per sigillare per sempre il Nuovo Codice di Vitriferra e ottenere il titolo di **Maestro Tecnologo dei Materiali**."
+        ],
+        quote: "Nuovo Codice di Vitriferra: «La macchina dona l'esattezza ripetibile; la mano dell'uomo dona la vita e la luce.»",
+        question: "Qual è il grande vantaggio strategico di integrare una struttura realizzata via CAD/CAM (fresata o laser-melted) con la stratificazione ceramica artigianale?",
+        options: [
+          "Rendere la protesi più pesante e meno precisa ai margini.",
+          "Unire la precisione marginale ripetibile e l'omogeneità strutturale del digitale con la resa estetica, cromatica e traslucente naturale della stratificazione manuale.",
+          "Eliminare la necessità di conoscere le proprietà termiche e chimiche dei materiali.",
+          "Sostituire il legame metallo-ceramica con il solo incastro meccanico."
+        ],
+        correct: 1,
+        hint: "Pensa al meglio dei due mondi che hai attraversato in questi venti capitoli: precisione industriale digitale + estetica personalizzata.",
+        explanation: "STRAORDINARIO! Hai completato tutti i 20 capitoli e salvato Vitriferra! L'integrazione tra produzione CAD/CAM e stratificazione manuale combina accuratezza marginale, riproducibilità e integrità strutturale con un'estetica biomimetica ineguagliabile."
+      }
+    ];
+
+    // Stato persistente
+    const STORAGE_KEY = "vitriferra_progress_v1";
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { unlocked: 0, current: 0, completed: [], errors: 0 };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function resetProgress() {
+      if (!confirm("Vuoi davvero azzerare tutti i progressi e ricominciare dal Capitolo 1?")) return;
+      state = { unlocked: 0, current: 0, completed: [], errors: 0 };
+      saveState();
+      render();
+    }
+
+    // Generatore SVG artistico fantasy/sci-fi (fallback automatico se mancano le immagini Nano Banana)
+    function generateArtworkSVG(ch) {
+      const [c1, c2, c3] = ch.palette;
+      const seed = ch.id * 37;
+      let stars = "";
+      for (let i = 0; i < 28; i++) {
+        const x = (seed * (i + 3) * 19) % 860;
+        const y = (seed * (i + 7) * 13) % 190;
+        const r = (i % 3) * 0.7 + 0.7;
+        stars += `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffffff" opacity="${0.3 + (i % 5) * 0.14}"/>`;
+      }
+
+      let centerArt = "";
+      if (ch.id <= 10) {
+        // Estetica Alchimia / Metallo-Ceramica
+        centerArt = `
+          <circle cx="430" cy="145" r="88" fill="none" stroke="${c1}" stroke-width="1.5" stroke-dasharray="6 6" opacity="0.7"/>
+          <circle cx="430" cy="145" r="64" fill="url(#orb${ch.id})" opacity="0.85"/>
+          <polygon points="430,70 490,175 370,175" fill="none" stroke="${c2}" stroke-width="2.5" opacity="0.9"/>
+          <polygon points="430,220 490,115 370,115" fill="none" stroke="#ffffff" stroke-width="1.2" opacity="0.55"/>
+          <path d="M120 250 Q280 180 430 225 T740 245 L860 290 L0 290 Z" fill="${c3}" opacity="0.92"/>
+          <path d="M0 265 Q210 210 430 245 T860 260 L860 290 L0 290 Z" fill="#020617" opacity="0.88"/>
+        `;
+      } else {
+        // Estetica Digitale / CAD-CAM Mesh & Laser
+        let grid = "";
+        for (let x = 0; x <= 860; x += 60) {
+          grid += `<line x1="${x}" y1="180" x2="${430 + (x - 430) * 2.2}" y2="290" stroke="${c1}" stroke-width="0.8" opacity="0.28"/>`;
+        }
+        for (let y = 195; y <= 285; y += 22) {
+          grid += `<line x1="0" y1="${y}" x2="860" y2="${y}" stroke="${c1}" stroke-width="0.8" opacity="0.25"/>`;
+        }
+        centerArt = `
+          ${grid}
+          <polygon points="430,52 525,112 495,212 365,212 335,112" fill="url(#orb${ch.id})" fill-opacity="0.25" stroke="${c1}" stroke-width="2"/>
+          <polyline points="430,52 430,145 525,112" fill="none" stroke="${c2}" stroke-width="1.6"/>
+          <polyline points="335,112 430,145 495,212" fill="none" stroke="${c2}" stroke-width="1.6"/>
+          <line x1="365" y1="212" x2="430" y2="145" stroke="#ffffff" stroke-width="1.2" opacity="0.7"/>
+          <line x1="0" y1="145" x2="860" y2="145" stroke="${c2}" stroke-width="1" stroke-dasharray="10 8" opacity="0.45"/>
+          <circle cx="430" cy="145" r="9" fill="#fff"/>
+        `;
+      }
+
+      return `
+        <svg id="svg-art" viewBox="0 0 860 290" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="bg${ch.id}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${c3}"/>
+              <stop offset="55%" stop-color="#090d16"/>
+              <stop offset="100%" stop-color="${c1}" stop-opacity="0.35"/>
+            </linearGradient>
+            <radialGradient id="orb${ch.id}" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="${c2}"/>
+              <stop offset="65%" stop-color="${c1}" stop-opacity="0.6"/>
+              <stop offset="100%" stop-color="${c3}" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="860" height="290" fill="url(#bg${ch.id})"/>
+          ${stars}
+          ${centerArt}
+          <text x="430" y="272" text-anchor="middle" fill="#94a3b8" font-size="11" letter-spacing="2" opacity="0.75">
+            CAPITOLO ${ch.id} • ILLUSTRAZIONE DIGITALE (SOSTITUIBILE CON img/cap${ch.id}.png)
+          </text>
+        </svg>
+      `;
+    }
+
+    function selectChapter(index) {
+      if (index > state.unlocked) return;
+      state.current = index;
+      saveState();
+      document.getElementById("sidebar").classList.remove("open");
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function toggleHint() {
+      const box = document.getElementById("hint-box");
+      box.style.display = box.style.display === "block" ? "none" : "block";
+    }
+
+    function answerQuestion(optIndex) {
+      const ch = CHAPTERS[state.current];
+      const buttons = document.querySelectorAll(".option-btn");
+      const feedback = document.getElementById("feedback-box");
+
+      if (optIndex === ch.correct) {
+        buttons.forEach((b, i) => {
+          b.disabled = true;
+          if (i === ch.correct) b.classList.add("correct");
+        });
+
+        if (!state.completed.includes(state.current)) {
+          state.completed.push(state.current);
+        }
+        if (state.current + 1 > state.unlocked && state.current + 1 < CHAPTERS.length) {
+          state.unlocked = state.current + 1;
+        }
+        saveState();
+
+        feedback.className = "feedback success";
+        feedback.innerHTML = `<strong>✓ Sigillo sbloccato!</strong> ${ch.explanation}`;
+        updateSidebarAndProgress();
+
+        const nextBtn = document.getElementById("next-chapter-btn");
+        if (nextBtn) nextBtn.style.display = "inline-block";
+
+        if (state.completed.length === CHAPTERS.length) {
+          render();
+        }
+      } else {
+        state.errors += 1;
+        saveState();
+        buttons[optIndex].classList.add("wrong");
+        setTimeout(() => buttons[optIndex].classList.remove("wrong"), 500);
+
+        feedback.className = "feedback error";
+        feedback.innerHTML = `<strong>✕ Accesso negato.</strong> Questa risposta non attiva il meccanismo. Rileggi la scena o usa il suggerimento di Lyra e riprova!`;
+        updateSidebarAndProgress();
+      }
+    }
+
+    function updateSidebarAndProgress() {
+      const pct = Math.round((state.completed.length / CHAPTERS.length) * 100);
+      document.getElementById("progress-label").textContent = `${state.completed.length} / ${CHAPTERS.length}`;
+      document.getElementById("progress-fill").style.width = `${pct}%`;
+      document.getElementById("stats-label").textContent = `Errori: ${state.errors}`;
+
+      const list = document.getElementById("chapter-list");
+      list.innerHTML = CHAPTERS.map((ch, idx) => {
+        const isDone = state.completed.includes(idx);
+        const isLocked = idx > state.unlocked;
+        const isActive = idx === state.current;
+        const icon = isDone ? "✅" : isLocked ? "🔒" : "⚡";
+        const cls = [
+          "chapter-item",
+          isActive ? "active" : "",
+          isDone ? "completed" : "",
+          isLocked ? "locked" : ""
+        ].join(" ");
+        return `
+          <button class="${cls}" ${isLocked ? "disabled" : ""} onclick="selectChapter(${idx})">
+            <span>${icon}</span>
+            <span><strong>${ch.id}.</strong> ${ch.title}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function render() {
+      updateSidebarAndProgress();
+      const ch = CHAPTERS[state.current];
+      const isDone = state.completed.includes(state.current);
+      const isLast = state.current === CHAPTERS.length - 1;
+      const allDone = state.completed.length === CHAPTERS.length;
+
+      const letters = ["A", "B", "C", "D"];
+      const optionsHtml = ch.options.map((opt, idx) => {
+        const cls = isDone && idx === ch.correct ? "option-btn correct" : "option-btn";
+        return `
+          <button class="${cls}" ${isDone ? "disabled" : ""} onclick="answerQuestion(${idx})">
+            <strong style="color:var(--cyan);">${letters[idx]}.</strong>
+            <span>${opt}</span>
+          </button>
+        `;
+      }).join("");
+
+      const victoryHtml = allDone && isLast ? `
+        <div class="victory-banner">
+          <h2>🏆 Sigillo del Maestro Tecnologo di Vitriferra</h2>
+          <p>Hai completato tutti i <strong>20 capitoli</strong> di <em>Le Cronache di Vitriferra</em>, dimostrando padronanza sia nell'alchimia della <strong>Metallo-Ceramica</strong> sia nel regno digitale del <strong>CAD/CAM</strong>!</p>
+          <p style="margin-top:8px; color:#cbd5e1; font-size:0.92rem;">Errori complessivi commessi: <strong>${state.errors}</strong></p>
+        </div>
+      ` : "";
+
+      document.getElementById("story-card").innerHTML = `
+        <div class="hero-visual">
+          <img src="img/cap${ch.id}.png" alt="Capitolo ${ch.id}"
+               onload="this.nextElementSibling.style.display='none';"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+          ${generateArtworkSVG(ch)}
+          <div class="chapter-badge">Capitolo ${ch.id} di ${CHAPTERS.length}</div>
+          <div class="arc-badge">${ch.arc}</div>
+        </div>
+
+        <div class="content">
+          <h2 class="chapter-title">${ch.title}</h2>
+          <div class="story-text">
+            ${ch.paragraphs.map(p => `<p>${p}</p>`).join("")}
+            <div class="story-quote">${ch.quote}</div>
+          </div>
+
+          <section class="quiz-box">
+            <div class="quiz-header">
+              <span class="quiz-tag">✦ Enigma per sbloccare il proseguimento</span>
+              <button class="btn-hint" onclick="toggleHint()">💡 Indizio di Lyra</button>
+            </div>
+            <div class="hint-box" id="hint-box"><strong>Lyra suggerisce:</strong> ${ch.hint}</div>
+            <div class="quiz-question">${ch.question}</div>
+            <div class="options">${optionsHtml}</div>
+            <div class="feedback ${isDone ? "success" : ""}" id="feedback-box">
+              ${isDone ? `<strong>✓ Capitolo già superato!</strong> ${ch.explanation}` : ""}
+            </div>
+          </section>
+
+          ${victoryHtml}
+
+          <div class="nav-actions">
+            ${state.current > 0
+              ? `<button class="btn-secondary" onclick="selectChapter(${state.current - 1})">← Capitolo precedente</button>`
+              : `<span></span>`}
+            ${!isLast
+              ? `<button class="btn-primary" id="next-chapter-btn" style="display:${isDone ? "inline-block" : "none"}" onclick="selectChapter(${state.current + 1})">Prosegui al Capitolo ${ch.id + 1} →</button>`
+              : `<span></span>`}
+          </div>
+        </div>
+      `;
+    }
+
+    render();
+  </script>
+</body>
+</html>
