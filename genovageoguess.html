@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Genova GeoGuess - Zoom dal Satellite 3D</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Playfair Display -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet">
+    <!-- MapLibre GL JS per mappa satellitare 3D senza API key -->
+    <link href="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.css" rel="stylesheet" />
+    <script src="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        ardesia: '#1C1C1E',
+                        marmo: '#F9F8F4',
+                        grifone: '#B91C1C',
+                        lanterna: '#1D4ED8',
+                        oro: '#D4AF37',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F9F8F4;
+            color: #1C1C1E;
+        }
+        /* Motivo bicromatico ispirato alla Cattedrale di San Lorenzo */
+        .san-lorenzo-border {
+            background: repeating-linear-gradient(
+                90deg,
+                #1C1C1E 0px,
+                #1C1C1E 28px,
+                #F9F8F4 28px,
+                #F9F8F4 56px
+            );
+            height: 10px;
+        }
+        .san-lorenzo-vertical {
+            background: repeating-linear-gradient(
+                180deg,
+                #1C1C1E 0px,
+                #1C1C1E 20px,
+                #F9F8F4 20px,
+                #F9F8F4 40px
+            );
+            width: 8px;
+        }
+        #map {
+            width: 100%;
+            height: 100%;
+            min-height: 450px;
+        }
+        .maplibregl-ctrl-group {
+            border-radius: 12px !important;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25) !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans selection:bg-oro selection:text-ardesia">
+
+    <!-- Fascia superiore bicromatica San Lorenzo -->
+    <div class="san-lorenzo-border w-full shrink-0"></div>
+
+    <!-- Header principale / Scoreboard -->
+    <header class="bg-ardesia text-marmo px-4 sm:px-6 py-3 shadow-lg z-30 shrink-0">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <!-- Logo / Titolo -->
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-oro text-ardesia flex items-center justify-center font-serif font-bold text-xl shadow">G</div>
+                <div>
+                    <h1 class="font-serif text-lg sm:text-xl font-bold tracking-tight leading-none">Genova GeoGuess</h1>
+                    <p class="text-[11px] text-stone-400 uppercase tracking-widest mt-0.5">Zoom dal Satellite 3D</p>
+                </div>
+            </div>
+
+            <!-- Scoreboard visibile solo in gioco -->
+            <div id="header-scoreboard" class="hidden items-center gap-3 sm:gap-6">
+                <div class="flex items-center gap-2 bg-white/10 px-3 py-1.5 rounded-xl border border-grifone/60">
+                    <span class="w-2.5 h-2.5 rounded-full bg-grifone"></span>
+                    <span id="header-t1-name" class="text-xs sm:text-sm font-semibold text-stone-200">Squadra Grifone</span>
+                    <span id="header-t1-score" class="text-sm sm:text-base font-extrabold text-white ml-1">0</span>
+                </div>
+
+                <div class="text-center px-2">
+                    <div class="text-[10px] uppercase tracking-wider text-stone-400">Round</div>
+                    <div id="header-round-info" class="text-xs sm:text-sm font-bold text-oro">1 / 10</div>
+                </div>
+
+                <div class="flex items-center gap-2 bg-white/10 px-3 py-1.5 rounded-xl border border-lanterna/60">
+                    <span class="w-2.5 h-2.5 rounded-full bg-lanterna"></span>
+                    <span id="header-t2-name" class="text-xs sm:text-sm font-semibold text-stone-200">Squadra Lanterna</span>
+                    <span id="header-t2-score" class="text-sm sm:text-base font-extrabold text-white ml-1">0</span>
+                </div>
+            </div>
+
+            <!-- Indicatore turno -->
+            <div id="turn-indicator" class="hidden px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-wide bg-grifone text-white shadow">
+                Turno di gioco
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 flex flex-col relative">
+
+        <!-- 1. SCHERMATA DI SETUP -->
+        <section id="setup-screen" class="flex-1 flex items-center justify-center p-4 sm:p-8">
+            <div class="w-full max-w-2xl bg-white rounded-3xl shadow-2xl border-2 border-ardesia overflow-hidden">
+                <div class="san-lorenzo-border w-full"></div>
+                <div class="p-6 sm:p-10">
+                    <div class="text-center mb-8">
+                        <span class="inline-block px-3 py-1 rounded-full bg-ardesia text-oro text-xs font-bold uppercase tracking-widest mb-3">Edizione 28 Luoghi & Quartieri</span>
+                        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-ardesia mb-2">Riconosci Genova dal Satellite</h2>
+                        <p class="text-stone-600 text-sm sm:text-base max-w-lg mx-auto">
+                            Esplora la foto satellitare, fai zoom avanti per attivare l'<strong>inclinazione 3D automatica</strong> e scendi in strada per riconoscere il luogo! Le squadre giocano un turno alla volta.
+                        </p>
+                    </div>
+
+                    <!-- Nomi Squadre -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                        <div class="p-4 rounded-2xl bg-red-50/70 border-2 border-grifone/30">
+                            <label for="input-t1" class="block text-xs font-extrabold uppercase tracking-wider text-grifone mb-2">Nome Squadra 1</label>
+                            <input id="input-t1" type="text" value="Squadra Grifone" maxlength="20"
+                                class="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-grifone font-semibold text-ardesia bg-white">
+                        </div>
+                        <div class="p-4 rounded-2xl bg-blue-50/70 border-2 border-lanterna/30">
+                            <label for="input-t2" class="block text-xs font-extrabold uppercase tracking-wider text-lanterna mb-2">Nome Squadra 2</label>
+                            <input id="input-t2" type="text" value="Squadra Lanterna" maxlength="20"
+                                class="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-lanterna font-semibold text-ardesia bg-white">
+                        </div>
+                    </div>
+
+                    <!-- Selezione numero di round -->
+                    <div class="mb-8">
+                        <p class="text-xs font-extrabold uppercase tracking-wider text-stone-500 text-center mb-3">Quanti round volete giocare?</p>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="rounds-selector">
+                            <button type="button" data-rounds="6" class="round-btn py-2.5 rounded-xl border-2 border-stone-200 font-bold text-sm hover:border-ardesia transition">6 Round</button>
+                            <button type="button" data-rounds="10" class="round-btn py-2.5 rounded-xl border-2 border-ardesia bg-ardesia text-white font-bold text-sm transition">10 Round</button>
+                            <button type="button" data-rounds="16" class="round-btn py-2.5 rounded-xl border-2 border-stone-200 font-bold text-sm hover:border-ardesia transition">16 Round</button>
+                            <button type="button" data-rounds="28" class="round-btn py-2.5 rounded-xl border-2 border-stone-200 font-bold text-sm hover:border-ardesia transition">Tutti (28)</button>
+                        </div>
+                    </div>
+
+                    <!-- Opzione facoltativa: Google Maps API Key per 3D fotorealistico -->
+                    <details class="mb-6 rounded-2xl border border-stone-200 bg-marmo/70 px-4 py-3 text-left">
+                        <summary class="cursor-pointer text-xs font-extrabold uppercase tracking-wider text-stone-600 select-none flex items-center justify-between">
+                            <span>Opzione avanzata: Chiave API Google Maps (3D fotorealistico)</span>
+                            <span class="text-[10px] font-semibold text-stone-400">Facoltativa</span>
+                        </summary>
+                        <div class="mt-3 space-y-2">
+                            <input id="input-api-key" type="password" autocomplete="off"
+                                placeholder="Incolla qui la tua Google Maps API Key (lascia vuoto per giocare gratis)"
+                                class="w-full px-3.5 py-2 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-ardesia text-xs sm:text-sm font-mono bg-white text-ardesia">
+                            <p class="text-[11px] text-stone-500 leading-relaxed">
+                                Se lasci vuoto si usa la mappa satellitare gratuita. Con una chiave Google Cloud (Maps JS API attiva) viene attivato il vero <strong>3D fotorealistico</strong> senza nomi delle vie.
+                            </p>
+                        </div>
+                    </details>
+
+                    <!-- Pulsante Start -->
+                    <button id="btn-start" type="button"
+                        class="w-full py-4 rounded-2xl bg-ardesia hover:bg-black text-oro font-extrabold text-lg uppercase tracking-wider shadow-xl transition transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2">
+                        Inizia la Partita
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. SCHERMATA DI GIOCO -->
+        <section id="game-screen" class="hidden flex-1 flex-col lg:flex-row overflow-hidden">
+
+            <!-- Pannello Sinistro: Turno, Opzioni, Indizio e Risultato -->
+            <aside class="w-full lg:w-[420px] xl:w-[460px] bg-white border-b-2 lg:border-b-0 lg:border-r-2 border-ardesia flex flex-col justify-between p-4 sm:p-6 overflow-y-auto shrink-0 z-20 shadow-xl">
+                <div class="space-y-4">
+
+                    <!-- Banner Turno -->
+                    <div id="turn-banner-card" class="rounded-2xl p-4 border-2 border-grifone bg-red-50/70 transition-colors">
+                        <div class="flex items-center justify-between mb-1 gap-2">
+                            <span id="turn-badge-label" class="text-xs font-extrabold uppercase tracking-wider text-grifone">Turno di gioco</span>
+                            <div class="flex items-center gap-1.5">
+                                <span id="round-timer-badge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-white text-ardesia border border-stone-300 shadow-sm">⏱ 30s</span>
+                                <span id="round-points-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-ardesia text-oro">Valore: 1000 pt</span>
+                            </div>
+                        </div>
+                        <h2 id="turn-team-name" class="font-serif text-2xl font-bold text-ardesia">Tocca a Squadra Grifone</h2>
+                        <p id="turn-subtitle" class="text-xs text-stone-600 mt-1">Esplora la mappa satellitare 3D e scegli il nome corretto del luogo.</p>
+                        <!-- Barra di avanzamento del timer 30 secondi -->
+                        <div class="mt-3 w-full h-2 bg-stone-200/80 rounded-full overflow-hidden">
+                            <div id="round-timer-bar" class="h-full bg-emerald-500 transition-all duration-1000 ease-linear" style="width: 100%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Pannello Indizio & Opzioni -->
+                    <div id="clues-panel" class="space-y-4">
+                        <!-- Indizio opzionale -->
+                        <div class="rounded-xl border border-stone-200 bg-marmo p-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-stone-600">Indizio storico (-200 pt)</span>
+                                <button id="btn-unlock-clue" type="button" class="text-xs font-bold px-3 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 transition">
+                                    Sblocca
+                                </button>
+                            </div>
+                            <p id="clue-text" class="hidden mt-2 text-sm text-ardesia font-medium leading-relaxed border-t border-stone-200 pt-2"></p>
+                        </div>
+
+                        <!-- Scelta multipla -->
+                        <div>
+                            <p class="text-xs font-extrabold uppercase tracking-wider text-stone-500 mb-2">Come si chiama questo luogo?</p>
+                            <div id="options-container" class="space-y-2.5"></div>
+                        </div>
+
+                        <!-- Pulsante Conferma -->
+                        <button id="btn-confirm" type="button" disabled
+                            class="w-full py-3.5 rounded-xl font-bold text-base shadow-md transition bg-stone-300 text-stone-500 cursor-not-allowed">
+                            Seleziona una risposta
+                        </button>
+                    </div>
+
+                    <!-- Pannello Risultato del Round (nascosto fino a conferma) -->
+                    <div id="reveal-panel" class="hidden space-y-4">
+                        <div id="rev-single-card" class="p-4 rounded-2xl bg-marmo border-l-4 border-grifone">
+                            <div class="flex items-center justify-between">
+                                <span id="rev-team-name" class="text-xs font-bold uppercase text-grifone">Squadra Grifone</span>
+                                <span id="rev-team-pts" class="text-lg font-extrabold text-ardesia">+1000 pt</span>
+                            </div>
+                            <p id="rev-team-status" class="text-sm font-semibold text-stone-700 mt-1">Esatto!</p>
+                        </div>
+
+                        <div class="rounded-2xl bg-ardesia text-marmo p-4 space-y-2">
+                            <span class="text-[10px] font-bold uppercase tracking-widest text-oro">Luogo Rivelato</span>
+                            <h3 id="reveal-place-name" class="font-serif text-xl font-bold text-white leading-snug">Nome Luogo</h3>
+                            <p id="reveal-fact" class="text-xs text-stone-300 leading-relaxed"></p>
+                        </div>
+
+                        <button id="btn-next-round" type="button"
+                            class="w-full py-3.5 rounded-xl bg-ardesia hover:bg-black text-oro font-extrabold text-base shadow-lg transition flex items-center justify-center gap-2">
+                            Prossimo Round
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Footer pannello -->
+                <div class="mt-4 pt-3 border-t border-stone-200 flex items-center justify-between text-[11px] text-stone-500">
+                    <span>Trascina per spostarti • Rotellina per zoom 3D</span>
+                    <button id="btn-recenter" type="button" class="font-bold text-ardesia hover:underline">Ricentra</button>
+                </div>
+            </aside>
+
+            <!-- Pannello Destro: Mappa Satellitare 3D / Vista Strada -->
+            <div class="flex-1 relative bg-stone-900 min-h-[450px]">
+                <!-- Container MapLibre GL (modalità gratuita) -->
+                <div id="map"></div>
+                <!-- Container Google Maps 3D fotorealistico (solo se inserita API Key) -->
+                <div id="map-3d" class="hidden w-full h-full min-h-[450px]"></div>
+
+                <!-- Messaggio di stato / avviso non bloccante -->
+                <div id="map-status-toast" class="hidden absolute top-4 left-1/2 -translate-x-1/2 z-30 bg-ardesia/95 text-marmo text-xs font-semibold px-4 py-2 rounded-xl shadow-xl border border-oro/50 max-w-md text-center"></div>
+
+                <!-- Badge Zoom e Pitch -->
+                <div id="map-overlay-tip" class="absolute bottom-4 left-4 bg-ardesia/85 backdrop-blur text-marmo px-3 py-1.5 rounded-xl text-xs font-semibold shadow-lg pointer-events-none flex items-center gap-2 z-10">
+                    <span id="zoom-badge" class="text-oro font-extrabold">Zoom 16.0</span>
+                    <span>•</span>
+                    <span id="pitch-badge">Inclinazione: 25°</span>
+                </div>
+
+                <!-- Controlli in alto a destra -->
+                <div class="absolute top-4 right-4 z-20 flex flex-col items-end gap-2">
+                    <!-- Pulsante Ultra Zoom (compare ad alto zoom) -->
+                    <button id="btn-street-view" type="button"
+                        class="hidden bg-amber-400 hover:bg-amber-300 text-ardesia font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-2xl border-2 border-ardesia transition flex items-center gap-2 animate-bounce">
+                        Ultra Zoom (Senza Nomi)
+                    </button>
+                </div>
+
+                <!-- Overlay Vista Strada (iframe Google Maps senza API key) -->
+                <div id="street-view-overlay" class="hidden absolute inset-0 z-30 bg-black flex flex-col">
+                    <div class="bg-ardesia text-marmo px-4 py-2.5 flex items-center justify-between shrink-0">
+                        <span class="text-xs sm:text-sm font-bold text-oro">Vista Strada Panoramica</span>
+                        <button id="btn-close-street-view" type="button"
+                            class="px-3 py-1 rounded-lg bg-marmo text-ardesia text-xs font-extrabold hover:bg-stone-200 transition">
+                            Torna al Satellite 3D
+                        </button>
+                    </div>
+                    <iframe id="street-view-iframe" class="w-full flex-1 border-0" loading="lazy" allowfullscreen></iframe>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. SCHERMATA FINALE -->
+        <section id="final-screen" class="hidden flex-1 flex items-center justify-center p-4 sm:p-8">
+            <div class="w-full max-w-3xl bg-white rounded-3xl shadow-2xl border-2 border-ardesia overflow-hidden">
+                <div class="san-lorenzo-border w-full"></div>
+                <div class="p-6 sm:p-10 text-center">
+                    <span class="inline-block px-3 py-1 rounded-full bg-oro/20 text-ardesia text-xs font-extrabold uppercase tracking-widest mb-2">Partita Conclusa</span>
+                    <h2 id="winner-banner" class="font-serif text-3xl sm:text-4xl font-bold text-ardesia mb-6">Vince Squadra Grifone!</h2>
+
+                    <!-- Punteggi finali -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+                        <div class="p-5 rounded-2xl bg-red-50 border-2 border-grifone">
+                            <p id="final-t1-name" class="text-xs font-extrabold uppercase text-grifone">Squadra Grifone</p>
+                            <p id="final-t1-score" class="text-4xl font-extrabold text-ardesia mt-1">0</p>
+                            <p class="text-xs text-stone-500 mt-1">punti totali</p>
+                        </div>
+                        <div class="p-5 rounded-2xl bg-blue-50 border-2 border-lanterna">
+                            <p id="final-t2-name" class="text-xs font-extrabold uppercase text-lanterna">Squadra Lanterna</p>
+                            <p id="final-t2-score" class="text-4xl font-extrabold text-ardesia mt-1">0</p>
+                            <p class="text-xs text-stone-500 mt-1">punti totali</p>
+                        </div>
+                    </div>
+
+                    <!-- Riepilogo round -->
+                    <div class="text-left max-h-60 overflow-y-auto border border-stone-200 rounded-2xl mb-6">
+                        <table class="w-full text-xs sm:text-sm">
+                            <thead class="bg-ardesia text-marmo sticky top-0">
+                                <tr>
+                                    <th class="p-3 text-left">#</th>
+                                    <th class="p-3 text-left">Luogo</th>
+                                    <th class="p-3 text-left">Squadra</th>
+                                    <th class="p-3 text-right">Esito</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-tbody" class="divide-y divide-stone-200"></tbody>
+                        </table>
+                    </div>
+
+                    <button id="btn-new-game" type="button"
+                        class="px-8 py-3.5 rounded-2xl bg-ardesia hover:bg-black text-oro font-extrabold text-base uppercase tracking-wider shadow-lg transition">
+                        Nuova Partita
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // Database completo dei luoghi iconici di Genova con categoria tematica per i distrattori
+        const PLACES = [
+            {
+                name: "Spianata Castelletto (Belvedere)",
+                category: "vie_piazze",
+                lat: 44.41235,
+                lng: 8.93337,
+                clue: "Un celebre balcone panoramico affacciato sui tetti di ardesia del centro storico, raggiungibile con lo storico ascensore liberty di Levante.",
+                fact: "Il poeta Giorgio Caproni definì questo luogo come il vero accesso al 'Paradiso'."
+            },
+            {
+                name: "Via Garibaldi",
+                category: "vie_piazze",
+                lat: 44.4114,
+                lng: 8.9321,
+                clue: "La 'Strada Nuova' rinascimentale dichiarata Patrimonio UNESCO, fiancheggiata dai fastosi Palazzi dei Rolli.",
+                fact: "In epoca repubblicana qui venivano ospitati i reali e gli ambasciatori stranieri di passaggio a Genova."
+            },
+            {
+                name: "Corso Italia (San Pietro)",
+                category: "mare",
+                lat: 44.39256,
+                lng: 8.96081,
+                clue: "La celebre passeggiata a mare rettilinea che collega la Foce al borgo di Boccadasse.",
+                fact: "Lunga oltre due chilometri, è il luogo preferito dai genovesi per le passeggiate domenicali sul mare."
+            },
+            {
+                name: "Lanterna di Genova",
+                category: "forti",
+                lat: 44.4046,
+                lng: 8.9044,
+                clue: "Il faro storico simbolo indiscusso della città, con la sua torre a due tronchi sovrapposti.",
+                fact: "Con i suoi 77 metri di altezza, è il faro più alto del Mediterraneo."
+            },
+            {
+                name: "Piazza della Vittoria",
+                category: "vie_piazze",
+                lat: 44.4026,
+                lng: 8.9453,
+                clue: "Una delle piazze più grandi d'Europa, dominata da un monumentale arco trionfale in marmo bianco.",
+                fact: "L'Arco di Trionfo fu inaugurato nel 1931 ed è dedicato ai genovesi caduti nella Prima Guerra Mondiale."
+            },
+            {
+                name: "Passeggiata Anita Garibaldi (Nervi)",
+                category: "mare",
+                lat: 44.38038,
+                lng: 9.04242,
+                clue: "Un suggestivo percorso a picco sulla scogliera nel levante genovese, lambito dai parchi storici.",
+                fact: "Si estende per quasi due chilometri tra il porticciolo di Nervi e lo scalo di Capolungo."
+            },
+            {
+                name: "Villa Imperiale (San Fruttuoso)",
+                category: "parchi",
+                lat: 44.40833,
+                lng: 8.96167,
+                clue: "Storica dimora circondata da un parco pubblico su una collina del quartiere di San Fruttuoso.",
+                fact: "Costruita nel Cinquecento dalla famiglia Cattaneo, oggi ospita anche una biblioteca comunale molto frequentata."
+            },
+            {
+                name: "Acquedotto Storico (Molassana)",
+                category: "acquedotto",
+                lat: 44.4526,
+                lng: 8.9942,
+                clue: "Un antico tracciato pedonale pianeggiante immerso nel verde della Val Bisagno, lungo vecchie condutture d'acqua.",
+                fact: "Fu usato per secoli per portare l'acqua del torrente Bisagno fino al porto di Genova."
+            },
+            {
+                name: "Palasport della Foce",
+                category: "sport",
+                lat: 44.39556,
+                lng: 8.94111,
+                clue: "La grande arena circolare affacciata sul mare nel nuovo Waterfront progettato da Renzo Piano.",
+                fact: "Inaugurato nel 1962, è stato recentemente rinnovato come moderno polo sportivo e commerciale sul mare."
+            },
+            {
+                name: "Stazione di Genova Brignole",
+                category: "edifici",
+                lat: 44.4066,
+                lng: 8.9478,
+                clue: "Uno dei due principali snodi ferroviari della città, caratterizzato dalla maestosa facciata in stile neoclassico.",
+                fact: "L'edificio attuale risale al 1905 ed è affacciato sulla grande Piazza Verdi."
+            },
+            {
+                name: "Certosa di San Bartolomeo (Rivarolo)",
+                category: "chiese",
+                lat: 44.43020,
+                lng: 8.89474,
+                clue: "Antico complesso monastico nel cuore della Val Polcevera che dà il nome all'intera zona circostante.",
+                fact: "Fondata alla fine del XIII secolo, la chiesa è celebre per il suo campanile ottagonale."
+            },
+            {
+                name: "Istituto Maria Ausiliatrice",
+                category: "scuole",
+                lat: 44.41488,
+                lng: 8.95630,
+                clue: "Storica scuola salesiana delle Figlie di Maria Ausiliatrice situata al civico 86 di Corso Sardegna, tra Marassi e San Fruttuoso.",
+                fact: "L'Istituto Maria Ausiliatrice di Corso Sardegna 86 è una storica scuola salesiana delle Figlie di Maria Ausiliatrice, punto di riferimento educativo del quartiere."
+            },
+            {
+                name: "Via Cantore (Sampierdarena)",
+                category: "vie_piazze",
+                lat: 44.41145,
+                lng: 8.89575,
+                clue: "La principale arteria commerciale e storica del grande quartiere del ponente industriale genovese.",
+                fact: "Un tempo zona di ville nobiliari, oggi è il centro pulsante della vita di Sampierdarena."
+            },
+            {
+                name: "Piazza Don Giovanni Battista Poggio (Bargagli)",
+                category: "vie_piazze",
+                lat: 44.4449,
+                lng: 9.0884,
+                clue: "È il cuore del comune in alta Val Bisagno, lungo la storica strada per la Val Fontanabuona.",
+                fact: "Bargagli, adagiato tra i boschi della Val Bisagno, è celebre per le sue chiese antiche e i sentieri storici."
+            },
+            {
+                name: "Palazzo Reale (Via Balbi)",
+                category: "edifici",
+                lat: 44.4150,
+                lng: 8.9261,
+                clue: "Dimora nobiliare affacciata su una celebre via universitaria, famosa per la Galleria degli Specchi e il giardino pensile sul porto.",
+                fact: "Costruito nel XVII secolo per i Balbi e poi acquistato dai Savoia, è oggi uno dei musei statali più ricchi di Genova."
+            },
+            {
+                name: "Villa Durazzo-Pallavicini (Pegli)",
+                category: "parchi",
+                lat: 44.4308,
+                lng: 8.8172,
+                clue: "Un percorso scenografico e teatrale ottocentesco con grotte, templi, laghi e giardini esotici nel ponente cittadino.",
+                fact: "Progettato da Michele Canzio tra il 1840 e il 1846, è stato premiato come il parco più bello d'Italia."
+            },
+            {
+                name: "Parchi di Nervi",
+                category: "parchi",
+                lat: 44.38244,
+                lng: 9.04214,
+                clue: "Un vasto complesso di giardini storici affacciato direttamente sulla passeggiata a mare e sul roseto nel levante genovese.",
+                fact: "Unisce i giardini di Villa Grimaldi Fassio, Villa Gropallo e Villa Serra, ospitando palme secolari e oltre 200 varietà di rose."
+            },
+            {
+                name: "Villetta Di Negro",
+                category: "parchi",
+                lat: 44.4109,
+                lng: 8.9369,
+                clue: "Parco ottocentesco sopraelevato sopra Piazza Corvetto, celebre per la cascata artificiale, le grotte e il museo d'arte orientale.",
+                fact: "Voluto dal marchese Gian Carlo Di Negro, offre una vista panoramica sul centro storico e custodisce il Museo Chiossone."
+            },
+            {
+                name: "Forte Sperone",
+                category: "forti",
+                lat: 44.44071,
+                lng: 8.93063,
+                clue: "Una delle fortificazioni più imponenti e alte delle Mura Seicentesche, arroccata sullo spartiacque tra Val Polcevera e Val Bisagno.",
+                fact: "Costruito a 489 metri di quota sopra il Righi, ha una caratteristica forma a prua di nave rivolta verso l'entroterra."
+            },
+            {
+                name: "Forte Ratti",
+                category: "forti",
+                lat: 44.43453,
+                lng: 8.99809,
+                clue: "Una lunga e sottile fortificazione ottocentesca che domina dall'alto le colline tra Marassi, San Desiderio e la Val Bisagno.",
+                fact: "Noto anche come Forte Monteratti, è lungo oltre 250 metri e si trova a 564 metri di altitudine sul crinale del monte."
+            },
+            {
+                name: "Stadio Luigi Ferraris (Marassi)",
+                category: "sport",
+                lat: 44.4165,
+                lng: 8.9525,
+                clue: "Lo stadio di calcio più antico d'Italia ancora in uso, famoso per le sue quattro torri angolari rosse.",
+                fact: "Inaugurato nel 1911 e ristrutturato per i Mondiali del 1990, è la casa del Genoa e della Sampdoria."
+            },
+            {
+                name: "Castello D'Albertis",
+                category: "forti",
+                lat: 44.41844,
+                lng: 8.92455,
+                clue: "Un castello neogotico arroccato sulla collina di Montegalletto, circondato da giardini e bastioni con vista sul porto.",
+                fact: "Fu la dimora del capitano di mare Enrico Alberto D'Albertis ed è oggi sede del Museo delle Culture del Mondo."
+            },
+            {
+                name: "Chiesa di Santo Stefano",
+                category: "chiese",
+                lat: 44.40631,
+                lng: 8.93892,
+                clue: "Antica abbazia in stile romanico genovese a fasce bianche e nere, sopraelevata sopra il Ponte Monumentale di Via XX Settembre.",
+                fact: "Secondo la tradizione qui fu battezzato Cristoforo Colombo; la sua cripta custodisce importanti reperti altomedievali."
+            },
+            {
+                name: "Santuario della Madonna del Monte",
+                category: "chiese",
+                lat: 44.41282,
+                lng: 8.96358,
+                clue: "Un antico santuario francescano situato in cima alla collina di San Fruttuoso, che offre una vista panoramica su tutta la città.",
+                fact: "Custodisce una venerata statua della Madonna col Bambino e una ricca collezione di ex-voto marinari."
+            },
+            {
+                name: "Stadio del Tennis (Valletta Cambiaso)",
+                category: "sport",
+                lat: 44.39837,
+                lng: 8.96257,
+                clue: "Storico impianto sportivo in terra rossa immerso in un parco alberato del quartiere di Albaro.",
+                fact: "Realizzato attorno alla rinascimentale Villa Cambiaso, ospita ogni anno l'AON Open Challenger di Genova."
+            },
+            {
+                name: "Pista di Atletica di Villa Gentile",
+                category: "sport",
+                lat: 44.39457,
+                lng: 8.98417,
+                clue: "Il principale campo sportivo con pista di atletica leggera della città, situato nel quartiere di Sturla vicino al mare.",
+                fact: "Inaugurato nel 1957, è sede storica di allenamenti e meeting nazionali e internazionali di atletica."
+            },
+            {
+                name: "Campi di Hockey (Ponte Don Acciai)",
+                category: "sport",
+                lat: 44.42801,
+                lng: 8.91931,
+                clue: "Un impianto sportivo dedicato all'hockey su prato (Campo Giorgio Arnaldi) situato al Lagaccio vicino al Ponte Don Acciai.",
+                fact: "L'impianto sportivo in Via Bartolomeo Bianco, accanto al Ponte Don Acciai, è uno dei cuori storici dell'hockey su prato genovese."
+            },
+            {
+                name: "Mercato Orientale",
+                category: "edifici",
+                lat: 44.40566,
+                lng: 8.94189,
+                clue: "Storico mercato coperto affacciato su Via XX Settembre, costruito all'interno del chiostro di un antico convento mai completato.",
+                fact: "Inaugurato nel 1899, oggi affianca ai banchi alimentari tradizionali l'area ristorazione del MOG (Mercato Orientale Genova)."
+            }
+        ];
+
+        // Distrattori tematici aggiuntivi (luoghi reali di Genova divisi per categoria)
+        const CATEGORY_DISTRACTORS = {
+            parchi: [
+                "Parco dell'Acquasola",
+                "Villa Croce (Carignano)",
+                "Villa Rossi Martini (Sestri Ponente)",
+                "Villa Gruber De Mari (Castelletto)",
+                "Villa Serra di Comago",
+                "Giardini Cavagnaro (Staglieno)",
+                "Villa Bombrini (Cornigliano)"
+            ],
+            chiese: [
+                "Cattedrale di San Lorenzo",
+                "Basilica di Santa Maria Assunta (Carignano)",
+                "Basilica della Santissima Annunziata",
+                "Santuario di Nostra Signora della Guardia",
+                "Chiesa del Gesù (Piazza Matteotti)",
+                "Abbazia di San Giuliano (Albaro)",
+                "Chiesa di San Matteo"
+            ],
+            sport: [
+                "Stadio Carlini-Bollesan (San Martino)",
+                "Impianto Sportivo La Sciorba",
+                "Piscine di Albaro",
+                "Campo Sportivo Morgavi (Sampierdarena)",
+                "PalaFiumara (Sampierdarena)",
+                "Campo Sportivo Ferrando (Cornigliano)"
+            ],
+            forti: [
+                "Forte Diamante",
+                "Forte Begato",
+                "Forte Puin",
+                "Forte Santa Tecla",
+                "Forte Quezzi",
+                "Castello Mackenzie",
+                "Forte Richelieu"
+            ],
+            mare: [
+                "Lungomare di Pegli",
+                "Borgo Marinaro di Boccadasse",
+                "Passeggiata di Voltri",
+                "Porticciolo di Nervi",
+                "Corso Guglielmo Marconi (Foce)",
+                "Passeggiata di Quinto al Mare"
+            ],
+            vie_piazze: [
+                "Piazza De Ferrari",
+                "Via XX Settembre",
+                "Piazza Matteotti",
+                "Via San Lorenzo",
+                "Corso Europa",
+                "Piazza Caricamento",
+                "Belvedere Luigi Montaldo",
+                "Piazza di Struppa"
+            ],
+            edifici: [
+                "Palazzo Ducale",
+                "Stazione di Genova Piazza Principe",
+                "Palazzo San Giorgio",
+                "Mercato del Carmine",
+                "Albergo dei Poveri",
+                "Teatro Carlo Felice",
+                "Palazzo del Principe"
+            ],
+            scuole: [
+                "Collegio Emiliani (Nervi)",
+                "Istituto Vittorino da Feltre",
+                "Liceo Classico Cristoforo Colombo",
+                "Istituto Arecco (Carignano)",
+                "Istituto Nautico San Giorgio",
+                "Liceo Scientifico Cassini"
+            ],
+            acquedotto: [
+                "Parco Urbano delle Mura",
+                "Sentiero del Peralto (Righi)",
+                "Ponte Sifone sul Rio Torbido",
+                "Mura Seicentesche del Castellaccio",
+                "Sentiero dei Forti (Trensasco)",
+                "Parco dell'Antola (Val Trebbia)"
+            ]
+        };
+
+        // Stato globale della partita
+        const state = {
+            team1Name: "Squadra Grifone",
+            team2Name: "Squadra Lanterna",
+            team1Score: 0,
+            team2Score: 0,
+            totalRounds: 10,
+            currentRoundIndex: 0,
+            activeTeam: 1,
+            roundPhase: 'guessing', // 'guessing' | 'reveal'
+            roundPointsValue: 1000,
+            selectedChoice: null,
+            selectedPlaces: [],
+            currentOptions: [],
+            clueUnlocked: false,
+            history: [],
+            apiKey: "",
+            useGoogle3D: false
+        };
+
+        let map = null;
+        let targetMarker = null;
+        let revealMarker = null;
+        let map3d = null;
+        let marker3d = null;
+        let google3DLoadedKey = null;
+
+        // Gestione Timer 30 secondi e Audio (Web Audio API)
+        const ROUND_TIME_SECONDS = 30;
+        let timerInterval = null;
+        let flightTimeout = null;
+        let timeLeft = ROUND_TIME_SECONDS;
+        let audioCtx = null;
+
+        // Inizializza o riattiva l'AudioContext su interazione utente
+        function ensureAudioContext() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return null;
+                if (!audioCtx) audioCtx = new AudioCtx();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                return audioCtx;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        // Riproduce il suono "beee" quando scadono i 30 secondi
+        function playTimeUpBeep() {
+            const ctx = ensureAudioContext();
+            if (!ctx) return;
+            try {
+                const now = ctx.currentTime;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(340, now);
+                osc.frequency.linearRampToValueAtTime(290, now + 0.75);
+
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(0.28, now + 0.04);
+                gain.gain.setValueAtTime(0.28, now + 0.55);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.82);
+            } catch (e) {}
+        }
+
+        // Ferma qualsiasi timer o attesa volo in corso
+        function clearRoundTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            if (flightTimeout) {
+                clearTimeout(flightTimeout);
+                flightTimeout = null;
+            }
+        }
+
+        // Aggiorna la grafica del badge e della barra del timer
+        function updateTimerUI(seconds, inFlight = false) {
+            const badge = document.getElementById('round-timer-badge');
+            const bar = document.getElementById('round-timer-bar');
+            if (!badge || !bar) return;
+
+            if (inFlight) {
+                badge.textContent = '✈ In volo...';
+                badge.className = 'text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 shadow-sm';
+                bar.style.width = '100%';
+                bar.className = 'h-full bg-amber-400 transition-all duration-300';
+                return;
+            }
+
+            badge.textContent = `⏱ ${seconds}s`;
+            const pct = Math.max(0, (seconds / ROUND_TIME_SECONDS) * 100);
+            bar.style.width = `${pct}%`;
+
+            if (seconds <= 5) {
+                badge.className = 'text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-red-600 text-white border border-red-700 shadow-sm animate-pulse';
+                bar.className = 'h-full bg-red-600 transition-all duration-1000 ease-linear';
+            } else if (seconds <= 10) {
+                badge.className = 'text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-400 shadow-sm';
+                bar.className = 'h-full bg-amber-500 transition-all duration-1000 ease-linear';
+            } else {
+                badge.className = 'text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-white text-ardesia border border-stone-300 shadow-sm';
+                bar.className = 'h-full bg-emerald-500 transition-all duration-1000 ease-linear';
+            }
+        }
+
+        // Avvia il conto alla rovescia di 30 secondi una volta arrivati sulla foto
+        function startRoundTimer(delayMs = 0) {
+            clearRoundTimer();
+            timeLeft = ROUND_TIME_SECONDS;
+
+            const beginCountdown = () => {
+                if (state.roundPhase !== 'guessing') return;
+                updateTimerUI(timeLeft, false);
+                timerInterval = setInterval(() => {
+                    if (state.roundPhase !== 'guessing') {
+                        clearRoundTimer();
+                        return;
+                    }
+                    timeLeft--;
+                    updateTimerUI(timeLeft, false);
+                    if (timeLeft <= 0) {
+                        clearRoundTimer();
+                        playTimeUpBeep();
+                        resolveRound(true);
+                    }
+                }, 1000);
+            };
+
+            if (delayMs > 0) {
+                updateTimerUI(ROUND_TIME_SECONDS, true);
+                flightTimeout = setTimeout(beginCountdown, delayMs);
+            } else {
+                beginCountdown();
+            }
+        }
+
+        // Riferimenti DOM
+        const setupScreen = document.getElementById('setup-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const finalScreen = document.getElementById('final-screen');
+        const headerScoreboard = document.getElementById('header-scoreboard');
+        const turnIndicator = document.getElementById('turn-indicator');
+
+        const inputT1 = document.getElementById('input-t1');
+        const inputT2 = document.getElementById('input-t2');
+        const inputApiKey = document.getElementById('input-api-key');
+        const mapEl = document.getElementById('map');
+        const map3dEl = document.getElementById('map-3d');
+        const mapStatusToast = document.getElementById('map-status-toast');
+        const btnStart = document.getElementById('btn-start');
+        const btnUnlockClue = document.getElementById('btn-unlock-clue');
+        const btnConfirm = document.getElementById('btn-confirm');
+        const btnNextRound = document.getElementById('btn-next-round');
+        const btnRecenter = document.getElementById('btn-recenter');
+        const btnNewGame = document.getElementById('btn-new-game');
+
+        const btnStreetView = document.getElementById('btn-street-view');
+        const streetViewOverlay = document.getElementById('street-view-overlay');
+        const streetViewIframe = document.getElementById('street-view-iframe');
+        const btnCloseStreetView = document.getElementById('btn-close-street-view');
+
+        // Ripristina eventuale chiave API salvata localmente
+        try {
+            const savedKey = localStorage.getItem('genova_geoguess_gmaps_key');
+            if (savedKey) inputApiKey.value = savedKey;
+        } catch (e) {}
+
+        // Mostra un breve avviso non bloccante sopra la mappa
+        function showMapToast(msg, duration = 4500) {
+            if (!mapStatusToast) return;
+            mapStatusToast.textContent = msg;
+            mapStatusToast.classList.remove('hidden');
+            setTimeout(() => {
+                mapStatusToast.classList.add('hidden');
+            }, duration);
+        }
+
+        // Mescola un array (Fisher-Yates)
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // Genera 5 opzioni (1 corretta + 4 distrattori tematici della stessa categoria)
+        function buildOptions(correctPlace) {
+            const sameCategoryPlaces = PLACES
+                .filter(p => p.category === correctPlace.category && p.name !== correctPlace.name)
+                .map(p => p.name);
+
+            const extraCategoryNames = (CATEGORY_DISTRACTORS[correctPlace.category] || [])
+                .filter(name => name !== correctPlace.name && !sameCategoryPlaces.includes(name));
+
+            const thematicPool = shuffle([...sameCategoryPlaces, ...extraCategoryNames]);
+            const distractors = thematicPool.slice(0, 4);
+
+            // Fallback di sicurezza nel caso una categoria avesse meno di 4 distrattori
+            if (distractors.length < 4) {
+                const fallbackPool = shuffle(
+                    PLACES.filter(p => p.name !== correctPlace.name && !distractors.includes(p.name))
+                        .map(p => p.name)
+                );
+                distractors.push(...fallbackPool.slice(0, 4 - distractors.length));
+            }
+
+            return shuffle([correctPlace.name, ...distractors]);
+        }
+
+        // Renderizza i pulsanti di scelta multipla
+        function renderOptions() {
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            const isT1 = state.activeTeam === 1;
+
+            state.currentOptions.forEach(optName => {
+                const isSelected = state.selectedChoice === optName;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = optName;
+                btn.className = `w-full text-left px-4 py-2.5 rounded-xl border-2 font-semibold text-sm transition ${
+                    isSelected
+                        ? (isT1 ? 'border-grifone bg-red-50 text-grifone shadow-sm' : 'border-lanterna bg-blue-50 text-lanterna shadow-sm')
+                        : 'border-stone-200 bg-white text-ardesia hover:border-ardesia/60'
+                }`;
+                btn.addEventListener('click', () => selectOption(optName));
+                container.appendChild(btn);
+            });
+        }
+
+        // Carica dinamicamente Google Maps JS API (beta + maps3d) solo se l'utente ha inserito una chiave
+        function loadGoogleMaps3D(apiKey) {
+            return new Promise((resolve, reject) => {
+                if (window.google && window.google.maps && google3DLoadedKey === apiKey) {
+                    resolve();
+                    return;
+                }
+                const existing = document.getElementById('gmaps-3d-script');
+                if (existing) existing.remove();
+
+                const script = document.createElement('script');
+                script.id = 'gmaps-3d-script';
+                script.async = true;
+                script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&v=beta&libraries=maps3d`;
+                script.onload = () => {
+                    google3DLoadedKey = apiKey;
+                    resolve();
+                };
+                script.onerror = () => reject(new Error('Impossibile caricare Google Maps API'));
+                document.head.appendChild(script);
+            });
+        }
+
+        // Inizializza la vista Google Maps 3D fotorealistica (senza etichette)
+        async function initGoogle3DMap(startPlace) {
+            await loadGoogleMaps3D(state.apiKey);
+            const { Map3DElement, MapMode } = await google.maps.importLibrary('maps3d');
+
+            mapEl.classList.add('hidden');
+            map3dEl.classList.remove('hidden');
+            map3dEl.innerHTML = '';
+
+            map3d = new Map3DElement({
+                center: { lat: startPlace.lat, lng: startPlace.lng, altitude: 60 },
+                range: 420,
+                tilt: 55,
+                heading: 0,
+                mode: MapMode ? MapMode.SATELLITE : 'SATELLITE'
+            });
+            map3d.style.width = '100%';
+            map3d.style.height = '100%';
+            map3dEl.appendChild(map3d);
+
+            document.getElementById('zoom-badge').textContent = 'Google 3D';
+            document.getElementById('pitch-badge').textContent = 'Fotorealistico';
+        }
+
+        // Posiziona/aggiorna il segnalino nella vista Google Maps 3D
+        async function setGoogle3DMarker(place, colorHex = '#D4AF37') {
+            if (!map3d) return;
+            try {
+                if (marker3d && marker3d.parentNode) {
+                    marker3d.parentNode.removeChild(marker3d);
+                }
+                const { Marker3DElement } = await google.maps.importLibrary('maps3d');
+                const { PinElement } = await google.maps.importLibrary('marker');
+                marker3d = new Marker3DElement({
+                    position: { lat: place.lat, lng: place.lng, altitude: 2 },
+                    altitudeMode: 'RELATIVE_TO_GROUND'
+                });
+                const pin = new PinElement({
+                    background: colorHex,
+                    borderColor: '#1C1C1E',
+                    glyphColor: '#1C1C1E',
+                    scale: 1.05
+                });
+                marker3d.append(pin);
+                map3d.append(marker3d);
+            } catch (e) {
+                console.warn('Marker 3D non supportato:', e);
+            }
+        }
+
+        // Inizializza MapLibre GL JS con mappa satellitare pulita ad alta definizione
+        function initMap() {
+            map3dEl.classList.add('hidden');
+            mapEl.classList.remove('hidden');
+
+            if (map) {
+                map.resize();
+                return;
+            }
+
+            const startPlace = state.selectedPlaces[0];
+
+            map = new maplibregl.Map({
+                container: 'map',
+                center: [startPlace.lng, startPlace.lat],
+                zoom: 16.5,
+                pitch: 25,
+                bearing: 0,
+                maxZoom: 21,
+                minZoom: 12,
+                maxPitch: 45,
+                scrollZoom: true,
+                doubleClickZoom: true,
+                antialias: true,
+                style: {
+                    version: 8,
+                    sources: {
+                        'google-satellite': {
+                            type: 'raster',
+                            tiles: [
+                                'https://mt0.google.com/vt/lyrs=s&x={x}&y={y}&z={z}',
+                                'https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}',
+                                'https://mt2.google.com/vt/lyrs=s&x={x}&y={y}&z={z}',
+                                'https://mt3.google.com/vt/lyrs=s&x={x}&y={y}&z={z}'
+                            ],
+                            tileSize: 256,
+                            maxzoom: 21,
+                            attribution: 'Immagini © Google'
+                        }
+                    },
+                    layers: [
+                        {
+                            id: 'google-satellite-layer',
+                            type: 'raster',
+                            source: 'google-satellite',
+                            paint: {
+                                'raster-resampling': 'linear',
+                                'raster-contrast': 0.1,
+                                'raster-saturation': 0.08
+                            }
+                        }
+                    ]
+                }
+            });
+
+            map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-left');
+
+            // Aggiorna badge zoom e pulsante Ultra Zoom durante lo zoom
+            map.on('zoom', () => {
+                const z = map.getZoom();
+                document.getElementById('zoom-badge').textContent = `Zoom ${z.toFixed(1)}`;
+                document.getElementById('pitch-badge').textContent = `Inclinazione: ${Math.round(map.getPitch())}°`;
+
+                if (z >= 17.5 && state.roundPhase === 'guessing') {
+                    btnStreetView.classList.remove('hidden');
+                } else {
+                    btnStreetView.classList.add('hidden');
+                }
+            });
+
+            // Inclinazione dolce fino a 45° per mantenere sempre nitida la foto satellitare
+            map.on('zoomend', () => {
+                if (state.roundPhase !== 'guessing') return;
+                const z = map.getZoom();
+                const targetPitch = Math.max(0, Math.min(45, ((z - 15) / 4) * 45));
+                if (Math.abs(map.getPitch() - targetPitch) > 3) {
+                    map.easeTo({ pitch: targetPitch, duration: 350 });
+                }
+            });
+
+            map.on('pitch', () => {
+                document.getElementById('pitch-badge').textContent = `Inclinazione: ${Math.round(map.getPitch())}°`;
+            });
+        }
+
+        // Selezione numero di round
+        document.querySelectorAll('.round-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.round-btn').forEach(b => {
+                    b.classList.remove('border-ardesia', 'bg-ardesia', 'text-white');
+                    b.classList.add('border-stone-200', 'text-ardesia');
+                });
+                btn.classList.remove('border-stone-200', 'text-ardesia');
+                btn.classList.add('border-ardesia', 'bg-ardesia', 'text-white');
+                state.totalRounds = parseInt(btn.dataset.rounds, 10);
+            });
+        });
+
+        // Avvio partita
+        btnStart.addEventListener('click', async () => {
+            ensureAudioContext();
+            state.team1Name = inputT1.value.trim() || "Squadra Grifone";
+            state.team2Name = inputT2.value.trim() || "Squadra Lanterna";
+            state.apiKey = inputApiKey.value.trim();
+            state.useGoogle3D = state.apiKey.length > 0;
+            state.team1Score = 0;
+            state.team2Score = 0;
+            state.currentRoundIndex = 0;
+            state.history = [];
+            state.selectedPlaces = shuffle(PLACES).slice(0, Math.min(state.totalRounds, PLACES.length));
+            state.totalRounds = state.selectedPlaces.length;
+
+            try {
+                if (state.apiKey) localStorage.setItem('genova_geoguess_gmaps_key', state.apiKey);
+                else localStorage.removeItem('genova_geoguess_gmaps_key');
+            } catch (e) {}
+
+            document.getElementById('header-t1-name').textContent = state.team1Name;
+            document.getElementById('header-t2-name').textContent = state.team2Name;
+            document.getElementById('header-t1-score').textContent = "0";
+            document.getElementById('header-t2-score').textContent = "0";
+
+            setupScreen.classList.add('hidden');
+            finalScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            gameScreen.classList.add('flex');
+            headerScoreboard.classList.remove('hidden');
+            headerScoreboard.classList.add('flex');
+            turnIndicator.classList.remove('hidden');
+
+            if (state.useGoogle3D) {
+                try {
+                    await initGoogle3DMap(state.selectedPlaces[0]);
+                } catch (err) {
+                    console.warn('Fallback alla mappa gratuita:', err);
+                    state.useGoogle3D = false;
+                    initMap();
+                    showMapToast('Chiave API Google non valida o API 3D non attiva: uso la mappa satellitare gratuita.');
+                }
+            } else {
+                initMap();
+            }
+
+            startRound();
+        });
+
+        // Prepara e avvia un nuovo round
+        function startRound() {
+            clearRoundTimer();
+            const place = state.selectedPlaces[state.currentRoundIndex];
+            const isFirstRound = state.currentRoundIndex === 0;
+            // Volo panoramico più lento tra una zona e l'altra (4.2s) per far orientare i ragazzi su Genova
+            const flightDuration = isFirstRound ? 800 : 4200;
+
+            state.roundPhase = 'guessing';
+            state.activeTeam = (state.currentRoundIndex % 2 === 0) ? 1 : 2;
+            state.roundPointsValue = 1000;
+            state.selectedChoice = null;
+            state.clueUnlocked = false;
+            state.currentOptions = buildOptions(place);
+
+            // Chiudi eventuale vista strada precedente
+            streetViewOverlay.classList.add('hidden');
+            streetViewIframe.src = '';
+            btnStreetView.classList.add('hidden');
+
+            // Rimuovi marker precedenti
+            if (targetMarker) {
+                targetMarker.remove();
+                targetMarker = null;
+            }
+            if (revealMarker) {
+                revealMarker.remove();
+                revealMarker = null;
+            }
+
+            // Crea il mirino ancorato alle coordinate esatte del luogo
+            if (state.useGoogle3D && map3d) {
+                setGoogle3DMarker(place, '#D4AF37');
+                map3d.flyCameraTo({
+                    endCamera: {
+                        center: { lat: place.lat, lng: place.lng, altitude: 50 },
+                        range: 420,
+                        tilt: 55,
+                        heading: 0
+                    },
+                    durationMillis: flightDuration
+                });
+            } else if (map) {
+                const el = document.createElement('div');
+                el.className = 'relative flex items-center justify-center pointer-events-none';
+                el.innerHTML = `
+                    <div class="w-8 h-8 rounded-full border-2 border-oro shadow-lg bg-ardesia/20 backdrop-blur-[1px]"></div>
+                    <div class="w-2 h-2 rounded-full bg-oro absolute shadow"></div>
+                `;
+                targetMarker = new maplibregl.Marker({ element: el, anchor: 'center' })
+                    .setLngLat([place.lng, place.lat])
+                    .addTo(map);
+            }
+
+            // Aggiorna UI header e banner
+            document.getElementById('header-round-info').textContent = `${state.currentRoundIndex + 1} / ${state.totalRounds}`;
+            document.getElementById('round-points-badge').textContent = `Valore: ${state.roundPointsValue} pt`;
+
+            const isT1 = state.activeTeam === 1;
+            const teamName = isT1 ? state.team1Name : state.team2Name;
+
+            turnIndicator.textContent = `Tocca a ${teamName}`;
+            turnIndicator.className = `px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-wide text-white shadow ${isT1 ? 'bg-grifone' : 'bg-lanterna'}`;
+
+            const bannerCard = document.getElementById('turn-banner-card');
+            bannerCard.className = `rounded-2xl p-4 border-2 transition-colors ${isT1 ? 'border-grifone bg-red-50/70' : 'border-lanterna bg-blue-50/70'}`;
+
+            const badgeLabel = document.getElementById('turn-badge-label');
+            badgeLabel.className = `text-xs font-extrabold uppercase tracking-wider ${isT1 ? 'text-grifone' : 'text-lanterna'}`;
+            badgeLabel.textContent = "Turno di gioco";
+
+            document.getElementById('turn-team-name').textContent = `Tocca a ${teamName}`;
+            document.getElementById('turn-subtitle').textContent = "Osserva il volo sulla città, esplora la mappa 3D e scegli il nome entro 30 secondi!";
+
+            // Reset indizio e pannelli
+            const clueText = document.getElementById('clue-text');
+            clueText.classList.add('hidden');
+            clueText.textContent = place.clue;
+            btnUnlockClue.disabled = false;
+            btnUnlockClue.textContent = "Sblocca";
+            btnUnlockClue.classList.remove('opacity-50', 'cursor-not-allowed');
+
+            document.getElementById('clues-panel').classList.remove('hidden');
+            document.getElementById('reveal-panel').classList.add('hidden');
+
+            renderOptions();
+
+            btnConfirm.disabled = true;
+            btnConfirm.textContent = "Seleziona una risposta";
+            btnConfirm.className = "w-full py-3.5 rounded-xl font-bold text-base shadow-md transition bg-stone-300 text-stone-500 cursor-not-allowed";
+
+            if (!state.useGoogle3D && map) {
+                map.flyTo({
+                    center: [place.lng, place.lat],
+                    zoom: 16.5,
+                    pitch: 25,
+                    bearing: 0,
+                    curve: 1.8,
+                    duration: flightDuration,
+                    essential: true
+                });
+                setTimeout(() => map.resize(), 100);
+            }
+
+            // Il timer di 30 secondi parte appena terminato il volo sulla foto
+            startRoundTimer(isFirstRound ? 500 : flightDuration);
+        }
+
+        // Selezione di una risposta
+        function selectOption(name) {
+            if (state.roundPhase !== 'guessing') return;
+            state.selectedChoice = name;
+            renderOptions();
+
+            btnConfirm.disabled = false;
+            btnConfirm.textContent = "Confermo";
+            btnConfirm.className = `w-full py-3.5 rounded-xl font-bold text-base shadow-md transition text-white ${
+                state.activeTeam === 1 ? 'bg-grifone hover:bg-red-800' : 'bg-lanterna hover:bg-blue-800'
+            }`;
+        }
+
+        // Sblocca indizio storico (-200 pt)
+        btnUnlockClue.addEventListener('click', () => {
+            if (state.roundPhase !== 'guessing' || state.clueUnlocked) return;
+            state.clueUnlocked = true;
+            state.roundPointsValue = Math.max(0, state.roundPointsValue - 200);
+            document.getElementById('round-points-badge').textContent = `Valore: ${state.roundPointsValue} pt`;
+            document.getElementById('clue-text').classList.remove('hidden');
+            btnUnlockClue.disabled = true;
+            btnUnlockClue.textContent = "Sbloccato";
+            btnUnlockClue.classList.add('opacity-50', 'cursor-not-allowed');
+        });
+
+        // Risolve il round (su conferma risposta o allo scadere dei 30 secondi)
+        function resolveRound(isTimeUp = false) {
+            if (state.roundPhase !== 'guessing') return;
+            clearRoundTimer();
+            state.roundPhase = 'reveal';
+
+            const place = state.selectedPlaces[state.currentRoundIndex];
+            const isT1 = state.activeTeam === 1;
+            const teamName = isT1 ? state.team1Name : state.team2Name;
+            const nextTeamName = isT1 ? state.team2Name : state.team1Name;
+            const isCorrect = !isTimeUp && state.selectedChoice === place.name;
+            const pts = isCorrect ? state.roundPointsValue : 0;
+
+            if (isT1) state.team1Score += pts;
+            else state.team2Score += pts;
+
+            document.getElementById('header-t1-score').textContent = state.team1Score.toLocaleString('it-IT');
+            document.getElementById('header-t2-score').textContent = state.team2Score.toLocaleString('it-IT');
+
+            state.history.push({
+                placeName: place.name,
+                teamName,
+                isT1,
+                isCorrect,
+                pts,
+                choice: isTimeUp ? 'Tempo scaduto' : state.selectedChoice
+            });
+
+            // Chiudi vista strada se aperta e sostituisci il mirino con il marker del risultato
+            streetViewOverlay.classList.add('hidden');
+            streetViewIframe.src = '';
+            btnStreetView.classList.add('hidden');
+
+            if (targetMarker) {
+                targetMarker.remove();
+                targetMarker = null;
+            }
+
+            if (state.useGoogle3D && map3d) {
+                setGoogle3DMarker(place, isCorrect ? '#10B981' : '#EF4444');
+                map3d.flyCameraTo({
+                    endCamera: {
+                        center: { lat: place.lat, lng: place.lng, altitude: 40 },
+                        range: 240,
+                        tilt: 60,
+                        heading: 25
+                    },
+                    durationMillis: 1200
+                });
+            } else if (map) {
+                revealMarker = new maplibregl.Marker({ color: isCorrect ? '#10B981' : '#EF4444' })
+                    .setLngLat([place.lng, place.lat])
+                    .addTo(map);
+                map.flyTo({
+                    center: [place.lng, place.lat],
+                    zoom: 17.5,
+                    pitch: 35,
+                    duration: 1200
+                });
+            }
+
+            // Mostra pannello risultato
+            if (isTimeUp) {
+                turnIndicator.textContent = "Tempo Scaduto!";
+                turnIndicator.className = "px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-wide text-white shadow bg-amber-600";
+            } else {
+                turnIndicator.textContent = isCorrect ? "Risposta Esatta!" : "Risposta Sbagliata";
+                turnIndicator.className = `px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-wide text-white shadow ${isCorrect ? 'bg-emerald-600' : 'bg-rose-600'}`;
+            }
+
+            document.getElementById('clues-panel').classList.add('hidden');
+            document.getElementById('reveal-panel').classList.remove('hidden');
+
+            const revCard = document.getElementById('rev-single-card');
+            revCard.className = `p-4 rounded-2xl bg-marmo border-l-4 ${isT1 ? 'border-grifone' : 'border-lanterna'}`;
+            const revTeamName = document.getElementById('rev-team-name');
+            revTeamName.textContent = teamName;
+            revTeamName.className = `text-xs font-bold uppercase ${isT1 ? 'text-grifone' : 'text-lanterna'}`;
+            document.getElementById('rev-team-pts').textContent = `+${pts.toLocaleString('it-IT')} pt`;
+            document.getElementById('rev-team-status').textContent = isTimeUp
+                ? `⏱ Tempo scaduto! Nessuna risposta confermata. Ora tocca a ${nextTeamName}.`
+                : (isCorrect
+                    ? `Esatto! (${state.selectedChoice})`
+                    : `Sbagliato! Hai scelto: ${state.selectedChoice}`);
+
+            document.getElementById('reveal-place-name').textContent = place.name;
+            document.getElementById('reveal-fact').textContent = place.fact;
+
+            btnNextRound.textContent = (state.currentRoundIndex === state.totalRounds - 1)
+                ? "Vedi Classifica Finale"
+                : `Prossimo Round (Tocca a ${nextTeamName})`;
+        }
+
+        // Conferma risposta e rivelazione immediata
+        btnConfirm.addEventListener('click', () => {
+            if (state.roundPhase !== 'guessing' || !state.selectedChoice) return;
+            resolveRound(false);
+        });
+
+        // Passaggio al round successivo o schermata finale
+        btnNextRound.addEventListener('click', () => {
+            if (state.currentRoundIndex < state.totalRounds - 1) {
+                state.currentRoundIndex++;
+                startRound();
+            } else {
+                showFinalScreen();
+            }
+        });
+
+        // Ricentra mappa
+        btnRecenter.addEventListener('click', () => {
+            const place = state.selectedPlaces[state.currentRoundIndex];
+            if (!place) return;
+            if (state.useGoogle3D && map3d) {
+                map3d.flyCameraTo({
+                    endCamera: {
+                        center: { lat: place.lat, lng: place.lng, altitude: 50 },
+                        range: 420,
+                        tilt: 55,
+                        heading: 0
+                    },
+                    durationMillis: 800
+                });
+            } else if (map) {
+                map.flyTo({
+                    center: [place.lng, place.lat],
+                    zoom: 16.5,
+                    pitch: 25,
+                    bearing: 0,
+                    duration: 800
+                });
+            }
+        });
+
+        // Ultra Zoom senza etichette/nomi delle vie
+        btnStreetView.addEventListener('click', () => {
+            const place = state.selectedPlaces[state.currentRoundIndex];
+            if (!place) return;
+            if (state.useGoogle3D && map3d) {
+                map3d.flyCameraTo({
+                    endCamera: {
+                        center: { lat: place.lat, lng: place.lng, altitude: 25 },
+                        range: 140,
+                        tilt: 65,
+                        heading: 0
+                    },
+                    durationMillis: 900
+                });
+            } else if (map) {
+                map.flyTo({
+                    center: [place.lng, place.lat],
+                    zoom: 20.5,
+                    pitch: 45,
+                    duration: 900
+                });
+            }
+            btnStreetView.classList.add('hidden');
+        });
+
+        btnCloseStreetView.addEventListener('click', () => {
+            streetViewOverlay.classList.add('hidden');
+            streetViewIframe.src = '';
+        });
+
+        // Schermata finale
+        function showFinalScreen() {
+            clearRoundTimer();
+            gameScreen.classList.add('hidden');
+            gameScreen.classList.remove('flex');
+            headerScoreboard.classList.add('hidden');
+            turnIndicator.classList.add('hidden');
+            finalScreen.classList.remove('hidden');
+
+            document.getElementById('final-t1-name').textContent = state.team1Name;
+            document.getElementById('final-t2-name').textContent = state.team2Name;
+            document.getElementById('final-t1-score').textContent = state.team1Score.toLocaleString('it-IT');
+            document.getElementById('final-t2-score').textContent = state.team2Score.toLocaleString('it-IT');
+
+            let winnerText = "Pareggio perfetto!";
+            if (state.team1Score > state.team2Score) winnerText = `Vince ${state.team1Name}!`;
+            else if (state.team2Score > state.team1Score) winnerText = `Vince ${state.team2Name}!`;
+            document.getElementById('winner-banner').textContent = winnerText;
+
+            const tbody = document.getElementById('history-tbody');
+            tbody.innerHTML = '';
+            state.history.forEach((h, idx) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="p-3 font-bold text-stone-500">${idx + 1}</td>
+                    <td class="p-3 font-semibold text-ardesia">${h.placeName}</td>
+                    <td class="p-3 font-bold ${h.isT1 ? 'text-grifone' : 'text-lanterna'}">${h.teamName}</td>
+                    <td class="p-3 text-right font-bold ${h.isCorrect ? 'text-emerald-600' : 'text-rose-600'}">
+                        ${h.isCorrect ? '+' + h.pts : '0 pt'}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Nuova partita
+        btnNewGame.addEventListener('click', () => {
+            finalScreen.classList.add('hidden');
+            setupScreen.classList.remove('hidden');
+        });
+    </script>
+</body>
+</html>
