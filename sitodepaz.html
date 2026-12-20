@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="it" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scienze dei Materiali Dentali | Prof. Fabio De Paz — IPSIA Gaslini Meucci</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        petrol: '#0f4c5c',
+                        petrolDark: '#0a3540',
+                        petrolLight: '#17667a',
+                        labCyan: '#e0f2fe',
+                        ytRed: '#dc2626',
+                        ytRedDark: '#b91c1c',
+                        labAmber: '#d97706',
+                        labAmberDark: '#b45309',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* =========================================================
+           STILI PERSONALIZZATI, MOTIVO ESAGONALE, DSA E ANIMAZIONI
+           ========================================================= */
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        .hero-bg {
+            background-color: #0f4c5c;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 28 49'%3E%3Cg fill-rule='evenodd'%3E%3Cg fill='%23e0f2fe' fill-opacity='0.09'%3E%3Cpath d='M13.99 9.25l13 7.5v15l-13 7.5L1 31.75v-15l12.99-7.5zM3 17.9v12.7l10.99 6.34 11-6.35V17.9l-11-6.34L3 17.9z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        /* Modalità Alta Leggibilità (DSA) */
+        body.dsa-mode {
+            font-family: 'Verdana', 'Arial', sans-serif !important;
+            font-size: 1.07rem;
+            line-height: 1.85 !important;
+            letter-spacing: 0.045em !important;
+            word-spacing: 0.14em !important;
+            background-color: #fdfbf7 !important;
+            color: #0f172a !important;
+        }
+        body.dsa-mode p, body.dsa-mode li, body.dsa-mode td, body.dsa-mode th, body.dsa-mode span {
+            line-height: 1.85 !important;
+            letter-spacing: 0.04em !important;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+
+        /* Animazione lampeggio verde/blu per evidenziare la UDA dove è stato aggiunto un materiale */
+        @keyframes udaHighlightPulse {
+            0%   { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.75); border-color: #10b981; background-color: #ecfdf5; }
+            50%  { box-shadow: 0 0 0 12px rgba(14, 165, 233, 0.25); border-color: #0284c7; background-color: #f0f9ff; }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); border-color: #e2e8f0; background-color: #ffffff; }
+        }
+        .uda-highlight {
+            animation: udaHighlightPulse 1.4s ease-in-out 2;
+        }
+    </style>
+
+    <!-- =========================================================
+         STATO PERSISTENTE DEL SITO (SERIALIZZATO NELL'EXPORT HTML)
+         ========================================================= -->
+    <script id="site-config" type="application/json">
+{
+  "links": {
+    "classroom": "https://classroom.google.com/",
+    "notebooklm": "https://notebooklm.google.com/"
+  },
+  "goatCounterCode": "",
+  "siteUrl": "",
+  "materials": {
+    "3B": {
+      "UDA 00": [
+        {
+          "id": "m-yt-sample",
+          "title": "Videolezioni del Prof. De Paz (Canale YouTube)",
+          "type": "Video YouTube",
+          "url": "https://www.youtube.com/@fabiodepaz5900"
+        }
+      ]
+    },
+    "4B": {},
+    "5B": {}
+  }
+}
+    </script>
+</head>
+<body class="antialiased selection:bg-petrol selection:text-white">
+
+    <!-- =========================================================
+         NAVBAR FISSA
+         ========================================================= -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 gap-2">
+                <!-- Logo -->
+                <a href="#home" class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-petrol flex items-center justify-center text-white shrink-0 shadow-sm">
+                        <svg class="w-5 h-5 text-labCyan" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6m-5 0v5.586a1 1 0 01-.293.707l-4.414 4.414A2 2 0 004.707 15.12V17a3 3 0 003 3h8.586a3 3 0 003-3v-1.88a2 2 0 00-.586-1.414l-4.414-4.414A1 1 0 0114 8.586V3" />
+                        </svg>
+                    </div>
+                    <div class="truncate">
+                        <span class="font-bold text-petrol text-sm sm:text-base block leading-tight truncate">Materiali Dentali</span>
+                        <span class="text-[11px] text-slate-500 block leading-tight truncate">Prof. Fabio De Paz · IPSIA Gaslini Meucci</span>
+                    </div>
+                </a>
+
+                <!-- Link Desktop -->
+                <nav class="hidden lg:flex items-center gap-5 text-sm font-medium text-slate-600">
+                    <a href="#programmi" class="hover:text-petrol transition">Programmi (III–IV–V)</a>
+                    <a href="#laboratorio" class="hover:text-petrol transition">Laboratorio & Strumenti</a>
+                    <a href="#sicurezza" class="hover:text-petrol transition">Sicurezza & Relazione</a>
+                    <a href="#valutazione" class="hover:text-petrol transition">Valutazione</a>
+                </nav>
+
+                <!-- Pulsanti Azione -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <button id="btnDsa" onclick="toggleDsaMode()" title="Attiva/Disattiva Alta Leggibilità DSA"
+                        class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 text-slate-700 hover:bg-slate-100 transition flex items-center gap-1">
+                        <span>👁️</span>
+                        <span class="hidden sm:inline">DSA</span>
+                    </button>
+
+                    <button onclick="openTeacherDrawer()" title="Aggiungi materiali, imposta link ed esporta index.html"
+                        class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-labAmber hover:bg-labAmberDark text-white shadow-sm transition flex items-center gap-1.5">
+                        <span>⚙️</span>
+                        <span class="hidden sm:inline">Area Docente</span>
+                    </button>
+
+                    <button onclick="toggleMobileMenu()" aria-label="Menu" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menu Mobile -->
+        <div id="mobileMenu" class="hidden lg:hidden bg-white border-t border-slate-200 px-4 py-3 space-y-2 text-sm font-medium text-slate-700">
+            <a href="#programmi" onclick="toggleMobileMenu()" class="block py-1.5 hover:text-petrol">Programmi (III B, IV B, V B)</a>
+            <a href="#laboratorio" onclick="toggleMobileMenu()" class="block py-1.5 hover:text-petrol">Laboratorio & Strumenti</a>
+            <a href="#sicurezza" onclick="toggleMobileMenu()" class="block py-1.5 hover:text-petrol">Sicurezza & Relazione</a>
+            <a href="#valutazione" onclick="toggleMobileMenu()" class="block py-1.5 hover:text-petrol">Valutazione</a>
+        </div>
+    </header>
+
+    <!-- =========================================================
+         HERO ISTITUZIONALE
+         ========================================================= -->
+    <section id="home" class="hero-bg text-white py-14 lg:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-12 gap-10 items-center">
+                <div class="lg:col-span-8 space-y-5">
+                    <div class="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-sky-200/30 text-labCyan text-xs font-semibold">
+                        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                        I.P.S.I.A. "Gaslini Meucci" · Genova-Bolzaneto · Indirizzo Odontotecnico
+                    </div>
+
+                    <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+                        Scienze dei Materiali Dentali <span class="text-amber-300 block sm:inline">— Prof. Fabio De Paz</span>
+                    </h1>
+
+                    <p class="text-sky-100 text-base sm:text-lg max-w-2xl leading-relaxed">
+                        Portale didattico per le classi <strong>III B, IV B e V B Odontotecnico</strong>: programmi ufficiali per UDA, materiali di studio, videolezioni, calcolatori di laboratorio e griglia di valutazione.
+                    </p>
+
+                    <div class="text-xs sm:text-sm text-sky-200/90 flex flex-wrap gap-x-5 gap-y-1.5">
+                        <span>🧪 <strong>Copresenza Lab III B & IV B:</strong> Prof.ssa Kazani Migena</span>
+                        <span>🧪 <strong>Copresenza Lab V B:</strong> Prof. Tranchida</span>
+                    </div>
+
+                    <!-- Pulsanti rapidi Hero -->
+                    <div class="flex flex-wrap gap-2.5 pt-2">
+                        <a href="https://www.youtube.com/@fabiodepaz5900" target="_blank" rel="noopener noreferrer"
+                           class="px-5 py-2.5 rounded-xl bg-ytRed hover:bg-ytRedDark text-white font-bold text-sm shadow-lg transition flex items-center gap-2">
+                            <span>▶</span> Lezioni Video su YouTube
+                        </a>
+                        <a href="#programmi" class="px-5 py-2.5 rounded-xl bg-labAmber hover:bg-labAmberDark text-white font-semibold text-sm shadow-lg transition">
+                            📚 Programmi & Materiali
+                        </a>
+                        <a id="heroLinkClassroom" href="https://classroom.google.com/" target="_blank" rel="noopener noreferrer"
+                           class="px-4 py-2.5 rounded-xl bg-white text-petrol hover:bg-labCyan font-semibold text-sm transition">
+                            🏫 Google Classroom
+                        </a>
+                        <a id="heroLinkNotebook" href="https://notebooklm.google.com/" target="_blank" rel="noopener noreferrer"
+                           class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 font-semibold text-sm transition">
+                            ✨ NotebookLM
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Competenze d'Indirizzo -->
+                <div class="lg:col-span-4">
+                    <div class="bg-white/10 backdrop-blur border border-white/20 rounded-2xl p-5 space-y-3">
+                        <h2 class="text-sm font-bold uppercase tracking-wider text-amber-300 flex items-center gap-2">
+                            <span>🎯</span> Competenze d'Indirizzo
+                        </h2>
+                        <ul class="space-y-2 text-xs sm:text-sm text-sky-50">
+                            <li class="flex items-start gap-2"><span class="text-amber-400">▸</span> Gestione per progetti (<em>learning by doing & problem solving</em>)</li>
+                            <li class="flex items-start gap-2"><span class="text-amber-400">▸</span> Redazione di relazioni tecniche e documentazione di laboratorio</li>
+                            <li class="flex items-start gap-2"><span class="text-amber-400">▸</span> Tecniche per protesi provvisoria, fissa e mobile</li>
+                            <li class="flex items-start gap-2"><span class="text-amber-400">▸</span> Interazione professionale con lo specialista odontoiatra</li>
+                            <li class="flex items-start gap-2"><span class="text-amber-400">▸</span> Cultura della sicurezza e aggiornamento scientifico-normativo</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         BARRA LINK RAPIDI (YOUTUBE, CLASSROOM, NOTEBOOKLM)
+         ========================================================= -->
+    <section class="bg-white border-b border-slate-200 py-5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid sm:grid-cols-3 gap-3.5">
+            <a href="https://www.youtube.com/@fabiodepaz5900" target="_blank" rel="noopener noreferrer"
+               class="flex items-center gap-3.5 p-3.5 rounded-2xl border border-red-200 bg-red-50/70 hover:bg-red-50 hover:shadow-sm transition">
+                <div class="w-10 h-10 rounded-xl bg-ytRed text-white flex items-center justify-center font-bold text-lg shrink-0">▶</div>
+                <div class="min-w-0">
+                    <div class="font-bold text-red-900 text-sm truncate">Canale YouTube Ufficiale</div>
+                    <div class="text-xs text-red-700/80 truncate">@fabiodepaz5900 · Videolezioni</div>
+                </div>
+            </a>
+
+            <a id="barLinkClassroom" href="https://classroom.google.com/" target="_blank" rel="noopener noreferrer"
+               class="flex items-center gap-3.5 p-3.5 rounded-2xl border border-emerald-200 bg-emerald-50/60 hover:bg-emerald-50 hover:shadow-sm transition">
+                <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-lg shrink-0">🏫</div>
+                <div class="min-w-0">
+                    <div class="font-bold text-emerald-950 text-sm truncate">Google Classroom</div>
+                    <div class="text-xs text-emerald-800/80 truncate">Consegne, avvisi e materiale</div>
+                </div>
+            </a>
+
+            <a id="barLinkNotebook" href="https://notebooklm.google.com/" target="_blank" rel="noopener noreferrer"
+               class="flex items-center gap-3.5 p-3.5 rounded-2xl border border-sky-200 bg-sky-50/70 hover:bg-sky-50 hover:shadow-sm transition">
+                <div class="w-10 h-10 rounded-xl bg-petrol text-white flex items-center justify-center text-lg shrink-0">✨</div>
+                <div class="min-w-0">
+                    <div class="font-bold text-petrol text-sm truncate">NotebookLM</div>
+                    <div class="text-xs text-slate-600 truncate">Quaderni di studio e sintesi audio</div>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         SEZIONE PROGRAMMI & MATERIALI (III B, IV B, V B)
+         ========================================================= -->
+    <section id="programmi" class="py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-labAmber">Programmazione Ufficiale</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-petrol mt-1">Programmi & Materiali per Classe</h2>
+                <p class="text-slate-600 text-sm mt-1">Ogni UDA mostra in fondo il riquadro <strong>📂 Materiali della UDA</strong> con i link a PDF, video YouTube e NotebookLM.</p>
+            </div>
+            <!-- Ricerca istantanea -->
+            <div class="relative w-full md:w-80">
+                <input id="udaSearch" type="text" oninput="renderUdas()" placeholder="🔍 Cerca argomento (es. gessi, PMMA, redox)..."
+                    class="w-full pl-4 pr-9 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:border-petrol focus:ring-2 focus:ring-sky-100 outline-none">
+                <button onclick="document.getElementById('udaSearch').value=''; renderUdas();" title="Pulisci"
+                    class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 text-sm">✕</button>
+            </div>
+        </div>
+
+        <!-- Tab Classi + Indicatore Modalità Docente Rapida -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div class="flex flex-wrap gap-2">
+                <button onclick="selectClass('3B')" id="tab-3B" class="class-tab px-5 py-2.5 rounded-xl font-bold text-sm transition shadow-sm bg-petrol text-white">
+                    Classe III B
+                </button>
+                <button onclick="selectClass('4B')" id="tab-4B" class="class-tab px-5 py-2.5 rounded-xl font-bold text-sm transition shadow-sm bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
+                    Classe IV B
+                </button>
+                <button onclick="selectClass('5B')" id="tab-5B" class="class-tab px-5 py-2.5 rounded-xl font-bold text-sm transition shadow-sm bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
+                    Classe V B
+                </button>
+            </div>
+
+            <div id="quickModeBadge" class="hidden items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold">
+                <span>🔓 Modalità Docente rapida attiva</span>
+                <button onclick="toggleQuickMode(false)" class="underline hover:text-amber-700">Disattiva</button>
+            </div>
+        </div>
+
+        <!-- Banner info classe -->
+        <div id="classInfoBanner" class="mb-6 p-4 rounded-2xl bg-labCyan/70 border border-sky-200 flex flex-wrap items-center justify-between gap-3 text-sm text-petrolDark"></div>
+
+        <!-- Griglia Card UDA -->
+        <div id="udaGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- =========================================================
+         SEZIONE STRUMENTI INTERATTIVI PER IL LABORATORIO
+         ========================================================= -->
+    <section id="laboratorio" class="py-16 bg-white border-y border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <span class="text-xs font-bold uppercase tracking-wider text-labAmber">Calcolatori Didattici</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-petrol mt-1">Strumenti per il Laboratorio Odontotecnico</h2>
+                <p class="text-slate-600 text-sm mt-2">Strumenti pratici per esercitazioni su gessi dentali (ISO 6873), leghe nobili e calcolo del pH.</p>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-6">
+                <!-- 1. Calcolatore Gessi ISO 6873 (Tipo I - V, bidirezionale) -->
+                <div class="bg-slate-50 rounded-2xl p-6 border border-slate-200 flex flex-col">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-petrol text-white flex items-center justify-center text-lg">⚖️</div>
+                        <div>
+                            <h3 class="font-bold text-petrol text-base">Gessi Dentali (ISO 6873)</h3>
+                            <p class="text-xs text-slate-500">Rapporto Acqua / Polvere (Tipo I–V)</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3 text-sm flex-1">
+                        <div>
+                            <label for="gypsumType" class="block text-xs font-semibold text-slate-700 mb-1">Tipologia di Gesso</label>
+                            <select id="gypsumType" onchange="calculateGypsum()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white focus:border-petrol outline-none text-xs sm:text-sm">
+                                <option value="tipo1">Tipo I — Da impronta (50–75 mL / 100g)</option>
+                                <option value="tipo2">Tipo II — Alabastro (45–50 mL / 100g)</option>
+                                <option value="tipo3" selected>Tipo III — Gesso duro (28–30 mL / 100g)</option>
+                                <option value="tipo4">Tipo IV — Extra-duro bassa esp. (20–23 mL / 100g)</option>
+                                <option value="tipo5">Tipo V — Extra-duro alta esp. (18–22 mL / 100g)</option>
+                            </select>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label for="gypsumMode" class="block text-xs font-semibold text-slate-700 mb-1">Calcola da:</label>
+                                <select id="gypsumMode" onchange="calculateGypsum()" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                                    <option value="g2ml">Polvere (g) → Acqua (mL)</option>
+                                    <option value="ml2g">Acqua (mL) → Polvere (g)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="gypsumInput" class="block text-xs font-semibold text-slate-700 mb-1">Valore</label>
+                                <input id="gypsumInput" type="number" min="1" max="5000" value="100" oninput="calculateGypsum()"
+                                    class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white focus:border-petrol outline-none text-sm">
+                            </div>
+                        </div>
+
+                        <div id="gypsumOutput" class="p-3.5 rounded-xl bg-white border border-sky-200 space-y-1.5 text-xs"></div>
+                    </div>
+                </div>
+
+                <!-- 2. Calcolatore Leghe Dentali Nobili (Carati / Titolo / % Au) -->
+                <div class="bg-slate-50 rounded-2xl p-6 border border-slate-200 flex flex-col">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-amber-100 text-labAmber flex items-center justify-center text-lg">🥇</div>
+                        <div>
+                            <h3 class="font-bold text-petrol text-base">Leghe Nobili (IV B — UDA 4)</h3>
+                            <p class="text-xs text-slate-500">Carati (kt) ↔ Titolo (‰) ↔ % Oro</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3 text-sm flex-1">
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label for="alloyMode" class="block text-xs font-semibold text-slate-700 mb-1">Unità di partenza</label>
+                                <select id="alloyMode" onchange="calculateAlloy()" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                                    <option value="kt">Carati (0–24 kt)</option>
+                                    <option value="permille">Titolo (0–1000 ‰)</option>
+                                    <option value="percent">Percentuale (0–100 %)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="alloyVal" class="block text-xs font-semibold text-slate-700 mb-1">Valore</label>
+                                <input id="alloyVal" type="number" step="0.1" min="0" value="18" oninput="calculateAlloy()"
+                                    class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white focus:border-petrol outline-none text-sm">
+                            </div>
+                        </div>
+
+                        <div id="alloyOutput" class="p-3.5 rounded-xl bg-white border border-amber-200 space-y-2 text-xs"></div>
+                    </div>
+                </div>
+
+                <!-- 3. Calcolatore pH per Acidi Forti (III B — UDA 13) -->
+                <div class="bg-slate-50 rounded-2xl p-6 border border-slate-200 flex flex-col">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-labCyan text-petrol flex items-center justify-center text-lg">🧪</div>
+                        <div>
+                            <h3 class="font-bold text-petrol text-base">Calcolatore pH (III B — UDA 13)</h3>
+                            <p class="text-xs text-slate-500">Acidi forti monoprotici (es. HCl, HNO₃)</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3 text-sm flex-1">
+                        <div>
+                            <label for="acidConc" class="block text-xs font-semibold text-slate-700 mb-1">Concentrazione [H⁺] in Molarità (mol/L)</label>
+                            <input id="acidConc" type="number" step="0.001" min="0.0000001" max="1" value="0.01" oninput="calculatePh()"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white focus:border-petrol outline-none text-sm">
+                            <div class="flex gap-1.5 mt-1.5">
+                                <button onclick="setAcid(0.1)" class="px-2 py-0.5 text-[11px] rounded bg-white border border-slate-200 hover:bg-sky-50">0,1 M</button>
+                                <button onclick="setAcid(0.01)" class="px-2 py-0.5 text-[11px] rounded bg-white border border-slate-200 hover:bg-sky-50">0,01 M</button>
+                                <button onclick="setAcid(0.001)" class="px-2 py-0.5 text-[11px] rounded bg-white border border-slate-200 hover:bg-sky-50">0,001 M</button>
+                            </div>
+                        </div>
+
+                        <div id="phOutput" class="p-3.5 rounded-xl bg-white border border-sky-200 space-y-2 text-xs"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         SEZIONE SICUREZZA CLP & RELAZIONE TECNICA
+         ========================================================= -->
+    <section id="sicurezza" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid lg:grid-cols-2 gap-7">
+            <!-- Pittogrammi CLP -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-10 h-10 rounded-xl bg-red-100 text-red-700 flex items-center justify-center text-lg">⚠️</div>
+                    <div>
+                        <h3 class="font-bold text-petrol text-lg">Sicurezza & Pittogrammi CLP</h3>
+                        <p class="text-xs text-slate-500">Clicca un pittogramma per rischi specifici in laboratorio odontotecnico e DPI</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4">
+                    <button onclick="showClp('mma')" class="p-2.5 bg-slate-50 rounded-xl border border-slate-200 hover:border-red-400 transition flex flex-col items-center gap-1.5">
+                        <svg class="w-11 h-11" viewBox="0 0 100 100">
+                            <polygon points="50,4 96,50 50,96 4,50" fill="#fff" stroke="#dc2626" stroke-width="6"/>
+                            <path d="M50 26 C55 38 64 42 62 56 C61 65 55 70 50 70 C45 70 39 65 38 56 C37 48 43 44 45 38 C46 43 49 45 50 40 C51 35 48 30 50 26 Z" fill="#1e293b"/>
+                            <line x1="34" y1="73" x2="66" y2="73" stroke="#1e293b" stroke-width="3"/>
+                        </svg>
+                        <span class="text-[11px] font-bold text-slate-700 text-center">Monomero MMA</span>
+                    </button>
+
+                    <button onclick="showClp('silice')" class="p-2.5 bg-slate-50 rounded-xl border border-slate-200 hover:border-red-400 transition flex flex-col items-center gap-1.5">
+                        <svg class="w-11 h-11" viewBox="0 0 100 100">
+                            <polygon points="50,4 96,50 50,96 4,50" fill="#fff" stroke="#dc2626" stroke-width="6"/>
+                            <circle cx="50" cy="34" r="8" fill="#1e293b"/>
+                            <path d="M34 72 C34 52 42 46 50 46 C58 46 66 52 66 72 Z" fill="#1e293b"/>
+                            <polygon points="50,48 53,55 60,55 54,59 56,66 50,62 44,66 46,59 40,55 47,55" fill="#fff"/>
+                        </svg>
+                        <span class="text-[11px] font-bold text-slate-700 text-center">Silice / Polveri</span>
+                    </button>
+
+                    <button onclick="showClp('hf')" class="p-2.5 bg-slate-50 rounded-xl border border-slate-200 hover:border-red-400 transition flex flex-col items-center gap-1.5">
+                        <svg class="w-11 h-11" viewBox="0 0 100 100">
+                            <polygon points="50,4 96,50 50,96 4,50" fill="#fff" stroke="#dc2626" stroke-width="6"/>
+                            <rect x="28" y="34" width="16" height="6" rx="2" transform="rotate(25 36 37)" fill="#1e293b"/>
+                            <rect x="56" y="34" width="16" height="6" rx="2" transform="rotate(-25 64 37)" fill="#1e293b"/>
+                            <rect x="30" y="62" width="18" height="6" fill="#1e293b"/>
+                            <path d="M54 64 Q62 58 70 64 L70 68 L54 68 Z" fill="#1e293b"/>
+                        </svg>
+                        <span class="text-[11px] font-bold text-slate-700 text-center">Acido HF / Acidi</span>
+                    </button>
+
+                    <button onclick="showClp('disinfettanti')" class="p-2.5 bg-slate-50 rounded-xl border border-slate-200 hover:border-red-400 transition flex flex-col items-center gap-1.5">
+                        <svg class="w-11 h-11" viewBox="0 0 100 100">
+                            <polygon points="50,4 96,50 50,96 4,50" fill="#fff" stroke="#dc2626" stroke-width="6"/>
+                            <rect x="46" y="26" width="8" height="30" rx="4" fill="#1e293b"/>
+                            <circle cx="50" cy="68" r="5" fill="#1e293b"/>
+                        </svg>
+                        <span class="text-[11px] font-bold text-slate-700 text-center">Disinfettanti</span>
+                    </button>
+                </div>
+
+                <div id="clpBox" class="mt-auto p-4 rounded-xl bg-amber-50/70 border border-amber-200 text-xs sm:text-sm text-slate-700 leading-relaxed"></div>
+            </div>
+
+            <!-- Guida & Schema Relazione Tecnica -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-labCyan text-petrol flex items-center justify-center text-lg">📝</div>
+                        <div>
+                            <h3 class="font-bold text-petrol text-lg">Relazione Tecnica di Laboratorio</h3>
+                            <p class="text-xs text-slate-500">Checklist interattiva e schema stampabile</p>
+                        </div>
+                    </div>
+                    <span id="checklistScore" class="text-xs font-bold px-2.5 py-1 rounded-full bg-petrol text-white">0/6</span>
+                </div>
+
+                <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden mb-4">
+                    <div id="checklistBar" class="bg-labAmber h-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+
+                <div class="space-y-2 text-xs sm:text-sm text-slate-700 flex-1" id="checklistItems">
+                    <label class="flex items-start gap-2.5 cursor-pointer p-1.5 rounded-lg hover:bg-slate-50"><input type="checkbox" onchange="updateChecklist()" class="mt-1 accent-petrol"><span><strong>1. Titolo e Obiettivo:</strong> scopo chiaro della prova o lavorazione.</span></label>
+                    <label class="flex items-start gap-2.5 cursor-pointer p-1.5 rounded-lg hover:bg-slate-50"><input type="checkbox" onchange="updateChecklist()" class="mt-1 accent-petrol"><span><strong>2. Materiali e SDS:</strong> prodotti usati, composizione e rischi da Scheda di Sicurezza.</span></label>
+                    <label class="flex items-start gap-2.5 cursor-pointer p-1.5 rounded-lg hover:bg-slate-50"><input type="checkbox" onchange="updateChecklist()" class="mt-1 accent-petrol"><span><strong>3. Procedimento:</strong> fasi operative in ordine cronologico (forma impersonale).</span></label>
+                    <label class="flex items-start gap-2.5 cursor-pointer p-1.5 rounded-lg hover:bg-slate-50"><input type="checkbox" onchange="updateChecklist()" class="mt-1 accent-petrol"><span><strong>4. Osservazioni e Dati:</strong> rapporti A/P, tempi di presa, temperature, misure.</span></label>
+                    <label class="flex items-start gap-2.5 cursor-pointer p-1.5 rounded-lg hover:bg-slate-50"><input type="checkbox" onchange="updateChecklist()" class="mt-1 accent-petrol"><span><strong>5. Difetti riscontrati & DPI:</strong> bolle, ritiri, fratture, protezioni usate.</span></label>
+                    <label class="flex items-start gap-2.5 cursor-pointer p-1.5 rounded-lg hover:bg-slate-50"><input type="checkbox" onchange="updateChecklist()" class="mt-1 accent-petrol"><span><strong>6. Conclusioni:</strong> valutazione del manufatto e collegamenti con la teoria.</span></label>
+                </div>
+
+                <button onclick="downloadReportTemplate()" class="mt-4 w-full py-2.5 rounded-xl bg-petrol hover:bg-petrolDark text-white font-semibold text-xs transition">
+                    ⬇️ Scarica Schema Relazione Tecnica (.txt / stampabile)
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         SEZIONE GRIGLIA DI VALUTAZIONE UFFICIALE (1–10)
+         ========================================================= -->
+    <section id="valutazione" class="py-16 bg-white border-t border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-labAmber">Trasparenza Didattica</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-petrol mt-1">Griglia di Valutazione Ufficiale</h2>
+                    <p class="text-slate-600 text-sm mt-1">Almeno <strong>3 valutazioni per quadrimestre</strong> (scritte, orali e di laboratorio) con <strong>recupero in itinere</strong>.</p>
+                </div>
+                <button onclick="toggleFullGrid()" id="btnToggleGrid" class="px-4 py-2 rounded-xl bg-slate-50 border border-slate-300 hover:bg-slate-100 text-petrol text-xs font-bold transition self-start sm:self-auto">
+                    Espandi tutti i voti (1–10)
+                </button>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead class="bg-petrol text-white">
+                            <tr>
+                                <th class="py-3.5 px-4 w-16 text-center">Voto</th>
+                                <th class="py-3.5 px-4">Conoscenze</th>
+                                <th class="py-3.5 px-4">Abilità</th>
+                                <th class="py-3.5 px-4">Laboratorio</th>
+                            </tr>
+                        </thead>
+                        <tbody id="evalTableBody" class="divide-y divide-slate-200 text-slate-700"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         FOOTER CON YOUTUBE E CONTATORE VISITE
+         ========================================================= -->
+    <footer class="bg-petrolDark text-sky-100 py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-12 gap-6 items-center">
+            <div class="md:col-span-7 space-y-1.5 text-xs sm:text-sm">
+                <p class="font-bold text-white text-base">Scienze dei Materiali Dentali — Prof. Fabio De Paz</p>
+                <p class="text-sky-200/80">I.P.S.I.A. "Gaslini Meucci" · Via P. Pastorino 15, 16162 Genova-Bolzaneto</p>
+                <p class="text-sky-200/70 text-xs">
+                    Canale YouTube: <a href="https://www.youtube.com/@fabiodepaz5900" target="_blank" rel="noopener noreferrer" class="text-amber-300 hover:underline font-semibold">youtube.com/@fabiodepaz5900</a>
+                </p>
+            </div>
+
+            <!-- Contatore visite -->
+            <div class="md:col-span-5">
+                <div class="bg-white/10 border border-white/15 rounded-2xl p-4 flex items-center justify-between gap-4">
+                    <div>
+                        <p class="text-[11px] uppercase tracking-wider text-amber-300 font-bold">Statistiche e Visite del Sito</p>
+                        <div class="flex items-baseline gap-2 mt-0.5">
+                            <span id="visitCount" class="text-2xl font-extrabold text-white">...</span>
+                            <span class="text-xs text-sky-200">visite totali</span>
+                        </div>
+                        <p id="visitMeta" class="text-[11px] text-sky-200/70 mt-0.5">Aggiornamento in corso...</p>
+                    </div>
+                    <a href="#home" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition shrink-0">↑ Su</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- =========================================================
+         AREA DOCENTE (MODALE COMPLETO PER GESTIONE MATERIALI)
+         ========================================================= -->
+    <div id="teacherModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex justify-end">
+        <div class="bg-white w-full max-w-xl h-full overflow-y-auto p-6 shadow-2xl flex flex-col gap-5 animate-fade-in">
+            <!-- Intestazione -->
+            <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+                <div>
+                    <h2 class="text-lg font-extrabold text-petrol">⚙️ Area Docente</h2>
+                    <p class="text-xs text-slate-500">Gestisci materiali delle UDA, link rapidi, QR Code ed esportazione.</p>
+                </div>
+                <button onclick="closeTeacherDrawer()" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 font-bold text-xl">&times;</button>
+            </div>
+
+            <!-- Box esplicativo chiarissimo in 3 passaggi -->
+            <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200 text-xs text-petrolDark space-y-1.5">
+                <p class="font-extrabold text-petrol text-sm">💡 Come funziona il caricamento materiali?</p>
+                <p><strong>1)</strong> I file veri (PDF, slide, video) restano sul tuo <strong>Google Drive, YouTube o NotebookLM</strong>.</p>
+                <p><strong>2)</strong> Qui incolli solo il link e scegli <strong>Classe + UDA</strong>: il pulsante cliccabile appare subito dentro quella specifica UDA.</p>
+                <p><strong>3)</strong> Clicca <strong>"Scarica index.html aggiornato"</strong> qui sotto e sostituisci il file su GitHub perché lo vedano tutti gli studenti.</p>
+            </div>
+
+            <!-- Interruttore Modalità Docente rapida sulle schede -->
+            <label class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-amber-50 border border-amber-200 cursor-pointer">
+                <div>
+                    <div class="text-xs font-extrabold text-amber-950">🔓 Modalità Docente rapida sulle schede</div>
+                    <div class="text-[11px] text-amber-800">Mostra un pulsante <strong>"+ Aggiungi qui"</strong> dentro ogni UDA della pagina.</div>
+                </div>
+                <input id="quickModeToggle" type="checkbox" onchange="toggleQuickMode(this.checked)" class="w-5 h-5 accent-labAmber">
+            </label>
+
+            <!-- 1. Form Aggiungi Materiale -->
+            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
+                <h3 class="font-bold text-petrol text-sm">1. Aggiungi Materiale a una UDA</h3>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Classe</label>
+                        <select id="addClass" onchange="populateUdaSelect()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                            <option value="3B">Classe III B</option>
+                            <option value="4B">Classe IV B</option>
+                            <option value="5B">Classe V B</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">UDA di destinazione</label>
+                        <select id="addUda" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs"></select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Titolo del Materiale</label>
+                    <input id="addTitle" type="text" placeholder="es. Dispensa Gessi Tipo IV (PDF)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tipo</label>
+                        <select id="addType" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                            <option value="PDF / Google Drive">PDF / Google Drive</option>
+                            <option value="Video YouTube">Video YouTube</option>
+                            <option value="Quaderno NotebookLM">Quaderno NotebookLM</option>
+                            <option value="Google Classroom / Modulo">Google Classroom / Modulo</option>
+                            <option value="Scheda Sicurezza SDS">Scheda Sicurezza SDS</option>
+                            <option value="Link esterno">Link esterno</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Link (URL)</label>
+                        <input id="addUrl" type="url" placeholder="https://drive.google.com/file/d/..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                    </div>
+                </div>
+                <button onclick="addMaterial()" class="w-full py-2.5 rounded-xl bg-petrol hover:bg-petrolDark text-white font-bold text-xs transition">
+                    ➕ Aggiungi alla UDA
+                </button>
+
+                <!-- Banner di conferma verde con salto diretto alla UDA -->
+                <div id="addSuccessBanner" class="hidden p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs space-y-2 animate-fade-in">
+                    <p id="addSuccessText" class="font-semibold"></p>
+                    <button id="btnJumpToUda" class="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">
+                        👁️ Mostra subito nella UDA
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. Elenco di TUTTI i materiali attualmente inseriti -->
+            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-bold text-petrol text-sm">📋 Tutti i materiali attualmente inseriti</h3>
+                    <span id="totalMaterialsCount" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-petrol text-white">0</span>
+                </div>
+                <div id="allMaterialsList" class="space-y-2 max-h-52 overflow-y-auto pr-1"></div>
+            </div>
+
+            <!-- 3. Link Principali & GoatCounter -->
+            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2.5">
+                <h3 class="font-bold text-petrol text-sm">2. Personalizza Link Principali & Contatore</h3>
+                <input id="cfgClassroom" type="url" placeholder="URL Google Classroom" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                <input id="cfgNotebook" type="url" placeholder="URL NotebookLM" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                <input id="cfgGoat" type="text" placeholder="Codice GoatCounter opzionale (es. profdepaz)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                <button onclick="saveMainLinks()" class="w-full py-2 rounded-xl bg-white border border-petrol text-petrol hover:bg-labCyan font-semibold text-xs transition">
+                    💾 Applica Link e Impostazioni
+                </button>
+            </div>
+
+            <!-- 4. Generatore QR Code -->
+            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2.5">
+                <h3 class="font-bold text-petrol text-sm">3. QR Code per Aula e Laboratorio</h3>
+                <div class="flex gap-2">
+                    <input id="qrUrlInput" type="url" placeholder="https://tuonome.github.io/materiali-dentali/" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                    <button onclick="generateQr()" class="px-3.5 py-2 rounded-xl bg-petrol text-white text-xs font-semibold hover:bg-petrolDark transition">Genera</button>
+                </div>
+                <div id="qrBox" class="hidden flex-col items-center bg-white p-4 rounded-xl border border-slate-200 gap-2">
+                    <img id="qrImage" alt="QR Code del sito" class="w-44 h-44 rounded-lg border border-slate-100">
+                    <p id="qrCaption" class="text-[11px] text-slate-500 text-center break-all"></p>
+                    <button onclick="window.print()" class="text-xs text-petrol font-semibold underline">🖨️ Stampa QR Code</button>
+                </div>
+            </div>
+
+            <!-- 5. Esporta index.html -->
+            <div class="pt-3 border-t border-slate-200 space-y-2">
+                <button onclick="exportUpdatedHtml()" class="w-full py-3.5 rounded-xl bg-labAmber hover:bg-labAmberDark text-white font-extrabold text-sm shadow-md transition">
+                    ⬇️ Scarica index.html aggiornato (per GitHub)
+                </button>
+                <p class="text-[11px] text-slate-500 text-center">
+                    Salva nel file tutti i materiali, i link personalizzati e le impostazioni. Ricaricalo su GitHub Pages per aggiornare il sito online.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICA -->
+    <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-petrolDark text-white text-xs sm:text-sm font-semibold px-4 py-3 rounded-xl shadow-lg border border-amber-400/50"></div>
+
+    <!-- =========================================================
+         JAVASCRIPT APPLICATIVO
+         ========================================================= -->
+    <script>
+        /* ---------------------------------------------------------
+           PROGRAMMI UFFICIALI (III B, IV B, V B)
+           --------------------------------------------------------- */
+        const classMeta = {
+            "3B": {
+                label: "Classe III B Odontotecnico",
+                hours: "5h/sett. (di cui 2h copresenza Lab) · Stima 145h annue",
+                copresenza: "Prof.ssa Kazani Migena"
+            },
+            "4B": {
+                label: "Classe IV B Odontotecnico",
+                hours: "4h/sett. (di cui 2h copresenza Lab) · Stima 116h annue",
+                copresenza: "Prof.ssa Kazani Migena"
+            },
+            "5B": {
+                label: "Classe V B Odontotecnico",
+                hours: "5h/sett. (di cui 2h copresenza Lab) · Stima 145h annue",
+                copresenza: "Prof. Tranchida"
+            }
+        };
+
+        const curriculum = {
+            "3B": [
+                { code: "UDA 00", title: "I legami chimici (ripasso)", lab: false, desc: "Configurazione elettronica primi 20 elementi, regola dell'ottetto, elettronegatività, legame ionico (NaCl), covalente (H₂, I₂, Cl₂, F₂, Br₂, O₂, N₂, CH₄, H₂O, NH₃, CO₂, HCl), metallico, polarità (H₂O–CO₂), legame a idrogeno." },
+                { code: "UDA 2", title: "Introduzione alle reazioni di ossido-riduzione", lab: true, desc: "Reazioni redox di base. Laboratorio: impostazione strutturata della relazione tecnica." },
+                { code: "UDA 3", title: "Introduzione generale alla scienza dei materiali dentali", lab: false, desc: "Aggressività dell'ambiente orale e criteri per la scelta adeguata dei materiali idonei in odontotecnica." },
+                { code: "UDA 4", title: "Stati di aggregazione e stato solido", lab: false, desc: "Passaggi di stato, stato condensato e fluido, solidi cristallini vs amorfi, reticoli cristallini, polimorfismo, allotropia, difetti reticolari." },
+                { code: "UDA 5", title: "Stato liquido", lab: false, desc: "Fenomeni superficiali: tensione superficiale, capillarità, adesione." },
+                { code: "UDA 6", title: "Proprietà fisiche", lab: false, desc: "Densità, temperatura e intervallo di fusione, dilatazione termica, conducibilità termica ed elettrica." },
+                { code: "UDA 7", title: "Proprietà meccaniche dei materiali", lab: false, desc: "Forza, carico, deformazioni elastiche e plastiche, sollecitazioni statiche (trazione, compressione, taglio, flessione, torsione), durezza, fatica, usura, scorrimento viscoso, resilienza." },
+                { code: "UDA 8", title: "Proprietà tecnologiche dei materiali", lab: false, desc: "Plasticità (malleabilità, duttilità), fusibilità, saldabilità, temprabilità, rugosità, lavorabilità ad utensile." },
+                { code: "UDA 9", title: "Materiali per modelli", lab: true, desc: "Gessi dentali: solfato di calcio emidrato/biidrato, calcinazione, presa, microstruttura. Lab: tipi di gessi, rapporto A/P, tempi di lavorazione/presa, espansione, resistenza, manipolazione, conservazione, resina poliuretanica." },
+                { code: "UDA 10", title: "Cere", lab: false, desc: "Definizione, classificazione, proprietà principali delle cere dentali e recupero elastico." },
+                { code: "UDA 11", title: "Materiali da impronta", lab: false, desc: "UD1: requisiti, portaimpronta individuale e cappuccio guida, paste termoplastiche e ZnO-eugenolo; UD2: idrocolloidi reversibili (Agar) e irreversibili (Alginati: composizione, gelificazione, manipolazione, conservazione); cenni sviluppo elastomeri." },
+                { code: "UDA 12", title: "Termodinamica e cinetica chimica", lab: false, desc: "ΔH, ΔS, ΔG, velocità di reazione, energia di attivazione, effetto temperatura, concentrazione, catalizzatore e superficie." },
+                { code: "UDA 13", title: "Acidi e basi", lab: false, desc: "Teorie Arrhenius e Brønsted-Lowry, Kw e calcolo del pH per acidi forti." },
+                { code: "UDA 14", title: "Equilibrio chimico", lab: false, desc: "Cenni su equilibrio dinamico e calcolo della costante di equilibrio (Keq)." }
+            ],
+            "4B": [
+                { code: "UDA 0", title: "Ripasso argomenti anni precedenti", lab: true, desc: "Proprietà superficiali, fisiche, tecnologiche, meccaniche, chimiche e biologiche. Lab: prove di bagnabilità." },
+                { code: "UDA 1", title: "Materiali da rivestimento", lab: true, desc: "Rivestimenti a legante gessoso, fosfatico e siliceo. Lab: utilizzo pratico dei materiali da rivestimento." },
+                { code: "UDA 2", title: "Elementi di metallurgia generale", lab: true, desc: "Configurazione fino a Ca, legame metallico, struttura cristallina, diagrammi di stato. Lab: proprietà fisiche dei metalli odontotecnici." },
+                { code: "UDA 3", title: "Reazioni redox", lab: true, desc: "Numeri di ossidazione, agenti ossidanti/riducenti, redox dei metalli, pila Daniell, potenziali di riduzione. Lab: esempi di reazioni redox." },
+                { code: "UDA 4", title: "Le leghe", lab: true, desc: "Solvente/alligante, titolo/tenore/carato, cristallizzazione, grani, monofasiche/polifasiche, diagrammi di stato, trattamenti termici, sostituzione/interstiziali, nobili e non nobili per metallo-resina. Lab: fusione e difetti." },
+                { code: "UDA 5", title: "La corrosione", lab: true, desc: "Corrosione a umido nel cavo orale, reazioni anodiche/catodiche, galvanica, interstiziale, selettiva, offuscamento leghe nobili, prevenzione. Lab: pH con cartina universale ed esempio di corrosione." },
+                { code: "UDA 6", title: "Introduzione alla chimica organica", lab: false, desc: "Alcani (sp³, fino a decano, ciclici, ramificati, combustione, alogenazione), alcheni (sp², etilene, σ/π, addizioni), alchini (sp, acetilene), benzene (aromaticità, sostituzioni, toluene, anilina, fenolo, naftalene)." },
+                { code: "UDA 7", title: "Gruppi funzionali", lab: false, desc: "Alcooli (metilico, etilico, legame H, tossicità), eteri (etere etilico, lipofilicità), acidi carbossilici (formico, acetico), esteri, aldeidi (aldeide formica), chetoni (acetone), ammine e amminoacidi." }
+            ],
+            "5B": [
+                { code: "UDA 1", title: "Corrosione (ripasso IV anno)", lab: false, desc: "Valutazione, prevenzione e scelta coerente di materiali biocompatibili." },
+                { code: "UDA 2", title: "Polimeri", lab: false, desc: "UD1: classificazione, termoindurenti e termoplastiche; UD2: polimerizzazione radicalica (termo-, auto-, fotopolimerizzazione), poliaddizione e policondensazione." },
+                { code: "UDA 3", title: "Resine", lab: true, desc: "UD1: resine per protesi e basi protesiche, formatura, ribasatura, riparazioni, PMMA e copolimeri vinil-acrilici; UD2: denti artificiali, ricopertura estetica corone/ponti, intarsi, portaimpronte individuali." },
+                { code: "UDA 4", title: "Materiali Ceramici", lab: false, desc: "UD1: classificazione, struttura, proprietà; UD2: silicati e silice, feldspati, leucite, allumina, ceramici ordinari, vetri inorganici, vetroceramiche, devetrificazione." },
+                { code: "UDA 5", title: "Ceramica e metallo-ceramica", lab: true, desc: "UD1: proprietà, norme, rinforzo; UD2: corone totali, faccette, intarsi, condensazione, essiccamento, cottura; UD3: metallo-ceramica (feldspati, idrotermiche, leucitiche, opache, dentine, smalti); UD4: leghe nobili/non nobili; UD5: zirconia, disilicato di litio e vetroceramiche." },
+                { code: "UDA 6", title: "Materiali da impronta", lab: true, desc: "UD1: requisiti, classificazione, portaimpronta; UD2: idrocolloidi reversibili/irreversibili; UD3: elastomeri poliaddizionati e policondensati; UD4: disinfezione, tempi e modalità di sviluppo." },
+                { code: "UDA 7", title: "Titanio", lab: false, desc: "UD1: caratteristiche generali e leghe del titanio; UD2: fusione a cera persa, rivestimenti per titanio, titanio-ceramica." },
+                { code: "UDA 8", title: "Saldatura e brasatura", lab: true, desc: "Principali tecniche operative odontotecniche e criteri di scelta lavorativa." }
+            ]
+        };
+
+        const evalGrid = [
+            { v: "1", c: "Rifiuto a sostenere le prove", a: "Rifiuto a sostenere le prove", l: "Rifiuto a sostenere le prove" },
+            { v: "2", c: "Conoscenze assenti", a: "Abilità totalmente assenti", l: "Assoluto disimpegno, opera in modo disordinato senza protocollo, ignora le norme di sicurezza (fonte di pericolo)" },
+            { v: "3", c: "Conoscenze fortemente lacunose e non organizzate", a: "Gravissimi errori senza consapevolezza; non perviene a conclusioni neanche se aiutato", l: "Disimpegno, opera in modo impreciso e disordinato senza rispettare protocollo e sicurezza" },
+            { v: "4", c: "Conoscenze frammentarie e non organizzate", a: "Commette gravi errori, collega occasionalmente e con aiuto", l: "Disimpegno, opera in modo impreciso, non segue né comprende il protocollo operativo" },
+            { v: "5", c: "Conoscenze parziali e sostanzialmente mnemoniche", a: "Commette vari errori non gravi, collega solo occasionalmente", l: "Ha bisogno di essere guidato o di imitare per raggiungere risultati accettabili" },
+            { v: "6", c: "Conoscenze essenziali", a: "Procede con sufficiente consapevolezza pur con qualche errore, collega in situazioni semplici", l: "Esegue correttamente le procedure apprese con accettabile precisione e rispetto della sicurezza" },
+            { v: "7", c: "Conoscenze ampliate", a: "Procede in modo sufficientemente consapevole, collega in situazioni semplici", l: "Utilizza tecniche appropriate operando con consapevolezza e precisione" },
+            { v: "8", c: "Conoscenze complete", a: "Procede consapevolmente in contesti noti, collega nell'intera disciplina con qualche aiuto", l: "Utilizza tecniche appropriate con precisione valutando eventuali alternative" },
+            { v: "9", c: "Conoscenze complete e consapevoli", a: "Procede con sicurezza in contesti noti, collega in modo autonomo", l: "Si muove con autonomia, organizza il lavoro e opera con grande precisione (errori marginali)" },
+            { v: "10", c: "Conoscenze approfondite", a: "Procede sicuro anche in contesti simili con raccordi pluridisciplinari autonomi", l: "Piena autonomia, organizzazione ottimale, tecniche appropriate e grande precisione" }
+        ];
+
+        /* ---------------------------------------------------------
+           STATO APPLICATIVO
+           --------------------------------------------------------- */
+        let siteState = JSON.parse(document.getElementById('site-config').textContent);
+        let currentClass = "3B";
+        let showAllGrid = false;
+        let quickTeacherMode = false;
+
+        function udaDomId(cls, code) {
+            return `uda-${cls}-${code.replace(/[^a-z0-9]/gi, '')}`;
+        }
+
+        function getMaterialStyle(type) {
+            if (type.includes('YouTube')) return { icon: '▶', badge: 'bg-red-100 text-red-700 border-red-200' };
+            if (type.includes('PDF')) return { icon: '📄', badge: 'bg-sky-100 text-petrol border-sky-200' };
+            if (type.includes('NotebookLM')) return { icon: '✨', badge: 'bg-indigo-100 text-indigo-700 border-indigo-200' };
+            if (type.includes('Classroom')) return { icon: '🏫', badge: 'bg-emerald-100 text-emerald-700 border-emerald-200' };
+            if (type.includes('SDS')) return { icon: '⚠️', badge: 'bg-amber-100 text-amber-800 border-amber-200' };
+            return { icon: '🔗', badge: 'bg-slate-100 text-slate-700 border-slate-200' };
+        }
+
+        function selectClass(cls) {
+            currentClass = cls;
+            document.querySelectorAll('.class-tab').forEach(b => {
+                b.className = "class-tab px-5 py-2.5 rounded-xl font-bold text-sm transition shadow-sm bg-white text-slate-700 border border-slate-200 hover:bg-slate-50";
+            });
+            document.getElementById(`tab-${cls}`).className = "class-tab px-5 py-2.5 rounded-xl font-bold text-sm transition shadow-sm bg-petrol text-white";
+            renderUdas();
+        }
+
+        function renderUdas() {
+            const meta = classMeta[currentClass];
+            document.getElementById('classInfoBanner').innerHTML = `
+                <div><strong class="text-petrol">${meta.label}</strong> · ${meta.hours}</div>
+                <div class="text-xs font-semibold bg-white px-3 py-1 rounded-lg border border-sky-200">🧪 Copresenza Lab: ${meta.copresenza}</div>
+            `;
+
+            const query = document.getElementById('udaSearch').value.trim().toLowerCase();
+            const grid = document.getElementById('udaGrid');
+            grid.innerHTML = '';
+
+            const list = curriculum[currentClass].filter(u =>
+                !query || u.title.toLowerCase().includes(query) || u.desc.toLowerCase().includes(query) || u.code.toLowerCase().includes(query)
+            );
+
+            if (list.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-10 text-slate-500 text-sm">Nessuna UDA trovata per "${query}".</div>`;
+                return;
+            }
+
+            const classMats = siteState.materials[currentClass] || {};
+
+            list.forEach(uda => {
+                const mats = classMats[uda.code] || [];
+                const countLabel = mats.length === 0 ? '0 materiali' : mats.length === 1 ? '1 materiale caricato' : `${mats.length} materiali caricati`;
+
+                const matsHtml = mats.length > 0
+                    ? mats.map(m => {
+                        const st = getMaterialStyle(m.type);
+                        return `
+                            <div class="flex items-center justify-between gap-2 rounded-xl border px-2.5 py-2 text-xs ${st.badge}">
+                                <a href="${m.url}" target="_blank" rel="noopener noreferrer" class="font-bold hover:underline truncate flex items-center gap-1.5 flex-1">
+                                    <span>${st.icon}</span>
+                                    <span class="truncate">${m.title}</span>
+                                </a>
+                                ${quickTeacherMode ? `<button onclick="deleteMaterial('${currentClass}', '${uda.code}', '${m.id}')" title="Elimina" class="text-red-600 hover:text-red-800 font-extrabold px-1">×</button>` : ''}
+                            </div>
+                        `;
+                    }).join('')
+                    : `<p class="text-[11px] text-slate-500 italic">Nessun materiale collegato ancora — aggiungi PDF, video o NotebookLM dall'Area Docente.</p>`;
+
+                const card = document.createElement('div');
+                card.id = udaDomId(currentClass, uda.code);
+                card.className = "bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition flex flex-col animate-fade-in";
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 mb-2.5">
+                        <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-labCyan text-petrol">${uda.code}</span>
+                        ${uda.lab ? `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">🧪 Copresenza Lab</span>` : ''}
+                    </div>
+                    <h3 class="font-bold text-petrol text-base mb-1.5">${uda.title}</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4 flex-1">${uda.desc}</p>
+
+                    <!-- Riquadro sempre visibile: Materiali della UDA -->
+                    <div class="mt-auto p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-extrabold text-petrol uppercase tracking-wide">📂 Materiali della UDA</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${mats.length > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">${countLabel}</span>
+                        </div>
+                        <div class="space-y-1.5">${matsHtml}</div>
+                        ${quickTeacherMode ? `
+                            <button onclick="openTeacherForUda('${currentClass}', '${uda.code}')" class="w-full mt-1 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-[11px] border border-amber-300 transition">
+                                + Aggiungi qui
+                            </button>
+                        ` : ''}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function jumpToUda(cls, code) {
+            closeTeacherDrawer();
+            document.getElementById('udaSearch').value = '';
+            selectClass(cls);
+            setTimeout(() => {
+                const el = document.getElementById(udaDomId(cls, code));
+                if (el) {
+                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    el.classList.remove('uda-highlight');
+                    void el.offsetWidth;
+                    el.classList.add('uda-highlight');
+                }
+            }, 80);
+        }
+
+        /* ---------------------------------------------------------
+           CALCOLATORI DI LABORATORIO
+           --------------------------------------------------------- */
+        function calculateGypsum() {
+            const type = document.getElementById('gypsumType').value;
+            const mode = document.getElementById('gypsumMode').value;
+            const val = parseFloat(document.getElementById('gypsumInput').value) || 0;
+            const specs = {
+                tipo1: { min: 50, max: 75, exp: "≤ 0,15%", note: "Gesso da impronta (poco usato oggi), presa rapida, bassa resistenza." },
+                tipo2: { min: 45, max: 50, exp: "≤ 0,30%", note: "Alabastro: modelli di studio e montaggio in articolatore." },
+                tipo3: { min: 28, max: 30, exp: "≤ 0,20%", note: "Gesso duro: modelli per protesi mobile e antagonisti." },
+                tipo4: { min: 20, max: 23, exp: "≤ 0,15%", note: "Extra-duro bassa espansione: monconi sfilabili e protesi fissa." },
+                tipo5: { min: 18, max: 22, exp: "0,16–0,30%", note: "Extra-duro alta espansione: compensa il ritiro di leghe non nobili." }
+            }[type];
+
+            let resultHtml = '';
+            if (mode === 'g2ml') {
+                const minMl = ((val * specs.min) / 100).toFixed(1);
+                const maxMl = ((val * specs.max) / 100).toFixed(1);
+                resultHtml = `<div class="flex justify-between items-baseline"><span class="text-slate-500 font-semibold">Acqua necessaria:</span><span class="text-base font-extrabold text-petrol">${minMl} – ${maxMl} mL</span></div>`;
+            } else {
+                const minG = ((val * 100) / specs.max).toFixed(0);
+                const maxG = ((val * 100) / specs.min).toFixed(0);
+                resultHtml = `<div class="flex justify-between items-baseline"><span class="text-slate-500 font-semibold">Polvere necessaria:</span><span class="text-base font-extrabold text-petrol">${minG} – ${maxG} g</span></div>`;
+            }
+
+            document.getElementById('gypsumOutput').innerHTML = `
+                ${resultHtml}
+                <div class="pt-1 border-t border-slate-100 text-slate-600"><strong>Espansione ISO 6873:</strong> ${specs.exp}</div>
+                <div class="text-labAmberDark italic">${specs.note}</div>
+            `;
+        }
+
+        function calculateAlloy() {
+            const mode = document.getElementById('alloyMode').value;
+            let val = parseFloat(document.getElementById('alloyVal').value) || 0;
+            let kt = 0, permille = 0, pct = 0;
+
+            if (mode === 'kt') {
+                kt = Math.min(24, Math.max(0, val));
+                pct = (kt / 24) * 100;
+                permille = pct * 10;
+            } else if (mode === 'permille') {
+                permille = Math.min(1000, Math.max(0, val));
+                pct = permille / 10;
+                kt = (pct / 100) * 24;
+            } else {
+                pct = Math.min(100, Math.max(0, val));
+                permille = pct * 10;
+                kt = (pct / 100) * 24;
+            }
+
+            const cls = pct >= 75 ? "Lega ad alto titolo d'oro (ottima resistenza alla corrosione)" :
+                        pct >= 40 ? "Lega a medio titolo (verificare metalli nobili aggiuntivi come Pd/Pt)" :
+                        "Basso contenuto d'oro (verificare biocompatibilità)";
+
+            document.getElementById('alloyOutput').innerHTML = `
+                <div class="grid grid-cols-3 gap-1.5 text-center">
+                    <div class="p-2 rounded-lg bg-amber-50"><div class="text-[10px] text-slate-500">Carati</div><div class="font-extrabold text-petrol text-sm">${kt.toFixed(1)} kt</div></div>
+                    <div class="p-2 rounded-lg bg-amber-50"><div class="text-[10px] text-slate-500">Titolo</div><div class="font-extrabold text-petrol text-sm">${permille.toFixed(0)} ‰</div></div>
+                    <div class="p-2 rounded-lg bg-amber-50"><div class="text-[10px] text-slate-500">% Au</div><div class="font-extrabold text-petrol text-sm">${pct.toFixed(1)} %</div></div>
+                </div>
+                <div class="text-slate-600 italic pt-1">${cls}</div>
+            `;
+        }
+
+        function setAcid(v) { document.getElementById('acidConc').value = v; calculatePh(); }
+        function calculatePh() {
+            const c = parseFloat(document.getElementById('acidConc').value);
+            if (!c || c <= 0) {
+                document.getElementById('phOutput').innerHTML = `<span class="text-red-600">Inserisci una concentrazione positiva (es. 0.01).</span>`;
+                return;
+            }
+            const ph = Math.max(0, -Math.log10(c));
+            const color = ph < 3 ? "Rosso (fortemente acido)" : ph < 6 ? "Arancio/Giallo (acido)" : "Verde (neutro)";
+            document.getElementById('phOutput').innerHTML = `
+                <div class="flex justify-between items-baseline">
+                    <span class="text-slate-500 font-semibold">pH = −log₁₀[H⁺]:</span>
+                    <span class="text-lg font-extrabold text-petrol">${ph.toFixed(2)}</span>
+                </div>
+                <div class="pt-1 border-t border-slate-100 text-slate-600"><strong>Cartina universale:</strong> ${color}</div>
+                <div class="text-slate-500"><strong>pOH:</strong> ${(14 - ph).toFixed(2)}</div>
+            `;
+        }
+
+        /* ---------------------------------------------------------
+           SICUREZZA CLP & RELAZIONE TECNICA
+           --------------------------------------------------------- */
+        const clpInfo = {
+            mma: "<strong>Monomero Acrilico (MMA) — Infiammabile & Irritante (GHS02/GHS07):</strong> Vapori infiammabili e sensibilizzanti cutanei. <em>DPI:</em> lavorare sotto aspirazione, lontano da fiamme libere, con guanti in nitrile.",
+            silice: "<strong>Silice Cristallina nei Rivestimenti — Pericolo Respiratorio (GHS08):</strong> L'inalazione di polveri fini durante la smuffolatura o sabbiatura è pericolosa. <em>DPI:</em> mascherina FFP2/FFP3 e aspiratore da banco sempre acceso.",
+            hf: "<strong>Acido Fluoridrico (mordenzatura ceramica) & Decapanti — Corrosivo (GHS05):</strong> Ustioni chimiche gravi. <em>DPI:</em> cappa chimica, guanti antiacido, visiera/occhiali protettivi.",
+            disinfettanti: "<strong>Disinfettanti per Impronte — Irritante (GHS07):</strong> Evitare contatto con occhi e cute; rispettare rigorosamente i tempi di immersione per non alterare la stabilità dimensionale di alginati ed elastomeri."
+        };
+        function showClp(k) { document.getElementById('clpBox').innerHTML = clpInfo[k]; }
+
+        function updateChecklist() {
+            const boxes = document.querySelectorAll('#checklistItems input[type="checkbox"]');
+            const checked = Array.from(boxes).filter(b => b.checked).length;
+            document.getElementById('checklistScore').textContent = `${checked}/${boxes.length}`;
+            document.getElementById('checklistBar').style.width = `${(checked / boxes.length) * 100}%`;
+        }
+
+        function downloadReportTemplate() {
+            const text = `RELAZIONE TECNICA DI LABORATORIO — SCIENZE DEI MATERIALI DENTALI
+I.P.S.I.A. "Gaslini Meucci" - Genova Bolzaneto
+Studente: ___________________________  Classe: _____  Data: __/__/____
+
+1. TITOLO E OBIETTIVO DELL'ESPERIENZA
+   ...
+
+2. MATERIALI, ATTREZZATURE E SCHEDE DI SICUREZZA (SDS / DPI)
+   - Materiali usati:
+   - Rischi principali (CLP) e DPI indossati:
+
+3. PROCEDIMENTO OPERATIVO (in forma impersonale)
+   - Fase 1:
+   - Fase 2:
+
+4. OSSERVAZIONI E DATI SPERIMENTALI
+   (Rapporti A/P, tempi di lavorazione/presa, temperature, misure...)
+
+5. DIFETTI RISCONTRATI E CAUSE PROBABILI
+   (Bolle, ritiri, fratture, rugosità...)
+
+6. CONCLUSIONI E COLLEGAMENTI TEORICI
+   ...
+`;
+            const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "Schema_Relazione_Tecnica_Odontotecnico.txt";
+            a.click();
+            URL.revokeObjectURL(a.href);
+            showToast("⬇️ Schema relazione tecnica scaricato!");
+        }
+
+        /* ---------------------------------------------------------
+           GRIGLIA DI VALUTAZIONE
+           --------------------------------------------------------- */
+        function renderEvalGrid() {
+            const tbody = document.getElementById('evalTableBody');
+            const rows = showAllGrid ? evalGrid : evalGrid.filter(r => ["4", "6", "8", "10"].includes(r.v));
+            tbody.innerHTML = rows.map(r => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-3 px-4 text-center font-extrabold ${parseInt(r.v) < 6 ? 'text-red-600' : 'text-petrol'}">${r.v}</td>
+                    <td class="py-3 px-4">${r.c}</td>
+                    <td class="py-3 px-4">${r.a}</td>
+                    <td class="py-3 px-4">${r.l}</td>
+                </tr>
+            `).join('');
+            document.getElementById('btnToggleGrid').textContent = showAllGrid ? "Mostra vista compatta (4–6–8–10)" : "Espandi tutti i voti (1–10)";
+        }
+        function toggleFullGrid() { showAllGrid = !showAllGrid; renderEvalGrid(); }
+
+        /* ---------------------------------------------------------
+           AREA DOCENTE: MATERIALI, LINK, QR CODE, EXPORT HTML
+           --------------------------------------------------------- */
+        function openTeacherDrawer() {
+            populateUdaSelect();
+            renderAllMaterialsList();
+            document.getElementById('quickModeToggle').checked = quickTeacherMode;
+            document.getElementById('cfgClassroom').value = siteState.links.classroom || '';
+            document.getElementById('cfgNotebook').value = siteState.links.notebooklm || '';
+            document.getElementById('cfgGoat').value = siteState.goatCounterCode || '';
+            document.getElementById('qrUrlInput').value = siteState.siteUrl || (window.location.href.startsWith('http') ? window.location.href : '');
+            document.getElementById('addSuccessBanner').classList.add('hidden');
+            document.getElementById('teacherModal').classList.remove('hidden');
+        }
+
+        function openTeacherForUda(cls, code) {
+            openTeacherDrawer();
+            document.getElementById('addClass').value = cls;
+            populateUdaSelect();
+            document.getElementById('addUda').value = code;
+            document.getElementById('addTitle').focus();
+        }
+
+        function closeTeacherDrawer() {
+            document.getElementById('teacherModal').classList.add('hidden');
+        }
+
+        function toggleQuickMode(enabled) {
+            quickTeacherMode = enabled;
+            document.getElementById('quickModeToggle').checked = enabled;
+            const badge = document.getElementById('quickModeBadge');
+            badge.classList.toggle('hidden', !enabled);
+            badge.classList.toggle('flex', enabled);
+            renderUdas();
+            showToast(enabled ? "🔓 Modalità Docente rapida attiva sulle schede" : "Modalità Docente rapida disattivata");
+        }
+
+        function populateUdaSelect() {
+            const cls = document.getElementById('addClass').value;
+            const sel = document.getElementById('addUda');
+            sel.innerHTML = curriculum[cls].map(u => `<option value="${u.code}">${u.code} — ${u.title}</option>`).join('');
+        }
+
+        function addMaterial() {
+            const cls = document.getElementById('addClass').value;
+            const uda = document.getElementById('addUda').value;
+            const title = document.getElementById('addTitle').value.trim();
+            const type = document.getElementById('addType').value;
+            let url = document.getElementById('addUrl').value.trim();
+
+            if (!title || !url) {
+                showToast("⚠️ Inserisci sia il Titolo che il Link (URL).");
+                return;
+            }
+            if (!/^https?:\/\//i.test(url)) {
+                url = 'https://' + url;
+            }
+
+            if (!siteState.materials[cls]) siteState.materials[cls] = {};
+            if (!siteState.materials[cls][uda]) siteState.materials[cls][uda] = [];
+
+            siteState.materials[cls][uda].push({ id: 'm' + Date.now(), title, type, url });
+            document.getElementById('addTitle').value = '';
+            document.getElementById('addUrl').value = '';
+
+            selectClass(cls);
+            renderAllMaterialsList();
+
+            const banner = document.getElementById('addSuccessBanner');
+            document.getElementById('addSuccessText').textContent = `✅ "${title}" aggiunto in Classe ${cls} → ${uda}!`;
+            document.getElementById('btnJumpToUda').onclick = () => jumpToUda(cls, uda);
+            banner.classList.remove('hidden');
+        }
+
+        function deleteMaterial(cls, uda, id) {
+            if (!siteState.materials[cls] || !siteState.materials[cls][uda]) return;
+            siteState.materials[cls][uda] = siteState.materials[cls][uda].filter(m => m.id !== id);
+            renderUdas();
+            renderAllMaterialsList();
+            showToast("🗑️ Materiale eliminato.");
+        }
+
+        function renderAllMaterialsList() {
+            const container = document.getElementById('allMaterialsList');
+            const items = [];
+            ["3B", "4B", "5B"].forEach(cls => {
+                const map = siteState.materials[cls] || {};
+                Object.keys(map).forEach(uda => {
+                    (map[uda] || []).forEach(m => items.push({ cls, uda, ...m }));
+                });
+            });
+
+            document.getElementById('totalMaterialsCount').textContent = items.length;
+            if (items.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 italic">Nessun materiale inserito al momento.</p>`;
+                return;
+            }
+
+            container.innerHTML = items.map(it => `
+                <div class="flex items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-slate-200 text-xs">
+                    <div class="min-w-0">
+                        <div class="text-[10px] font-extrabold text-petrol">${it.cls} · ${it.uda} · ${it.type}</div>
+                        <div class="font-semibold text-slate-800 truncate">${it.title}</div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button onclick="jumpToUda('${it.cls}', '${it.uda}')" class="px-2 py-1 rounded-lg bg-sky-100 text-petrol font-bold hover:bg-sky-200">Vai</button>
+                        <button onclick="deleteMaterial('${it.cls}', '${it.uda}', '${it.id}')" class="px-2 py-1 rounded-lg bg-red-50 text-red-600 font-bold hover:bg-red-100">Elimina</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function applyLinksToDom() {
+            const L = siteState.links;
+            ['heroLinkClassroom', 'barLinkClassroom'].forEach(id => document.getElementById(id).href = L.classroom || 'https://classroom.google.com/');
+            ['heroLinkNotebook', 'barLinkNotebook'].forEach(id => document.getElementById(id).href = L.notebooklm || 'https://notebooklm.google.com/');
+        }
+
+        function saveMainLinks() {
+            siteState.links.classroom = document.getElementById('cfgClassroom').value.trim();
+            siteState.links.notebooklm = document.getElementById('cfgNotebook').value.trim();
+            siteState.goatCounterCode = document.getElementById('cfgGoat').value.trim();
+            applyLinksToDom();
+            initGoatCounter();
+            showToast("💾 Link e impostazioni applicati!");
+        }
+
+        function generateQr() {
+            const url = document.getElementById('qrUrlInput').value.trim();
+            if (!url) { showToast("⚠️ Inserisci l'URL del sito (es. GitHub Pages)."); return; }
+            siteState.siteUrl = url;
+            document.getElementById('qrImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(url)}`;
+            document.getElementById('qrCaption').textContent = url;
+            document.getElementById('qrBox').classList.remove('hidden');
+            document.getElementById('qrBox').classList.add('flex');
+        }
+
+        function exportUpdatedHtml() {
+            document.getElementById('site-config').textContent = "\n" + JSON.stringify(siteState, null, 2) + "\n    ";
+            const clone = document.documentElement.cloneNode(true);
+            clone.querySelector('#teacherModal').classList.add('hidden');
+            clone.querySelector('#toast').classList.add('hidden');
+            clone.querySelector('body').classList.remove('dsa-mode');
+
+            const htmlContent = "<!DOCTYPE html>\n" + clone.outerHTML;
+            const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "index.html";
+            a.click();
+            URL.revokeObjectURL(a.href);
+            showToast("⬇️ File index.html esportato! Ora puoi ricaricarlo su GitHub.");
+        }
+
+        /* ---------------------------------------------------------
+           CONTATORE VISITE (CounterAPI + fallback locale + GoatCounter)
+           --------------------------------------------------------- */
+        async function initVisitCounter() {
+            const countEl = document.getElementById('visitCount');
+            const metaEl = document.getElementById('visitMeta');
+            const today = new Date().toLocaleDateString('it-IT');
+
+            if (window.location.protocol.startsWith('http') && !window.location.hostname.includes('localhost')) {
+                try {
+                    const ns = ('gaslini-sdm-' + window.location.hostname).replace(/[^a-z0-9-]/gi, '');
+                    const res = await fetch(`https://api.counterapi.dev/v1/${ns}/visits/up`);
+                    if (res.ok) {
+                        const data = await res.json();
+                        countEl.textContent = data.count.toLocaleString('it-IT');
+                        metaEl.textContent = `Contatore online attivo · Aggiornato al ${today}`;
+                        return;
+                    }
+                } catch (e) { /* fallback locale */ }
+            }
+            let localVisits = parseInt(localStorage.getItem('sdm_local_visits') || '0', 10) + 1;
+            localStorage.setItem('sdm_local_visits', localVisits);
+            countEl.textContent = localVisits.toLocaleString('it-IT');
+            metaEl.textContent = `Anteprima locale · Online si attiva il contatore globale (${today})`;
+        }
+
+        function initGoatCounter() {
+            const code = siteState.goatCounterCode;
+            if (code && !document.getElementById('gc-script')) {
+                const s = document.createElement('script');
+                s.id = 'gc-script';
+                s.async = true;
+                s.setAttribute('data-goatcounter', `https://${code}.goatcounter.com/count`);
+                s.src = '//gc.zgo.at/count.js';
+                document.head.appendChild(s);
+            }
+        }
+
+        /* ---------------------------------------------------------
+           UTILITY UI
+           --------------------------------------------------------- */
+        function toggleDsaMode() {
+            const active = document.body.classList.toggle('dsa-mode');
+            const btn = document.getElementById('btnDsa');
+            btn.classList.toggle('bg-petrol', active);
+            btn.classList.toggle('text-white', active);
+            showToast(active ? "👁️ Alta Leggibilità (DSA) attivata" : "Modalità standard ripristinata");
+        }
+        function toggleMobileMenu() { document.getElementById('mobileMenu').classList.toggle('hidden'); }
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.remove('hidden');
+            setTimeout(() => t.classList.add('hidden'), 3200);
+        }
+
+        window.onload = function() {
+            applyLinksToDom();
+            selectClass('3B');
+            calculateGypsum();
+            calculateAlloy();
+            calculatePh();
+            showClp('mma');
+            renderEvalGrid();
+            initVisitCounter();
+            initGoatCounter();
+        };
+    </script>
+</body>
+</html>
