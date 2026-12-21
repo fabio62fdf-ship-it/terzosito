@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="it" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scienze dei Materiali Dentali | Prof. Fabio De Paz — I.P.S.I.A. Gaslini Meucci</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brandBlue: '#0f4c81',
+                        brandBlueDark: '#0a355c',
+                        labAzure: '#0284c7',
+                        slateDark: '#1e293b',
+                        ytRed: '#dc2626',
+                        ytRedDark: '#b91c1c',
+                        sitesEmerald: '#059669',
+                        sitesEmeraldDark: '#047857',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        .hero-pattern {
+            background-color: #0f4c81;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 28 49'%3E%3Cg fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.06'%3E%3Cpath d='M13.99 9.25l13 7.5v15l-13 7.5L1 31.75v-15l12.99-7.5zM3 17.9v12.7l10.99 6.34 11-6.35V17.9l-11-6.34L3 17.9z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        /* Modalità Alta Leggibilità (DSA) */
+        body.dsa-mode {
+            font-family: 'Verdana', 'Arial', sans-serif !important;
+            font-size: 1.08rem;
+            line-height: 1.85 !important;
+            letter-spacing: 0.045em !important;
+            word-spacing: 0.14em !important;
+            background-color: #fdfbf7 !important;
+            color: #0f172a !important;
+        }
+        body.dsa-mode p, body.dsa-mode li, body.dsa-mode td, body.dsa-mode th, body.dsa-mode span {
+            line-height: 1.85 !important;
+            letter-spacing: 0.04em !important;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.22s ease-out forwards;
+        }
+
+        /* Vista di stampa pulita per Locandina A4 con QR Code */
+        @media print {
+            body * { visibility: hidden !important; }
+            #qrPrintPoster, #qrPrintPoster * { visibility: visible !important; }
+            #qrPrintPoster {
+                position: fixed !important;
+                inset: 0 !important;
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: center !important;
+                justify-content: center !important;
+                background: #ffffff !important;
+                padding: 2.5rem !important;
+                border: none !important;
+                box-shadow: none !important;
+            }
+            #qrModalCanvas {
+                width: 340px !important;
+                height: 340px !important;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-brandBlue selection:text-white">
+
+    <!-- =========================================================
+         NAVBAR STICKY
+         ========================================================= -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 gap-2">
+                <!-- Logo + Titolo -->
+                <a href="#home" class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-brandBlue flex items-center justify-center text-white shrink-0 shadow-sm">
+                        <svg class="w-5 h-5 text-sky-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6m-5 0v5.586a1 1 0 01-.293.707l-4.414 4.414A2 2 0 004.707 15.12V17a3 3 0 003 3h8.586a3 3 0 003-3v-1.88a2 2 0 00-.586-1.414l-4.414-4.414A1 1 0 0114 8.586V3" />
+                        </svg>
+                    </div>
+                    <div class="truncate">
+                        <span class="font-bold text-brandBlue text-sm sm:text-base block leading-tight truncate">Prof. Fabio De Paz</span>
+                        <span class="text-[11px] text-slate-500 block leading-tight truncate">Materiali Dentali · Gaslini Meucci</span>
+                    </div>
+                </a>
+
+                <!-- Menu Desktop -->
+                <nav class="hidden lg:flex items-center gap-5 text-sm font-semibold text-slate-600">
+                    <a href="#programmi" class="hover:text-brandBlue transition">Programmi (III–V)</a>
+                    <a href="#risorse" class="hover:text-brandBlue transition">Risorse</a>
+                    <a href="#laboratorio" class="hover:text-brandBlue transition">Laboratorio & Calcolatori</a>
+                    <a href="#sicurezza" class="hover:text-brandBlue transition">Sicurezza & CLP</a>
+                    <a href="#valutazione" class="hover:text-brandBlue transition">Valutazione</a>
+                </nav>
+
+                <!-- Pulsanti Accessibilità & QR -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <button id="btnDsa" onclick="toggleDsaMode()" title="Attiva/Disattiva Alta Leggibilità (DSA)"
+                        class="px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-300 text-slate-700 hover:bg-slate-100 transition flex items-center gap-1.5">
+                        <span>👁️</span>
+                        <span class="hidden sm:inline">Alta Leggibilità (DSA)</span>
+                    </button>
+
+                    <button onclick="openQrModal()" title="Mostra o stampa il QR Code del sito"
+                        class="px-3 py-1.5 rounded-xl text-xs font-bold bg-brandBlue hover:bg-brandBlueDark text-white shadow-sm transition flex items-center gap-1.5">
+                        <span>📱</span>
+                        <span class="hidden sm:inline">QR Code Sito</span>
+                    </button>
+
+                    <button onclick="toggleMobileMenu()" aria-label="Apri menu" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menu Mobile -->
+        <div id="mobileMenu" class="hidden lg:hidden bg-white border-t border-slate-200 px-4 py-3 space-y-2 text-sm font-semibold text-slate-700">
+            <a href="#programmi" onclick="toggleMobileMenu()" class="block py-1.5 hover:text-brandBlue">Programmi (III–V)</a>
+            <a href="#risorse" onclick="toggleMobileMenu()" class="block py-1.5 hover:text-brandBlue">Risorse Digitali</a>
+            <a href="#laboratorio" onclick="toggleMobileMenu()" class="block py-1.5 hover:text-brandBlue">Laboratorio & Calcolatori</a>
+            <a href="#sicurezza" onclick="toggleMobileMenu()" class="block py-1.5 hover:text-brandBlue">Sicurezza & CLP</a>
+            <a href="#valutazione" onclick="toggleMobileMenu()" class="block py-1.5 hover:text-brandBlue">Griglia di Valutazione</a>
+        </div>
+    </header>
+
+    <!-- =========================================================
+         HERO SECTION
+         ========================================================= -->
+    <section id="home" class="hero-pattern text-white py-14 lg:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-4xl space-y-6">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-sky-200/30 text-sky-100 text-xs font-semibold">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    I.P.S.I.A. "Gaslini Meucci" · Via P. Pastorino 15, Genova Bolzaneto · Indirizzo Odontotecnico
+                </div>
+
+                <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+                    Scienze dei Materiali Dentali
+                </h1>
+
+                <p class="text-sky-100/90 text-sm sm:text-base max-w-2xl leading-relaxed">
+                    Portale didattico ufficiale del <strong>Prof. Fabio De Paz</strong> per le classi del triennio Odontotecnico: programmi annuali, dispense, videolezioni, quaderni di studio AI, calcolatori di laboratorio e sicurezza chimica CLP.
+                </p>
+
+                <!-- CTA Principali -->
+                <div class="flex flex-wrap gap-3 pt-1">
+                    <a href="https://sites.google.com/view/fabiodepaz-materiali-app/home-page" target="_blank" rel="noopener noreferrer"
+                       class="px-5 py-3 rounded-xl bg-sitesEmerald hover:bg-sitesEmeraldDark text-white font-bold text-sm sm:text-base shadow-lg transition flex items-center gap-2">
+                        <span>📂</span> Archivio Materiali & Dispense
+                    </a>
+                    <a href="https://www.youtube.com/@fabiodepaz5900" target="_blank" rel="noopener noreferrer"
+                       class="px-5 py-3 rounded-xl bg-ytRed hover:bg-ytRedDark text-white font-bold text-sm sm:text-base shadow-lg transition flex items-center gap-2">
+                        <span>▶</span> Canale YouTube Videolezioni
+                    </a>
+                    <a href="#programmi"
+                       class="px-5 py-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-bold text-sm sm:text-base shadow-lg transition flex items-center gap-2">
+                        <span>📚</span> Consulta i Programmi
+                    </a>
+                </div>
+            </div>
+
+            <!-- 3 Box Informativi -->
+            <div class="grid sm:grid-cols-3 gap-4 mt-10">
+                <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-4">
+                    <div class="text-xs font-bold uppercase tracking-wider text-sky-200">Percorso Triennale</div>
+                    <div class="text-base font-extrabold text-white mt-1">Classi III B · IV B · V B Odontotecnico</div>
+                </div>
+                <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-4">
+                    <div class="text-xs font-bold uppercase tracking-wider text-sky-200">Attività Pratica</div>
+                    <div class="text-base font-extrabold text-white mt-1">2h/sett. in Copresenza con Docente ITP</div>
+                </div>
+                <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-4">
+                    <div class="text-xs font-bold uppercase tracking-wider text-sky-200">Metodologia</div>
+                    <div class="text-base font-extrabold text-white mt-1">Learning by Doing & Problem Solving</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         SEZIONE RISORSE DIGITALI & ACCESSO RAPIDO (CON QR CODE)
+         ========================================================= -->
+    <section id="risorse" class="py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-16">
+        <div class="mb-8">
+            <span class="text-xs font-bold uppercase tracking-wider text-labAzure">Strumenti di Studio</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-brandBlue mt-1">Risorse Digitali & Accesso Rapido</h2>
+            <p class="text-slate-600 text-sm mt-1">Dispense, videolezioni, quaderni di ripasso AI e QR Code ufficiale per aprire subito il portale da smartphone.</p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <!-- 1. Archivio Materiali & Dispense (Google Sites) -->
+            <a href="https://sites.google.com/view/fabiodepaz-materiali-app/home-page" target="_blank" rel="noopener noreferrer"
+               class="group bg-white rounded-2xl p-5 border-2 border-emerald-200 hover:border-sitesEmerald shadow-sm hover:shadow-md transition flex flex-col">
+                <div class="w-11 h-11 rounded-xl bg-emerald-100 text-sitesEmerald flex items-center justify-center text-xl mb-3 group-hover:scale-105 transition">📂</div>
+                <h3 class="font-bold text-slateDark text-base group-hover:text-sitesEmerald transition">Archivio Materiali & Dispense</h3>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1.5 flex-1">Tutte le dispense, app didattiche, schede operative e collegamenti di studio raccolti su Google Sites.</p>
+                <span class="mt-4 inline-flex items-center gap-1 text-xs font-bold text-sitesEmerald">Apri Google Sites →</span>
+            </a>
+
+            <!-- 2. Canale YouTube Videolezioni -->
+            <a href="https://www.youtube.com/@fabiodepaz5900" target="_blank" rel="noopener noreferrer"
+               class="group bg-white rounded-2xl p-5 border-2 border-red-200 hover:border-ytRed shadow-sm hover:shadow-md transition flex flex-col">
+                <div class="w-11 h-11 rounded-xl bg-red-100 text-ytRed flex items-center justify-center text-xl font-bold mb-3 group-hover:scale-105 transition">▶</div>
+                <h3 class="font-bold text-slateDark text-base group-hover:text-ytRed transition">Canale YouTube Videolezioni</h3>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1.5 flex-1">Lezioni registrate, ripassi mirati e spiegazioni passo-passo del Prof. Fabio De Paz.</p>
+                <span class="mt-4 inline-flex items-center gap-1 text-xs font-bold text-ytRed">Vai a @fabiodepaz5900 →</span>
+            </a>
+
+            <!-- 3. Quaderni di Studio AI (NotebookLM) -->
+            <!-- SOSTITUISCI IL LINK QUI SOTTO CON IL LINK PUBBLICO IN SOLA LETTURA DEL TUO QUADERNO NOTEBOOKLM -->
+            <a href="https://notebooklm.google.com/" target="_blank" rel="noopener noreferrer"
+               class="group bg-white rounded-2xl p-5 border-2 border-sky-200 hover:border-labAzure shadow-sm hover:shadow-md transition flex flex-col">
+                <div class="w-11 h-11 rounded-xl bg-sky-100 text-labAzure flex items-center justify-center text-xl mb-3 group-hover:scale-105 transition">✨</div>
+                <h3 class="font-bold text-slateDark text-base group-hover:text-labAzure transition">Quaderni di Studio AI (NotebookLM)</h3>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1.5 flex-1">Quaderni di studio e ripasso guidato sulle UDA e preparazione all'Esame di Stato.</p>
+                <span class="mt-2 inline-block text-[11px] font-semibold text-brandBlue bg-sky-50 border border-sky-200 rounded-lg px-2 py-1">🔓 Accesso in lettura autorizzato dal docente</span>
+                <span class="mt-3 inline-flex items-center gap-1 text-xs font-bold text-labAzure">Apri NotebookLM →</span>
+            </a>
+
+            <!-- 4. Card Accesso Rapido da Smartphone (QR Code generato in JS puro) -->
+            <div class="bg-white rounded-2xl p-5 border-2 border-brandBlue/25 shadow-sm flex flex-col items-center text-center">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-brandBlue mb-2">📱 Accesso Rapido Smartphone</div>
+                <div class="bg-white p-2 rounded-xl border border-slate-200 shadow-inner">
+                    <canvas id="qrCardCanvas" width="136" height="136" class="block mx-auto"></canvas>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-2 break-all">fabio62fdf-ship-it.github.io/terzosito/sitodp.html</p>
+                <div class="mt-3 flex gap-2 w-full">
+                    <button id="btnCopyCardLink" onclick="copySiteUrl('btnCopyCardLink')"
+                        class="flex-1 py-1.5 px-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-brandBlue font-bold text-xs transition border border-slate-200">
+                        📋 Copia Link
+                    </button>
+                    <button onclick="openQrModal()"
+                        class="py-1.5 px-2.5 rounded-lg bg-brandBlue hover:bg-brandBlueDark text-white font-bold text-xs transition">
+                        🖨️ Stampa
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         SEZIONE PROGRAMMI ANNUALI (III B · IV B · V B)
+         ========================================================= -->
+    <section id="programmi" class="py-14 bg-white border-y border-slate-200 scroll-mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-labAzure">Programmazione Annuale</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-brandBlue mt-1">Programmi per Classe (III B · IV B · V B)</h2>
+                    <p class="text-slate-600 text-sm mt-1">Seleziona la classe per consultare tutte le Unità di Apprendimento (UDA) o cerca un argomento.</p>
+                </div>
+
+                <!-- Ricerca istantanea -->
+                <div class="relative w-full md:w-80">
+                    <input id="udaSearch" type="text" oninput="renderUdas()" placeholder="🔍 Cerca argomento (es. gessi, PMMA, redox)..."
+                        class="w-full pl-4 pr-9 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm focus:bg-white focus:border-labAzure focus:ring-2 focus:ring-sky-100 outline-none">
+                    <button onclick="document.getElementById('udaSearch').value=''; renderUdas();" title="Pulisci ricerca"
+                        class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 text-sm">✕</button>
+                </div>
+            </div>
+
+            <!-- Banner diretto all'archivio Google Sites -->
+            <div class="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="text-xs sm:text-sm text-emerald-950">
+                    <strong>Cerchi dispense, appunti o app didattiche per queste UDA?</strong> Tutti i materiali sono raccolti nell'archivio Google Sites del docente.
+                </div>
+                <a href="https://sites.google.com/view/fabiodepaz-materiali-app/home-page" target="_blank" rel="noopener noreferrer"
+                   class="px-4 py-2 rounded-xl bg-sitesEmerald hover:bg-sitesEmeraldDark text-white font-bold text-xs transition shrink-0 text-center">
+                    📂 Apri Archivio Materiali
+                </a>
+            </div>
+
+            <!-- Tab Classi -->
+            <div class="flex flex-wrap gap-2 mb-5">
+                <button onclick="selectClass('3B')" id="tab-3B" class="class-tab px-5 py-2.5 rounded-xl font-bold text-sm transition shadow-sm bg-brandBlue text-white">
+                    Classe III B Odontotecnico
+                </button>
+                <button onclick="selectClass('4B')" id="tab-4B" class="class-tab px-5 py-2.5 rounded-xl font-bold text-sm transition shadow-sm bg-slate-100 text-slate-700 hover:bg-slate-200">
+                    Classe IV B Odontotecnico
+                </button>
+                <button onclick="selectClass('5B')" id="tab-5B" class="class-tab px-5 py-2.5 rounded-xl font-bold text-sm transition shadow-sm bg-slate-100 text-slate-700 hover:bg-slate-200">
+                    Classe V B Odontotecnico
+                </button>
+            </div>
+
+            <!-- Intestazione Classe -->
+            <div id="classInfoBanner" class="mb-6 p-4 rounded-2xl bg-sky-50 border border-sky-200 text-xs sm:text-sm text-brandBlueDark font-medium"></div>
+
+            <!-- Griglia Card UDA -->
+            <div id="udaGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+            <!-- Box richiudibile: Competenze attese al 5° anno -->
+            <details class="mt-8 bg-slate-50 rounded-2xl border border-slate-200 p-5 group">
+                <summary class="cursor-pointer font-bold text-brandBlue text-sm sm:text-base flex items-center justify-between list-none">
+                    <span class="flex items-center gap-2">🎯 Competenze attese in uscita al 5° anno (Risultati di apprendimento)</span>
+                    <span class="text-xs font-semibold text-labAzure group-open:rotate-180 transition-transform">▼</span>
+                </summary>
+                <ol class="mt-4 pt-4 border-t border-slate-200 grid sm:grid-cols-2 gap-3 text-xs sm:text-sm text-slate-700 list-decimal list-inside">
+                    <li>Applicare le metodologie e le tecniche della gestione per progetti.</li>
+                    <li>Redigere relazioni tecniche e documentare le attività individuali e di gruppo relative a situazioni professionali.</li>
+                    <li>Utilizzare le tecniche di lavorazione necessarie a costruire tutti i tipi di protesi: provvisoria, fissa e mobile.</li>
+                    <li>Applicare le conoscenze di anatomia dell'apparato boccale, di biomeccanica, di fisica e di chimica per la realizzazione di un manufatto protesico.</li>
+                    <li>Interagire professionalmente con lo specialista odontoiatra.</li>
+                    <li>Aggiornare le competenze relativamente alle innovazioni scientifiche e tecnologiche nel rispetto della vigente normativa.</li>
+                </ol>
+            </details>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         SEZIONE LABORATORIO & CALCOLATORI INTERATTIVI
+         ========================================================= -->
+    <section id="laboratorio" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-16">
+        <div class="text-center max-w-3xl mx-auto mb-12">
+            <span class="text-xs font-bold uppercase tracking-wider text-labAzure">Strumenti Operativi</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-brandBlue mt-1">Laboratorio & Calcolatori Interattivi</h2>
+            <p class="text-slate-600 text-sm mt-2">Calcolatori pratici per le esercitazioni di Scienze dei Materiali e schema per la Relazione Tecnica.</p>
+        </div>
+
+        <!-- Riga 1: 4 Calcolatori (2x2 su desktop) -->
+        <div class="grid lg:grid-cols-2 gap-6 mb-8">
+            <!-- 1. Calcolatore Gessi Dentali ISO 6873 (Tipo I–V) bidirezionale con rapporto A/P modificabile -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-10 h-10 rounded-xl bg-brandBlue text-white flex items-center justify-center text-lg">⚖️</div>
+                    <div>
+                        <h3 class="font-bold text-brandBlue text-base">Gessi Dentali ISO 6873 (Tipo I–V)</h3>
+                        <p class="text-xs text-slate-500">Calcolo bidirezionale Acqua ↔ Polvere con rapporto A/P modificabile</p>
+                    </div>
+                </div>
+
+                <div class="space-y-3 text-sm flex-1">
+                    <div>
+                        <label for="gypsumType" class="block text-xs font-semibold text-slate-700 mb-1">Tipologia di Gesso (ISO 6873)</label>
+                        <select id="gypsumType" onchange="onGypsumTypeChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-labAzure outline-none text-xs sm:text-sm">
+                            <option value="tipo1">Tipo I — Da impronta (tipico 60 mL / 100g)</option>
+                            <option value="tipo2">Tipo II — Parigi / Alabastro (tipico 48 mL / 100g)</option>
+                            <option value="tipo3" selected>Tipo III — Gesso duro / Modelli (tipico 30 mL / 100g)</option>
+                            <option value="tipo4">Tipo IV — Extraduro / Monconi (tipico 22 mL / 100g)</option>
+                            <option value="tipo5">Tipo V — Extraduro alta esp. (tipico 20 mL / 100g)</option>
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label for="gypsumRatio" class="block text-xs font-semibold text-slate-700 mb-1">Rapporto A/P (mL/100g)</label>
+                            <input id="gypsumRatio" type="number" step="1" min="15" max="90" value="30" oninput="calculateGypsum()"
+                                class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white outline-none text-sm">
+                        </div>
+                        <div>
+                            <label for="gypsumMode" class="block text-xs font-semibold text-slate-700 mb-1">Direzione</label>
+                            <select id="gypsumMode" onchange="calculateGypsum()" class="w-full px-2 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs">
+                                <option value="g2ml">Polvere (g) → Acqua</option>
+                                <option value="ml2g">Acqua (mL) → Polvere</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="gypsumInput" class="block text-xs font-semibold text-slate-700 mb-1">Quantità</label>
+                            <input id="gypsumInput" type="number" min="1" max="5000" value="100" oninput="calculateGypsum()"
+                                class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white outline-none text-sm">
+                        </div>
+                    </div>
+
+                    <div id="gypsumOutput" class="p-3.5 rounded-xl bg-sky-50/70 border border-sky-200 space-y-1.5 text-xs"></div>
+                </div>
+            </div>
+
+            <!-- 2. Calcolatore Leghe Nobili (Carati ↔ Titolo ‰ ↔ % Au + grammi oro fino) -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg">🥇</div>
+                    <div>
+                        <h3 class="font-bold text-brandBlue text-base">Leghe Nobili Dentali (Au)</h3>
+                        <p class="text-xs text-slate-500">Conversione Carati ↔ Titolo ‰ ↔ % Au e calcolo oro fino</p>
+                    </div>
+                </div>
+
+                <div class="space-y-3 text-sm flex-1">
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label for="alloyMode" class="block text-xs font-semibold text-slate-700 mb-1">Unità nota</label>
+                            <select id="alloyMode" onchange="calculateAlloy()" class="w-full px-2 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs">
+                                <option value="kt">Carati (0–24 kt)</option>
+                                <option value="permille">Titolo (0–1000 ‰)</option>
+                                <option value="percent">Percentuale (%)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="alloyVal" class="block text-xs font-semibold text-slate-700 mb-1">Valore</label>
+                            <input id="alloyVal" type="number" step="0.1" min="0" value="18" oninput="calculateAlloy()"
+                                class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white outline-none text-sm">
+                        </div>
+                        <div>
+                            <label for="alloyMass" class="block text-xs font-semibold text-slate-700 mb-1">Peso totale (g)</label>
+                            <input id="alloyMass" type="number" step="0.5" min="0" value="10" oninput="calculateAlloy()"
+                                class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white outline-none text-sm">
+                        </div>
+                    </div>
+
+                    <div id="alloyOutput" class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2 text-xs"></div>
+                </div>
+            </div>
+
+            <!-- 3. Calcolatore pH Acidi Forti Monoprotici (HCl) -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-10 h-10 rounded-xl bg-sky-100 text-labAzure flex items-center justify-center text-lg">🧪</div>
+                    <div>
+                        <h3 class="font-bold text-brandBlue text-base">Calcolatore pH (Acidi Forti — es. HCl)</h3>
+                        <p class="text-xs text-slate-500">Scala cromatica 0–14 e calcolo pH = −log₁₀[H⁺]</p>
+                    </div>
+                </div>
+
+                <div class="space-y-3 text-xs flex-1">
+                    <div>
+                        <label for="acidConc" class="block font-semibold text-slate-700 mb-1">Concentrazione [HCl] = [H⁺] in Molarità (mol/L)</label>
+                        <input id="acidConc" type="number" step="0.001" min="0.0000001" max="1" value="0.01" oninput="calculatePh()"
+                            class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white outline-none text-sm">
+                        <div class="flex gap-1.5 mt-2">
+                            <button onclick="setAcid(0.1)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 text-slate-700 font-semibold">0,1 M</button>
+                            <button onclick="setAcid(0.01)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 text-slate-700 font-semibold">0,01 M</button>
+                            <button onclick="setAcid(0.001)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 text-slate-700 font-semibold">0,001 M</button>
+                        </div>
+                    </div>
+                    <div id="phOutput" class="p-3.5 rounded-xl bg-sky-50/70 border border-sky-200 space-y-2"></div>
+                </div>
+            </div>
+
+            <!-- 4. Calcolatore Diluizioni (C1V1 = C2V2) -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-sitesEmerald flex items-center justify-center text-lg">💧</div>
+                    <div>
+                        <h3 class="font-bold text-brandBlue text-base">Calcolatore Diluizioni (C₁V₁ = C₂V₂)</h3>
+                        <p class="text-xs text-slate-500">Calcolo del volume di soluzione madre e acqua distillata</p>
+                    </div>
+                </div>
+
+                <div class="space-y-3 text-xs flex-1">
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label for="dilC1" class="block font-semibold text-slate-700 mb-1">C₁ iniziale (M)</label>
+                            <input id="dilC1" type="number" step="0.1" min="0.001" value="2" oninput="calculateDilution()" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-slate-50 text-sm">
+                        </div>
+                        <div>
+                            <label for="dilC2" class="block font-semibold text-slate-700 mb-1">C₂ finale (M)</label>
+                            <input id="dilC2" type="number" step="0.1" min="0.001" value="0.5" oninput="calculateDilution()" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-slate-50 text-sm">
+                        </div>
+                        <div>
+                            <label for="dilV2" class="block font-semibold text-slate-700 mb-1">V₂ finale (mL)</label>
+                            <input id="dilV2" type="number" step="10" min="1" value="100" oninput="calculateDilution()" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-slate-50 text-sm">
+                        </div>
+                    </div>
+                    <div id="dilOutput" class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-1.5"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Riga 2: Sicurezza CLP (6 pittogrammi) + Struttura Relazione Tecnica -->
+        <div id="sicurezza" class="grid lg:grid-cols-12 gap-6 scroll-mt-20">
+            <!-- 6 Pittogrammi CLP interattivi -->
+            <div class="lg:col-span-7 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-10 h-10 rounded-xl bg-red-100 text-ytRed flex items-center justify-center text-lg">⚠️</div>
+                    <div>
+                        <h3 class="font-bold text-brandBlue text-lg">Sicurezza in Laboratorio — Pittogrammi CLP (Reg. CE 1272/2008)</h3>
+                        <p class="text-xs text-slate-500">Clicca un pittogramma per esempi odontotecnici, DPI obbligatori e norme di comportamento</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5 mb-4">
+                    <!-- GHS02 Infiammabile -->
+                    <button onclick="showClp('infiammabile')" class="p-2 bg-slate-50 rounded-xl border border-slate-200 hover:border-ytRed transition flex flex-col items-center gap-1">
+                        <svg class="w-11 h-11" viewBox="0 0 100 100">
+                            <polygon points="50,4 96,50 50,96 4,50" fill="#fff" stroke="#dc2626" stroke-width="6"/>
+                            <path d="M50 25 C56 38 64 42 62 56 C61 65 55 70 50 70 C45 70 39 65 38 56 C37 48 43 44 45 38 C46 43 49 45 50 40 C51 35 48 30 50 25 Z" fill="#1e293b"/>
+                            <line x1="34" y1="73" x2="66" y2="73" stroke="#1e293b" stroke-width="3"/>
+                        </svg>
+                        <span class="text-[10px] font-bold text-slate-700 text-center leading-tight">GHS02<br>Infiammabile</span>
+                    </button>
+
+                    <!-- GHS05 Corrosivo -->
+                    <button onclick="showClp('corrosivo')" class="p-2 bg-slate-50 rounded-xl border border-slate-200 hover:border-ytRed transition flex flex-col items-center gap-1">
+                        <svg class="w-11 h-11" viewBox="0 0 100 100">
+                            <polygon points="50,4 96,50 50,96 4,50" fill="#fff" stroke="#dc2626" stroke-width="6"/>
+                            <rect x="27" y="34" width="16" height="6" rx="2" transform="rotate(25 35 37)" fill="#1e293b"/>
+                            <rect x="57" y="34" width="16" height="6" rx="2" transform="rotate(-25 65 37)" fill="#1e293b"/>
+                            <rect x="29" y="61" width="18" height="6" fill="#1e293b"/>
+                            <path d="M54 63 Q62 57 70 63 L70 67 L54 67 Z" fill="#1e293b"/>
+                        </svg>
+                        <span class="text-[10px] font-bold text-slate-700 text-center leading-tight">GHS05<br>Corrosivo</span>
+                    </button>
+
+                    <!-- GHS06 Tossicità Acuta -->
+                    <button onclick="showClp('tossico')" class="p-2 bg-slate-50 rounded-xl border border-slate-200 hover:border-ytRed transition flex flex-col items-center gap-1">
+                        <svg class="w-11 h-11" viewBox="0 0 100 100">
+                            <polygon points="50,4 96,50 50,96 4,50" fill="#fff" stroke="#dc2626" stroke-width="6"/>
+                            <circle cx="50" cy="41" r="12" fill="#1e293b"/>
+                            <rect x="44" y="49" width="12" height="7" rx="2" fill="#1e293b"/>
+                            <circle cx="45" cy="40" r="2.8" fill="#fff"/>
+                            <circle cx="55" cy="40" r="2.8" fill="#fff"/>
+                            <line x1="33" y1="60" x2="67" y2="71" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round"/>
+                            <line x1="67" y1="60" x2="33" y2="71" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round"/>
+                        </svg>
+                        <span class="text-[10px] font-bold text-slate-700 text-center leading-tight">GHS06<br>Tossico</span>
+                    </button>
+
+                    <!-- GHS07 Irritante / Sensibilizzante -->
+                    <button onclick="showClp('irritante')" class="p-2 bg-slate-50 rounded-xl border border-slate-200 hover:border-ytRed transition flex flex-col items-center gap-1">
+                        <svg class="w-11 h-11" viewBox="0 0 100 100">
+                            <polygon points="50,4 96,50 50,96 4,50" fill="#fff" stroke="#dc2626" stroke-width="6"/>
+                            <rect x="46" y="26" width="8" height="30" rx="4" fill="#1e293b"/>
+                            <circle cx="50" cy="68" r="5" fill="#1e293b"/>
+                        </svg>
+                        <span class="text-[10px] font-bold text-slate-700 text-center leading-tight">GHS07<br>Irritante</span>
+                    </button>
+
+                    <!-- GHS08 Pericolo Salute -->
+                    <button onclick="showClp('salute')" class="p-2 bg-slate-50 rounded-xl border border-slate-200 hover:border-ytRed transition flex flex-col items-center gap-1">
+                        <svg class="w-11 h-11" viewBox="0 0 100 100">
+                            <polygon points="50,4 96,50 50,96 4,50" fill="#fff" stroke="#dc2626" stroke-width="6"/>
+                            <circle cx="50" cy="34" r="8" fill="#1e293b"/>
+                            <path d="M34 72 C34 52 42 46 50 46 C58 46 66 52 66 72 Z" fill="#1e293b"/>
+                            <polygon points="50,48 53,55 60,55 54,59 56,66 50,62 44,66 46,59 40,55 47,55" fill="#fff"/>
+                        </svg>
+                        <span class="text-[10px] font-bold text-slate-700 text-center leading-tight">GHS08<br>Salute</span>
+                    </button>
+
+                    <!-- GHS09 Ambiente -->
+                    <button onclick="showClp('ambiente')" class="p-2 bg-slate-50 rounded-xl border border-slate-200 hover:border-ytRed transition flex flex-col items-center gap-1">
+                        <svg class="w-11 h-11" viewBox="0 0 100 100">
+                            <polygon points="50,4 96,50 50,96 4,50" fill="#fff" stroke="#dc2626" stroke-width="6"/>
+                            <line x1="42" y1="68" x2="42" y2="34" stroke="#1e293b" stroke-width="4"/>
+                            <line x1="42" y1="48" x2="32" y2="38" stroke="#1e293b" stroke-width="3"/>
+                            <line x1="42" y1="44" x2="52" y2="34" stroke="#1e293b" stroke-width="3"/>
+                            <ellipse cx="62" cy="63" rx="10" ry="5" fill="#1e293b"/>
+                        </svg>
+                        <span class="text-[10px] font-bold text-slate-700 text-center leading-tight">GHS09<br>Ambiente</span>
+                    </button>
+                </div>
+
+                <div id="clpBox" class="p-4 rounded-xl bg-amber-50/80 border border-amber-200 text-xs sm:text-sm text-slate-700 leading-relaxed mb-4"></div>
+
+                <!-- Box didattico: Rischio Chimico CLP vs Irritazione Meccanica (Gesso) -->
+                <div class="mt-auto p-4 rounded-xl bg-sky-50 border-l-4 border-labAzure text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    <p class="font-extrabold text-brandBlue mb-1">🔬 Rischio Chimico CLP vs Irritazione Meccanica: il caso della polvere di gesso</p>
+                    <p>
+                        La polvere di <strong>gesso dentale</strong> (solfato di calcio emidrato, <strong>CaSO₄·½H₂O</strong>) <strong>non provoca irritazione chimica</strong> e non rientra nel pittogramma CLP GHS07: determina invece un'<strong>irritazione di tipo meccanico</strong> (azione abrasiva e igroscopica del particolato inerte) su vie respiratorie e occhi.
+                    </p>
+                    <p class="mt-1.5">
+                        <strong>Prevenzione e SDS:</strong> utilizzare sempre aspirazione localizzata, mascherina <strong>FFP2/FFP3</strong> e occhiali protettivi. Consultare la <strong>Scheda di Sicurezza (SDS)</strong> è fondamentale per distinguere il gesso dai <em>materiali da rivestimento</em> contenenti <strong>silice libera cristallina</strong> (pericolo grave per la salute, <strong>GHS08</strong>).
+                    </p>
+                </div>
+            </div>
+
+            <!-- Struttura della Relazione Tecnica di Laboratorio -->
+            <div class="lg:col-span-5 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-10 h-10 rounded-xl bg-sky-100 text-labAzure flex items-center justify-center text-lg">📝</div>
+                    <div>
+                        <h3 class="font-bold text-brandBlue text-lg">Struttura della Relazione Tecnica</h3>
+                        <p class="text-xs text-slate-500">Modello in 6 sezioni per documentare le esperienze</p>
+                    </div>
+                </div>
+
+                <ol class="space-y-2.5 text-xs sm:text-sm text-slate-700 flex-1 list-decimal list-inside">
+                    <li><strong>Intestazione:</strong> istituto, classe, studente, data e titolo dell'esperienza.</li>
+                    <li><strong>Obiettivo:</strong> scopo chiaro della prova o del manufatto protesico.</li>
+                    <li><strong>Materiali e SDS:</strong> prodotti impiegati, attrezzature, rischi CLP/meccanici e DPI.</li>
+                    <li><strong>Procedimento:</strong> fasi operative in ordine cronologico (forma impersonale).</li>
+                    <li><strong>Dati e Osservazioni:</strong> rapporti A/P, tempi di presa, temperature, misure ed eventuali difetti.</li>
+                    <li><strong>Conclusioni:</strong> valutazione del risultato e collegamenti con la teoria studiata.</li>
+                </ol>
+
+                <div class="mt-5">
+                    <button id="btnCopyReport" onclick="copyReportTemplate()" class="w-full py-2.5 rounded-xl bg-brandBlue hover:bg-brandBlueDark text-white font-bold text-xs transition shadow-sm">
+                        📋 Copia traccia della Relazione Tecnica
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         SEZIONE GRIGLIA DI VALUTAZIONE UFFICIALE (1–10)
+         ========================================================= -->
+    <section id="valutazione" class="py-16 bg-white border-t border-slate-200 scroll-mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-6">
+                <span class="text-xs font-bold uppercase tracking-wider text-labAzure">Trasparenza Didattica</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-brandBlue mt-1">Griglia di Valutazione Ufficiale (Voti 1–10)</h2>
+                <p class="text-slate-600 text-sm mt-1">Criteri ufficiali per verifiche scritte, orali e attività di laboratorio odontotecnico.</p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead class="bg-brandBlue text-white">
+                            <tr>
+                                <th class="py-3.5 px-4 w-16 text-center">Voto</th>
+                                <th class="py-3.5 px-4">Conoscenze</th>
+                                <th class="py-3.5 px-4">Abilità</th>
+                                <th class="py-3.5 px-4">Laboratorio</th>
+                            </tr>
+                        </thead>
+                        <tbody id="evalTableBody" class="divide-y divide-slate-200 text-slate-700"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="mt-5 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-600 flex flex-wrap items-center gap-x-6 gap-y-2">
+                <strong class="text-brandBlue">Strategie didattiche per il miglioramento:</strong>
+                <span>• Recupero in itinere</span>
+                <span>• Interventi integrativi</span>
+                <span>• Progetti dell'Istituto e uscite didattiche sul territorio</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         FOOTER CON LINK E CONTATORE VISITE
+         ========================================================= -->
+    <footer class="bg-brandBlueDark text-sky-100 py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-12 gap-6 items-center">
+            <div class="md:col-span-7 space-y-1.5 text-xs sm:text-sm">
+                <p class="font-bold text-white text-base">Prof. Fabio De Paz · Scienze dei Materiali Dentali</p>
+                <p class="text-sky-200/85">I.P.S.I.A. "Gaslini Meucci" · Via P. Pastorino 15, 16162 Genova Bolzaneto · Indirizzo Odontotecnico</p>
+                <div class="flex flex-wrap gap-x-4 gap-y-1 pt-1 text-xs">
+                    <a href="https://sites.google.com/view/fabiodepaz-materiali-app/home-page" target="_blank" rel="noopener noreferrer" class="text-emerald-300 hover:underline font-semibold">📂 Archivio Google Sites</a>
+                    <a href="https://www.youtube.com/@fabiodepaz5900" target="_blank" rel="noopener noreferrer" class="text-red-300 hover:underline font-semibold">▶ Canale YouTube</a>
+                    <!-- SOSTITUISCI IL LINK CON IL LINK PUBBLICO IN SOLA LETTURA DEL TUO QUADERNO NOTEBOOKLM -->
+                    <a href="https://notebooklm.google.com/" target="_blank" rel="noopener noreferrer" class="text-sky-300 hover:underline font-semibold">✨ NotebookLM</a>
+                    <button onclick="openQrModal()" class="text-amber-300 hover:underline font-semibold">📱 QR Code Sito</button>
+                </div>
+            </div>
+
+            <!-- Contatore visite (localStorage di default; pronto per GoatCounter) -->
+            <div class="md:col-span-5">
+                <div class="bg-white/10 border border-white/15 rounded-2xl p-4 flex items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-lg">👁️</div>
+                        <div>
+                            <p class="text-[11px] uppercase tracking-wider text-sky-200 font-bold">Visite su questo dispositivo</p>
+                            <div class="flex items-baseline gap-2">
+                                <span id="visitCount" class="text-2xl font-extrabold text-white">1</span>
+                                <span class="text-[11px] text-sky-200/75">accessi registrati</span>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="#home" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition shrink-0">↑ Su</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- =========================================================
+         STATISTICHE GLOBALI GRATUITE (GOATCOUNTER — OPZIONALE)
+         Per attivare le statistiche globali gratuite in 1 minuto:
+         1. Crea un account gratuito su https://www.goatcounter.com (es. tuonome.goatcounter.com)
+         2. Decommenta la riga qui sotto sostituendo TUO_SOTTODOMINIO con il tuo codice:
+         ========================================================= -->
+    <!-- <script data-goatcounter="https://TUO_SOTTODOMINIO.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script> -->
+
+    <!-- =========================================================
+         MODALE QR CODE + LOCANDINA A4 STAMPABILE
+         ========================================================= -->
+    <div id="qrModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl p-6 shadow-2xl space-y-4 animate-fade-in">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                <div>
+                    <h2 class="font-extrabold text-brandBlue text-lg">📱 QR Code Ufficiale del Sito</h2>
+                    <p class="text-xs text-slate-500">Inquadra con lo smartphone o stampa la locandina A4</p>
+                </div>
+                <button onclick="closeQrModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 font-bold text-xl">&times;</button>
+            </div>
+
+            <!-- Area stampabile Locandina A4 -->
+            <div id="qrPrintPoster" class="flex flex-col items-center bg-white border border-slate-200 rounded-2xl p-6 gap-3 text-center">
+                <div class="space-y-0.5">
+                    <p class="text-xs font-bold uppercase tracking-wider text-labAzure">I.P.S.I.A. "Gaslini Meucci" · Genova Bolzaneto</p>
+                    <h3 class="font-extrabold text-brandBlue text-lg">Scienze dei Materiali Dentali</h3>
+                    <p class="text-sm font-semibold text-slate-700">Prof. Fabio De Paz · Indirizzo Odontotecnico</p>
+                </div>
+
+                <div class="bg-white p-3 rounded-2xl border-2 border-slate-200 shadow-sm">
+                    <canvas id="qrModalCanvas" width="240" height="240" class="block mx-auto"></canvas>
+                </div>
+
+                <a href="https://fabio62fdf-ship-it.github.io/terzosito/sitodp.html" target="_blank" rel="noopener noreferrer"
+                   class="text-xs font-bold text-labAzure hover:underline break-all">
+                    https://fabio62fdf-ship-it.github.io/terzosito/sitodp.html
+                </a>
+                <p class="text-[11px] text-slate-500">Inquadra il QR Code per accedere a programmi, dispense, videolezioni e strumenti di laboratorio.</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+                <button id="btnCopyModalLink" onclick="copySiteUrl('btnCopyModalLink')"
+                    class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-brandBlue font-bold text-xs transition border border-slate-200">
+                    📋 Copia Link
+                </button>
+                <button onclick="window.print()"
+                    class="py-2.5 rounded-xl bg-brandBlue hover:bg-brandBlueDark text-white font-bold text-xs transition shadow-sm">
+                    🖨️ Stampa Locandina A4
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         JAVASCRIPT: GENERATORE QR CODE ISO/IEC 18004 + APP
+         ========================================================= -->
+    <script>
+        const OFFICIAL_SITE_URL = "https://fabio62fdf-ship-it.github.io/terzosito/sitodp.html";
+
+        /* =========================================================
+           GENERATORE QR CODE IN JAVASCRIPT PURO (ISO/IEC 18004)
+           Supporta Byte Mode, Error Correction Level L (Versioni 1–6)
+           Zero dipendenze esterne, 100% scansionabile offline.
+           ========================================================= */
+        const PureQR = (function () {
+            // Tabelle GF(256) con polinomio primitivo 0x11D
+            const EXP = new Uint8Array(512);
+            const LOG = new Uint8Array(256);
+            let x = 1;
+            for (let i = 0; i < 255; i++) {
+                EXP[i] = x;
+                LOG[x] = i;
+                x <<= 1;
+                if (x & 0x100) x ^= 0x11D;
+            }
+            for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+            function gfMul(a, b) {
+                return (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
+            }
+
+            function rsGeneratorPoly(degree) {
+                let poly = [1];
+                for (let i = 0; i < degree; i++) {
+                    const next = new Array(poly.length + 1).fill(0);
+                    const factor = EXP[i];
+                    for (let j = 0; j < poly.length; j++) {
+                        next[j] ^= poly[j];
+                        next[j + 1] ^= gfMul(poly[j], factor);
+                    }
+                    poly = next;
+                }
+                return poly;
+            }
+
+            function rsComputeEC(data, ecLen) {
+                const gen = rsGeneratorPoly(ecLen);
+                const rem = new Uint8Array(ecLen);
+                for (let i = 0; i < data.length; i++) {
+                    const factor = data[i] ^ rem[0];
+                    for (let j = 0; j < ecLen - 1; j++) rem[j] = rem[j + 1];
+                    rem[ecLen - 1] = 0;
+                    if (factor !== 0) {
+                        for (let j = 0; j < ecLen; j++) {
+                            rem[j] ^= gfMul(gen[j + 1], factor);
+                        }
+                    }
+                }
+                return rem;
+            }
+
+            // Specifiche EC Level L (1 blocco fino a Versione 5; V6 = 2 blocchi)
+            const V_SPECS = {
+                1: { dataCw: 19, ecCw: 7, align: [] },
+                2: { dataCw: 34, ecCw: 10, align: [6, 18] },
+                3: { dataCw: 55, ecCw: 15, align: [6, 22] },
+                4: { dataCw: 80, ecCw: 20, align: [6, 26] },
+                5: { dataCw: 108, ecCw: 26, align: [6, 30] }
+            };
+
+            function formatInfoBits(mask) {
+                // EC Level L = 01
+                const data = (1 << 3) | mask;
+                let rem = data << 10;
+                for (let i = 14; i >= 10; i--) {
+                    if ((rem >> i) & 1) rem ^= (0x537 << (i - 10));
+                }
+                return ((data << 10) | rem) ^ 0x5412;
+            }
+
+            function generateMatrix(text) {
+                const bytes = Array.from(new TextEncoder().encode(text));
+                let version = 1;
+                while (version <= 5 && (bytes.length + 2) > V_SPECS[version].dataCw) version++;
+                if (version > 5) throw new Error("URL troppo lungo per V1-5");
+
+                const spec = V_SPECS[version];
+                const size = 17 + 4 * version;
+
+                // 1. Costruzione bitstream (Byte Mode 0100)
+                const bits = [];
+                const pushBits = (val, len) => {
+                    for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+                };
+                pushBits(0b0100, 4);
+                pushBits(bytes.length, 8);
+                for (const b of bytes) pushBits(b, 8);
+
+                const maxBits = spec.dataCw * 8;
+                const termLen = Math.min(4, maxBits - bits.length);
+                pushBits(0, termLen);
+                while (bits.length % 8 !== 0) bits.push(0);
+
+                const dataCw = new Uint8Array(spec.dataCw);
+                for (let i = 0; i < bits.length / 8; i++) {
+                    let b = 0;
+                    for (let j = 0; j < 8; j++) b = (b << 1) | bits[i * 8 + j];
+                    dataCw[i] = b;
+                }
+                const padBytes = [0xEC, 0x11];
+                let padIdx = 0;
+                for (let i = bits.length / 8; i < spec.dataCw; i++) {
+                    dataCw[i] = padBytes[padIdx++ % 2];
+                }
+
+                // 2. Calcolo Reed-Solomon
+                const ecCw = rsComputeEC(dataCw, spec.ecCw);
+                const fullBits = [];
+                for (const cw of dataCw) for (let i = 7; i >= 0; i--) fullBits.push((cw >> i) & 1);
+                for (const cw of ecCw) for (let i = 7; i >= 0; i--) fullBits.push((cw >> i) & 1);
+
+                // 3. Matrice e funzione moduli riservati
+                const mat = Array.from({ length: size }, () => new Int8Array(size));
+                const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
+
+                const setFunc = (r, c, dark) => {
+                    if (r >= 0 && r < size && c >= 0 && c < size) {
+                        mat[r][c] = dark ? 1 : 0;
+                        isFunc[r][c] = 1;
+                    }
+                };
+
+                // Finder patterns + separatori
+                const placeFinder = (r0, c0) => {
+                    for (let dr = -1; dr <= 7; dr++) {
+                        for (let dc = -1; dc <= 7; dc++) {
+                            const r = r0 + dr, c = c0 + dc;
+                            if (r < 0 || r >= size || c < 0 || c >= size) continue;
+                            const inOuter = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+                            const dark = inOuter && (
+                                dr === 0 || dr === 6 || dc === 0 || dc === 6 ||
+                                (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4)
+                            );
+                            setFunc(r, c, dark);
+                        }
+                    }
+                };
+                placeFinder(0, 0);
+                placeFinder(0, size - 7);
+                placeFinder(size - 7, 0);
+
+                // Timing patterns
+                for (let i = 8; i < size - 8; i++) {
+                    setFunc(6, i, i % 2 === 0);
+                    setFunc(i, 6, i % 2 === 0);
+                }
+
+                // Alignment patterns
+                const centers = spec.align;
+                for (let i = 0; i < centers.length; i++) {
+                    for (let j = 0; j < centers.length; j++) {
+                        if ((i === 0 && j === 0) || (i === 0 && j === centers.length - 1) || (i === centers.length - 1 && j === 0)) continue;
+                        const cr = centers[i], cc = centers[j];
+                        for (let dr = -2; dr <= 2; dr++) {
+                            for (let dc = -2; dc <= 2; dc++) {
+                                const dark = Math.max(Math.abs(dr), Math.abs(dc)) !== 1;
+                                setFunc(cr + dr, cc + dc, dark);
+                            }
+                        }
+                    }
+                }
+
+                // Dark module & riserva format info
+                setFunc(4 * version + 9, 8, true);
+                for (let i = 0; i <= 8; i++) {
+                    if (!isFunc[8][i]) isFunc[8][i] = 1;
+                    if (!isFunc[i][8]) isFunc[i][8] = 1;
+                }
+                for (let i = 0; i < 8; i++) {
+                    isFunc[8][size - 1 - i] = 1;
+                    if (i < 7) isFunc[size - 1 - i][8] = 1;
+                }
+
+                // 4. Posizionamento zigzag dei bit dati
+                let bitIdx = 0;
+                for (let col = size - 1; col >= 1; col -= 2) {
+                    if (col === 6) col--;
+                    const upward = (((size - 1 - col) / 2) | 0) % 2 === 0;
+                    for (let step = 0; step < size; step++) {
+                        const row = upward ? (size - 1 - step) : step;
+                        for (let dx = 0; dx < 2; dx++) {
+                            const c = col - dx;
+                            if (!isFunc[row][c]) {
+                                mat[row][c] = bitIdx < fullBits.length ? fullBits[bitIdx++] : 0;
+                            }
+                        }
+                    }
+                }
+
+                // 5. Mascheratura (Mask 0: (r + c) % 2 === 0) + Format Info
+                const mask = 0;
+                for (let r = 0; r < size; r++) {
+                    for (let c = 0; c < size; c++) {
+                        if (!isFunc[r][c] && ((r + c) % 2 === 0)) {
+                            mat[r][c] ^= 1;
+                        }
+                    }
+                }
+
+                const fmt = formatInfoBits(mask);
+                for (let i = 0; i <= 5; i++) mat[8][i] = (fmt >> (14 - i)) & 1;
+                mat[8][7] = (fmt >> 8) & 1;
+                mat[8][8] = (fmt >> 7) & 1;
+                mat[7][8] = (fmt >> 6) & 1;
+                for (let i = 0; i <= 5; i++) mat[5 - i][8] = (fmt >> (5 - i)) & 1;
+
+                for (let i = 0; i < 7; i++) mat[size - 1 - i][8] = (fmt >> (14 - i)) & 1;
+                for (let i = 0; i < 8; i++) mat[8][size - 8 + i] = (fmt >> (7 - i)) & 1;
+
+                return mat;
+            }
+
+            function renderToCanvas(canvas, text, quietZone = 4) {
+                const mat = generateMatrix(text);
+                const size = mat.length;
+                const total = size + quietZone * 2;
+                const ctx = canvas.getContext('2d');
+                const scale = Math.floor(canvas.width / total) || 1;
+                const drawSize = scale * total;
+                const offset = Math.floor((canvas.width - drawSize) / 2);
+
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                ctx.fillStyle = '#0f172a';
+                for (let r = 0; r < size; r++) {
+                    for (let c = 0; c < size; c++) {
+                        if (mat[r][c]) {
+                            ctx.fillRect(offset + (c + quietZone) * scale, offset + (r + quietZone) * scale, scale, scale);
+                        }
+                    }
+                }
+            }
+
+            return { renderToCanvas };
+        })();
+
+        /* =========================================================
+           PROGRAMMI ANNUALI III B · IV B · V B ODONTOTECNICO
+           ========================================================= */
+        const classMeta = {
+            "3B": "Classe III B Odontotecnico · 5h/sett. di cui 2h in copresenza con Docente ITP di Laboratorio Odontotecnico · 165h teoriche (stima 145h per stage)",
+            "4B": "Classe IV B Odontotecnico · 4h/sett. di cui 2h in copresenza con Docente ITP di Laboratorio Odontotecnico · 132h teoriche (stima 116h per stage)",
+            "5B": "Classe V B Odontotecnico · 5h/sett. di cui 2h in copresenza con Docente ITP di Laboratorio Odontotecnico · stima 145h per stage · Preparazione all'Esame di Stato"
+        };
+
+        const curriculum = {
+            "3B": [
+                { code: "UDA 00", title: "I legami chimici (ripasso)", lab: false, desc: "Configurazione elettronica dei primi 20 elementi, elettroni esterni e regola dell'ottetto, elettronegatività, legame ionico (NaCl), legame covalente, legame metallico, forma delle molecole (H₂, I₂, Cl₂, F₂, Br₂, O₂, N₂, CH₄, H₂O, NH₃, CO₂, HCl), polarità e legame a idrogeno." },
+                { code: "UDA 2", title: "Reazioni di ossido-riduzione e relazione tecnica", lab: true, desc: "Introduzione alle reazioni di ossido-riduzione e impostazione della relazione tecnica di laboratorio." },
+                { code: "UDA 3", title: "Introduzione alla scienza dei materiali dentali", lab: false, desc: "Aggressività dell'ambiente orale e criteri di scelta dei materiali idonei in campo odontotecnico." },
+                { code: "UDA 4-5-6", title: "Stati di aggregazione e proprietà fisiche", lab: false, desc: "Stato solido (cristallino/amorfo, reticoli, polimorfismo, allotropia, difetti reticolari), stato liquido (tensione superficiale, capillarità, adesione) e proprietà fisiche (densità, intervallo di fusione, dilatazione termica, conducibilità termica ed elettrica)." },
+                { code: "UDA 7", title: "Proprietà meccaniche dei materiali", lab: false, desc: "Forza, carico, deformazioni elastiche e plastiche, trazione, compressione, taglio, flessione, torsione, durezza, fatica, usura, scorrimento viscoso e resilienza." },
+                { code: "UDA 8", title: "Proprietà tecnologiche dei materiali", lab: false, desc: "Plasticità, malleabilità, duttilità, fusibilità, saldabilità, temprabilità, rugosità e lavorabilità ad utensile." },
+                { code: "UDA 9", title: "Materiali per modelli — Gessi dentali", lab: true, desc: "Produzione industriale, solfato di calcio emidrato e biidrato, calcinazione, reazione di presa, tipi di gessi, rapporto A/P, tempo di lavorazione e presa, espansione, resistenza, manipolazione, conservazione e cenni sulla resina poliuretanica." },
+                { code: "UDA 10", title: "Cere dentali", lab: false, desc: "Classificazione, proprietà principali e recupero elastico." },
+                { code: "UDA 11", title: "Materiali da impronta", lab: false, desc: "Requisiti, classificazione, portaimpronta individuale, cappuccio guida, paste termoplastiche, paste ZOE, idrocolloidi reversibili (Agar) e irreversibili (Alginati: composizione, gelificazione, proprietà, manipolazione e conservazione)." },
+                { code: "UDA 12", title: "Termodinamica e cinetica chimica", lab: false, desc: "ΔH, ΔS, ΔG, velocità di reazione, energia di attivazione, effetto di temperatura, concentrazione, catalizzatore e superficie." },
+                { code: "UDA 13", title: "Acidi e basi", lab: false, desc: "Teorie di Arrhenius e Brønsted-Lowry, prodotto ionico dell'acqua (Kw), calcolo del pH per acidi forti." },
+                { code: "UDA 14", title: "Equilibrio chimico", lab: false, desc: "Equilibrio dinamico e calcolo della costante di equilibrio (Keq)." }
+            ],
+            "4B": [
+                { code: "UDA 0", title: "Ripasso proprietà e prove di bagnabilità", lab: true, desc: "Ripasso di proprietà superficiali, fisiche, tecnologiche, meccaniche, chimiche e biologiche; prove di bagnabilità in laboratorio." },
+                { code: "UDA 1", title: "Materiali da rivestimento", lab: true, desc: "Rivestimenti a legante gessoso, fosfatico e siliceo; criteri di scelta e impiego in laboratorio." },
+                { code: "UDA 2", title: "Elementi di metallurgia generale", lab: true, desc: "Configurazione elettronica fino al Ca, legame metallico, struttura cristallina, diagrammi di stato, caratteristiche e proprietà fisiche dei metalli dentali." },
+                { code: "UDA 3", title: "Reazioni Redox", lab: true, desc: "Numeri di ossidazione, ossidanti/riducenti, reazioni inerenti i metalli, pila Daniell, tabella dei potenziali di riduzione ed esperienze pratiche." },
+                { code: "UDA 4", title: "Le leghe", lab: true, desc: "Solvente/soluto, titolo, tenore, carato, cristallizzazione, struttura a grani, leghe monofasiche e polifasiche, diagrammi di stato, trattamenti termici, sostituzione e interstiziali, leghe nobili e non nobili per metallo-resina, fusione e difetti." },
+                { code: "UDA 5", title: "La corrosione", lab: true, desc: "Corrosione a umido in ambiente orale, reazioni anodiche e catodiche, corrosione galvanica, interstiziale, selettiva, offuscamento e annerimento leghe nobili, prevenzione, misure di pH in laboratorio." },
+                { code: "UDA 6", title: "Introduzione alla chimica organica", lab: false, desc: "Alcani (sp³), alcheni (sp²), alchini (sp), benzene e aromaticità, reazioni di combustione, alogenazione, addizione, sostituzione; toluene, anilina, fenolo, naftalene." },
+                { code: "UDA 7", title: "Gruppi funzionali", lab: false, desc: "Alcooli (metilico/etilico), eteri, acidi carbossilici (formico/acetico), esteri, aldeidi (formaldeide), chetoni (acetone), ammine e amminoacidi." }
+            ],
+            "5B": [
+                { code: "UDA 1", title: "Corrosione e biocompatibilità", lab: false, desc: "Ripasso dei fenomeni corrosivi, valutazione, prevenzione e scelta motivata di materiali biocompatibili." },
+                { code: "UDA 2", title: "Polimeri", lab: false, desc: "Termoindurenti e termoplastici, policondensazione e poliaddizione, meccanismo radicalico: termo-, auto- e fotopolimerizzazione." },
+                { code: "UDA 3", title: "Resine", lab: true, desc: "PMMA e copolimeri vinil-acrilici, basi protesiche, formatura, ribasatura, riparazioni, denti artificiali, resine per ricopertura estetica e intarsi, resine per portaimpronte individuali." },
+                { code: "UDA 4", title: "Materiali ceramici", lab: false, desc: "Classificazione, struttura, silicati, silice, feldspati, leucite, allumina, ceramiche ordinarie, vetri inorganici, vetroceramiche e devetrificazione." },
+                { code: "UDA 5", title: "Ceramica e metallo-ceramica", lab: true, desc: "Norme, meccanismi di rinforzo, corone, faccette, intarsi, condensazione/cottura, ceramiche opache/dentine/smalti, leghe nobili e non nobili per metallo-ceramica, zirconia e disilicato di litio." },
+                { code: "UDA 6", title: "Materiali da impronta", lab: true, desc: "Requisiti, idrocolloidi, elastomeri poliaddizionati e policondensati, disinfezione, tempi e modalità di sviluppo del modello." },
+                { code: "UDA 7", title: "Titanio e leghe del titanio", lab: false, desc: "Caratteristiche generali, fusione a cera persa, rivestimenti e ceramiche per titanio-ceramica." },
+                { code: "UDA 8", title: "Saldatura e brasatura", lab: true, desc: "Tecniche operative e scelte lavorative in campo odontotecnico." }
+            ]
+        };
+
+        const evalGrid = [
+            { v: 1, c: "Rifiuto a sostenere le prove", a: "Rifiuto a sostenere le prove", l: "Rifiuto a sostenere le prove" },
+            { v: 2, c: "Conoscenze assenti", a: "Abilità totalmente assenti", l: "Assoluto disimpegno, opera in modo impreciso e disordinato senza protocollo, ignora le norme di sicurezza (fonte di pericolo)" },
+            { v: 3, c: "Conoscenze fortemente lacunose e non organizzate", a: "Commette gravissimi errori senza esserne consapevole; non perviene a conclusioni neanche se aiutato", l: "Disimpegno, opera in modo impreciso e disordinato senza rispettare protocollo operativo e norme di sicurezza" },
+            { v: 4, c: "Conoscenze frammentarie e non organizzate", a: "Commette gravi errori, collega occasionalmente e con aiuto", l: "Disimpegno, opera in modo impreciso, non riesce a seguire o comprendere il protocollo operativo" },
+            { v: 5, c: "Conoscenze parziali e sostanzialmente mnemoniche", a: "Commette vari errori seppure non gravi, collega solo occasionalmente e in modo poco strutturato", l: "Ha bisogno di essere guidato o di imitare per raggiungere risultati accettabili" },
+            { v: 6, c: "Conoscenze essenziali", a: "Procede con sufficiente consapevolezza pur con qualche errore, collega in situazioni semplici e con aiuto", l: "Esegue con correttezza le procedure apprese con accettabile precisione e rispetto delle norme di sicurezza" },
+            { v: 7, c: "Conoscenze ampliate", a: "Procede in modo sufficientemente consapevole, collega occasionalmente in situazioni semplici", l: "Sa utilizzare le tecniche appropriate ed opera con consapevolezza e precisione" },
+            { v: 8, c: "Conoscenze complete", a: "Procede consapevolmente in contesti noti, collega nell'intera disciplina con qualche aiuto", l: "Utilizza le tecniche appropriate con consapevolezza e precisione valutando eventuali alternative" },
+            { v: 9, c: "Conoscenze complete e consapevoli", a: "Procede con sicurezza in contesti noti, collega in modo autonomo nell'ambito della disciplina", l: "Si muove con autonomia, organizza il proprio lavoro e opera con grande precisione (errori marginali)" },
+            { v: 10, c: "Conoscenze approfondite", a: "Procede consapevolmente e sicuro anche in contesti simili, collega autonomamente con raccordi pluridisciplinari", l: "Piena autonomia, organizzazione ottimale, utilizza tecniche appropriate ed opera con grande precisione" }
+        ];
+
+        let currentClass = "3B";
+
+        function selectClass(cls) {
+            currentClass = cls;
+            document.querySelectorAll('.class-tab').forEach(b => {
+                b.className = "class-tab px-5 py-2.5 rounded-xl font-bold text-sm transition shadow-sm bg-slate-100 text-slate-700 hover:bg-slate-200";
+            });
+            document.getElementById(`tab-${cls}`).className = "class-tab px-5 py-2.5 rounded-xl font-bold text-sm transition shadow-sm bg-brandBlue text-white";
+            renderUdas();
+        }
+
+        function renderUdas() {
+            document.getElementById('classInfoBanner').textContent = classMeta[currentClass];
+            const query = document.getElementById('udaSearch').value.trim().toLowerCase();
+            const grid = document.getElementById('udaGrid');
+            grid.innerHTML = '';
+
+            const list = curriculum[currentClass].filter(u =>
+                !query || u.title.toLowerCase().includes(query) || u.desc.toLowerCase().includes(query) || u.code.toLowerCase().includes(query)
+            );
+
+            if (list.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-10 text-slate-500 text-sm">Nessuna UDA trovata per "${query}".</div>`;
+                return;
+            }
+
+            list.forEach(uda => {
+                const card = document.createElement('div');
+                card.className = "bg-slate-50 rounded-2xl p-5 border border-slate-200 hover:border-labAzure/60 hover:bg-white hover:shadow-md transition flex flex-col animate-fade-in";
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 mb-2.5">
+                        <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-sky-100 text-brandBlue">${uda.code}</span>
+                        ${uda.lab ? `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">🧪 Laboratorio</span>` : ''}
+                    </div>
+                    <h3 class="font-bold text-brandBlue text-base mb-1.5">${uda.title}</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed flex-1">${uda.desc}</p>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        /* =========================================================
+           CALCOLATORI DI LABORATORIO
+           ========================================================= */
+        const gypsumPresets = {
+            tipo1: { ratio: 60, range: "50–75 mL/100g", exp: "≤ 0,15%", note: "Gesso da impronta: presa rapida, bassa resistenza." },
+            tipo2: { ratio: 48, range: "45–50 mL/100g", exp: "≤ 0,30%", note: "Gesso di Parigi / Alabastro: modelli di studio e montaggio." },
+            tipo3: { ratio: 30, range: "28–30 mL/100g", exp: "≤ 0,20%", note: "Gesso duro: modelli per protesi mobile e antagonisti." },
+            tipo4: { ratio: 22, range: "20–23 mL/100g", exp: "≤ 0,15%", note: "Extraduro bassa espansione: monconi sfilabili e protesi fissa." },
+            tipo5: { ratio: 20, range: "18–22 mL/100g", exp: "0,16–0,30%", note: "Extraduro alta espansione: compensa il ritiro di leghe non nobili." }
+        };
+
+        function onGypsumTypeChange() {
+            const type = document.getElementById('gypsumType').value;
+            document.getElementById('gypsumRatio').value = gypsumPresets[type].ratio;
+            calculateGypsum();
+        }
+
+        function calculateGypsum() {
+            const type = document.getElementById('gypsumType').value;
+            const ratio = Math.max(10, parseFloat(document.getElementById('gypsumRatio').value) || 30);
+            const mode = document.getElementById('gypsumMode').value;
+            const val = Math.max(0, parseFloat(document.getElementById('gypsumInput').value) || 0);
+            const spec = gypsumPresets[type];
+
+            let mainRow = '';
+            if (mode === 'g2ml') {
+                const ml = ((val * ratio) / 100).toFixed(1);
+                mainRow = `<div class="flex justify-between items-baseline"><span class="text-slate-600 font-semibold">Acqua necessaria (A/P = ${ratio}%):</span><span class="text-base font-extrabold text-brandBlue">${ml} mL</span></div>`;
+            } else {
+                const g = ((val * 100) / ratio).toFixed(1);
+                mainRow = `<div class="flex justify-between items-baseline"><span class="text-slate-600 font-semibold">Polvere necessaria (A/P = ${ratio}%):</span><span class="text-base font-extrabold text-brandBlue">${g} g</span></div>`;
+            }
+
+            document.getElementById('gypsumOutput').innerHTML = `
+                ${mainRow}
+                <div class="pt-1 border-t border-sky-200/70 text-slate-700"><strong>Range ISO 6873:</strong> ${spec.range} · <strong>Espansione:</strong> ${spec.exp}</div>
+                <div class="text-[11px] text-slate-600">${spec.note}</div>
+            `;
+        }
+
+        function calculateAlloy() {
+            const mode = document.getElementById('alloyMode').value;
+            const val = parseFloat(document.getElementById('alloyVal').value) || 0;
+            const mass = Math.max(0, parseFloat(document.getElementById('alloyMass').value) || 0);
+            let kt = 0, permille = 0, pct = 0;
+
+            if (mode === 'kt') {
+                kt = Math.min(24, Math.max(0, val));
+                pct = (kt / 24) * 100;
+                permille = pct * 10;
+            } else if (mode === 'permille') {
+                permille = Math.min(1000, Math.max(0, val));
+                pct = permille / 10;
+                kt = (pct / 100) * 24;
+            } else {
+                pct = Math.min(100, Math.max(0, val));
+                permille = pct * 10;
+                kt = (pct / 100) * 24;
+            }
+
+            const fineGold = ((mass * pct) / 100).toFixed(2);
+            document.getElementById('alloyOutput').innerHTML = `
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="p-2 rounded-lg bg-white border border-amber-200"><div class="text-[10px] text-slate-500">Carati</div><div class="font-extrabold text-brandBlue text-sm">${kt.toFixed(1)} kt</div></div>
+                    <div class="p-2 rounded-lg bg-white border border-amber-200"><div class="text-[10px] text-slate-500">Titolo</div><div class="font-extrabold text-brandBlue text-sm">${permille.toFixed(0)} ‰</div></div>
+                    <div class="p-2 rounded-lg bg-white border border-amber-200"><div class="text-[10px] text-slate-500">% Au</div><div class="font-extrabold text-brandBlue text-sm">${pct.toFixed(1)} %</div></div>
+                </div>
+                <div class="flex justify-between items-center pt-1.5 border-t border-amber-200 text-slate-700">
+                    <span>Oro fino contenuto in <strong>${mass} g</strong> di lega:</span>
+                    <span class="font-extrabold text-amber-800 text-sm">${fineGold} g Au</span>
+                </div>
+            `;
+        }
+
+        function setAcid(v) { document.getElementById('acidConc').value = v; calculatePh(); }
+        function calculatePh() {
+            const c = parseFloat(document.getElementById('acidConc').value);
+            if (!c || c <= 0) {
+                document.getElementById('phOutput').innerHTML = `<span class="text-red-600 font-semibold">Inserisci una concentrazione positiva (es. 0.01).</span>`;
+                return;
+            }
+            const ph = Math.min(14, Math.max(0, -Math.log10(c)));
+            const pctPos = (ph / 14) * 100;
+            const label = ph < 3 ? "Fortemente acido (rosso)" : ph < 6.5 ? "Acido (arancio/giallo)" : ph <= 7.5 ? "Neutro (verde)" : "Basico (blu/viola)";
+            document.getElementById('phOutput').innerHTML = `
+                <div class="flex justify-between items-baseline">
+                    <span class="text-slate-600 font-semibold">pH calcolato:</span>
+                    <span class="text-lg font-extrabold text-brandBlue">${ph.toFixed(2)}</span>
+                </div>
+                <div class="relative h-3 rounded-full overflow-hidden" style="background: linear-gradient(90deg, #dc2626 0%, #f59e0b 25%, #22c55e 50%, #0284c7 75%, #6d28d9 100%);">
+                    <div class="absolute top-0 bottom-0 w-1.5 bg-slate-900 border border-white" style="left: calc(${pctPos}% - 3px);"></div>
+                </div>
+                <div class="flex justify-between text-[11px] text-slate-600">
+                    <span><strong>Cartina universale:</strong> ${label}</span>
+                    <span><strong>pOH:</strong> ${(14 - ph).toFixed(2)}</span>
+                </div>
+            `;
+        }
+
+        function calculateDilution() {
+            const c1 = parseFloat(document.getElementById('dilC1').value) || 0;
+            const c2 = parseFloat(document.getElementById('dilC2').value) || 0;
+            const v2 = parseFloat(document.getElementById('dilV2').value) || 0;
+            if (c1 <= 0 || c2 <= 0 || v2 <= 0) {
+                document.getElementById('dilOutput').innerHTML = `<span class="text-red-600">Inserisci valori positivi.</span>`;
+                return;
+            }
+            if (c2 > c1) {
+                document.getElementById('dilOutput').innerHTML = `<span class="text-amber-700 font-semibold">Attenzione: C₂ deve essere minore o uguale a C₁.</span>`;
+                return;
+            }
+            const v1 = (c2 * v2) / c1;
+            const water = v2 - v1;
+            document.getElementById('dilOutput').innerHTML = `
+                <div class="text-[11px] text-slate-500">Formula: <strong>V₁ = (C₂ · V₂) / C₁</strong></div>
+                <div class="flex justify-between items-baseline"><span class="text-slate-600">Soluzione madre da prelevare (V₁):</span><span class="text-base font-extrabold text-brandBlue">${v1.toFixed(1)} mL</span></div>
+                <div class="flex justify-between items-baseline text-slate-700"><span>Acqua distillata da aggiungere:</span><span class="font-bold">${water.toFixed(1)} mL</span></div>
+            `;
+        }
+
+        /* =========================================================
+           SICUREZZA CLP & TRACCIA RELAZIONE TECNICA
+           ========================================================= */
+        const clpInfo = {
+            infiammabile: "<strong>GHS02 — Infiammabile:</strong> MMA liquido (metilmetacrilato), alcool etilico, acetone, gas del cannello. <em>DPI & Regole:</em> tenere lontano da fiamme libere e scintille, operare sotto aspirazione, richiudere sempre i flaconi.",
+            corrosivo: "<strong>GHS05 — Corrosivo:</strong> acidi di decapaggio (HCl, H₂SO₄), acido fluoridrico (HF), disinfettanti concentrati. <em>DPI & Regole:</em> operare esclusivamente sotto cappa chimica con guanti antiacido, occhiali/visiera e camice.",
+            tossico: "<strong>GHS06 — Tossicità acuta:</strong> acido fluoridrico (HF) per mordenzatura delle ceramiche, aldeidi/formaldeide e disinfettanti concentrati. <em>DPI & Regole:</em> rischio grave per inalazione o contatto cutaneo; usare sotto cappa con guanti idonei e consultare la SDS.",
+            irritante: "<strong>GHS07 — Irritante / Sensibilizzante chimico:</strong> monomero metilmetacrilato (MMA), resine e compositi non polimerizzati, eugenolo, perossido di benzoile. <em>DPI:</em> guanti in nitrile, occhiali protettivi e aspirazione per prevenire dermatiti allergiche e irritazione chimica.",
+            salute: "<strong>GHS08 — Pericolo grave per la salute:</strong> silice libera cristallina nei rivestimenti fosfatici/silicei, polveri e fumi metallici (Co, Cr, Ni, Be) da fusione e rifinitura. <em>DPI:</em> mascherina FFP2/FFP3 e aspiratore da banco sempre attivo.",
+            ambiente: "<strong>GHS09 — Pericoloso per l'ambiente:</strong> residui di leghe pesanti, acidi di decapaggio esausti, monomeri non polimerizzati. <em>Regole:</em> non versare negli scarichi comuni; conferire negli appositi contenitori per rifiuti speciali di laboratorio."
+        };
+        function showClp(k) { document.getElementById('clpBox').innerHTML = clpInfo[k]; }
+
+        const reportTemplateText = `RELAZIONE TECNICA DI LABORATORIO — SCIENZE DEI MATERIALI DENTALI
+I.P.S.I.A. "Gaslini Meucci" - Genova Bolzaneto
+Docente: Prof. Fabio De Paz
+Studente: ___________________________  Classe: _____  Data: __/__/____
+
+1. INTESTAZIONE E TITOLO DELL'ESPERIENZA
+   ...
+
+2. OBIETTIVO
+   ...
+
+3. MATERIALI, ATTREZZATURE E SCHEDE DI SICUREZZA (SDS)
+   - Materiali impiegati:
+   - Rischi (chimici CLP o meccanici) e DPI indossati:
+
+4. PROCEDIMENTO OPERATIVO (forma impersonale)
+   - Fase 1:
+   - Fase 2:
+
+5. DATI E OSSERVAZIONI
+   (Rapporti A/P, tempi di lavorazione/presa, temperature, misure, eventuali difetti...)
+
+6. CONCLUSIONI
+   ...
+`;
+
+        function copyTextSafe(text, btnId, successLabel) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            const btn = document.getElementById(btnId);
+            if (btn) {
+                const orig = btn.textContent;
+                btn.textContent = successLabel;
+                setTimeout(() => { btn.textContent = orig; }, 2000);
+            }
+        }
+
+        function copyReportTemplate() {
+            copyTextSafe(reportTemplateText, 'btnCopyReport', '✅ Traccia copiata negli appunti!');
+        }
+
+        function copySiteUrl(btnId) {
+            copyTextSafe(OFFICIAL_SITE_URL, btnId, '✅ Link copiato!');
+        }
+
+        /* =========================================================
+           GRIGLIA VALUTAZIONE, MODALE QR, CONTATORE & DSA
+           ========================================================= */
+        function renderEvalGrid() {
+            document.getElementById('evalTableBody').innerHTML = evalGrid.map(r => {
+                const rowBg = r.v <= 5 ? 'bg-red-50/40' : r.v === 6 ? 'bg-sky-50/50' : r.v >= 9 ? 'bg-emerald-50/50' : 'bg-white';
+                const badgeColor = r.v <= 5 ? 'text-ytRed' : r.v >= 9 ? 'text-sitesEmerald' : 'text-brandBlue';
+                return `
+                    <tr class="${rowBg} hover:bg-slate-50 transition">
+                        <td class="py-3 px-4 text-center font-extrabold text-base ${badgeColor}">${r.v}</td>
+                        <td class="py-3 px-4">${r.c}</td>
+                        <td class="py-3 px-4">${r.a}</td>
+                        <td class="py-3 px-4">${r.l}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function openQrModal() { document.getElementById('qrModal').classList.remove('hidden'); }
+        function closeQrModal() { document.getElementById('qrModal').classList.add('hidden'); }
+
+        function initLocalVisitCounter() {
+            let visits = 1;
+            try {
+                visits = parseInt(localStorage.getItem('sitodp_visits') || '0', 10) + 1;
+                localStorage.setItem('sitodp_visits', String(visits));
+            } catch (e) { /* storage disabilitato */ }
+            document.getElementById('visitCount').textContent = visits.toLocaleString('it-IT');
+        }
+
+        function toggleDsaMode() {
+            const active = document.body.classList.toggle('dsa-mode');
+            const btn = document.getElementById('btnDsa');
+            btn.classList.toggle('bg-brandBlue', active);
+            btn.classList.toggle('text-white', active);
+            btn.classList.toggle('border-brandBlue', active);
+        }
+        function toggleMobileMenu() { document.getElementById('mobileMenu').classList.toggle('hidden'); }
+
+        window.onload = function () {
+            PureQR.renderToCanvas(document.getElementById('qrCardCanvas'), OFFICIAL_SITE_URL, 3);
+            PureQR.renderToCanvas(document.getElementById('qrModalCanvas'), OFFICIAL_SITE_URL, 4);
+            selectClass('3B');
+            calculateGypsum();
+            calculateAlloy();
+            calculatePh();
+            calculateDilution();
+            showClp('infiammabile');
+            renderEvalGrid();
+            initLocalVisitCounter();
+        };
+    </script>
+</body>
+</html>
