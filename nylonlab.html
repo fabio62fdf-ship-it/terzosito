@@ -1,0 +1,2025 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nylon Lab 3D — Il Poliammide in Odontotecnica</title>
+<style>
+:root {
+  --navy: #0f2942;
+  --navy-2: #173a5e;
+  --sky: #0ea5e9;
+  --sky-dark: #0284c7;
+  --teal: #0f766e;
+  --rose: #e87a90;
+  --rose-dark: #be185d;
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --text: #0f172a;
+  --muted: #475569;
+  --border: #e2e8f0;
+  --ok: #10b981;
+  --warn: #f59e0b;
+  --err: #ef4444;
+  --shadow: 0 4px 16px rgba(15, 41, 66, 0.08);
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+body.dsa {
+  background: #fdfbf2;
+  font-family: Verdana, Arial, Helvetica, sans-serif;
+  line-height: 1.75;
+  letter-spacing: 0.04em;
+  word-spacing: 0.12em;
+}
+body.dsa .card, body.dsa .panel {
+  border-color: #cbd5e1;
+  border-width: 2px;
+}
+
+/* Header */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--navy);
+  color: #fff;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+}
+.header-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 12px 16px;
+}
+.header-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--sky), var(--rose));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+}
+.brand h1 { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.01em; }
+.brand p { font-size: 0.72rem; color: #cbd5e1; }
+
+.dsa-btn {
+  background: rgba(255,255,255,0.12);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.28);
+  padding: 7px 12px;
+  border-radius: 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.dsa-btn:hover { background: rgba(255,255,255,0.22); }
+.dsa-btn.active { background: #fef08a; color: #0f172a; border-color: #eab308; }
+
+nav {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.nav-tab {
+  white-space: nowrap;
+  background: rgba(255,255,255,0.08);
+  color: #e2e8f0;
+  border: 1px solid transparent;
+  padding: 8px 13px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.nav-tab:hover { background: rgba(255,255,255,0.16); color: #fff; }
+.nav-tab.active { background: var(--sky); color: #fff; box-shadow: 0 2px 8px rgba(14,165,233,0.4); }
+
+/* Layout */
+main {
+  flex: 1;
+  max-width: 1280px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 18px 16px 32px;
+}
+.section { display: none; }
+.section.active { display: block; animation: fadeIn 0.2s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.section-head h2 { font-size: 1.35rem; color: var(--navy); font-weight: 800; }
+.section-head p { font-size: 0.88rem; color: var(--muted); }
+
+.card, .panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 15px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn:active { transform: scale(0.98); }
+.btn-primary { background: var(--sky); color: #fff; }
+.btn-primary:hover { background: var(--sky-dark); }
+.btn-play { background: #10b981; color: #fff; font-size: 0.92rem; padding: 10px 18px; }
+.btn-play:hover { background: #059669; }
+.btn-play.playing { background: #f59e0b; color: #0f172a; }
+.btn-secondary { background: #e2e8f0; color: var(--navy); }
+.btn-secondary:hover { background: #cbd5e1; }
+.btn-outline { background: #fff; color: var(--navy); border-color: #cbd5e1; }
+.btn-outline:hover { background: #f1f5f9; }
+.btn-outline.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+.btn-danger { background: var(--err); color: #fff; }
+.btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+
+/* Grid Helpers */
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.lab-layout { display: grid; grid-template-columns: 1.75fr 1fr; gap: 16px; }
+@media (max-width: 960px) {
+  .lab-layout, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+}
+
+/* Lab Canvas Area */
+.canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: 390px;
+  background: #0b1e33;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid #1e3a5f;
+}
+.canvas-wrap canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.canvas-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(11, 30, 51, 0.55);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+.canvas-overlay.hidden { display: none; }
+.overlay-btn {
+  background: #10b981;
+  color: #fff;
+  border: 3px solid #fff;
+  border-radius: 999px;
+  padding: 14px 26px;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+}
+.controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+}
+.scrubber-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+.scrubber-row input[type=range] {
+  flex: 1;
+  accent-color: var(--sky);
+  height: 6px;
+  cursor: pointer;
+}
+.timer-badge {
+  font-family: monospace;
+  font-weight: 800;
+  font-size: 0.95rem;
+  background: var(--navy);
+  color: #fff;
+  padding: 5px 10px;
+  border-radius: 8px;
+}
+.phase-pills {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin-top: 10px;
+}
+@media (max-width: 640px) { .phase-pills { grid-template-columns: repeat(2, 1fr); } }
+.phase-pill {
+  padding: 7px 6px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #f1f5f9;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s;
+}
+.phase-pill.active { background: var(--sky); color: #fff; border-color: var(--sky-dark); }
+.phase-pill.done { background: #e0f2fe; color: var(--navy); border-color: #7dd3fc; }
+
+.telemetry {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+.tele-box {
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 8px 10px;
+  text-align: center;
+}
+.tele-label { font-size: 0.68rem; text-transform: uppercase; font-weight: 800; color: var(--muted); }
+.tele-val { font-family: monospace; font-size: 0.92rem; font-weight: 800; color: var(--navy); margin-top: 2px; }
+
+.info-box {
+  border-radius: 10px;
+  padding: 11px 12px;
+  font-size: 0.84rem;
+  margin-top: 10px;
+}
+.info-box.sky { background: #f0f9ff; border: 1px solid #bae6fd; color: #0c4a6e; }
+.info-box.rose { background: #fff1f2; border: 1px solid #fecdd3; color: #881337; }
+.info-box.green { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+.info-box h4 { font-size: 0.76rem; text-transform: uppercase; margin-bottom: 4px; letter-spacing: 0.03em; }
+
+/* 3D Viewer */
+.viewer3d-wrap {
+  position: relative;
+  width: 100%;
+  height: 430px;
+  background: radial-gradient(circle at 50% 30%, #1e3a5f, #091524);
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid #1e3a5f;
+  touch-action: none;
+  cursor: grab;
+}
+.viewer3d-wrap:active { cursor: grabbing; }
+.viewer3d-wrap canvas { width: 100%; height: 100%; display: block; }
+.viewer3d-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+/* Glossary */
+.search-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.input {
+  padding: 9px 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  background: #fff;
+  color: var(--text);
+  outline: none;
+}
+.input:focus { border-color: var(--sky); box-shadow: 0 0 0 3px rgba(14,165,233,0.18); }
+
+/* Flashcards */
+.fc-stage {
+  max-width: 680px;
+  margin: 0 auto;
+  perspective: 1200px;
+}
+.fc-card {
+  width: 100%;
+  height: 280px;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+  cursor: pointer;
+}
+.fc-card.flipped { transform: rotateY(180deg); }
+.fc-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 18px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 10px 26px rgba(15,41,66,0.12);
+}
+.fc-front { background: #fff; border: 2px solid #cbd5e1; color: var(--navy); }
+.fc-back { background: linear-gradient(135deg, var(--navy), var(--teal)); color: #fff; transform: rotateY(180deg); }
+.fc-text { font-size: 1.15rem; font-weight: 700; text-align: center; line-height: 1.45; }
+.badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  background: #e0f2fe;
+  color: var(--navy);
+}
+.badge.rose { background: #ffe4e6; color: var(--rose-dark); }
+.badge.green { background: #d1fae5; color: #065f46; }
+.badge.amber { background: #fef3c7; color: #92400e; }
+
+/* Board Game */
+.goose-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+}
+@media (max-width: 760px) { .goose-grid { grid-template-columns: repeat(4, 1fr); } }
+.tile {
+  min-height: 68px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 0.68rem;
+}
+.tile.start { background: var(--navy); color: #fff; border-color: var(--navy); }
+.tile.finish { background: linear-gradient(135deg, #facc15, #f59e0b); color: #0f172a; border-color: #d97706; }
+.tile.bonus { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+.tile.hazard { background: #fff1f2; border-color: #fda4af; color: #881337; }
+.tile.special { background: #f0f9ff; border-color: #7dd3fc; color: #0c4a6e; }
+.pawn {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.35);
+  margin-right: 2px;
+}
+.dice-box {
+  width: 64px;
+  height: 64px;
+  margin: 8px auto;
+  border-radius: 14px;
+  background: var(--navy);
+  color: #fff;
+  font-size: 1.9rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 14px rgba(0,0,0,0.2);
+}
+.dice-box.rolling { animation: spin 0.3s linear infinite; }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+/* Modal */
+.modal-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(15, 23, 42, 0.72);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.modal-bg.open { display: flex; }
+.modal {
+  background: #fff;
+  border-radius: 18px;
+  max-width: 620px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 22px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+}
+.opt-btn {
+  width: 100%;
+  text-align: left;
+  padding: 11px 14px;
+  margin-top: 8px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--navy);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.opt-btn:hover:not(:disabled) { border-color: var(--sky); background: #f0f9ff; }
+.opt-btn.correct { background: #ecfdf5; border: 2px solid #10b981; color: #065f46; }
+.opt-btn.wrong { background: #fff1f2; border: 2px solid #ef4444; color: #991b1b; }
+
+/* Table */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+th, td { padding: 9px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: top; }
+th { background: #f1f5f9; color: var(--navy); font-weight: 800; }
+
+/* Progress bar */
+.prog-bg { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+.prog-fill { height: 100%; background: var(--sky); transition: width 0.25s; }
+
+/* Confetti canvas */
+#confetti-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 200;
+  display: none;
+}
+
+footer {
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--muted);
+  padding: 14px;
+  border-top: 1px solid var(--border);
+  background: #fff;
+}
+</style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+
+<header>
+  <div class="header-inner">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-icon">🦷</div>
+        <div>
+          <h1>Nylon Lab 3D — Il Poliammide in Odontotecnica</h1>
+          <p>App didattica interattiva 4°–5° anno • Zero dipendenze esterne • Ivanova 2026 • Vojdani &amp; Giti 2015 • Ceraulo 2025</p>
+        </div>
+      </div>
+      <button id="btn-dsa" class="dsa-btn" type="button">👁️ Alta Leggibilità (DSA)</button>
+    </div>
+    <nav id="main-nav">
+      <button class="nav-tab active" data-tab="labs" type="button">🔬 Laboratori 60s</button>
+      <button class="nav-tab" data-tab="viewer3d" type="button">🦷 Protesi 3D</button>
+      <button class="nav-tab" data-tab="glossary" type="button">📖 Glossario</button>
+      <button class="nav-tab" data-tab="flashcards" type="button">🃏 Flashcards</button>
+      <button class="nav-tab" data-tab="game" type="button">🎲 Gioco dell'Oca</button>
+      <button class="nav-tab" data-tab="teacher" type="button">🔒 Guida Docente</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ==================== SEZIONE 1: 3 LABORATORI 60s ==================== -->
+  <section id="sec-labs" class="section active">
+    <div class="section-head">
+      <div>
+        <h2>Laboratori Didattici Animati (60 Secondi)</h2>
+        <p>Scegli la lavorazione e premi <strong>▶ Avvia lavorazione</strong> per seguire ogni fase in tempo reale.</p>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <button class="btn btn-outline active" data-lab="0" type="button">1. Termo-iniezione</button>
+        <button class="btn btn-outline" data-lab="1" type="button">2. Riparazione &amp; Laser</button>
+        <button class="btn btn-outline" data-lab="2" type="button">3. Stampa 3D FFF</button>
+      </div>
+    </div>
+
+    <div class="lab-layout">
+      <div class="card">
+        <div class="canvas-wrap">
+          <canvas id="lab-canvas"></canvas>
+          <div id="lab-overlay" class="canvas-overlay">
+            <button id="lab-overlay-play" class="overlay-btn" type="button">▶ Avvia lavorazione (1:00)</button>
+            <span style="color:#e2e8f0;font-size:0.8rem;font-weight:700;">Clicca per avviare l'animazione sincronizzata</span>
+          </div>
+        </div>
+
+        <div class="controls-bar">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <button id="lab-play-btn" class="btn btn-play" type="button">▶ Avvia lavorazione</button>
+            <button id="lab-reset-btn" class="btn btn-secondary" type="button">↺ Reset</button>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+            <span style="font-size:0.75rem;font-weight:700;color:var(--muted);">Velocità:</span>
+            <button class="btn btn-outline btn-sm active" data-spd="1" type="button">1×</button>
+            <button class="btn btn-outline btn-sm" data-spd="2" type="button">2×</button>
+            <button class="btn btn-outline btn-sm" data-spd="4" type="button">4×</button>
+            <span id="lab-timer" class="timer-badge">00:00 / 01:00</span>
+          </div>
+        </div>
+
+        <div class="scrubber-row">
+          <span style="font-size:0.72rem;font-weight:700;color:var(--muted);">0s</span>
+          <input id="lab-scrubber" type="range" min="0" max="60" step="0.1" value="0">
+          <span style="font-size:0.72rem;font-weight:700;color:var(--muted);">60s</span>
+        </div>
+
+        <div id="lab-phase-pills" class="phase-pills"></div>
+
+        <div class="telemetry">
+          <div class="tele-box">
+            <div class="tele-label" id="tele-lbl-1">Temperatura</div>
+            <div class="tele-val" id="tele-val-1">24 °C</div>
+          </div>
+          <div class="tele-box">
+            <div class="tele-label" id="tele-lbl-2">Pressione</div>
+            <div class="tele-val" id="tele-val-2">0.0 bar</div>
+          </div>
+          <div class="tele-box">
+            <div class="tele-label" id="tele-lbl-3">Stato / Ra</div>
+            <div class="tele-val" id="tele-val-3">Pronto</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <span id="lab-phase-badge" class="badge">Fase 1 / 5</span>
+          <h3 id="lab-title" style="font-size:1.1rem;color:var(--navy);margin-top:8px;">Lab 1: Termo-iniezione, Finitura e Lucidatura</h3>
+          <p id="lab-phase-title" style="font-weight:800;color:var(--sky-dark);font-size:0.95rem;margin-top:4px;"></p>
+
+          <div class="info-box sky">
+            <h4>Cosa succede in laboratorio</h4>
+            <p id="lab-phase-desc"></p>
+          </div>
+          <div class="info-box green">
+            <h4>Parametri &amp; Evidenza Scientifica</h4>
+            <p id="lab-phase-params"></p>
+          </div>
+          <div class="info-box rose">
+            <h4>⚠️ Errori critici da evitare</h4>
+            <p id="lab-phase-error"></p>
+          </div>
+        </div>
+        <p style="font-size:0.72rem;color:var(--muted);margin-top:12px;">Suggerimento: puoi cliccare su una delle 5 fasi o trascinare la barra 0–60s per studiare il passaggio desiderato.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SEZIONE 2: GALLERIA PROTESI 3D ==================== -->
+  <section id="sec-viewer3d" class="section">
+    <div class="section-head">
+      <div>
+        <h2>Galleria 3D Interattiva delle Protesi</h2>
+        <p>Motore 3D procedurale in HTML5 Canvas con illuminazione Phong. Trascina per ruotare a 360°.</p>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <button class="btn btn-outline btn-sm active" data-m3d="0" type="button">1. Cl. III Mono</button>
+        <button class="btn btn-outline btn-sm" data-m3d="1" type="button">2. Cl. I Bilaterale</button>
+        <button class="btn btn-outline btn-sm" data-m3d="2" type="button">3. Ibrida Metallo+Nylon</button>
+        <button class="btn btn-outline btn-sm" data-m3d="3" type="button">4. Stampa 3D FFF</button>
+      </div>
+    </div>
+
+    <div class="lab-layout">
+      <div class="card">
+        <div class="viewer3d-wrap" id="viewer3d-wrap">
+          <canvas id="canvas3d"></canvas>
+        </div>
+        <div class="viewer3d-controls">
+          <button id="m3d-zoom-in" class="btn btn-outline btn-sm" type="button">＋ Zoom</button>
+          <button id="m3d-zoom-out" class="btn btn-outline btn-sm" type="button">－ Zoom</button>
+          <button id="m3d-auto" class="btn btn-outline btn-sm active" type="button">🔄 Auto-rotazione: ON</button>
+          <button id="m3d-explode" class="btn btn-outline btn-sm" type="button">🧩 Vista Esplosa: OFF</button>
+          <button id="m3d-wire" class="btn btn-outline btn-sm" type="button">🕸️ Wireframe: OFF</button>
+          <button id="m3d-light" class="btn btn-outline btn-sm" type="button">💡 Luce: Studio</button>
+          <button id="m3d-reset" class="btn btn-secondary btn-sm" type="button">↺ Reset Vista</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <span id="m3d-badge" class="badge rose">Protesi Flessibile</span>
+        <h3 id="m3d-title" style="font-size:1.15rem;color:var(--navy);margin-top:8px;"></h3>
+        <p id="m3d-desc" style="font-size:0.86rem;color:var(--muted);margin-top:6px;"></p>
+        <div class="info-box sky">
+          <h4>Indicazione Clinica Elettiva</h4>
+          <p id="m3d-ind"></p>
+        </div>
+        <div class="info-box green">
+          <h4>Vantaggi</h4>
+          <p id="m3d-pro"></p>
+        </div>
+        <div class="info-box rose">
+          <h4>Limiti &amp; Note Scientifiche</h4>
+          <p id="m3d-con"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SEZIONE 3: GLOSSARIO ==================== -->
+  <section id="sec-glossary" class="section">
+    <div class="section-head">
+      <div>
+        <h2>Glossario Tecnico (24 Voci)</h2>
+        <p>Termini chiave di chimica, lavorazione, meccanica e clinica del poliammide.</p>
+      </div>
+    </div>
+    <div class="card search-bar">
+      <input id="gl-search" class="input" type="text" placeholder="Cerca termine (es. Rocatec, Candida, 2,5%)..." style="min-width:260px;flex:1;">
+      <div style="display:flex;flex-wrap:wrap;gap:6px;" id="gl-cats">
+        <button class="btn btn-outline btn-sm active" data-gcat="Tutti" type="button">Tutti</button>
+        <button class="btn btn-outline btn-sm" data-gcat="Chimica" type="button">Chimica</button>
+        <button class="btn btn-outline btn-sm" data-gcat="Lavorazione" type="button">Lavorazione</button>
+        <button class="btn btn-outline btn-sm" data-gcat="Meccanica" type="button">Meccanica</button>
+        <button class="btn btn-outline btn-sm" data-gcat="Clinica & Biologia" type="button">Clinica &amp; Biologia</button>
+      </div>
+    </div>
+    <div id="gl-grid" class="grid-3"></div>
+  </section>
+
+  <!-- ==================== SEZIONE 4: FLASHCARDS ==================== -->
+  <section id="sec-flashcards" class="section">
+    <div class="section-head">
+      <div>
+        <h2>Flashcards 3D Interattive (24 Carte)</h2>
+        <p>Clicca sulla carta per capovolgerla e monitora il tuo livello di preparazione.</p>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+        <select id="fc-filter" class="input">
+          <option value="Tutti">Tutte le categorie</option>
+          <option value="Chimica">Chimica</option>
+          <option value="Lavorazione">Lavorazione</option>
+          <option value="Meccanica">Meccanica</option>
+          <option value="Clinica & Biologia">Clinica &amp; Biologia</option>
+          <option value="Ripassare">Solo da ripassare</option>
+        </select>
+        <button id="fc-shuffle" class="btn btn-secondary btn-sm" type="button">🔀 Mescola</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;font-size:0.84rem;font-weight:700;margin-bottom:6px;">
+        <span id="fc-count">Carta 1 / 24</span>
+        <span id="fc-mastery" style="color:var(--teal);">Imparate: 0 / 24</span>
+      </div>
+      <div class="prog-bg"><div id="fc-prog" class="prog-fill" style="width:0%;"></div></div>
+    </div>
+
+    <div class="fc-stage">
+      <div id="fc-card" class="fc-card">
+        <div class="fc-face fc-front">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span id="fc-front-cat" class="badge">Chimica</span>
+            <span style="font-size:0.74rem;color:var(--muted);">Clicca per girare ↻</span>
+          </div>
+          <div id="fc-front-q" class="fc-text"></div>
+          <div style="text-align:center;font-size:0.72rem;color:var(--muted);">Fronte — Domanda</div>
+        </div>
+        <div class="fc-face fc-back">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="badge green">Risposta</span>
+            <span style="font-size:0.74rem;color:#bae6fd;">Clicca per tornare ↺</span>
+          </div>
+          <div id="fc-back-a" class="fc-text" style="font-size:1rem;"></div>
+          <div id="fc-back-ref" style="text-align:center;font-size:0.74rem;color:#bae6fd;"></div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:16px;">
+        <button id="fc-prev" class="btn btn-outline" type="button">◀ Precedente</button>
+        <div style="display:flex;gap:8px;">
+          <button id="fc-review" class="btn btn-secondary" type="button">↻ Da ripassare</button>
+          <button id="fc-know" class="btn btn-play" style="padding:9px 15px;font-size:0.85rem;" type="button">✓ Imparata</button>
+        </div>
+        <button id="fc-next" class="btn btn-outline" type="button">▶ Successiva</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SEZIONE 5: GIOCO DELL'OCA (100 DOMANDE) ==================== -->
+  <section id="sec-game" class="section">
+    <div class="section-head">
+      <div>
+        <h2>Gioco dell'Oca Odontotecnico (100 Domande)</h2>
+        <p>Tabellone da 32 caselle a turni alternati con domande pescate senza ripetizione.</p>
+      </div>
+      <button id="game-new-btn" class="btn btn-secondary btn-sm" type="button">⚙️ Nuova partita</button>
+    </div>
+
+    <div id="game-setup" class="card" style="max-width:600px;margin:0 auto;">
+      <h3 style="color:var(--navy);margin-bottom:10px;">Configura Squadre (2–4)</h3>
+      <div style="margin-bottom:12px;">
+        <label style="font-size:0.85rem;font-weight:700;">Numero squadre: </label>
+        <select id="game-num-players" class="input">
+          <option value="2">2 Squadre</option>
+          <option value="3">3 Squadre</option>
+          <option value="4">4 Squadre</option>
+        </select>
+      </div>
+      <div id="game-player-inputs" class="grid-2" style="margin-bottom:14px;"></div>
+      <button id="game-start-btn" class="btn btn-play" style="width:100%;" type="button">🎲 Inizia la partita</button>
+    </div>
+
+    <div id="game-area" style="display:none;">
+      <div class="lab-layout" style="grid-template-columns:2.1fr 1fr;">
+        <div class="card">
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;font-size:0.72rem;font-weight:700;">
+            <span class="badge green">Casella 5: Lucidatura +2</span>
+            <span class="badge rose">Casella 9: Surriscald. -2</span>
+            <span class="badge">Casella 14: Rocatec → 17</span>
+            <span class="badge amber">Casella 19: Curry/Vino fermo 1t</span>
+            <span class="badge green">Casella 23: Laser +2</span>
+            <span class="badge rose">Casella 27: Al₂O₃ → 24</span>
+          </div>
+          <div id="goose-grid" class="goose-grid"></div>
+        </div>
+        <div class="card" style="text-align:center;">
+          <p style="font-size:0.74rem;text-transform:uppercase;font-weight:800;color:var(--muted);">Turno corrente</p>
+          <div id="game-turn-badge" class="badge" style="margin-top:6px;font-size:0.9rem;padding:6px 14px;color:#fff;">Squadra 1</div>
+          <div id="game-dice" class="dice-box">🎲</div>
+          <button id="game-roll-btn" class="btn btn-play" style="width:100%;" type="button">🎲 Lancia il Dado</button>
+          <p style="font-size:0.75rem;color:var(--muted);margin-top:8px;">Domande rimaste: <strong id="game-deck-left">100</strong>/100</p>
+          <div id="game-scores" style="margin-top:12px;text-align:left;"></div>
+          <div id="game-log" style="margin-top:10px;max-height:130px;overflow-y:auto;text-align:left;font-size:0.74rem;color:var(--muted);border-top:1px solid #e2e8f0;padding-top:8px;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SEZIONE 6: GUIDA DOCENTE ==================== -->
+  <section id="sec-teacher" class="section">
+    <div id="teacher-login" class="card" style="max-width:440px;margin:20px auto;text-align:center;">
+      <div style="font-size:2.2rem;margin-bottom:8px;">🔒</div>
+      <h2 style="color:var(--navy);font-size:1.25rem;">Area Riservata Docente</h2>
+      <p style="font-size:0.84rem;color:var(--muted);margin:6px 0 14px;">Inserisci la password docente per sbloccare piano lezione, note critiche e chiave delle 100 domande.</p>
+      <div style="display:flex;gap:6px;margin-bottom:10px;">
+        <input id="teacher-pwd" class="input" type="password" placeholder="Password docente..." style="flex:1;">
+        <button id="teacher-toggle-pwd" class="btn btn-outline btn-sm" type="button">👁️</button>
+      </div>
+      <p id="teacher-err" style="display:none;color:var(--err);font-size:0.8rem;font-weight:700;margin-bottom:8px;">Password errata. Riprova.</p>
+      <button id="teacher-submit" class="btn btn-primary" style="width:100%;" type="button">Accedi</button>
+    </div>
+
+    <div id="teacher-panel" style="display:none;">
+      <div class="section-head">
+        <div>
+          <h2>Guida Docente — Modulo Nylon (Poliammide)</h2>
+          <p>Piano lezione, confronto materiali, note critiche scientifiche e chiave delle 100 domande.</p>
+        </div>
+        <button id="teacher-logout" class="btn btn-danger btn-sm" type="button">🔒 Esci / Blocca</button>
+      </div>
+
+      <div class="card" style="margin-bottom:14px;">
+        <h3 style="color:var(--navy);margin-bottom:8px;">1. Piano Lezione (4 Ore — 4°/5° Anno Odontotecnico)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Ora</th><th>Fase &amp; Attività</th><th>Strumenti App</th><th>Inclusione DSA</th></tr></thead>
+            <tbody>
+              <tr><td><strong>1ª</strong></td><td>Identità chimica del nylon vs PMMA, struttura semicristallina, reazione di policondensazione.</td><td>Slide PPTX + Glossario</td><td>Attivare toggle Alta Leggibilità (DSA).</td></tr>
+              <tr><td><strong>2ª</strong></td><td>Processi di laboratorio: termo-iniezione, riparazione Rocatec/4-META/laser e stampa 3D FFF.</td><td>3 Laboratori 60s (velocità 1× con pause)</td><td>Saltare tra le 5 fasi visive associando le parole chiave.</td></tr>
+              <tr><td><strong>3ª</strong></td><td>Proprietà meccaniche, igroscopicità, bio-film, indicazioni cliniche e soluzioni ibride.</td><td>Protesi 3D + Flashcards</td><td>Studio cooperativo a coppie con filtro "Da ripassare".</td></tr>
+              <tr><td><strong>4ª</strong></td><td>Verifica formativa ludica a squadre e debriefing critico sulle contraddizioni della letteratura.</td><td>Gioco dell'Oca (100 domande)</td><td>Tempi distesi, lettura ad alta voce della domanda.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px;">
+        <h3 style="color:var(--navy);margin-bottom:8px;">2. Tabella Comparativa Completa</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Materiale</th><th>Rigidità / Modulo</th><th>Estetica</th><th>Lavorazione &amp; Riparabilità</th><th>Biologia &amp; Indicazione</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Nylon (Poliammide)</strong></td><td>Basso (1–2 GPa; Lucitone FRS 1714–1937 MPa). Res. trasv. 117,2 MPa.</td><td>Eccellente (ganci rosa traslucidi). Macchie &gt;3 NBS in caffè/vino/curry.</td><td>Termo-iniezione (~2,5% ritiro) o 3D FFF. Riparazione solo con Rocatec + 4-META.</td><td>Monomer-free, metal-free. Più Candida. NMCD, microstomia, sottosquadri.</td></tr>
+              <tr><td><strong>PMMA (Acrilico)</strong></td><td>Moderato (~2–3 GPa). Più duro ma più fragile agli urti.</td><td>Buona.</td><td>Facile lucidatura, ribasatura e riparazione chimica.</td><td>Rischio monomero residuo (allergia tipo IV). Gold standard generale.</td></tr>
+              <tr><td><strong>Scheletrato Metallico</strong></td><td>Massima rigidità strutturale.</td><td>Scarsa (ganci metallici visibili).</td><td>Fusione / CAD-CAM; ottima stabilità dimensionale.</td><td>Possibile allergia a metalli. Selle estese (Cl. I–II) o protesi ibride.</td></tr>
+              <tr><td><strong>PEEK</strong></td><td>~3,5–4 GPa (simile all'osso); Tg ~143 °C.</td><td>Opaco (richiede rivestimento estetico).</td><td>Fresatura CAD/CAM; inerte (richiede trattamenti adesivi).</td><td>Metal-free, radiolucente. Strutture implantari e abutment.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px;">
+        <h3 style="color:var(--navy);margin-bottom:8px;">3. Note Critiche sulle Fonti (Spunti per la Classe)</h3>
+        <ul style="padding-left:18px;font-size:0.86rem;color:var(--text);">
+          <li><strong>Sorzione idrica contrastante:</strong> Takabayashi (2010) e Lai (2003) evidenziano elevato assorbimento legato ai gruppi ammidici (soglia ISO 32 µg/mm³), mentre Shah et al. (2014) riportano valori inferiori al PMMA grazie ai forti legami a idrogeno intercatena.</li>
+          <li><strong>Effetto del termociclaggio:</strong> Takahashi et al. (2012) mostrano che lo stress termico riduce modulo e resistenza flessionale in Valplast, ma li aumenta in Lucitone FRS (riducendone però la resistenza all'impatto).</li>
+          <li><strong>Evidenze cliniche limitate (Ceraulo et al., 2025):</strong> la revisione PRISMA include solo 9 studi (6 case report, 3 case series) su 11 pazienti totali (molti ad alto rischio di bias JBI). <strong>Nessun paziente</strong> presentava allergia al PMMA confermata da patch test.</li>
+          <li><strong>Promemoria archivio:</strong> i due PDF <code>jds-16-1.pdf</code> e <code>1-87438-Giti.doc.pdf</code> sono duplicati identici della revisione di Vojdani &amp; Giti (2015).</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="search-bar" style="margin-bottom:10px;">
+          <h3 style="color:var(--navy);">4. Chiave di Correzione (Tutte le 100 Domande)</h3>
+          <input id="tq-search" class="input" type="text" placeholder="Filtra domanda o fonte..." style="min-width:240px;">
+        </div>
+        <div id="tq-list" style="max-height:380px;overflow-y:auto;"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Modale Domanda Gioco dell'Oca -->
+<div id="quiz-modal" class="modal-bg">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+      <span id="qm-cat" class="badge">Categoria</span>
+      <span id="qm-info" style="font-size:0.75rem;font-weight:700;color:var(--rose-dark);">Casella</span>
+    </div>
+    <h3 id="qm-q" style="font-size:1.05rem;color:var(--navy);margin-bottom:10px;"></h3>
+    <div id="qm-opts"></div>
+    <div id="qm-fb" class="info-box" style="display:none;margin-top:12px;"></div>
+    <button id="qm-next" class="btn btn-primary" style="display:none;width:100%;margin-top:12px;" type="button">Prosegui Turno →</button>
+  </div>
+</div>
+
+<!-- Modale Vittoria -->
+<div id="win-modal" class="modal-bg">
+  <div class="modal" style="text-align:center;">
+    <div style="font-size:3rem;">🏆</div>
+    <h2 style="color:var(--navy);margin:6px 0;">Traguardo Raggiunto!</h2>
+    <p id="win-msg" style="font-size:0.95rem;color:var(--muted);margin-bottom:16px;"></p>
+    <button id="win-replay" class="btn btn-play" type="button">🎲 Nuova partita</button>
+  </div>
+</div>
+
+<footer>
+  Nylon Lab 3D — Il Poliammide in Odontotecnica • Fonti: Ivanova et al. (2026), Vojdani &amp; Giti (2015), Ceraulo et al. (2025)
+</footer>
+
+<script>
+/* Helper universale per rettangoli arrotondati (niente ctx.roundRect nativo) */
+function roundRectPath(ctx, x, y, w, h, r) {
+  var rad = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.lineTo(x + w - rad, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+  ctx.lineTo(x + w, y + h - rad);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+  ctx.lineTo(x + rad, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+  ctx.lineTo(x, y + rad);
+  ctx.quadraticCurveTo(x, y, x + rad, y);
+  ctx.closePath();
+}
+
+/* ==================== NAVIGAZIONE & DSA ==================== */
+function initNav() {
+  var dsaBtn = document.getElementById('btn-dsa');
+  dsaBtn.addEventListener('click', function () {
+    document.body.classList.toggle('dsa');
+    dsaBtn.classList.toggle('active');
+  });
+
+  var tabs = document.querySelectorAll('.nav-tab');
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      var target = tab.getAttribute('data-tab');
+      tabs.forEach(function (t) { t.classList.remove('active'); });
+      tab.classList.add('active');
+      document.querySelectorAll('.section').forEach(function (s) { s.classList.remove('active'); });
+      var sec = document.getElementById('sec-' + target);
+      if (sec) sec.classList.add('active');
+
+      if (target === 'labs') {
+        resizeLabCanvas();
+        drawLabFrame();
+      } else if (target === 'viewer3d') {
+        resize3DCanvas();
+        draw3DScene();
+      }
+    });
+  });
+}
+
+/* ==================== SEZIONE 1: 3 LABORATORI 60s ==================== */
+var LABS = [
+  {
+    name: 'Lab 1: Termo-iniezione, Finitura e Lucidatura',
+    phases: [
+      { start: 0, end: 12, short: '1. Riscaldam.', title: 'Riscaldamento Cartuccia (0–12s)', desc: 'I granuli/cartuccia di poliammide termoplastico vengono portati allo stato plastico nel forno. La policondensazione è già completata: zero monomero residuo rispetto al PMMA.', params: 'Polimero semicristallino (Valplast/Lucitone FRS) • Nessuna reazione chimica di polimerizzazione in muffola.', error: 'Temperature troppo alte o tempi eccessivi degradano irreversibilmente le catene polimeriche e il colore.' },
+      { start: 12, end: 26, short: '2. Iniezione', title: 'Iniezione ad Alta Pressione (12–26s)', desc: 'Il pistone spinge il nylon fuso rosa traslucido nella muffola preriscaldata, riempiendo le selle e i ganci elastici nei sottosquadri.', params: 'Stampaggio a termo-iniezione (heat-molding) ad alta pressione e temperatura controllata.', error: 'Pressione insufficiente genera vuoti e porosità; canali di colata stretti impediscono il riempimento.' },
+      { start: 26, end: 38, short: '3. Ritiro 2,5%', title: 'Raffreddamento e Ritiro Termico (26–38s)', desc: 'Durante il raffreddamento il nylon cristallizza e subisce una contrazione trasversale (cross-arch) clinicamente rilevante.', params: 'Ritiro termico ~2,5% cross-arch (2,8× superiore al PMMA convenzionale, Parvizi et al., 2004).', error: 'Raffreddamento brusco o apertura precoce della muffola causa distorsione (warpage).' },
+      { start: 38, end: 48, short: '4. Rugosità', title: 'Smuffolatura e Rugosità Iniziale (38–48s)', desc: 'All’apertura della muffola la superficie del nylon è più ruvida del PMMA per l’alta temperatura sullo stampo e la pressione di iniezione.', params: 'Bassa durezza superficiale Vickers: la superficie si graffia più facilmente rispetto al PMMA.', error: 'Consegnare una superficie non rifinita favorisce macchie (>3 NBS) e biofilm di Candida albicans.' },
+      { start: 48, end: 60, short: '5. Lucidatura', title: 'Finitura e Lucidatura Dedicata (48–60s)', desc: 'Utilizzare gommini e paste specifiche a BASSA velocità. Evitare frese convenzionali ad alta velocità che surriscaldano e lacerano il nylon.', params: 'Con lucidatura convenzionale accurata si raggiunge uno standard clinicamente accettabile (Abuzar, 2010).', error: 'Surriscaldare per attrito fonde localmente il termoplastico riducendo lucentezza e proprietà meccaniche.' }
+    ]
+  },
+  {
+    name: 'Lab 2: Riparazione e Trattamento Superficiale',
+    phases: [
+      { start: 0, end: 12, short: '1. Struttura', title: 'Zoom Microstrutturale (0–12s)', desc: 'La protesi in nylon arriva fratturata o da ribasare. La struttura semicristallina ordinata è chimicamente resistente e inerte ai comuni solventi.', params: 'Alta cristallinità = scarsa reattività con i primer chimici standard per PMMA.', error: 'Pensare di poter riparare il nylon esattamente come una protesi in resina acrilica amorfa.' },
+      { start: 12, end: 24, short: '2. Errore Al₂O₃', title: 'Errore Comune: Sabbiatura Al₂O₃ (12–24s)', desc: 'La sola sabbiatura con ossido di alluminio (Al₂O₃) e primer standard fallisce: dopo termociclaggio l’interfaccia si distacca nettamente.', params: 'Test termociclaggio negativo (Katsumata, 2009): il legame chimico non si forma.', error: 'Affidarsi a sola sabbiatura con Al₂O₃ + resina autopolimerizzante senza silicatizzazione.' },
+      { start: 24, end: 38, short: '3. Rocatec', title: 'Protocollo A1: Silicatizzazione Rocatec (24–38s)', desc: 'Le particelle di silice del sistema Rocatec rivestono tribochemicamente la superficie cristallina del nylon creando siti chimicamente reattivi.', params: 'Rivestimento tribochemico (Katsumata, 2009; Hamanaka, 2013): ancoraggio micro-meccanico + chimico.', error: 'Contaminare la superficie silicatizzata con saliva o grassi prima di applicare la resina.' },
+      { start: 38, end: 50, short: '4. 4-META', title: 'Protocollo A2: Resina 4-META/MMA-TBB (38–50s)', desc: 'L’applicazione di resina 4-META/MMA-TBB sullo strato silicatizzato forma un legame stabile resistente al taglio anche dopo termociclaggio.', params: 'Migliore resistenza al taglio (shear bond strength) post-termociclaggio in letteratura.', error: 'Omettere l’adesivo 4-META o applicare strati troppo spessi e non polimerizzati.' },
+      { start: 50, end: 60, short: '5. Laser vs NO', title: 'Protocollo B: Ribasante Siliconico (50–60s)', desc: 'Per ribasanti morbidi siliconici (es. Molloplast B): SÌ al laser Er,Cr:YSGG (2W–20Hz), NO assoluto alla sabbiatura con Al₂O₃.', params: 'Massima forza di peel bond con laser Er,Cr:YSGG (Korkmaz et al., 2013).', error: 'Sabbiare con Al₂O₃ peggiora la forza di adesione tra nylon Deflex e silicone morbido.' }
+    ]
+  },
+  {
+    name: 'Lab 3: Stampa 3D FFF in Poliammide',
+    phases: [
+      { start: 0, end: 12, short: '1. CAD', title: 'Progettazione CAD NMCD (0–12s)', desc: 'Scansione dell’arcata e progettazione digitale della protesi parziale senza ganci metallici (ispirato a Spintzyk et al., 2021 in Ceraulo 2025).', params: 'Mappatura precisa dei sottosquadri retentivi e spessori uniformi dei ganci estetici.', error: 'Ignorare la profondità dei sottosquadri causa ritenzione eccessiva o instabilità clinica.' },
+      { start: 12, end: 24, short: '2. Estrusore', title: 'Riscaldamento Estrusore & Filamento (12–24s)', desc: 'Caricamento del filamento in poliammide e preriscaldamento controllato dell’ugello per garantire fluidità senza degrado termico.', params: 'Fused Filament Fabrication (FFF) • Controllo rigoroso temperatura estrusore e piatto.', error: 'Filamento umido (il nylon è igroscopico) provoca bolle e delaminazione tra gli strati.' },
+      { start: 24, end: 42, short: '3. Stampa 3D', title: 'Deposizione Strato su Strato (24–42s)', desc: 'La testina estrude la base protesica e i ganci flessibili layer-by-layer, eliminando le alterazioni da pressione di iniezione in muffola.', params: 'Zero monomero residuo • Elevata ripetibilità digitale e minore spreco di materiale.', error: 'Sbalzi termici in camera di stampa causano distacco dal piatto (warping).' },
+      { start: 42, end: 52, short: '4. Supporti', title: 'Raffreddamento & Rimozione Supporti (42–52s)', desc: 'Raffreddamento controllato e rimozione delicata dei supporti di stampa senza forzare meccanicamente i sottili bracci ritentivi.', params: 'Verifica stabilità dimensionale e corretto inserimento nei sottosquadri.', error: 'Strappare i supporti bruscamente può deformare o lacerare i ganci flessibili.' },
+      { start: 52, end: 60, short: '5. Finitura', title: 'Finitura & Controllo Modello (52–60s)', desc: 'Levigatura delicata delle micro-striature degli strati e controllo dell’accoppiamento sul modello maestro rispetto alla termo-iniezione.', params: 'Superficie liscia indispensabile per ridurre placca, macchie e Candida albicans.', error: 'Consegnare il manufatto FFF grezzo: i solchi tra layer trattengono biofilm.' }
+    ]
+  }
+];
+
+var activeLab = 0;
+var labElapsed = 0;
+var labPlaying = false;
+var labSpeed = 1;
+var labInterval = null;
+var labLastTick = 0;
+
+function formatSec(s) {
+  var t = Math.max(0, Math.min(60, Math.floor(s)));
+  return '00:' + (t < 10 ? '0' + t : t) + ' / 01:00';
+}
+
+function getLabPhaseIdx(labIdx, sec) {
+  var phases = LABS[labIdx].phases;
+  for (var i = 0; i < phases.length; i++) {
+    if (sec >= phases[i].start && sec < phases[i].end) return i;
+  }
+  return phases.length - 1;
+}
+
+function resizeLabCanvas() {
+  var canvas = document.getElementById('lab-canvas');
+  if (!canvas) return;
+  var rect = canvas.getBoundingClientRect();
+  var w = Math.max(rect.width, 640);
+  var h = Math.max(rect.height, 360);
+  canvas.width = w;
+  canvas.height = h;
+}
+
+function renderLabPills() {
+  var wrap = document.getElementById('lab-phase-pills');
+  var phases = LABS[activeLab].phases;
+  wrap.innerHTML = phases.map(function (p, i) {
+    return '<button type="button" class="phase-pill" data-pidx="' + i + '">' + p.short + '</button>';
+  }).join('');
+  wrap.querySelectorAll('.phase-pill').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var idx = parseInt(btn.getAttribute('data-pidx'), 10);
+      labElapsed = LABS[activeLab].phases[idx].start + 0.1;
+      updateLabUI();
+      drawLabFrame();
+    });
+  });
+}
+
+function updateLabUI() {
+  var pIdx = getLabPhaseIdx(activeLab, labElapsed);
+  var ph = LABS[activeLab].phases[pIdx];
+  document.getElementById('lab-title').textContent = LABS[activeLab].name;
+  document.getElementById('lab-phase-badge').textContent = 'Fase ' + (pIdx + 1) + ' / 5';
+  document.getElementById('lab-phase-title').textContent = ph.title;
+  document.getElementById('lab-phase-desc').textContent = ph.desc;
+  document.getElementById('lab-phase-params').textContent = ph.params;
+  document.getElementById('lab-phase-error').textContent = ph.error;
+  document.getElementById('lab-timer').textContent = formatSec(labElapsed);
+  document.getElementById('lab-scrubber').value = labElapsed.toFixed(1);
+
+  var pills = document.querySelectorAll('#lab-phase-pills .phase-pill');
+  pills.forEach(function (el, i) {
+    el.classList.remove('active', 'done');
+    if (i === pIdx) el.classList.add('active');
+    else if (i < pIdx) el.classList.add('done');
+  });
+
+  var playBtn = document.getElementById('lab-play-btn');
+  if (labPlaying) {
+    playBtn.textContent = '⏸ Pausa';
+    playBtn.classList.add('playing');
+    document.getElementById('lab-overlay').classList.add('hidden');
+  } else {
+    playBtn.textContent = labElapsed >= 60 ? '↺ Rivedi lavorazione' : '▶ Avvia lavorazione';
+    playBtn.classList.remove('playing');
+  }
+
+  /* Telemetria live */
+  var l1 = document.getElementById('tele-lbl-1'), v1 = document.getElementById('tele-val-1');
+  var l2 = document.getElementById('tele-lbl-2'), v2 = document.getElementById('tele-val-2');
+  var l3 = document.getElementById('tele-lbl-3'), v3 = document.getElementById('tele-val-3');
+  if (activeLab === 0) {
+    var temp = labElapsed < 12 ? 25 + (labElapsed / 12) * 255 : labElapsed < 26 ? 280 : labElapsed < 38 ? 280 - ((labElapsed - 26) / 12) * 230 : 28;
+    var pres = (labElapsed >= 12 && labElapsed < 26) ? 6.5 + Math.sin(labElapsed * 2) * 0.5 : (labElapsed >= 26 && labElapsed < 38) ? 3.2 : 0;
+    l1.textContent = 'Temperatura'; v1.textContent = Math.round(temp) + ' °C';
+    l2.textContent = 'Pressione'; v2.textContent = pres.toFixed(1) + ' bar';
+    l3.textContent = 'Stato / Ra'; v3.textContent = pIdx === 4 ? 'Lucido OK' : pIdx === 3 ? 'Ruvido' : pIdx === 2 ? 'Ritiro 2,5%' : 'In corso';
+  } else if (activeLab === 1) {
+    l1.textContent = 'Trattamento'; v1.textContent = pIdx === 0 ? 'Diagnosi' : pIdx === 1 ? 'Al₂O₃ (NO)' : pIdx === 2 ? 'Rocatec' : pIdx === 3 ? '4-META' : 'Laser Er,Cr';
+    l2.textContent = 'Potenza/Test'; v2.textContent = pIdx === 4 ? '2W – 20Hz' : pIdx === 3 ? 'Shear OK' : pIdx === 1 ? 'Ceduto' : '—';
+    l3.textContent = 'Adesione'; v3.textContent = pIdx === 1 ? 'FALLITA' : pIdx >= 3 ? 'ALTA ✓' : 'Inert. chim.';
+  } else {
+    var layer = Math.min(48, Math.max(0, Math.round((labElapsed - 24) * 2.6)));
+    l1.textContent = 'Ugello FFF'; v1.textContent = labElapsed < 12 ? 'CAD' : '255 °C';
+    l2.textContent = 'Strati'; v2.textContent = labElapsed < 24 ? '0 / 48' : layer + ' / 48';
+    l3.textContent = 'Stato'; v3.textContent = pIdx === 4 ? 'Finito OK' : pIdx === 3 ? 'Supporti' : pIdx === 2 ? 'Estrusione' : 'Preparaz.';
+  }
+}
+
+function drawLabFrame() {
+  var canvas = document.getElementById('lab-canvas');
+  if (!canvas) return;
+  var ctx = canvas.getContext('2d');
+  var W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  /* Sfondo laboratorio con griglia */
+  ctx.fillStyle = '#0b1e33';
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(148,163,184,0.1)';
+  ctx.lineWidth = 1;
+  for (var x = 0; x < W; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (var y = 0; y < H; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+  var pIdx = getLabPhaseIdx(activeLab, labElapsed);
+  var ph = LABS[activeLab].phases[pIdx];
+  var localP = Math.max(0, Math.min(1, (labElapsed - ph.start) / (ph.end - ph.start)));
+  var cx = W / 2, cy = H / 2 + 12;
+
+  /* Barra titolo superiore sul canvas */
+  ctx.fillStyle = 'rgba(15,41,66,0.9)';
+  roundRectPath(ctx, 14, 12, W - 28, 32, 8);
+  ctx.fill();
+  ctx.fillStyle = '#38bdf8';
+  ctx.font = 'bold 13px sans-serif';
+  ctx.fillText(LABS[activeLab].name + '  —  ' + ph.title, 26, 33);
+
+  if (activeLab === 0) drawLab1Canvas(ctx, W, H, cx, cy, pIdx, localP);
+  else if (activeLab === 1) drawLab2Canvas(ctx, W, H, cx, cy, pIdx, localP);
+  else drawLab3Canvas(ctx, W, H, cx, cy, pIdx, localP);
+}
+
+function drawLab1Canvas(ctx, W, H, cx, cy, pIdx, p) {
+  if (pIdx <= 2) {
+    /* Forno / cilindri e muffola */
+    ctx.fillStyle = '#334155';
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 2;
+    roundRectPath(ctx, cx - 140, cy + 20, 280, 96, 12); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath(); ctx.arc(cx, cy + 68, 60, Math.PI, 0); ctx.lineTo(cx + 35, cy + 95); ctx.arc(cx, cy + 72, 26, 0, Math.PI, true); ctx.closePath(); ctx.fill();
+
+    /* Cilindro cartuccia */
+    ctx.fillStyle = '#475569';
+    ctx.fillRect(cx - 26, cy - 100, 52, 122);
+    var pistonY = pIdx === 1 ? cy - 95 + p * 75 : pIdx === 2 ? cy - 20 : cy - 95;
+    ctx.fillStyle = pIdx === 0 ? (p > 0.3 ? '#f97316' : '#e87a90') : '#fb7185';
+    ctx.fillRect(cx - 18, pistonY + 18, 36, Math.max(8, (cy + 22) - (pistonY + 18)));
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(cx - 20, pistonY, 40, 18);
+    ctx.fillRect(cx - 6, pistonY - 30, 12, 30);
+
+    if (pIdx === 0) {
+      ctx.strokeStyle = '#fb923c'; ctx.lineWidth = 2.5;
+      for (var i = -1; i <= 1; i += 2) {
+        ctx.beginPath(); ctx.moveTo(cx + i * 44, cy - 82);
+        ctx.quadraticCurveTo(cx + i * (56 + Math.sin(p * 14) * 6), cy - 42, cx + i * 44, cy - 6); ctx.stroke();
+      }
+      ctx.fillStyle = '#fed7aa'; ctx.font = 'bold 13px sans-serif';
+      ctx.fillText('Riscaldamento cartuccia: policondensazione già completata', cx - 185, cy + 140);
+    } else if (pIdx === 1) {
+      ctx.fillStyle = 'rgba(232,122,144,0.92)';
+      ctx.beginPath(); ctx.arc(cx, cy + 68, 56 * p, Math.PI, 0); ctx.lineTo(cx + 32 * p, cy + 92); ctx.arc(cx, cy + 72, 24 * p, 0, Math.PI, true); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#bae6fd'; ctx.font = 'bold 13px sans-serif';
+      ctx.fillText('Iniezione ad alta pressione nello stampo preriscaldato', cx - 175, cy + 140);
+    } else {
+      /* Contrazione 2,5% */
+      ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.setLineDash([5, 5]); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(cx, cy + 68, 58, Math.PI, 0); ctx.stroke();
+      ctx.setLineDash([]);
+      var s = 1 - p * 0.1;
+      ctx.save(); ctx.translate(cx, cy + 68); ctx.scale(s, s);
+      ctx.fillStyle = '#e87a90'; ctx.beginPath(); ctx.arc(0, 0, 56, Math.PI, 0); ctx.lineTo(32, 24); ctx.arc(0, 4, 24, 0, Math.PI, true); ctx.closePath(); ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = '#fde047'; ctx.font = 'bold 14px sans-serif';
+      ctx.fillText('◄── Ritiro termico cross-arch ~2,5% (Parvizi 2004) ──►', cx - 185, cy + 140);
+    }
+  } else {
+    /* Protesi smuffolata + finitura/lucidatura */
+    ctx.fillStyle = '#e87a90'; ctx.strokeStyle = '#fda4af'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, cy + 32, 92, Math.PI, 0); ctx.lineTo(cx + 58, cy + 62); ctx.arc(cx, cy + 38, 42, 0, Math.PI, true); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fefce8';
+    for (var a = -0.8; a <= 0.85; a += 0.32) {
+      roundRectPath(ctx, cx + Math.sin(a) * 68 - 9, cy + 25 - Math.cos(a) * 66 - 10, 18, 22, 4); ctx.fill();
+    }
+    if (pIdx === 3) {
+      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2;
+      for (var r = -60; r <= 60; r += 20) {
+        ctx.beginPath(); ctx.moveTo(cx + r, cy - 28); ctx.lineTo(cx + r + 8, cy - 18); ctx.stroke();
+      }
+      ctx.fillStyle = '#fde047'; ctx.font = 'bold 13px sans-serif';
+      ctx.fillText('Superficie grezza più ruvida del PMMA → richiede lucidatura dedicata', cx - 210, cy + 108);
+    } else {
+      var tx = cx - 75 + p * 150, ty = cy - 42;
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.moveTo(tx + 22, ty - 50); ctx.lineTo(tx, ty); ctx.stroke();
+      ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.ellipse(tx, ty, 10, 16, -0.3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#34d399'; ctx.font = 'bold 13px sans-serif';
+      ctx.fillText('✓ SÌ: Gommini a bassa velocità   |   ✕ NO: Alta velocità (fonde/graffia)', cx - 220, cy + 108);
+    }
+  }
+}
+
+function drawLab2Canvas(ctx, W, H, cx, cy, pIdx, p) {
+  /* Blocco nylon semicristallino */
+  ctx.fillStyle = '#be185d';
+  roundRectPath(ctx, cx - 165, cy + 25, 330, 74, 10); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+  for (var x = cx - 145; x <= cx + 145; x += 28) {
+    ctx.beginPath(); ctx.moveTo(x, cy + 34); ctx.lineTo(x, cy + 90); ctx.stroke();
+  }
+  ctx.fillStyle = '#fff1f2'; ctx.font = 'bold 13px sans-serif';
+  ctx.fillText('NYLON (STRUTTURA SEMICRISTALLINA INERTE)', cx - 145, cy + 68);
+
+  if (pIdx === 0) {
+    ctx.fillStyle = '#bae6fd'; ctx.font = 'bold 13px sans-serif';
+    ctx.fillText('Elevata resistenza chimica ai solventi e primer standard PMMA', cx - 195, cy - 18);
+  } else if (pIdx === 1) {
+    var lift = p * 42;
+    ctx.fillStyle = '#94a3b8'; roundRectPath(ctx, cx - 120, cy - 22 - lift, 240, 34, 8); ctx.fill();
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px sans-serif'; ctx.fillText('RESINA + Al₂O₃ (DISTACCO!)', cx - 85, cy - 1 - lift);
+    ctx.fillStyle = '#ef4444'; ctx.font = 'bold 26px sans-serif'; ctx.fillText('✕ FALLITO DOPO TERMOCICLAGGIO', cx - 220, cy - 82);
+  } else if (pIdx === 2) {
+    var nx = cx - 100 + p * 200;
+    ctx.fillStyle = '#cbd5e1'; ctx.fillRect(nx - 8, cy - 95, 16, 40);
+    ctx.fillStyle = '#7dd3fc';
+    for (var i = 0; i < 16; i++) {
+      ctx.beginPath(); ctx.arc(nx + Math.sin(i * 5 + p * 18) * 18, cy - 52 + ((i * 11 + p * 90) % 76), 2.8, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillRect(cx - 165, cy + 17, 330 * p, 8);
+    ctx.fillStyle = '#7dd3fc'; ctx.font = 'bold 13px sans-serif';
+    ctx.fillText('Silicatizzazione tribochemica (Sistema Rocatec)', cx - 150, cy - 110);
+  } else if (pIdx === 3) {
+    ctx.fillStyle = '#7dd3fc'; ctx.fillRect(cx - 165, cy + 17, 330, 8);
+    ctx.fillStyle = '#10b981'; ctx.fillRect(cx - 165, cy + 7, 330 * p, 10);
+    ctx.fillStyle = '#fda4af'; roundRectPath(ctx, cx - 150, cy - 30, 300, 37, 8); ctx.fill();
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px sans-serif'; ctx.fillText('4-META/MMA-TBB + RESINA AUTOPOLIM. ✓', cx - 132, cy - 7);
+    ctx.fillStyle = '#34d399'; ctx.font = 'bold 14px sans-serif'; ctx.fillText('Legame resistente al taglio anche dopo termociclaggio', cx - 180, cy - 60);
+  } else {
+    ctx.fillStyle = 'rgba(16,185,129,0.2)'; ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2;
+    roundRectPath(ctx, cx - 175, cy - 95, 160, 95, 12); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#34d399'; ctx.font = 'bold 13px sans-serif'; ctx.fillText('✓ SÌ: Laser Er,Cr:YSGG', cx - 162, cy - 58);
+    ctx.fillStyle = '#d1fae5'; ctx.font = '12px sans-serif'; ctx.fillText('2W–20Hz • Max peel', cx - 162, cy - 34);
+
+    ctx.fillStyle = 'rgba(239,68,68,0.2)'; ctx.strokeStyle = '#ef4444';
+    roundRectPath(ctx, cx + 15, cy - 95, 160, 95, 12); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fca5a5'; ctx.font = 'bold 13px sans-serif'; ctx.fillText('✕ NO: Sabbiatura Al₂O₃', cx + 26, cy - 58);
+    ctx.fillStyle = '#fee2e2'; ctx.font = '12px sans-serif'; ctx.fillText('Peggiora adesione', cx + 26, cy - 34);
+  }
+}
+
+function drawLab3Canvas(ctx, W, H, cx, cy, pIdx, p) {
+  ctx.fillStyle = '#334155'; ctx.fillRect(cx - 170, cy + 72, 340, 14);
+  if (pIdx === 0) {
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, cy + 50, 88, Math.PI, 0); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy + 50, 56, Math.PI, 0); ctx.stroke();
+    ctx.fillStyle = '#bae6fd'; ctx.font = 'bold 13px sans-serif';
+    ctx.fillText('Progettazione CAD NMCD (Spintzyk et al., 2021)', cx - 160, cy - 60);
+  } else if (pIdx === 1) {
+    ctx.fillStyle = '#cbd5e1'; ctx.fillRect(cx - 16, cy - 75, 32, 42);
+    ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.moveTo(cx - 7, cy - 33); ctx.lineTo(cx + 7, cy - 33); ctx.lineTo(cx, cy - 14); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fde047'; ctx.font = 'bold 13px sans-serif';
+    ctx.fillText('Preriscaldamento ugello (255 °C) e caricamento filamento poliammide', cx - 210, cy + 112);
+  } else if (pIdx === 2) {
+    var layers = Math.max(2, Math.floor(p * 18));
+    for (var i = 0; i < layers; i++) {
+      ctx.fillStyle = i % 2 === 0 ? '#e87a90' : '#f472b6';
+      roundRectPath(ctx, cx - (100 - i * 1.6), cy + 66 - i * 5, (100 - i * 1.6) * 2, 4.5, 2); ctx.fill();
+    }
+    var hx = cx + Math.sin(labElapsed * 8) * 65, hy = cy + 64 - layers * 5;
+    ctx.fillStyle = '#cbd5e1'; ctx.fillRect(hx - 14, hy - 44, 28, 30);
+    ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.moveTo(hx - 6, hy - 14); ctx.lineTo(hx + 6, hy - 14); ctx.lineTo(hx, hy); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#bae6fd'; ctx.font = 'bold 13px sans-serif';
+    ctx.fillText('Deposizione strato su strato (nessuna pressione da muffola)', cx - 190, cy + 112);
+  } else {
+    ctx.fillStyle = '#e87a90'; roundRectPath(ctx, cx - 105, cy - 12, 210, 72, 18); ctx.fill();
+    ctx.fillStyle = '#fefce8';
+    for (var k = -60; k <= 60; k += 30) { roundRectPath(ctx, cx + k - 10, cy - 28, 20, 22, 5); ctx.fill(); }
+    ctx.fillStyle = pIdx === 3 ? '#fde047' : '#34d399'; ctx.font = 'bold 13px sans-serif';
+    ctx.fillText(pIdx === 3 ? 'Rimozione delicata dei supporti e controllo sottosquadri' : '✓ Finitura superficiale anti-biofilm completata', cx - 180, cy + 112);
+  }
+}
+
+function startLabLoop() {
+  if (labInterval) clearInterval(labInterval);
+  labLastTick = Date.now();
+  labInterval = setInterval(function () {
+    if (!labPlaying) return;
+    var now = Date.now();
+    var dt = (now - labLastTick) / 1000;
+    labLastTick = now;
+    labElapsed = Math.min(60, labElapsed + dt * labSpeed);
+    updateLabUI();
+    drawLabFrame();
+    if (labElapsed >= 60) {
+      labPlaying = false;
+      clearInterval(labInterval);
+      labInterval = null;
+      updateLabUI();
+    }
+  }, 33);
+}
+
+function toggleLabPlay() {
+  if (labPlaying) {
+    labPlaying = false;
+    if (labInterval) { clearInterval(labInterval); labInterval = null; }
+  } else {
+    if (labElapsed >= 60) labElapsed = 0;
+    labPlaying = true;
+    startLabLoop();
+  }
+  updateLabUI();
+  drawLabFrame();
+}
+
+function initLabs() {
+  renderLabPills();
+  resizeLabCanvas();
+  updateLabUI();
+  drawLabFrame();
+
+  document.getElementById('lab-play-btn').addEventListener('click', toggleLabPlay);
+  document.getElementById('lab-overlay-play').addEventListener('click', toggleLabPlay);
+  document.getElementById('lab-overlay').addEventListener('click', function (e) {
+    if (e.target.id === 'lab-overlay') toggleLabPlay();
+  });
+
+  document.getElementById('lab-reset-btn').addEventListener('click', function () {
+    labPlaying = false;
+    if (labInterval) { clearInterval(labInterval); labInterval = null; }
+    labElapsed = 0;
+    document.getElementById('lab-overlay').classList.remove('hidden');
+    updateLabUI();
+    drawLabFrame();
+  });
+
+  document.getElementById('lab-scrubber').addEventListener('input', function (e) {
+    labElapsed = parseFloat(e.target.value) || 0;
+    updateLabUI();
+    drawLabFrame();
+  });
+
+  document.querySelectorAll('[data-lab]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      activeLab = parseInt(btn.getAttribute('data-lab'), 10);
+      document.querySelectorAll('[data-lab]').forEach(function (b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      labPlaying = false;
+      if (labInterval) { clearInterval(labInterval); labInterval = null; }
+      labElapsed = 0;
+      document.getElementById('lab-overlay').classList.remove('hidden');
+      renderLabPills();
+      updateLabUI();
+      drawLabFrame();
+    });
+  });
+
+  document.querySelectorAll('[data-spd]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      labSpeed = parseInt(btn.getAttribute('data-spd'), 10);
+      document.querySelectorAll('[data-spd]').forEach(function (b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+    });
+  });
+
+  window.addEventListener('resize', function () { resizeLabCanvas(); drawLabFrame(); });
+}
+
+/* ==================== SEZIONE 2: MOTORE 3D PROCEDURALE (ZERO CDN) ==================== */
+var MODELS_3D = [
+  { badge: 'Kennedy Classe III', title: 'Protesi Parziale Flessibile Mono-elemento', desc: 'Base rosa traslucida con ganci estetici mimetici che abbracciano i sottosquadri senza metallo.', ind: 'Edentulia intercalare limitata in area estetica, pazienti giovani o provvisori post-estrattivi.', pro: 'Altissima estetica, minimamente invasiva, infrangibile.', con: 'Difficile da ribasare; richiede lucidatura e igiene rigorosa.' },
+  { badge: 'Kennedy Classe I', title: 'Protesi Bilaterale senza Ganci Metallici (NMCD)', desc: 'Arco palatale flessibile in poliammide con selle distali bilaterali e denti anatomici posteriori.', ind: 'Selle posteriori bilaterali in pazienti con microstomia, sottosquadri severi o allergia al PMMA.', pro: 'Comfort elevato, inserzione facilitata, assenza di monomero residuo.', con: 'Rischio di affondamento della base sotto carichi occlusali elevati.' },
+  { badge: 'Soluzione Ibrida', title: 'Protesi Combinata (Scheletrato Metallico + Nylon)', desc: 'Connettore maggiore rigido in lega cromata per stabilità biomeccanica + selle e ganci anteriori in nylon rosa.', ind: 'Classi I e II di Kennedy estese (Wadachi 2013; Ito 2013) dove serve rigidità + estetica.', pro: 'Distribuzione ottimale dei carichi + estetica anteriore invisibile.', con: 'Complessità di laboratorio e costi maggiori.' },
+  { badge: 'Digitale • Stampa 3D FFF', title: 'Protesi in Poliammide Stampata 3D FFF', desc: 'Design compatto digitale ottenuto strato su strato via Fused Filament Fabrication (Spintzyk et al., 2021).', ind: 'Microstomia, riabilitazioni post-chirurgiche e workflow CAD/CAM completamente digitale.', pro: 'Precisione digitale, ripetibilità, nessuna pressione da muffola.', con: 'Necessita di finitura delicata per levigare le striature di strato.' }
+];
+
+var m3dIdx = 0, m3dYaw = 0.5, m3dPitch = 0.42, m3dZoom = 1.0;
+var m3dAuto = true, m3dExplode = false, m3dWire = false, m3dLightMode = 0;
+var m3dDrag = false, m3dLast = { x: 0, y: 0 };
+
+function resize3DCanvas() {
+  var c = document.getElementById('canvas3d');
+  if (!c) return;
+  var r = c.getBoundingClientRect();
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  c.width = Math.max(r.width, 600) * dpr;
+  c.height = Math.max(r.height, 360) * dpr;
+}
+
+function project3D(pt, W, H) {
+  var cy = Math.cos(m3dYaw), sy = Math.sin(m3dYaw);
+  var cp = Math.cos(m3dPitch), sp = Math.sin(m3dPitch);
+  var x1 = pt.x * cy - pt.z * sy;
+  var z1 = pt.x * sy + pt.z * cy;
+  var y2 = pt.y * cp - z1 * sp;
+  var z2 = pt.y * sp + z1 * cp + 5.6;
+  var fov = (Math.min(W, H) * 0.68 * m3dZoom) / Math.max(0.8, z2);
+  return { x: W / 2 + x1 * fov, y: H / 2 - y2 * fov, z: z2 };
+}
+
+function addBoxFaces(faces, cx, cy, cz, sx, sy, sz, colorRGB, shine) {
+  var hx = sx / 2, hy = sy / 2, hz = sz / 2;
+  var v = [
+    { x: cx - hx, y: cy - hy, z: cz + hz }, { x: cx + hx, y: cy - hy, z: cz + hz },
+    { x: cx + hx, y: cy + hy, z: cz + hz }, { x: cx - hx, y: cy + hy, z: cz + hz },
+    { x: cx - hx, y: cy - hy, z: cz - hz }, { x: cx + hx, y: cy - hy, z: cz - hz },
+    { x: cx + hx, y: cy + hy, z: cz - hz }, { x: cx - hx, y: cy + hy, z: cz - hz }
+  ];
+  var quads = [
+    [0, 1, 2, 3], [5, 4, 7, 6], [4, 0, 3, 7], [1, 5, 6, 2], [3, 2, 6, 7], [4, 5, 1, 0]
+  ];
+  quads.forEach(function (q) {
+    faces.push({ pts: [v[q[0]], v[q[1]], v[q[2]], v[q[3]]], col: colorRGB, shine: shine || 32 });
+  });
+}
+
+function draw3DScene() {
+  var c = document.getElementById('canvas3d');
+  if (!c) return;
+  var ctx = c.getContext('2d');
+  var W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+
+  /* Sfondo secondo modalità luce */
+  var grd = ctx.createRadialGradient(W * 0.5, H * 0.35, 30, W * 0.5, H * 0.5, Math.max(W, H) * 0.65);
+  if (m3dLightMode === 0) { grd.addColorStop(0, '#1e3a5f'); grd.addColorStop(1, '#091524'); }
+  else if (m3dLightMode === 1) { grd.addColorStop(0, '#334155'); grd.addColorStop(1, '#0f172a'); }
+  else { grd.addColorStop(0, '#0f172a'); grd.addColorStop(1, '#020617'); }
+  ctx.fillStyle = grd;
+  ctx.fillRect(0, 0, W, H);
+
+  var ex = m3dExplode ? 0.45 : 0;
+  var faces = [];
+  var pink = [232, 122, 144];
+  var ivory = [254, 249, 231];
+  var metal = [203, 213, 225];
+  var baseCol = (m3dIdx === 2) ? metal : pink;
+
+  if (m3dIdx === 0) {
+    addBoxFaces(faces, 0, -ex * 0.4, 0, 1.8, 0.45, 0.9, pink, 55);
+    addBoxFaces(faces, -1.15, 0.05 + ex * 0.2, 0.15, 0.5, 0.22, 0.7, pink, 45);
+    addBoxFaces(faces, 1.15, 0.05 + ex * 0.2, 0.15, 0.5, 0.22, 0.7, pink, 45);
+    addBoxFaces(faces, 0, 0.52 + ex, 0.05, 0.68, 0.68, 0.42, ivory, 80);
+  } else {
+    /* Arco palatale + selle bilaterali */
+    addBoxFaces(faces, 0, -0.15 - ex * 0.4, -0.85, 2.5, 0.26, 0.55, baseCol, m3dIdx === 2 ? 95 : 55);
+    [-1, 1].forEach(function (s) {
+      addBoxFaces(faces, s * 1.35, -0.05, 0.2, 0.55, 0.42, 1.9, pink, 55);
+      addBoxFaces(faces, s * 1.35, 0.05 + ex * 0.2, -0.95, 0.45, 0.2, 0.45, pink, 45);
+      for (var z = -0.35; z <= 0.75; z += 0.55) {
+        addBoxFaces(faces, s * 1.35, 0.42 + ex, z, 0.42, 0.52, 0.44, ivory, 80);
+      }
+    });
+  }
+
+  /* Proiezione + illuminazione Phong semplificata + Painter's sort */
+  var rendered = faces.map(function (f) {
+    var ppts = f.pts.map(function (pt) { return project3D(pt, W, H); });
+    var avgZ = (ppts[0].z + ppts[1].z + ppts[2].z + ppts[3].z) / 4;
+    var ux = ppts[1].x - ppts[0].x, uy = ppts[1].y - ppts[0].y;
+    var vx = ppts[2].x - ppts[0].x, vy = ppts[2].y - ppts[0].y;
+    var nz = (ux * vy - uy * vx);
+    var norm = Math.sqrt(ux * ux + uy * uy + vx * vx + vy * vy) || 1;
+    var light = Math.max(0.28, Math.min(1.0, 0.52 + (nz > 0 ? 0.35 : -0.15) * (Math.abs(nz) / (norm * 40 + 1))));
+    return { ppts: ppts, avgZ: avgZ, col: f.col, light: light };
+  }).sort(function (a, b) { return b.avgZ - a.avgZ; });
+
+  rendered.forEach(function (r) {
+    ctx.beginPath();
+    ctx.moveTo(r.ppts[0].x, r.ppts[0].y);
+    for (var i = 1; i < r.ppts.length; i++) ctx.lineTo(r.ppts[i].x, r.ppts[i].y);
+    ctx.closePath();
+    if (m3dWire) {
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+    } else {
+      var cr = Math.min(255, Math.round(r.col[0] * r.light + 18));
+      var cg = Math.min(255, Math.round(r.col[1] * r.light + 18));
+      var cb = Math.min(255, Math.round(r.col[2] * r.light + 18));
+      ctx.fillStyle = 'rgb(' + cr + ',' + cg + ',' + cb + ')';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+  });
+}
+
+function updateModel3DInfo() {
+  var m = MODELS_3D[m3dIdx];
+  document.getElementById('m3d-badge').textContent = m.badge;
+  document.getElementById('m3d-title').textContent = m.title;
+  document.getElementById('m3d-desc').textContent = m.desc;
+  document.getElementById('m3d-ind').textContent = m.ind;
+  document.getElementById('m3d-pro').textContent = m.pro;
+  document.getElementById('m3d-con').textContent = m.con;
+}
+
+function initViewer3D() {
+  resize3DCanvas();
+  updateModel3DInfo();
+  draw3DScene();
+
+  var wrap = document.getElementById('viewer3d-wrap');
+  wrap.addEventListener('mousedown', function (e) { m3dDrag = true; m3dLast = { x: e.clientX, y: e.clientY }; });
+  window.addEventListener('mouseup', function () { m3dDrag = false; });
+  window.addEventListener('mousemove', function (e) {
+    if (!m3dDrag) return;
+    m3dYaw += (e.clientX - m3dLast.x) * 0.012;
+    m3dPitch = Math.max(-0.6, Math.min(1.2, m3dPitch + (e.clientY - m3dLast.y) * 0.012));
+    m3dLast = { x: e.clientX, y: e.clientY };
+    draw3DScene();
+  });
+
+  document.querySelectorAll('[data-m3d]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      m3dIdx = parseInt(btn.getAttribute('data-m3d'), 10);
+      document.querySelectorAll('[data-m3d]').forEach(function (b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      updateModel3DInfo();
+      draw3DScene();
+    });
+  });
+
+  document.getElementById('m3d-zoom-in').addEventListener('click', function () { m3dZoom = Math.min(1.8, m3dZoom + 0.15); draw3DScene(); });
+  document.getElementById('m3d-zoom-out').addEventListener('click', function () { m3dZoom = Math.max(0.6, m3dZoom - 0.15); draw3DScene(); });
+  document.getElementById('m3d-auto').addEventListener('click', function (e) {
+    m3dAuto = !m3dAuto;
+    e.target.classList.toggle('active', m3dAuto);
+    e.target.textContent = '🔄 Auto-rotazione: ' + (m3dAuto ? 'ON' : 'OFF');
+  });
+  document.getElementById('m3d-explode').addEventListener('click', function (e) {
+    m3dExplode = !m3dExplode;
+    e.target.classList.toggle('active', m3dExplode);
+    e.target.textContent = '🧩 Vista Esplosa: ' + (m3dExplode ? 'ON' : 'OFF');
+    draw3DScene();
+  });
+  document.getElementById('m3d-wire').addEventListener('click', function (e) {
+    m3dWire = !m3dWire;
+    e.target.classList.toggle('active', m3dWire);
+    e.target.textContent = '🕸️ Wireframe: ' + (m3dWire ? 'ON' : 'OFF');
+    draw3DScene();
+  });
+  document.getElementById('m3d-light').addEventListener('click', function (e) {
+    m3dLightMode = (m3dLightMode + 1) % 3;
+    var names = ['Studio', 'Laboratorio', 'Contrasto'];
+    e.target.textContent = '💡 Luce: ' + names[m3dLightMode];
+    draw3DScene();
+  });
+  document.getElementById('m3d-reset').addEventListener('click', function () {
+    m3dYaw = 0.5; m3dPitch = 0.42; m3dZoom = 1.0; m3dExplode = false; m3dWire = false;
+    draw3DScene();
+  });
+
+  setInterval(function () {
+    var sec = document.getElementById('sec-viewer3d');
+    if (sec && sec.classList.contains('active') && m3dAuto && !m3dDrag) {
+      m3dYaw += 0.015;
+      draw3DScene();
+    }
+  }, 40);
+}
+
+/* ==================== SEZIONE 3: GLOSSARIO (24 VOCI) ==================== */
+var GLOSSARY = [
+  { t: 'Poliammide (Nylon)', c: 'Chimica', d: 'Polimero termoplastico contenente gruppi ammidici (-CONH-), usato dagli anni ’50 per protesi flessibili (es. Valplast, Lucitone FRS, Deflex).' },
+  { t: 'PMMA', c: 'Chimica', d: 'Polimetilmetacrilato amorfo, resina acrilica standard per basi protesiche dal 1937; facile da riparare ma con rischio di monomero residuo.' },
+  { t: 'Reazione di Policondensazione', c: 'Chimica', d: 'Sintesi del nylon tra una diammina e un acido bicarbossilico con liberazione di acqua (H₂O).' },
+  { t: 'Polimero Semicristallino', c: 'Chimica', d: 'Struttura molecolare ordinata del nylon che conferisce resistenza termica, inerzia chimica e duttilità.' },
+  { t: 'Polimero Amorfo', c: 'Chimica', d: 'Struttura disordinata tipica del PMMA, più facile da attaccare con solventi e riparare chimicamente.' },
+  { t: 'Termoplastico', c: 'Chimica', d: 'Polimero che si ammorbidisce col calore e solidifica raffreddando senza reazione chimica di reticolazione.' },
+  { t: 'Termo-iniezione (Heat-molding)', c: 'Lavorazione', d: 'Iniezione a caldo e alta pressione del nylon fuso in muffola preriscaldata.' },
+  { t: 'Ritiro Termico (~2,5%)', c: 'Lavorazione', d: 'Contrazione trasversale cross-arch del nylon iniettato (2,8× superiore al PMMA, Parvizi et al., 2004).' },
+  { t: 'FFF (Fused Filament Fabrication)', c: 'Lavorazione', d: 'Stampa 3D a filamento fuso per fabbricare protesi parziali flessibili in poliammide senza muffola.' },
+  { t: 'Modulo Flessionale / Elastico', c: 'Meccanica', d: 'Misura della rigidità. Nel nylon è basso (~1–2 GPa; Lucitone FRS 1714–1937 MPa).' },
+  { t: 'Resistenza Trasversale', c: 'Meccanica', d: 'Carico massimo prima di rottura in flessione: Valplast 117,22 ± 37,8 MPa (Soygun, 2013).' },
+  { t: 'Tenacità / Impatto Charpy', c: 'Meccanica', d: 'Capacità di assorbire urti senza fratturarsi; altissima in Nylon PACM12 e Valplast.' },
+  { t: 'Nylon 12 e PACM12', c: 'Chimica', d: 'Formulazioni di poliammide con comportamenti d’impatto molto diversi (Hamanaka et al., 2011).' },
+  { t: 'Igroscopicità / Gruppo Ammidico', c: 'Chimica', d: 'Affinità per l’acqua guidata dai legami a idrogeno sui gruppi ammidici lungo la catena.' },
+  { t: 'Limite ISO 32 µg/mm³', c: 'Chimica', d: 'Soglia massima ISO per la sorzione d’acqua delle resine da base protesica.' },
+  { t: 'Unità NBS', c: 'Meccanica', d: 'Scala colorimetrica: variazioni >3 unità NBS (caffè, tè, curry, vino rosso, cola) sono inaccettabili.' },
+  { t: 'Rugosità Superficiale (Ra)', c: 'Lavorazione', d: 'Irregolarità microscopica: il nylon grezzo è più ruvido del PMMA e va lucidato con cura.' },
+  { t: 'Candida albicans', c: 'Clinica & Biologia', d: 'Lievito opportunista che colonizza maggiormente le superfici ruvide in nylon rispetto al PMMA.' },
+  { t: 'Rocatec (Silicatizzazione)', c: 'Lavorazione', d: 'Rivestimento tribochemico con silice indispensabile per riparare il nylon con resina autopolimerizzante.' },
+  { t: 'Resina 4-META/MMA-TBB', c: 'Lavorazione', d: 'Adesivo/resina che, dopo Rocatec, massimizza la resistenza al taglio post-termociclaggio.' },
+  { t: 'Laser Er,Cr:YSGG', c: 'Lavorazione', d: 'Trattamento superficiale (2W–20Hz) ottimale per far aderire ribasanti siliconici (Molloplast B) al nylon.' },
+  { t: 'Stomatite da Contatto (Tipo IV)', c: 'Clinica & Biologia', d: 'Ipersensibilità cellulo-mediata da contatto verso metacrilati o metalli.' },
+  { t: 'Microstomia', c: 'Clinica & Biologia', d: 'Ridotta apertura orale (es. sclerodermia/anchilosi ATM): indicazione elettiva per protesi flessibili.' },
+  { t: 'Protesi Ibrida / NMCD', c: 'Clinica & Biologia', d: 'NMCD = senza ganci metallici; Ibrida = connettore rigido metallico + ganci estetici in nylon.' }
+];
+
+var glCat = 'Tutti';
+function renderGlossary() {
+  var q = (document.getElementById('gl-search').value || '').toLowerCase();
+  var list = GLOSSARY.filter(function (g) {
+    return (glCat === 'Tutti' || g.c === glCat) &&
+      (g.t.toLowerCase().indexOf(q) !== -1 || g.d.toLowerCase().indexOf(q) !== -1);
+  });
+  document.getElementById('gl-grid').innerHTML = list.map(function (g) {
+    return '<div class="card"><div style="display:flex;justify-content:space-between;gap:6px;margin-bottom:6px;"><strong style="color:var(--navy);">' + g.t + '</strong><span class="badge">' + g.c + '</span></div><p style="font-size:0.84rem;color:var(--muted);">' + g.d + '</p></div>';
+  }).join('') || '<p style="color:var(--muted);">Nessun termine trovato.</p>';
+}
+
+function initGlossary() {
+  renderGlossary();
+  document.getElementById('gl-search').addEventListener('input', renderGlossary);
+  document.querySelectorAll('[data-gcat]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      glCat = btn.getAttribute('data-gcat');
+      document.querySelectorAll('[data-gcat]').forEach(function (b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      renderGlossary();
+    });
+  });
+}
+
+/* ==================== SEZIONE 4: FLASHCARDS (24 CARTE) ==================== */
+var FLASHCARDS = GLOSSARY.map(function (g, i) {
+  return {
+    id: i + 1,
+    c: g.c,
+    q: 'Cosa indica in odontotecnica il concetto di "' + g.t + '"?',
+    a: g.d,
+    ref: 'Ivanova 2026 • Vojdani & Giti 2015 • Ceraulo 2025'
+  };
+});
+
+var fcList = FLASHCARDS.slice();
+var fcIdx = 0, fcKnown = {}, fcReview = {};
+
+function renderFlashcard() {
+  if (!fcList.length) {
+    document.getElementById('fc-front-q').textContent = 'Nessuna carta in questo filtro.';
+    document.getElementById('fc-back-a').textContent = '';
+    document.getElementById('fc-count').textContent = '0 / 0';
+    return;
+  }
+  if (fcIdx >= fcList.length) fcIdx = 0;
+  var card = fcList[fcIdx];
+  document.getElementById('fc-front-cat').textContent = card.c;
+  document.getElementById('fc-front-q').textContent = card.q;
+  document.getElementById('fc-back-a').textContent = card.a;
+  document.getElementById('fc-back-ref').textContent = card.ref;
+  document.getElementById('fc-count').textContent = 'Carta ' + (fcIdx + 1) + ' / ' + fcList.length;
+  var kCount = Object.keys(fcKnown).length;
+  document.getElementById('fc-mastery').textContent = 'Imparate: ' + kCount + ' / ' + FLASHCARDS.length;
+  document.getElementById('fc-prog').style.width = ((kCount / FLASHCARDS.length) * 100) + '%';
+  document.getElementById('fc-card').classList.remove('flipped');
+}
+
+function applyFcFilter() {
+  var f = document.getElementById('fc-filter').value;
+  if (f === 'Tutti') fcList = FLASHCARDS.slice();
+  else if (f === 'Ripassare') fcList = FLASHCARDS.filter(function (x) { return fcReview[x.id]; });
+  else fcList = FLASHCARDS.filter(function (x) { return x.c === f; });
+  fcIdx = 0;
+  renderFlashcard();
+}
+
+function initFlashcards() {
+  renderFlashcard();
+  document.getElementById('fc-card').addEventListener('click', function () {
+    this.classList.toggle('flipped');
+  });
+  document.getElementById('fc-prev').addEventListener('click', function () {
+    if (!fcList.length) return;
+    fcIdx = (fcIdx - 1 + fcList.length) % fcList.length;
+    renderFlashcard();
+  });
+  document.getElementById('fc-next').addEventListener('click', function () {
+    if (!fcList.length) return;
+    fcIdx = (fcIdx + 1) % fcList.length;
+    renderFlashcard();
+  });
+  document.getElementById('fc-know').addEventListener('click', function () {
+    if (!fcList.length) return;
+    var id = fcList[fcIdx].id;
+    fcKnown[id] = true; delete fcReview[id];
+    fcIdx = (fcIdx + 1) % fcList.length;
+    renderFlashcard();
+  });
+  document.getElementById('fc-review').addEventListener('click', function () {
+    if (!fcList.length) return;
+    var id = fcList[fcIdx].id;
+    fcReview[id] = true; delete fcKnown[id];
+    fcIdx = (fcIdx + 1) % fcList.length;
+    renderFlashcard();
+  });
+  document.getElementById('fc-shuffle').addEventListener('click', function () {
+    for (var i = fcList.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = fcList[i]; fcList[i] = fcList[j]; fcList[j] = tmp;
+    }
+    fcIdx = 0;
+    renderFlashcard();
+  });
+  document.getElementById('fc-filter').addEventListener('change', applyFcFilter);
+}
+
+/* ==================== SEZIONE 5: 100 DOMANDE REALI ==================== */
+var QUESTIONS = [
+  { id: 1, c: "Chimica", q: "A quale classe chimica appartiene il nylon utilizzato in odontotecnica?", o: ["Poliammidi termoplastici", "Poliesteri termoindurenti", "Polimetacrilati reticolati", "Poliuretani elastomerici"], a: 0, e: "Il nylon è un polimero termoplastico appartenente alla classe dei poliammidi.", src: "Vojdani & Giti 2015" },
+  { id: 2, c: "Chimica", q: "Attraverso quale reazione chimica si sintetizzano i poliammidi (nylon)?", o: ["Policondensazione tra diammina e acido bicarbossilico", "Polimerizzazione radicalica per addizione di MMA", "Polimerizzazione cationica ad apertura d'anello", "Fotoattivazione con canforochinone"], a: 0, e: "La reazione unisce una diammina e un acido dibasico formando legami ammidici.", src: "Vojdani & Giti 2015" },
+  { id: 3, c: "Chimica", q: "Quale struttura molecolare distingue il nylon rispetto al PMMA convenzionale?", o: ["Nylon semicristallino, PMMA amorfo", "Nylon amorfo, PMMA semicristallino", "Entrambi totalmente amorfi", "Entrambi termoindurenti"], a: 0, e: "La struttura ordinata semicristallina conferisce resistenza termica e chimica al nylon.", src: "Vojdani & Giti 2015" },
+  { id: 4, c: "Chimica", q: "Quale sottoprodotto si libera durante la policondensazione del nylon?", o: ["Acqua (H₂O)", "Monomero MMA", "Acetone", "Idrogeno"], a: 0, e: "La condensazione libera una molecola d'acqua per ogni legame ammidico formato.", src: "PPTX Slide 2" },
+  { id: 5, c: "Chimica", q: "Perché il nylon è insolubile nei comuni solventi di laboratorio?", o: ["Per l'elevata cristallinità della struttura", "Perché contiene ceramica all'80%", "Perché è rivestito di silice", "Perché è fotopolimerizzato"], a: 0, e: "I domini cristallini impediscono la penetrazione e dissoluzione da parte dei solventi.", src: "Vojdani & Giti 2015" },
+  { id: 6, c: "Chimica", q: "Quale sostanza potenzialmente allergizzante è assente nel nylon protesico?", o: ["Monomero residuo MMA", "Gruppi ammidici", "Catene carboniose", "Pigmenti rosa"], a: 0, e: "Il nylon è monomer-free e metal-free, riducendo il rischio di allergie da contatto.", src: "Ivanova et al. 2026" },
+  { id: 7, c: "Chimica", q: "Quando fu proposta per la prima volta la resina poliammidica in protesi?", o: ["Anni '50", "Anni '30", "Anni '80", "Anni 2000"], a: 0, e: "Il poliammide fu proposto negli anni '50 (Watt, 1955) come alternativa al PMMA del 1937.", src: "Vojdani & Giti 2015" },
+  { id: 8, c: "Chimica", q: "Qual è il limite ISO di assorbimento d'acqua per le basi protesiche?", o: ["32 µg/mm³", "5 µg/mm³", "100 µg/mm³", "80 µg/mm³"], a: 0, e: "Lo standard ISO fissa a 32 µg/mm³ il limite di sorzione idrica.", src: "Takabayashi 2010" },
+  { id: 9, c: "Chimica", q: "Quale gruppo chimico guida l'assorbimento d'acqua nel nylon?", o: ["Gruppo ammidico", "Gruppo silossanico", "Gruppo epossidico", "Gruppo metacrilico"], a: 0, e: "I gruppi ammidici attraggono molecole d'acqua tramite legami a idrogeno.", src: "Takabayashi 2010" },
+  { id: 10, c: "Chimica", q: "Nello studio di Takabayashi (2010), quale nylon ha mostrato il maggiore assorbimento d'acqua?", o: ["Lucitone FRS", "Valplast", "Flexite Supreme", "Acron PMMA"], a: 0, e: "Valplast e Flexite rispettavano lo standard ISO, Lucitone FRS mostrava maggiore idrofilia.", src: "Takabayashi 2010" },
+  { id: 11, c: "Chimica", q: "Perché nello studio di Shah (2014) il nylon ha mostrato minore solubilità del PMMA?", o: ["Assenza di monomero residuo e legami a idrogeno intercatena", "Rivestimento fluorurato", "Modulo elastico >10 GPa", "Presenza di fibre di carbonio"], a: 0, e: "La solubilità del PMMA deriva in parte dal rilascio di monomero non reagito.", src: "Shah et al. 2014" },
+  { id: 12, c: "Chimica", q: "Oltre quale soglia in unità NBS il viraggio cromatico è clinicamente inaccettabile?", o: ["> 3 NBS", "> 0,5 NBS", "> 10 NBS", "> 15 NBS"], a: 0, e: "Variazioni >3 NBS (es. dopo immersione in caffè) sono percepibili e inaccettabili.", src: "Lai et al. 2003" },
+  { id: 13, c: "Chimica", q: "Quale bevanda ha causato la pigmentazione più severa su Transflex (Sepúlveda-Navarro 2011)?", o: ["Vino rosso, seguito da caffè", "Acqua distillata", "Latte scremato", "Soluzione salina"], a: 0, e: "Vino rosso e caffè generano i maggiori viraggi cromatici sul nylon.", src: "Sepúlveda-Navarro 2011" },
+  { id: 14, c: "Chimica", q: "Quale soluzione alimentare ha macchiato fortemente tutti i poliammidi in Takabayashi (2010)?", o: ["Soluzione di curry", "Soluzione fisiologica", "Acqua fredda", "Aria secca"], a: 0, e: "Dopo 60 ore nel curry, Valplast, Lucitone FRS e Flexite hanno subito forti alterazioni.", src: "Takabayashi 2010" },
+  { id: 15, c: "Chimica", q: "In Lai et al. (2003), quale liquido ha macchiato maggiormente il copoliammide Flexite?", o: ["Tè", "Acqua distillata", "Soluzione salina", "Alcol"], a: 0, e: "Flexite Supreme ha subito la massima pigmentazione nella soluzione di tè.", src: "Lai et al. 2003" },
+  { id: 16, c: "Chimica", q: "Quali due fattori principali favoriscono le macchie estrinseche sul nylon?", o: ["Igroscopicità e maggiore rugosità superficiale", "Metalli e durezza elevata", "Monomero residuo e porosità da vuoto", "Opacità e rigidità"], a: 0, e: "L'assorbimento d'acqua e i micro-solchi superficiali trattengono i pigmenti.", src: "Vojdani & Giti 2015" },
+  { id: 17, c: "Chimica", q: "Come si può ridurre l'assorbimento d'acqua dei poliammidi dentali?", o: ["Riducendo la concentrazione dei gruppi ammidici (come nel nylon 6 o 66)", "Aggiungendo monomero MMA", "Aumentando la rugosità", "Evitando il raffreddamento"], a: 0, e: "Meno gruppi ammidici lungo la catena riducono i siti di legame per l'acqua.", src: "Takabayashi 2010" },
+  { id: 18, c: "Chimica", q: "Cosa significa che il nylon è un polimero 'termoplastico'?", o: ["Fonde col calore e viene modellato senza reticolazione chimica irreversibile", "Indurisce solo con luce UV", "Polimerizza a freddo", "Si scioglie in acqua"], a: 0, e: "I termoplastici sono riciclabili termicamente e lavorati per termo-iniezione.", src: "Ivanova et al. 2026" },
+  { id: 19, c: "Chimica", q: "Perché il nylon non reagisce con i primer acrilici convenzionali?", o: ["Per l'inerzia chimica della struttura cristallina", "Per eccesso di monomero", "Perché è idrosolubile", "Perché contiene ossido di zinco"], a: 0, e: "I primer standard non riescono a rigonfiare o legare chimicamente il poliammide.", src: "Katsumata et al. 2009" },
+  { id: 20, c: "Chimica", q: "A cosa serve la traslucenza rosa dei poliammidi dentali come Valplast?", o: ["A mimetizzarsi esteticamente con la gengiva naturale", "Ad aumentare la durezza Vickers", "A bloccare la Candida", "A rendere la protesi radiopaca"], a: 0, e: "Il colore gengivale traslucido rende i ganci praticamente invisibili.", src: "PPTX Slide 10" },
+  { id: 21, c: "Meccanica", q: "Qual è l'intervallo tipico del modulo flessionale del nylon protesico?", o: ["1 – 2 GPa", "10 – 15 GPa", "0,05 – 0,1 GPa", "65 – 70 GPa"], a: 0, e: "Il basso modulo elastico (~1–2 GPa) conferisce flessibilità elevata.", src: "Ivanova et al. 2026" },
+  { id: 22, c: "Meccanica", q: "Quale modulo flessionale ha registrato Lucitone FRS non disinfettato (Yunus 2005)?", o: ["1714 MPa", "3500 MPa", "850 MPa", "2900 MPa"], a: 0, e: "1714 MPa non disinfettato, salito a 1937 MPa dopo disinfezione.", src: "Yunus et al. 2005" },
+  { id: 23, c: "Meccanica", q: "Quale resistenza trasversale ha ottenuto Valplast nello studio di Soygun (2013)?", o: ["117,22 ± 37,8 MPa", "45,1 MPa", "250,0 MPa", "18,5 MPa"], a: 0, e: "Nessun provino di Valplast si è fratturato durante la prova.", src: "Soygun et al. 2013" },
+  { id: 24, c: "Meccanica", q: "Perché il nylon è definito virtualmente 'infrangibile' in caso di caduta?", o: ["Altissima tenacità e resistenza all'impatto", "Altissima durezza Vickers", "Modulo elastico metallico", "Alta fragilità vetrosa"], a: 0, e: "L'energia d'urto viene assorbita tramite deformazione duttile.", src: "Vojdani & Giti 2015" },
+  { id: 25, c: "Meccanica", q: "Quale differenza di impatto Charpy emerse tra Nylon PACM12 e Nylon 12?", o: ["PACM12 molto più alto di Nylon 12", "Nylon 12 molto più alto", "Identici", "Entrambi nulli"], a: 0, e: "Le proprietà meccaniche cambiano sensibilmente tra i vari tipi di poliammide.", src: "Hamanaka et al. 2011" },
+  { id: 26, c: "Meccanica", q: "Come influisce il termociclaggio su Valplast (Takahashi 2012)?", o: ["Riduce modulo e resistenza flessionale", "Raddoppia la durezza", "Nessun effetto", "Lo rende amorfo"], a: 0, e: "In Valplast lo stress termico degrada parzialmente le proprietà flessionali.", src: "Takahashi et al. 2012" },
+  { id: 27, c: "Meccanica", q: "Come influisce il termociclaggio sull'impatto di Lucitone FRS (Takahashi 2012)?", o: ["Riduce la resistenza all'impatto", "La triplica", "La rende uguale alla zirconia", "Nessun effetto"], a: 0, e: "Pur aumentando il modulo, il termociclaggio riduce la resistenza all'impatto.", src: "Takahashi et al. 2012" },
+  { id: 28, c: "Meccanica", q: "Qual è lo svantaggio del basso modulo elastico nei connettori maggiori?", o: ["Non distribuisce uniformemente i carichi occlusali", "Impedisce l'inserzione", "Frattura i denti antagonisti", "Non è lucidabile"], a: 0, e: "La scarsa rigidità può causare rotazione o affondamento della base.", src: "Ucar 2012; Wadachi 2013" },
+  { id: 29, c: "Meccanica", q: "Com'è la resistenza all'usura del nylon rispetto al PMMA?", o: ["Inferiore al PMMA", "Superiore alla ceramica", "Uguale al cromo-cobalto", "5× superiore al PMMA"], a: 0, e: "I poliammidi flessibili si usurano più facilmente delle resine acriliche dure.", src: "Ceraulo et al. 2025" },
+  { id: 30, c: "Meccanica", q: "Cosa dimostra lo 'scratch test' di Kawara et al. (2014)?", o: ["Il nylon si graffia più facilmente del PMMA", "Il nylon è antigraffio assoluto", "Il PMMA si graffia di più", "Nessuna differenza"], a: 0, e: "La minore durezza superficiale rende il nylon più vulnerabile ai graffi.", src: "Kawara et al. 2014" },
+  { id: 31, c: "Meccanica", q: "Come si può aumentare la rigidità strutturale del nylon?", o: ["Con fibre di vetro o telai metallici", "Aggiungendo monomero", "Immergendolo in caffè", "Assottigliandolo a 0,2 mm"], a: 0, e: "Rinforzi in fibre di vetro o strutture ibride metalliche compensano la flessibilità.", src: "Vojdani & Giti 2015" },
+  { id: 32, c: "Meccanica", q: "Perché Valplast e Lucitone FRS hanno modulo inferiore agli standard ISO per basi rigide?", o: ["Sono progettati appositamente per flettersi senza rompersi", "Erano difettosi", "Contenevano bolle d'aria", "Non erano polimerizzati"], a: 0, e: "La flessibilità è la loro caratteristica clinica distintiva.", src: "Takabayashi 2010" },
+  { id: 33, c: "Meccanica", q: "Quale vantaggio clinico deriva dalla grande deflessione elastica del nylon?", o: ["Sfrutta i sottosquadri riducendo la pressione locale eccessiva", "Cementa la protesi", "Elimina l'impronta", "Sostituisce gli impianti"], a: 0, e: "I ganci flessibili superano il sottosquadro in modo atraumatico.", src: "Vojdani & Giti 2015" },
+  { id: 34, c: "Meccanica", q: "Cosa è emerso su Deflex rispetto al PMMA in Ucar et al. (2012)?", o: ["Resistenza flessionale simile, ma modulo e durezza inferiori", "Durezza doppia", "Frattura immediata", "Modulo superiore"], a: 0, e: "Deflex offre resilienza ma minore rigidità superficiale.", src: "Ucar et al. 2012" },
+  { id: 35, c: "Meccanica", q: "Quale fattore spiega la minore durezza delle resine flessibili?", o: ["Minore quantità di agenti reticolanti", "Eccesso di silice", "Temperatura troppo bassa", "Assenza di pigmenti"], a: 0, e: "Una minore reticolazione chimica abbassa la durezza Vickers.", src: "Shah et al. 2014" },
+  { id: 36, c: "Meccanica", q: "Come reagisce il nylon a un carico occlusale improvviso?", o: ["Flette assorbendo lo stress senza fratturarsi", "Si scheggia come vetro", "Si spacca a metà", "Si polverizza"], a: 0, e: "L'assorbimento degli urti (shock absorption) previene fratture improvvise.", src: "PPTX Slide 7" },
+  { id: 37, c: "Meccanica", q: "Quale effetto hanno 20 giorni in detergenti al perborato sulla durezza (Durkan 2013)?", o: ["Riducono la durezza Vickers", "La aumentano del 50%", "Nessun effetto", "Reticolano il nylon"], a: 0, e: "L'immersione ripetuta in perborati ammorbidisce e irruvidisce la superficie.", src: "Durkan et al. 2013" },
+  { id: 38, c: "Meccanica", q: "Quale proprietà meccanica permette ai ganci in nylon di non spezzarsi all'inserzione?", o: ["Elevata duttilità e allungamento a rottura", "Conducibilità termica", "Radiopacità", "Viscosità a freddo"], a: 0, e: "La duttilità si traduce in flessibilità clinica sicura.", src: "PPTX Slide 3" },
+  { id: 39, c: "Meccanica", q: "In Wadachi (2013), quale materiale ha mostrato lo spostamento maggiore sotto carico?", o: ["Valplast (poliammide)", "Physio Resin (PMMA)", "Lega Co-Cr", "Zirconia"], a: 0, e: "La minore rigidità richiede attenzione in protesi ad estensione distale.", src: "Wadachi et al. 2013" },
+  { id: 40, c: "Meccanica", q: "Cosa succede se si taglia o modifica eccessivamente il nylon al banco?", o: ["Può perdere proprietà meccaniche e ritenzione elastica", "Diventa più duro del PEEK", "Si autoripara", "Aumenta la durezza"], a: 0, e: "Modifiche invasive compromettono la biomeccanica del manufatto.", src: "Ceraulo et al. 2025" },
+  { id: 41, c: "Lavorazione", q: "Quale tecnica tradizionale si usa per stampare le protesi in nylon?", o: ["Termo-iniezione ad alta pressione", "Colata a freddo", "Fotopolimerizzazione LED", "Sinterizzazione laser SLM"], a: 0, e: "Il nylon fuso viene iniettato in muffola preriscaldata.", src: "PPTX Slide 4" },
+  { id: 42, c: "Lavorazione", q: "Quale ritiro trasversale ha misurato Parvizi et al. (2004) nel nylon iniettato?", o: ["2,5% (2,8× il PMMA)", "0,1%", "10%", "0,0%"], a: 0, e: "La contrazione termica cross-arch richiede un rigoroso controllo di processo.", src: "Parvizi et al. 2004" },
+  { id: 43, c: "Lavorazione", q: "Perché il nylon grezzo appena smuffolato è più ruvido del PMMA?", o: ["Alta temperatura e pressione sullo stampo in gesso", "Granuli di sabbia", "Fusione incompleta", "Sviluppo di gas"], a: 0, e: "Il calore elevato altera leggermente le pareti dello stampo.", src: "Abuzar et al. 2010" },
+  { id: 44, c: "Lavorazione", q: "Cosa avviene se si lucida il nylon con frese convenzionali ad alta velocità?", o: ["Surriscaldamento, deformazione plastica e micro-graffi", "Lucidatura a specchio", "Maggiore cristallinità", "Nessun effetto"], a: 0, e: "Servono gommini dedicati e basse velocità.", src: "PPTX Slide 5" },
+  { id: 45, c: "Lavorazione", q: "Dopo lucidatura accurata il nylon raggiunge uno standard clinicamente accettabile?", o: ["Sì, pur restando leggermente più ruvido del PMMA", "No, mai", "Più liscio della ceramica", "Solo con acido fluoridrico"], a: 0, e: "La lucidatura convenzionale ben eseguita porta la Ra entro limiti accettabili.", src: "Abuzar et al. 2010" },
+  { id: 46, c: "Lavorazione", q: "Quale trattamento permette di riparare efficacemente il nylon con resina autopolimerizzante?", o: ["Silicatizzazione tribochemica (Rocatec)", "Pomice semplice", "Acqua bollente", "Solo Al₂O₃"], a: 0, e: "Rocatec crea uno strato reattivo stabile anche dopo termociclaggio.", src: "Katsumata et al. 2009" },
+  { id: 47, c: "Lavorazione", q: "Quale resina abbinata a Rocatec dà la massima adesione sul nylon (Hamanaka 2013)?", o: ["4-META/MMA-TBB", "Ossido di zinco-eugenolo", "Guttaperca", "Silicone C"], a: 0, e: "La combinazione Rocatec + 4-META/MMA-TBB massimizza la tenuta al taglio.", src: "Hamanaka et al. 2013" },
+  { id: 48, c: "Lavorazione", q: "Per ribasare Deflex con Molloplast B, qual è il miglior trattamento (Korkmaz 2013)?", o: ["Laser Er,Cr:YSGG (2W–20Hz)", "Sabbiatura Al₂O₃", "Acido fosforico 37%", "Nessuno"], a: 0, e: "Il laser ottimizza la micro-topografia per il silicone morbido.", src: "Korkmaz et al. 2013" },
+  { id: 49, c: "Lavorazione", q: "Quale trattamento va EVITATO prima del ribasante morbido siliconico?", o: ["Sabbiatura con Al₂O₃", "Pulizia", "Laser Er,Cr:YSGG", "Controllo occlusale"], a: 0, e: "Al₂O₃ peggiora la forza di peel bond sul nylon.", src: "Korkmaz et al. 2013" },
+  { id: 50, c: "Lavorazione", q: "Quale stampa 3D ha usato Spintzyk (2021) per protesi flessibili in poliammide?", o: ["Fused Filament Fabrication (FFF)", "SLA acrilica", "SLM metallo", "Fresatura zirconia"], a: 0, e: "La stampa FFF estrude il filamento in poliammide strato per strato.", src: "Ceraulo et al. 2025" },
+  { id: 51, c: "Lavorazione", q: "Quale vantaggio offre la stampa 3D FFF rispetto alla termo-iniezione?", o: ["Elimina le alterazioni da pressione di iniezione in muffola", "Elimina il CAD", "Rende il nylon metallico", "Nessuna finitura richiesta"], a: 0, e: "Non usando muffole, evita i difetti superficiali da pressione/gesso caldo.", src: "PPTX Slide 4" },
+  { id: 52, c: "Lavorazione", q: "Quale criticità accomuna termo-iniezione e stampa 3D FFF?", o: ["Alta sensibilità alle temperature errate", "Uso di monomero tossico", "Cottura a 1400 °C", "Impossibilità di pigmentare"], a: 0, e: "Temperature fuori range degradano il poliammide.", src: "PPTX Slide 4" },
+  { id: 53, c: "Lavorazione", q: "Quale detergente non ha alterato la lucentezza di Valplast (Polychronakis 2014)?", o: ["Val-Clean senza microonde", "Corega + microonde", "Pasta per metalli", "Acetone"], a: 0, e: "Corega Extradent + microonde riduce significativamente il gloss.", src: "Polychronakis 2014" },
+  { id: 54, c: "Lavorazione", q: "Che effetto hanno i perborati per 20 giorni sul nylon (Durkan 2013)?", o: ["Aumento rugosità e riduzione durezza", "Riduzione rugosità 50%", "Scolorimento nero", "Aumento flessione"], a: 0, e: "Tutti i detergenti al perborato testati hanno irruvidito il nylon.", src: "Durkan et al. 2013" },
+  { id: 55, c: "Lavorazione", q: "Perché i solventi chimici classici funzionano poco sul nylon?", o: ["La cristallinità impedisce la dissoluzione superficiale", "Evaporano a 300 °C", "Sono incompatibili coi denti", "Lo colorano di blu"], a: 0, e: "Il nylon cristallino resiste chimicamente ai comuni solventi.", src: "Hamanaka et al. 2013" },
+  { id: 56, c: "Lavorazione", q: "Da cosa dipende la precisione dimensionale del nylon iniettato?", o: ["Sensibilità tecnica e successivo assorbimento d'acqua", "Solo dal colore", "Dalla lampada LED", "Dai guanti"], a: 0, e: "Processo termico e igroscopicità determinano l'adattamento finale.", src: "Parvizi et al. 2004" },
+  { id: 57, c: "Lavorazione", q: "Perché è difficile la ribasatura alla poltrona (chairside)?", o: ["Scarsa adesione chimica senza trattamenti dedicati", "Si scioglie nella saliva", "Pesa troppo", "Irrita sempre"], a: 0, e: "Servono protocolli tribochemici o laser per legare i ribasanti.", src: "Vojdani & Giti 2015" },
+  { id: 58, c: "Lavorazione", q: "Cosa segue il CAD nel workflow della stampa 3D FFF?", o: ["Slicing, orientamento e supporti", "Muffola in gesso", "Iniezione a 8 bar", "Sabbiatura Al₂O₃"], a: 0, e: "Lo slicer genera i percorsi layer-by-layer per l'ugello.", src: "Lab 3" },
+  { id: 59, c: "Lavorazione", q: "Perché i denti artificiali richiedono ritenzioni meccaniche nel nylon?", o: ["Il nylon non si lega chimicamente ai denti acrilici", "Per ridurre il peso", "Per far passare luce UV", "Per espansione"], a: 0, e: "Fori diatroici e sottosquadri garantiscono ritenzione meccanica.", src: "Vojdani & Giti 2015" },
+  { id: 60, c: "Lavorazione", q: "Cosa provoca il calore da attrito nella rifinitura aggressiva?", o: ["Rammollimento locale, sbavature e lacerazioni", "Indurimento", "Sterilizzazione", "Trasparenza"], a: 0, e: "Il termoplastico si deforma plasticamente se surriscaldato.", src: "PPTX Slide 5" },
+  { id: 61, c: "Lavorazione", q: "Quale metodo riduce efficacemente il biofilm di Candida (de Freitas Fernandes 2011)?", o: ["Detergenti specifici per protesi (con/senza enzimi)", "Solo acqua fredda", "Olio di vaselina", "Alcol 95%"], a: 0, e: "I detergenti per protesi controllano efficacemente la Candida.", src: "de Freitas Fernandes 2011" },
+  { id: 62, c: "Lavorazione", q: "Come varia il modulo di Lucitone FRS dopo disinfezione (Yunus 2005)?", o: ["Sale da 1714 a 1937 MPa", "Scende a zero", "Scende a 200 MPa", "Uguale al titanio"], a: 0, e: "Le soluzioni a rilascio di ossigeno aumentano lievemente il modulo.", src: "Yunus et al. 2005" },
+  { id: 63, c: "Lavorazione", q: "Quale parametro superficiale va controllato per ridurre placca e macchie?", o: ["Rugosità superficiale (Ra)", "Conducibilità elettrica", "Punto di ebollizione", "Magnetismo"], a: 0, e: "Una Ra ridotta limita biofilm e pigmentazioni.", src: "Abuzar et al. 2010" },
+  { id: 64, c: "Lavorazione", q: "Perché evitare il microonde con detergenti al perossido su Valplast?", o: ["Riduce la lucentezza (gloss)", "Fa esplodere i ganci", "Aumenta il modulo a 10 GPa", "Scioglie la silice"], a: 0, e: "L'azione combinata danneggia la finitura estetica.", src: "Polychronakis 2014" },
+  { id: 65, c: "Lavorazione", q: "Quando avviene il ritiro termico cross-arch del 2,5%?", o: ["Durante il raffreddamento e cristallizzazione nello stampo", "Durante la ceratura", "Durante la lucidatura", "Durante la scansione"], a: 0, e: "La contrazione avviene nel passaggio fuso → solido semicristallino.", src: "Parvizi et al. 2004" },
+  { id: 66, c: "Clinica", q: "Qual è l'indicazione protesica principale del nylon?", o: ["Protesi parziali flessibili senza ganci metallici (NMCD)", "Corone singole molari", "Perni rigidi", "Impianti endossei"], a: 0, e: "Le NMCD sfruttano estetica e flessibilità del poliammide.", src: "Ivanova et al. 2026" },
+  { id: 67, c: "Clinica", q: "In quale condizione anatomica il nylon facilita l'inserzione?", o: ["Microstomia / anchilosi ATM / sclerodermia", "Ipertrofia gengivale", "Bruxismo severo", "Creste piatte totali"], a: 0, e: "La deformabilità permette l'inserzione anche con apertura limitata.", src: "Ceraulo et al. 2025" },
+  { id: 68, c: "Clinica", q: "Perché il nylon è utile con sottosquadri severi?", o: ["I ganci flessibili superano il sottosquadro senza traumi", "Non tocca i denti", "Si modella a freddo", "Riassorbe l'osso"], a: 0, e: "Evita chirurgie pre-protesiche o scarichi eccessivi.", src: "Vojdani & Giti 2015" },
+  { id: 69, c: "Clinica", q: "Quale complicanza biologica è più frequente sul nylon rispetto al PMMA?", o: ["Maggiore adesione di Candida albicans e biofilm", "Rilascio nichel", "Corrosione galvanica", "Riassorbimento interno"], a: 0, e: "Dovuta alla superficie più ruvida e all'assenza di monomero residuo inibente.", src: "de Freitas Fernandes 2011" },
+  { id: 70, c: "Clinica", q: "Che tipo di allergia è la stomatite da contatto da metacrilati?", o: ["Ipersensibilità di tipo IV", "Anafilassi tipo I", "Malattia autoimmune", "Intossicazione da fluoro"], a: 0, e: "Reazione cellulo-mediata ritardata della mucosa orale.", src: "Ceraulo et al. 2025" },
+  { id: 71, c: "Clinica", q: "Quali sintomi caratterizzano la stomatite da contatto da acrilici?", o: ["Bruciore, prurito, eritema e vescicole", "Frattura smalto", "Epistassi", "Anchilosi"], a: 0, e: "Sintomi localizzati sulle aree a contatto con la protesi.", src: "Ceraulo et al. 2025" },
+  { id: 72, c: "Clinica", q: "Cosa mostra lo studio di Uzun (2013) sulla citotossicità di Deflex?", o: ["Paragonabile al PMMA, picco dopo 8 settimane", "10× più tossico al giorno 1", "Sempre zero", "Letale in 24h"], a: 0, e: "Entrambi i materiali mostrano un picco citotossico in vitro all'8ª settimana.", src: "Uzun et al. 2013" },
+  { id: 73, c: "Clinica", q: "Quanti studi e pazienti ha incluso la revisione di Ceraulo et al. (2025)?", o: ["9 studi, 11 pazienti totali", "50 RCT, 1200 pazienti", "24 studi in vitro", "3 meta-analisi"], a: 0, e: "La letteratura clinica disponibile è ancora molto limitata.", src: "Ceraulo et al. 2025" },
+  { id: 74, c: "Clinica", q: "Quanti pazienti in Ceraulo (2025) avevano allergia al PMMA confermata da patch test?", o: ["Nessuno (0)", "Tutti gli 11", "6 su 11", "9 su 11"], a: 0, e: "Il nylon è stato scelto soprattutto per estetica e comfort.", src: "Ceraulo et al. 2025" },
+  { id: 75, c: "Clinica", q: "Quale problema meccanico ha causato insoddisfazione in Ceraulo (2025)?", o: ["Rotazione e affondamento (sinking) della base", "Frattura del gancio", "Allergia grave", "Perdita denti opposti"], a: 0, e: "La bassa rigidità può provocare instabilità sotto carico.", src: "Ahuja 2019 in Ceraulo 2025" },
+  { id: 76, c: "Clinica", q: "In quale caso pediatrico/adolescenziale è stato usato il nylon (Belal 2021)?", o: ["Su innesto osseo iliaco post-resezione per ameloblastoma", "Diastema 0,5 mm", "Ortodonzia fissa", "Impianto zigomatico"], a: 0, e: "Ottima soluzione provvisoria leggera e adattabile.", src: "Ceraulo et al. 2025" },
+  { id: 77, c: "Clinica", q: "Cosa ha proposto Ito et al. (2013) per una Classe II di Kennedy?", o: ["Combinazione di nylon con protesi rigida tradizionale", "Silicone totale", "Ponte fisso in nylon", "Alginato"], a: 0, e: "Soluzione ibrida per unire estetica e stabilità.", src: "Ceraulo et al. 2025" },
+  { id: 78, c: "Clinica", q: "Quale rischio di bias (JBI) prevaleva negli studi di Ceraulo (2025)?", o: ["5 ad alto rischio, 1 moderato, 3 basso", "Tutti basso", "Tutti non valutabili", "9 alto"], a: 0, e: "La prevalenza di case report riduce il livello di evidenza.", src: "Ceraulo et al. 2025" },
+  { id: 79, c: "Clinica", q: "Perché si usa il nylon in pazienti con fratture ripetute del PMMA?", o: ["Per la sua eccezionale resistenza all'impatto", "Costa 10× meno", "Si incolla al palato", "È più rigido"], a: 0, e: "Riduce drasticamente le fratture accidentali.", src: "Vojdani & Giti 2015" },
+  { id: 80, c: "Clinica", q: "Quando preferire uno scheletrato metallico o ibrido al solo nylon?", o: ["In selle edentule estese (long-span)", "Microstomia severa", "Singolo incisivo", "Allergia ai metalli"], a: 0, e: "La rigidità metallica protegge la mucosa da carichi eccessivi.", src: "PPTX Slide 11–13" },
+  { id: 81, c: "Clinica", q: "Che livello di preparazione dentale richiede Valplast sui pilastri?", o: ["Minima o nulla (non invasiva)", "Devitalizzazione", "Corone in oro", "Estrazione"], a: 0, e: "Sfrutta i sottosquadri naturali senza limare i denti.", src: "Vojdani & Giti 2015" },
+  { id: 82, c: "Clinica", q: "Quale istruzione al paziente è fondamentale alla consegna?", o: ["Igiene rigorosa, detergenti non abrasivi e controlli periodici", "Bollirla ogni sera", "Limarla a casa", "Non toglierla per mesi"], a: 0, e: "Previene Candida, macchie e perdita di lucentezza.", src: "Ceraulo et al. 2025" },
+  { id: 83, c: "Clinica", q: "Quale alternativa riduce l'adesione di Candida in pazienti predisposti?", o: ["PMMA fresato CAD/CAM", "Nylon non lucidato", "Gomma polisolfurica", "Alginato"], a: 0, e: "L'alta densità del PMMA CAD/CAM ostacola il biofilm.", src: "Ceraulo et al. 2025" },
+  { id: 84, c: "Clinica", q: "Qual era l'età media dei pazienti in Ceraulo et al. (2025)?", o: ["43 anni (12–77)", "82 anni", "18 anni", "65 anni"], a: 0, e: "Applicazione trasversale dagli adolescenti agli anziani.", src: "Ceraulo et al. 2025" },
+  { id: 85, c: "Clinica", q: "Come si definisce il ruolo clinico del nylon oggi?", o: ["Opzione complementare valida in casi selezionati", "Sostituto universale", "Materiale vietato", "Sostituto impianti"], a: 0, e: "La scelta va sempre personalizzata sul paziente.", src: "Ceraulo et al. 2025" },
+  { id: 86, c: "Confronto", q: "Quale polimero ha modulo (~3,5–4 GPa) simile all'osso?", o: ["PEEK", "Nylon", "Silicone PDMS", "Alginato"], a: 0, e: "Il modulo bone-like del PEEK riduce lo stress shielding.", src: "Ivanova et al. 2026" },
+  { id: 87, c: "Confronto", q: "Qual è il limite estetico del PEEK rispetto a Valplast?", o: ["È opaco e richiede rivestimento estetico", "È blu", "Si macchia in 24h", "Contiene metalli"], a: 0, e: "Valplast offre traslucenza rosa gengivale superiore.", src: "PPTX Slide 12" },
+  { id: 88, c: "Confronto", q: "Quale vantaggio offre il PMMA fresato CAD/CAM?", o: ["Elimina il ritiro da polimerizzazione e riduce il monomero", "Modulo < nylon", "Flessibile come silicone", "Nessun CAD"], a: 0, e: "Blocchi pre-polimerizzati ad alta densità.", src: "Ivanova et al. 2026" },
+  { id: 89, c: "Confronto", q: "Quale materiale resta il gold standard per basi protesiche standard?", o: ["PMMA", "Polisolfuro", "Guttaperca", "Resina bis-acrilica"], a: 0, e: "Ottimo compromesso tra costo, riparabilità e estetica.", src: "Vojdani & Giti 2015" },
+  { id: 90, c: "Confronto", q: "Quale vantaggio radiografico offre il PEEK rispetto al metallo?", o: ["È radiolucente (niente artefatti RX)", "Radiopaco totale", "Fluorescente", "Invisibile"], a: 0, e: "Facilita i controlli perimplantari.", src: "Ivanova et al. 2026" },
+  { id: 91, c: "Confronto", q: "Quale limite chimico accomuna PEEK e Nylon?", o: ["Superficie inerte che richiede trattamenti adesivi dedicati", "Fragilità estrema", "Monomero MMA", "Fusione a 37 °C"], a: 0, e: "Entrambi necessitano di condizionamento superficiale.", src: "Ivanova et al. 2026" },
+  { id: 92, c: "Confronto", q: "Quale polimero domina le protesi maxillo-facciali morbide?", o: ["Siliconi PDMS", "Nylon 12", "PEEK", "Bulk-fill"], a: 0, e: "Consistenza simile alla pelle e bioinerzia.", src: "Ivanova et al. 2026" },
+  { id: 93, c: "Confronto", q: "Quali nanoparticelle riducono la Candida nel PMMA moderno?", o: ["ZrO₂, Ag, Pt", "Zucchero", "Sabbia", "Alginato"], a: 0, e: "Rinforzano meccanicamente e limitano il biofilm.", src: "Ivanova et al. 2026" },
+  { id: 94, c: "Confronto", q: "Quale polimerizzazione caratterizza il PMMA convenzionale?", o: ["Per addizione radicalica", "Policondensazione", "Nessuna", "Vulcanizzazione"], a: 0, e: "Differenza fondamentale rispetto al nylon.", src: "PPTX Slide 2" },
+  { id: 95, c: "Confronto", q: "Quale materiale ha la rigidità massima nella matrice diagnostica?", o: ["Scheletrato metallico", "Nylon", "PMMA", "Silicone"], a: 0, e: "Massima stabilità per selle lunghe.", src: "PPTX Slide 12" },
+  { id: 96, c: "Confronto", q: "Qual è la temperatura di transizione vetrosa (Tg) del PEEK?", o: ["~143 °C", "~37 °C", "~60 °C", "~500 °C"], a: 0, e: "Superiore al PMMA (~105 °C).", src: "Ivanova et al. 2026" },
+  { id: 97, c: "Confronto", q: "Quale vantaggio offre il PMMA in caso di frattura?", o: ["Riparazione e ribasatura semplici e rapide", "Impatto maggiore", "Zero monomero", "Flessibilità"], a: 0, e: "Riparabile chimicamente senza Rocatec.", src: "PPTX Slide 12" },
+  { id: 98, c: "Confronto", q: "Quali termoplastici dominano gli allineatori trasparenti?", o: ["TPU e PETG", "Valplast rosa", "Silicone C", "Guttaperca"], a: 0, e: "Garantiscono trasparenza e resilienza elastica.", src: "Ivanova et al. 2026" },
+  { id: 99, c: "Confronto", q: "Perché si usano perni in fibra/PEKK in endodonzia?", o: ["Modulo elastico simile alla dentina", "Identici al nylon", "Si sciolgono", "Sono metallici"], a: 0, e: "Riducono il rischio di frattura radicolare.", src: "Ivanova et al. 2026" },
+  { id: 100, c: "Confronto", q: "Qual è la regola d'oro conclusiva per l'odontotecnico?", o: ["Scegliere il materiale sul caso clinico bilanciando estetica, rigidità e manutenzione", "Usare solo nylon sempre", "Non lucidare mai il nylon", "Abbandonare il PMMA"], a: 0, e: "Nessun materiale è perfetto in assoluto: decide la clinica.", src: "PPTX Slide 13" }
+];
+
+/* ==================== SEZIONE 5: GIOCO DELL'OCA (32 CASELLE) ==================== */
+var P_COLORS = ['#0ea5e9', '#e87a90', '#10b981', '#f59e0b'];
+var SPECIAL_TILES = {
+  5: { type: 'bonus', label: 'Lucidatura +2' },
+  9: { type: 'hazard', label: 'Surrisc. -2' },
+  14: { type: 'special', label: 'Rocatec → 17' },
+  19: { type: 'hazard', label: 'Curry fermo 1t' },
+  23: { type: 'bonus', label: 'Laser +2' },
+  27: { type: 'hazard', label: 'Al₂O₃ → 24' }
+};
+
+var players = [], turn = 0, deck = [], pending = null, gActive = false;
+
+function buildPlayerInputs() {
+  var n = parseInt(document.getElementById('game-num-players').value, 10);
+  var html = '';
+  for (var i = 0; i < n; i++) {
+    html += '<div style="display:flex;align-items:center;gap:6px;"><span class="pawn" style="background:' + P_COLORS[i] + ';"></span><input id="gp-' + i + '" class="input" type="text" value="Squadra ' + (i + 1) + '" style="flex:1;"></div>';
+  }
+  document.getElementById('game-player-inputs').innerHTML = html;
+}
+
+function resetDeck() {
+  deck = QUESTIONS.map(function (_, i) { return i; });
+  for (var i = deck.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = deck[i]; deck[i] = deck[j]; deck[j] = t;
+  }
+}
+
+function renderGooseBoard() {
+  var html = '';
+  for (var i = 1; i <= 32; i++) {
+    var cls = 'tile', lbl = 'Domanda';
+    if (i === 1) { cls += ' start'; lbl = 'PARTENZA'; }
+    else if (i === 32) { cls += ' finish'; lbl = 'TRAGUARDO 🏆'; }
+    else if (SPECIAL_TILES[i]) { cls += ' ' + SPECIAL_TILES[i].type; lbl = SPECIAL_TILES[i].label; }
+    var pawns = players.filter(function (p) { return p.pos === i; }).map(function (p) {
+      return '<span class="pawn" title="' + p.name + '" style="background:' + p.color + ';"></span>';
+    }).join('');
+    html += '<div class="' + cls + '"><div style="display:flex;justify-content:space-between;font-weight:800;"><span>' + i + '</span></div><div style="font-size:0.62rem;font-weight:700;">' + lbl + '</div><div>' + pawns + '</div></div>';
+  }
+  document.getElementById('goose-grid').innerHTML = html;
+}
+
+function updateGameUI() {
+  var p = players[turn];
+  var badge = document.getElementById('game-turn-badge');
+  badge.textContent = p.name;
+  badge.style.background = p.color;
+  document.getElementById('game-deck-left').textContent = deck.length;
+  var scores = players.slice().sort(function (a, b) { return b.pos - a.pos; }).map(function (pl) {
+    return '<div style="display:flex;justify-content:space-between;padding:5px 8px;background:#f1f5f9;border-radius:8px;margin-bottom:4px;font-size:0.8rem;font-weight:700;"><span><span class="pawn" style="background:' + pl.color + ';"></span>' + pl.name + '</span><span>Cas. ' + pl.pos + '/32</span></div>';
+  }).join('');
+  document.getElementById('game-scores').innerHTML = scores;
+}
+
+function addLog(msg) {
+  var el = document.getElementById('game-log');
+  el.innerHTML = '<div style="margin-bottom:4px;">' + msg + '</div>' + el.innerHTML;
+}
+
+function launchConfetti() {
+  var c = document.getElementById('confetti-canvas');
+  c.style.display = 'block';
+  c.width = window.innerWidth; c.height = window.innerHeight;
+  var ctx = c.getContext('2d');
+  var parts = [];
+  for (var i = 0; i < 90; i++) {
+    parts.push({ x: Math.random() * c.width, y: -20 - Math.random() * 200, vy: 3 + Math.random() * 4, vx: (Math.random() - 0.5) * 3, col: P_COLORS[i % 4], s: 6 + Math.random() * 6 });
+  }
+  var ticks = 0;
+  var ci = setInterval(function () {
+    ctx.clearRect(0, 0, c.width, c.height);
+    parts.forEach(function (pt) {
+      pt.x += pt.vx; pt.y += pt.vy;
+      ctx.fillStyle = pt.col; ctx.fillRect(pt.x, pt.y, pt.s, pt.s);
+    });
+    if (++ticks > 120) { clearInterval(ci); c.style.display = 'none'; }
+  }, 25);
+}
+
+function openQuiz(roll, target) {
+  if (!deck.length) resetDeck();
+  var q = QUESTIONS[deck.pop()];
+  pending = { roll: roll, target: target, q: q };
+  document.getElementById('qm-cat').textContent = q.c + ' • #' + q.id;
+  document.getElementById('qm-info').textContent = 'Dado: ' + roll + ' → Casella ' + target;
+  document.getElementById('qm-q').textContent = q.q;
+  document.getElementById('qm-opts').innerHTML = q.o.map(function (opt, idx) {
+    return '<button type="button" class="opt-btn" data-oi="' + idx + '"><strong>' + String.fromCharCode(65 + idx) + '.</strong> ' + opt + '</button>';
+  }).join('');
+  document.getElementById('qm-fb').style.display = 'none';
+  document.getElementById('qm-next').style.display = 'none';
+  document.getElementById('quiz-modal').classList.add('open');
+
+  document.querySelectorAll('#qm-opts .opt-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var idx = parseInt(btn.getAttribute('data-oi'), 10);
+      var ok = (idx === q.a);
+      document.querySelectorAll('#qm-opts .opt-btn').forEach(function (b, i) {
+        b.disabled = true;
+        if (i === q.a) b.classList.add('correct');
+        else if (i === idx && !ok) b.classList.add('wrong');
+      });
+      var fb = document.getElementById('qm-fb');
+      fb.style.display = 'block';
+      var pl = players[turn];
+      if (ok) {
+        var finalPos = target;
+        var extra = '';
+        if (target === 5 || target === 23) { finalPos = Math.min(32, target + 2); extra = ' Bonus +2!'; }
+        else if (target === 14) { finalPos = 17; extra = ' Rocatec + 4-META: avanzi alla 17!'; }
+        pl.pos = finalPos;
+        fb.className = 'info-box green';
+        fb.innerHTML = '<strong>✓ Risposta corretta!' + extra + '</strong><p>' + q.e + ' (' + q.src + ')</p>';
+        addLog('<strong>' + pl.name + '</strong> ✓ → Casella ' + pl.pos);
+      } else {
+        if (target === 9) { pl.pos = Math.max(1, pl.pos - 2); addLog('<strong>' + pl.name + '</strong> ✕ Surriscaldamento -2!'); }
+        else if (target === 27) { pl.pos = 24; addLog('<strong>' + pl.name + '</strong> ✕ Sabbiatura Al₂O₃ → 24!'); }
+        else if (target === 19) { pl.skip = true; addLog('<strong>' + pl.name + '</strong> ✕ Curry/Vino: fermo 1 turno!'); }
+        else { addLog('<strong>' + pl.name + '</strong> ✕ resta fermo.'); }
+        fb.className = 'info-box rose';
+        fb.innerHTML = '<strong>✕ Risposta errata.</strong><p>Corretta: ' + q.o[q.a] + '. ' + q.e + ' (' + q.src + ')</p>';
+      }
+      renderGooseBoard();
+      updateGameUI();
+      document.getElementById('qm-next').style.display = 'inline-flex';
+    });
+  });
+}
+
+function initGame() {
+  buildPlayerInputs();
+  document.getElementById('game-num-players').addEventListener('change', buildPlayerInputs);
+  document.getElementById('game-new-btn').addEventListener('click', function () {
+    document.getElementById('game-area').style.display = 'none';
+    document.getElementById('game-setup').style.display = 'block';
+    gActive = false;
+  });
+  document.getElementById('game-start-btn').addEventListener('click', function () {
+    var n = parseInt(document.getElementById('game-num-players').value, 10);
+    players = [];
+    for (var i = 0; i < n; i++) {
+      players.push({ name: (document.getElementById('gp-' + i).value || ('Squadra ' + (i + 1))), pos: 1, color: P_COLORS[i], skip: false });
+    }
+    turn = 0; gActive = true; resetDeck();
+    document.getElementById('game-setup').style.display = 'none';
+    document.getElementById('game-area').style.display = 'block';
+    document.getElementById('game-log').innerHTML = '';
+    renderGooseBoard(); updateGameUI();
+  });
+  document.getElementById('game-roll-btn').addEventListener('click', function () {
+    if (!gActive) return;
+    var pl = players[turn];
+    if (pl.skip) { pl.skip = false; addLog('<strong>' + pl.name + '</strong> salta il turno.'); turn = (turn + 1) % players.length; updateGameUI(); return; }
+    var d = document.getElementById('game-dice');
+    var btn = document.getElementById('game-roll-btn');
+    btn.disabled = true; d.classList.add('rolling');
+    setTimeout(function () {
+      var roll = Math.floor(Math.random() * 6) + 1;
+      d.classList.remove('rolling'); d.textContent = roll;
+      openQuiz(roll, Math.min(32, pl.pos + roll));
+    }, 450);
+  });
+  document.getElementById('qm-next').addEventListener('click', function () {
+    document.getElementById('quiz-modal').classList.remove('open');
+    document.getElementById('game-roll-btn').disabled = false;
+    if (players[turn].pos >= 32) {
+      gActive = false;
+      document.getElementById('win-msg').textContent = players[turn].name + ' ha vinto la sfida diventando Maestro Odontotecnico!';
+      document.getElementById('win-modal').classList.add('open');
+      launchConfetti();
+      return;
+    }
+    turn = (turn + 1) % players.length;
+    updateGameUI();
+  });
+  document.getElementById('win-replay').addEventListener('click', function () {
+    document.getElementById('win-modal').classList.remove('open');
+    document.getElementById('game-area').style.display = 'none';
+    document.getElementById('game-setup').style.display = 'block';
+  });
+}
+
+/* ==================== SEZIONE 6: GUIDA DOCENTE ==================== */
+function renderTeacherQuestions() {
+  var q = (document.getElementById('tq-search').value || '').toLowerCase();
+  var html = QUESTIONS.filter(function (item) {
+    return item.q.toLowerCase().indexOf(q) !== -1 || item.src.toLowerCase().indexOf(q) !== -1 || item.c.toLowerCase().indexOf(q) !== -1;
+  }).map(function (item) {
+    return '<div style="padding:8px 10px;border-bottom:1px solid #e2e8f0;font-size:0.8rem;"><strong>#' + item.id + ' [' + item.c + ']</strong> ' + item.q + '<br><span style="color:#065f46;font-weight:700;">✓ ' + item.o[item.a] + '</span> — <span style="color:#475569;">' + item.e + ' (' + item.src + ')</span></div>';
+  }).join('');
+  document.getElementById('tq-list').innerHTML = html;
+}
+
+function initTeacher() {
+  var pwdInput = document.getElementById('teacher-pwd');
+  document.getElementById('teacher-toggle-pwd').addEventListener('click', function () {
+    pwdInput.type = (pwdInput.type === 'password') ? 'text' : 'password';
+  });
+  function doLogin() {
+    if (pwdInput.value === 'brina123456') {
+      document.getElementById('teacher-err').style.display = 'none';
+      document.getElementById('teacher-login').style.display = 'none';
+      document.getElementById('teacher-panel').style.display = 'block';
+      renderTeacherQuestions();
+    } else {
+      document.getElementById('teacher-err').style.display = 'block';
+    }
+  }
+  document.getElementById('teacher-submit').addEventListener('click', doLogin);
+  pwdInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') doLogin(); });
+  document.getElementById('teacher-logout').addEventListener('click', function () {
+    pwdInput.value = '';
+    document.getElementById('teacher-panel').style.display = 'none';
+    document.getElementById('teacher-login').style.display = 'block';
+  });
+  document.getElementById('tq-search').addEventListener('input', renderTeacherQuestions);
+}
+
+/* ==================== BOOT ISOLATO CON TRY/CATCH ==================== */
+document.addEventListener('DOMContentLoaded', function () {
+  try { initNav(); } catch (e) { console.error('initNav', e); }
+  try { initLabs(); } catch (e) { console.error('initLabs', e); }
+  try { initViewer3D(); } catch (e) { console.error('initViewer3D', e); }
+  try { initGlossary(); } catch (e) { console.error('initGlossary', e); }
+  try { initFlashcards(); } catch (e) { console.error('initFlashcards', e); }
+  try { initGame(); } catch (e) { console.error('initGame', e); }
+  try { initTeacher(); } catch (e) { console.error('initTeacher', e); }
+});
+</script>
+</body>
+</html>
