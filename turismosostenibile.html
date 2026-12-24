@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guida Operativa: Turismo Sostenibile, Accessibile e Inclusivo in Spiaggia</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Verdana', 'Arial', 'sans-serif'],
+          },
+          colors: {
+            liguria: {
+              deep: '#0b3c5d',
+              sea: '#146b94',
+              sky: '#e6f4f9',
+              sand: '#f6efe2',
+              sandDark: '#e6d7be',
+              posidonia: '#2b6e57',
+              posidoniaLight: '#e3f3ed',
+              coral: '#c85a32',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Modalità Alta Leggibilità / Alto Contrasto */
+    body.high-contrast {
+      font-size: 18px !important;
+      line-height: 1.75 !important;
+      background-color: #ffffff !important;
+      color: #000000 !important;
+    }
+    body.high-contrast .hc-bg {
+      background-color: #000000 !important;
+      color: #ffffff !important;
+      border-color: #ffdd00 !important;
+    }
+    body.high-contrast .hc-card {
+      background-color: #ffffff !important;
+      color: #000000 !important;
+      border: 2px solid #000000 !important;
+      box-shadow: none !important;
+    }
+    body.high-contrast .hc-accent {
+      background-color: #ffdd00 !important;
+      color: #000000 !important;
+      border: 2px solid #000000 !important;
+    }
+    body.high-contrast a, body.high-contrast button {
+      font-weight: 700 !important;
+    }
+    body.high-contrast .hc-muted {
+      color: #111111 !important;
+    }
+    body.high-contrast .tab-btn[aria-selected="true"] {
+      background-color: #ffdd00 !important;
+      color: #000000 !important;
+      border: 2px solid #000000 !important;
+    }
+    /* Focus accessibile da tastiera */
+    *:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+    /* Transizioni morbide */
+    .fade-in {
+      animation: fadeIn 0.25s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Link per saltare al contenuto (Accessibilità) -->
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 bg-amber-400 text-black font-bold px-4 py-2 rounded-lg">
+    Salta al contenuto principale
+  </a>
+
+  <!-- HEADER -->
+  <header class="hc-bg bg-liguria-deep text-white shadow-lg sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <!-- Brand & Titolo -->
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-liguria-posidonia flex items-center justify-center shadow-inner shrink-0" aria-hidden="true">
+            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 15c2.483 0 4.345-1.5 6-3 1.655 1.5 3.517 3 6 3 2.483 0 4.345-1.5 6-3M3 19c2.483 0 4.345-1.5 6-3 1.655 1.5 3.517 3 6 3 2.483 0 4.345-1.5 6-3M12 3v6m0 0l-3-3m3 3l3-3" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold leading-tight tracking-tight">
+              Guida Operativa: Turismo Sostenibile, Accessibile e Inclusivo in Spiaggia
+            </h1>
+            <p class="text-xs sm:text-sm text-sky-100 mt-0.5">
+              Preparazione Rinnovo Concessioni Balneari • Contesto Ligure e Normativa 2026
+            </p>
+          </div>
+        </div>
+
+        <!-- Toggle Alta Leggibilità / Alto Contrasto -->
+        <div class="flex items-center gap-3 shrink-0">
+          <button
+            id="contrast-toggle"
+            type="button"
+            aria-pressed="false"
+            class="hc-accent flex items-center gap-2 bg-white text-liguria-deep hover:bg-liguria-sand font-semibold px-4 py-2.5 rounded-xl shadow transition text-sm"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m8.66-9H21M3 12h1m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <span id="contrast-label">Alta leggibilità / Alto contrasto</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra di Navigazione a Schede -->
+      <nav aria-label="Menu principale" class="mt-4 overflow-x-auto pb-1">
+        <div role="tablist" class="flex gap-2 min-w-max">
+          <button role="tab" aria-selected="true" data-tab="dashboard" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition bg-white text-liguria-deep shadow">
+            1. Home &amp; Dashboard
+          </button>
+          <button role="tab" aria-selected="false" data-tab="normativa" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition bg-white/15 text-white hover:bg-white/25">
+            2. Consigli &amp; Normativa 2026
+          </button>
+          <button role="tab" aria-selected="false" data-tab="simulazioni" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition bg-white/15 text-white hover:bg-white/25">
+            3. 5 Simulazioni Guidate
+          </button>
+          <button role="tab" aria-selected="false" data-tab="laboratorio" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition bg-white/15 text-white hover:bg-white/25">
+            4. Lab "Riscrivi la frase"
+          </button>
+          <button role="tab" aria-selected="false" data-tab="glossario" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition bg-white/15 text-white hover:bg-white/25">
+            5. Glossario Operativo
+          </button>
+          <button role="tab" aria-selected="false" data-tab="audit" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition bg-white/15 text-white hover:bg-white/25">
+            6. Checklist Audit Concessione
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- CONTENUTO PRINCIPALE -->
+  <main id="main-content" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- ======================= 1. HOME & DASHBOARD ======================= -->
+    <section id="tab-dashboard" class="tab-panel fade-in space-y-8">
+      <!-- Hero Card -->
+      <div class="hc-card bg-gradient-to-br from-liguria-sea to-liguria-deep text-white rounded-3xl p-6 sm:p-10 shadow-xl">
+        <div class="max-w-3xl">
+          <span class="inline-block bg-liguria-posidonia text-white text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-4">
+            Strumento Operativo per Gestori Balneari
+          </span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold leading-tight mb-4">
+            Trasforma l'accessibilità e la sostenibilità nel tuo vantaggio competitivo per il rinnovo della concessione.
+          </h2>
+          <p class="text-sky-100 text-base sm:text-lg leading-relaxed mb-6">
+            Questa piattaforma ti guida tra gli aggiornamenti normativi 2026 (L. 166/2024, D.L. 220/2026, Legge SalvaMare, PUD), le buone pratiche del <em>Design for All</em> e l'accoglienza inclusiva per disabilità fisiche, sensoriali, intellettive e neurodivergenze.
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <button onclick="switchTab('simulazioni')" class="hc-accent bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold px-6 py-3 rounded-xl shadow transition">
+              Inizia le 5 Simulazioni Guidate →
+            </button>
+            <button onclick="switchTab('audit')" class="bg-white/15 hover:bg-white/25 text-white font-semibold px-6 py-3 rounded-xl border border-white/30 transition">
+              Vai alla Checklist Audit
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI / Avanzamento -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="hc-card bg-white rounded-2xl p-6 shadow-md border border-slate-200">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-slate-800">Simulazioni Completate</h3>
+            <span id="dash-sim-badge" class="text-sm font-extrabold text-liguria-sea bg-liguria-sky px-3 py-1 rounded-full">0 / 5</span>
+          </div>
+          <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden mb-2">
+            <div id="dash-sim-bar" class="bg-liguria-sea h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <p class="hc-muted text-sm text-slate-600">Completa gli scenari decisionali per testare le tue competenze sul campo.</p>
+        </div>
+
+        <div class="hc-card bg-white rounded-2xl p-6 shadow-md border border-slate-200">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-slate-800">Lab "Riscrivi la frase"</h3>
+            <span id="dash-lab-badge" class="text-sm font-extrabold text-liguria-posidonia bg-liguria-posidoniaLight px-3 py-1 rounded-full">0 / 4</span>
+          </div>
+          <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden mb-2">
+            <div id="dash-lab-bar" class="bg-liguria-posidonia h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <p class="hc-muted text-sm text-slate-600">Allenati a evitare greenwashing, pietismo e barriere comunicative.</p>
+        </div>
+
+        <div class="hc-card bg-white rounded-2xl p-6 shadow-md border border-slate-200">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-slate-800">Prontezza al Bando (Audit)</h3>
+            <span id="dash-audit-badge" class="text-sm font-extrabold text-liguria-coral bg-orange-100 px-3 py-1 rounded-full">0%</span>
+          </div>
+          <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden mb-2">
+            <div id="dash-audit-bar" class="bg-liguria-coral h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <p class="hc-muted text-sm text-slate-600">Spunta i requisiti già attivi nel tuo stabilimento nella sezione Audit.</p>
+        </div>
+      </div>
+
+      <!-- 3 Azioni a costo quasi zero -->
+      <div class="hc-card bg-liguria-sand border border-liguria-sandDark rounded-3xl p-6 sm:p-8 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-6">
+          <div>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-liguria-deep">
+              3 Azioni a costo quasi zero attivabili subito
+            </h3>
+            <p class="hc-muted text-slate-700 text-sm sm:text-base">
+              Interventi immediati ad alto impatto su inclusione, reputazione e punteggio nei bandi.
+            </p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold bg-liguria-posidonia text-white px-3 py-1.5 rounded-full w-fit">
+            Quick Wins
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="hc-card bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+            <div class="w-10 h-10 rounded-xl bg-liguria-sky text-liguria-deep flex items-center justify-center font-extrabold mb-3">1</div>
+            <h4 class="font-bold text-lg text-slate-900 mb-2">Guida visiva sul sito web</h4>
+            <p class="hc-muted text-sm text-slate-700 leading-relaxed">
+              Pubblica foto reali (senza ritocchi) di accessi, eventuali gradini, rampe, bagni, docce e la distanza effettiva dall'ombrellone alla battigia. La trasparenza preventiva riduce l'ansia e le barriere informative prima dell'arrivo.
+            </p>
+          </div>
+
+          <div class="hc-card bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+            <div class="w-10 h-10 rounded-xl bg-liguria-posidoniaLight text-liguria-posidonia flex items-center justify-center font-extrabold mb-3">2</div>
+            <h4 class="font-bold text-lg text-slate-900 mb-2">Area ombrelloni silenziosa (Quiet Zone)</h4>
+            <p class="hc-muted text-sm text-slate-700 leading-relaxed">
+              Riserva una zona più lontana dalla musica del bar e dalle aree gioco per ridurre il carico sensoriale (suoni e sovraccarico). Ideale per persone autistiche, neurodivergenti, anziani e famiglie in cerca di calma.
+            </p>
+          </div>
+
+          <div class="hc-card bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-900 flex items-center justify-center font-extrabold mb-3">3</div>
+            <h4 class="font-bold text-lg text-slate-900 mb-2">Formazione base dello staff</h4>
+            <p class="hc-muted text-sm text-slate-700 leading-relaxed">
+              Condividi poche regole d'oro con tutto il personale: chiedere sempre prima di offrire aiuto, non spostare o afferrare mai una persona senza consenso, parlare di fronte a distanza max 1,5 m per la lettura labiale e offrire canali scritti (WhatsApp).
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 2. CONSIGLI & NORMATIVA 2026 ======================= -->
+    <section id="tab-normativa" class="tab-panel hidden fade-in space-y-6">
+      <div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-liguria-deep mb-2">Consigli Operativi &amp; Normativa 2026</h2>
+        <p class="hc-muted text-slate-700">
+          Tutti i pilastri normativi, ambientali, tecnologici e comunicativi estratti dai documenti del corso, pronti per essere consultati e inseriti nella relazione tecnica per la concessione.
+        </p>
+      </div>
+
+      <div id="normativa-accordion" class="space-y-4">
+        <!-- Popolato via JS -->
+      </div>
+    </section>
+
+    <!-- ======================= 3. 5 SIMULAZIONI GUIDATE ======================= -->
+    <section id="tab-simulazioni" class="tab-panel hidden fade-in space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-liguria-deep mb-2">5 Simulazioni Guidate (Scenari Interattivi)</h2>
+          <p class="hc-muted text-slate-700">
+            Affronta 5 situazioni reali da stabilimento balneare ligure. Riceverai un feedback immediato tecnico/normativo dopo ogni scelta.
+          </p>
+        </div>
+        <button id="sim-back-btn" onclick="renderSimulationList()" class="hidden hc-accent bg-slate-200 hover:bg-slate-300 text-slate-900 font-semibold px-4 py-2 rounded-xl text-sm">
+          ← Torna all'elenco simulazioni
+        </button>
+      </div>
+
+      <!-- Elenco Simulazioni -->
+      <div id="sim-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Popolato via JS -->
+      </div>
+
+      <!-- Player Simulazione Attiva -->
+      <div id="sim-player" class="hidden hc-card bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-slate-200">
+        <!-- Popolato via JS -->
+      </div>
+    </section>
+
+    <!-- ======================= 4. LABORATORIO RISCRIVI LA FRASE ======================= -->
+    <section id="tab-laboratorio" class="tab-panel hidden fade-in space-y-6">
+      <div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-liguria-deep mb-2">Laboratorio "Riscrivi la frase"</h2>
+        <p class="hc-muted text-slate-700">
+          Allenati a correggere 4 frasi tipiche ma sbagliate (pietismo, greenwashing, scaricabarile, barriera comunicativa). Scrivi la tua versione sostenibile, chiara e inclusiva, poi confrontala con i criteri e il modello commentato.
+        </p>
+      </div>
+
+      <div id="lab-container" class="space-y-6">
+        <!-- Popolato via JS -->
+      </div>
+    </section>
+
+    <!-- ======================= 5. GLOSSARIO OPERATIVO ======================= -->
+    <section id="tab-glossario" class="tab-panel hidden fade-in space-y-6">
+      <div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-liguria-deep mb-2">Glossario Operativo</h2>
+        <p class="hc-muted text-slate-700">
+          Tutti i termini chiave su inclusione, disabilità, accessibilità, design universale, ambiente e normativa tratti dai materiali del corso.
+        </p>
+      </div>
+
+      <!-- Barra di ricerca e filtri -->
+      <div class="hc-card bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-col md:flex-row gap-4">
+        <div class="flex-1">
+          <label for="glossary-search" class="sr-only">Cerca nel glossario</label>
+          <input
+            id="glossary-search"
+            type="search"
+            placeholder="Cerca un termine (es. Posidonia, Neurodivergenza, Amovibilità...)"
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-liguria-sea outline-none text-slate-900"
+          />
+        </div>
+        <div class="flex flex-wrap gap-2" id="glossary-filters">
+          <button data-cat="Tutti" class="glos-filter px-3.5 py-2 rounded-xl text-sm font-semibold bg-liguria-deep text-white">Tutti</button>
+          <button data-cat="Inclusione & Disabilità" class="glos-filter px-3.5 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-800 hover:bg-slate-200">Inclusione &amp; Disabilità</button>
+          <button data-cat="Accessibilità & Design" class="glos-filter px-3.5 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-800 hover:bg-slate-200">Accessibilità &amp; Design</button>
+          <button data-cat="Normativa & Ambiente" class="glos-filter px-3.5 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-800 hover:bg-slate-200">Normativa &amp; Ambiente</button>
+          <button data-cat="Comunicazione" class="glos-filter px-3.5 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-800 hover:bg-slate-200">Comunicazione</button>
+        </div>
+      </div>
+
+      <div id="glossary-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Popolato via JS -->
+      </div>
+    </section>
+
+    <!-- ======================= 6. CHECKLIST AUDIT CONCESSIONE ======================= -->
+    <section id="tab-audit" class="tab-panel hidden fade-in space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-liguria-deep mb-2">Checklist Audit Concessione</h2>
+          <p class="hc-muted text-slate-700">
+            Autovaluta il tuo stabilimento spuntando gli elementi già presenti su accessibilità fisica, sensoriale, cognitiva, comunicativa, relazionale e sostenibilità.
+          </p>
+        </div>
+        <button onclick="resetAudit()" class="text-sm font-semibold text-slate-600 hover:text-slate-900 underline self-start sm:self-center">
+          Azzera spunte
+        </button>
+      </div>
+
+      <!-- Barra di prontezza -->
+      <div class="hc-card bg-white rounded-2xl p-6 shadow-md border border-slate-200">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <span class="font-bold text-lg text-slate-900">Percentuale di prontezza al bando:</span>
+          <span id="audit-score-text" class="text-2xl font-extrabold text-liguria-coral">0% (0 / 0)</span>
+        </div>
+        <div class="w-full bg-slate-200 rounded-full h-4 overflow-hidden">
+          <div id="audit-progress-bar" class="bg-liguria-posidonia h-4 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+        <p id="audit-message" class="hc-muted text-sm text-slate-600 mt-3">
+          Inizia a spuntare i requisiti presenti nella tua struttura per calcolare il punteggio.
+        </p>
+      </div>
+
+      <div id="audit-categories" class="space-y-6">
+        <!-- Popolato via JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="hc-bg bg-slate-900 text-slate-300 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
+      <p>
+        <strong>Guida Operativa Turismo Sostenibile &amp; Inclusivo</strong> — Preparazione Rinnovo Concessioni Balneari (Liguria / Italia).
+      </p>
+      <p class="text-slate-400 text-xs">
+        Basato sui materiali del corso: Accessibilità e Inclusione, Tecnologie Assistive, Normative 2026 e Narrazione Inclusiva.
+      </p>
+    </div>
+  </footer>
+
+  <!-- JAVASCRIPT -->
+  <script>
+    /* =====================================================================
+       DATI: CONSIGLI & NORMATIVA 2026
+       ===================================================================== */
+    const normativaData = [
+      {
+        id: 'demanio',
+        title: '1. Sostenibilità, Demanio e Bandi 2026',
+        subtitle: 'Bolkestein, L. 166/2024, aggiornamenti 2026, amovibilità e paesaggio',
+        badge: 'Priorità Bando',
+        badgeColor: 'bg-liguria-sky text-liguria-deep',
+        items: [
+          { label: 'Concessioni e gare (2026)', text: 'Direttiva Bolkestein, L. 166/2024 e aggiornamenti 2026 (Consiglio di Stato n. 6539/2026, D.L. 220/2026): i criteri premianti nei bandi puntano su amovibilità delle strutture, basso impatto paesaggistico, economia circolare e riduzione dei rifiuti.' },
+          { label: 'Amovibilità e strutture a secco', text: 'Preferire strutture smontabili o a secco (ancoraggi reversibili, pedane su appoggi) al posto di fondazioni in calcestruzzo: riducono l’occupazione permanente del suolo e facilitano il ripristino a fine stagione o in caso di mareggiate.' },
+          { label: 'Economia circolare (D.Lgs. 152/2006)', text: 'Scelta di materiali rigenerabili, riuso di arredi e componenti, gestione separata degli scarti e riduzione dei flussi a smaltimento.' },
+          { label: 'Basso impatto paesaggistico', text: 'Coerenza cromatica e materica con il paesaggio costiero (legni certificati non trattati con sostanze nocive, superfici drenanti, illuminazione schermata e contenimento del rumore) in rispetto del D.Lgs. 42/2004 (art. 142, fascia 300 m), della L.R. Liguria 13/1999 e del PUD comunale.' }
+        ]
+      },
+      {
+        id: 'ambiente',
+        title: '2. Gestione Ambientale in Spiaggia e in Mare',
+        subtitle: 'Posidonia spiaggiata, legname post-allerta, plastica SUP, acque e Pelagos',
+        badge: 'Normativa Ambientale',
+        badgeColor: 'bg-liguria-posidoniaLight text-liguria-posidonia',
+        items: [
+          { label: 'Biomasse — Posidonia spiaggiata', text: 'Legge SalvaMare (L. 60/2022, art. 5) e Testo Unico Ambientale (D.Lgs. 152/2006): la Posidonia spiaggiata è una risorsa/biomassa (previa separazione manuale dai rifiuti e accordo/ordinanza comunale). Richiede separazione a monte, tracciabilità e coordinamento con il Comune.' },
+          { label: 'Legname post-allerta in Liguria', text: 'Aggiornamento regionale ligure di dicembre 2026: maggiore autonomia ai Comuni dopo un’allerta meteo tramite ordinanza contingibile e urgente, entro i limiti nazionali su rifiuti e combustione.' },
+          { label: 'Stop alla plastica monouso (Direttiva SUP)', text: 'D.Lgs. 196/2021: stop alla plastica monouso al bar e nei chioschi. Sostituire con stoviglie riutilizzabili, materiali compostabili certificati ed erogatori d’acqua alla spina.' },
+          { label: 'Qualità acque & Santuario Pelagos', text: 'Monitoraggio qualità delle acque (D.Lgs. 116/2008, ARPAL) e valorizzazione dell’Accordo Pelagos (L. 391/2001) per raccontare il patrimonio marino locale agli ospiti.' }
+        ]
+      },
+      {
+        id: 'certificazioni',
+        title: '3. Certificazioni Volontarie Premianti',
+        subtitle: 'Bandiera Blu, UNI/ISO 13009, UNI/PdR 125 e Bandiera Lilla',
+        badge: 'Punteggio Extra',
+        badgeColor: 'bg-amber-100 text-amber-900',
+        items: [
+          { label: 'Bandiera Blu (FEE)', text: 'Non solo eccellenza delle acque: richiede gestione rifiuti, accessibilità e almeno 5 attività di educazione ambientale all’anno.' },
+          { label: 'UNI/ISO 13009', text: 'Lo standard internazionale per la gestione sostenibile e di qualità delle spiagge.' },
+          { label: 'UNI/PdR 125', text: 'Certificazione sulla parità di genere, sempre più valorizzata come criterio premiante nei bandi pubblici.' },
+          { label: 'Bandiera Lilla', text: 'Riconoscimento dedicato all’accessibilità turistica per persone con disabilità.' }
+        ]
+      },
+      {
+        id: 'tecnologie',
+        title: '4. Tecnologie Assistive e Valore Economico',
+        subtitle: 'Strumenti accessibili, effetto moltiplicatore e destagionalizzazione',
+        badge: 'Innovazione & ROI',
+        badgeColor: 'bg-purple-100 text-purple-900',
+        items: [
+          { label: 'Web accessibile e trasparenza', text: 'Font sans-serif puliti, alto contrasto, alt-text descrittivi per gli screen reader e guida visiva/fotografica preventiva di rampe, gradini, bagni e distanza dalla battigia.' },
+          { label: 'QR code parlanti e app', text: 'Audio-guide su QR code all’ingresso, sulle passerelle o vicino ai pannelli naturalistici per raccontare servizi e Posidonia a persone ipovedenti o con dislessia; app di orientamento inclusivo.' },
+          { label: 'Canali scritti e ausili smart', text: 'Prenotazioni e ordini al bar/ombrellone via WhatsApp o SMS, tablet con menu digitali in CAA (Comunicazione Aumentativa Alternativa), sollevatori portatili, sedie anfibie (Job, Sand&Sea) e sistemi luminosi/a vibrazione per avvisi.' },
+          { label: 'Valore economico', text: 'Effetto moltiplicatore (gli ospiti con disabilità viaggiano quasi sempre con accompagnatori/famiglie) e destagionalizzazione nei mesi spalla (primavera, settembre-ottobre).' }
+        ]
+      },
+      {
+        id: 'comunicazione',
+        title: '5. Comunicazione Inclusiva e Accoglienza',
+        subtitle: 'Regole pratiche per disabilità motorie, sensoriali, intellettive e neurodivergenze',
+        badge: 'Accoglienza',
+        badgeColor: 'bg-rose-100 text-rose-900',
+        items: [
+          { label: 'Disabilità motorie', text: 'Superfici stabili, pendenze contenute, microsetting e tavoli/supporti ad altezza raggiungibile. Ricorda: l’esplorazione del mare può avvenire anche attraverso esperienze sensoriali senza necessariamente nuotare.' },
+          { label: 'Vista (Cecità e ipovisione)', text: 'Non afferrare o spostare mai una persona senza prima concordare come accompagnarla. Descrivere ostacoli e cambi di terreno, coinvolgere attivamente nella conversazione (non si vede il non verbale) e prevedere lo spazio/ciotola per il cane guida.' },
+          { label: 'Udito (Sordità e ipoacusia)', text: 'Per una buona lettura labiale: distanza massima 1,5 metri, viso ben visibile e illuminato, tono di voce normale (non gridare!), velocità moderata, frasi corte e semplici. Tenere sempre materiale per scrivere o WhatsApp.' },
+          { label: 'Mutismo', text: 'Osservare linguaggio del corpo ed espressioni, rispettare i tempi, usare lavagnette, note digitali o app per la comunicazione.' },
+          { label: 'Disabilità intellettive', text: 'Semplificazione concettuale, micro-passi, esempi concreti, dimostrazioni pratiche, supporti visivi e scelte accessibili, mantenendo sempre dignità e rispetto adulto.' },
+          { label: 'Neurodivergenze (ASD, ADHD, DOP)', text: 'Attenzione alle teorie ART (Kaplan) e SRT (Ulrich): la natura può ridurre lo stress ma rumori forti, luce intensa e terreni instabili possono generare sovraccarico. Per il DOP: disinnescare lo scontro di potere usando frasi brevi e positive ("Cammina piano" anziché "Non correre"), un comando alla volta, scelte guidate e tono neutro.' }
+        ]
+      }
+    ];
+
+    /* =====================================================================
+       DATI: 5 SIMULAZIONI GUIDATE
+       ===================================================================== */
+    const simulationsData = [
+      {
+        id: 'sim1',
+        title: 'Simulazione 1 — L’ultimo metro in Liguria',
+        desc: 'Spiaggia di ciottoli con 20 gradini (3 m di dislivello) e vincolo paesaggistico D.Lgs. 42/2004.',
+        steps: [
+          {
+            question: 'Lo stabilimento ha 3 metri di dislivello (20 gradini) verso la spiaggia di ciottoli e ricade nel vincolo paesaggistico (D.Lgs. 42/2004). Come valuti la realizzazione di una rampa a norma?',
+            options: [
+              { text: 'Con pendenza massima dell’8%, servirebbe uno sviluppo lineare di circa 37,5 metri: in molti casi liguri va confrontata con una piattaforma elevatrice/servoscala nel rispetto del PUD.', correct: true, feedback: 'Esatto! Per 3 m di dislivello all’8% occorrono 37,5 m di rampa (3 / 0,08). Valutare una piattaforma elevatrice o servoscala armonizzato col paesaggio è spesso la soluzione più sostenibile e a norma.' },
+              { text: 'Costruisco una rampa ripida in calcestruzzo al 20% così occupa poco spazio.', correct: false, feedback: 'Attenzione: una rampa al 20% è fuori norma e pericolosa, e il calcestruzzo permanente viola sia il vincolo paesaggistico (D.Lgs. 42/2004) sia i criteri premianti di amovibilità.' },
+              { text: 'Non faccio nulla perché i gradini sono tipici della Liguria.', correct: false, feedback: 'Errato: lasciare la barriera intatta significa escludere una fascia ampia di ospiti e perdere punti preziosi nel bando di concessione.' }
+            ]
+          },
+          {
+            question: 'Come garantisci la fruizione dei ciottoli e l’arrivo in acqua?',
+            options: [
+              { text: 'Lascio i ciottoli liberi perché la passerella rovina l’estetica.', correct: false, feedback: 'Senza passerelle e pedane rigide, sedie a rotelle, passeggini e anziani non possono raggiungere ombrellone e battigia.' },
+              { text: 'Installo passerelle modulari amovibili, pedane rigide per gli ombrelloni e metto a disposizione sedie anfibie (es. Job o Sand&Sea).', correct: true, feedback: 'Ottimo! Soluzioni smontabili a secco garantiscono accessibilità "fino all’ultimo metro" e rispettano l’amovibilità richiesta dai bandi 2026.' }
+            ]
+          },
+          {
+            question: 'Dove posizioni la Quiet Zone per ospiti con sensibilità uditiva o neurodivergenze?',
+            options: [
+              { text: 'In un’area ombrelloni più silenziosa, defilata rispetto al bar e alle casse acustiche.', correct: true, feedback: 'Perfetto! Una Quiet Zone a costo quasi zero riduce il carico sensoriale e migliora il benessere di tutti.' },
+              { text: 'Accanto al bar così gli ospiti possono ordinare facilmente.', correct: false, feedback: 'Vicino al bar il rumore e il via vai creano sovraccarico sensoriale. Per ordinare comodamente basta attivare il servizio via WhatsApp!' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'sim2',
+        title: 'Simulazione 2 — Posidonia e legname post-allerta',
+        desc: 'Dopo una mareggiata di dicembre 2026 si accumulano Posidonia spiaggiata e legname.',
+        steps: [
+          {
+            question: 'Come gestisci la Posidonia spiaggiata secondo la Legge SalvaMare (L. 60/2022, art. 5)?',
+            options: [
+              { text: 'La carico subito nel cassonetto dell’indifferenziata insieme alla plastica.', correct: false, feedback: 'Errore grave: la Posidonia non è un rifiuto indifferenziato e mescolarla comporta costi di smaltimento e violazioni normative.' },
+              { text: 'Effettuo la separazione manuale a monte dai rifiuti e mi coordino con il Comune per la gestione tracciabile come biomassa/risorsa.', correct: true, feedback: 'Esatto! La Legge SalvaMare e il D.Lgs. 152/2006 valorizzano la Posidonia come risorsa previa separazione manuale e coordinamento comunale.' }
+            ]
+          },
+          {
+            question: 'Dopo l’allerta meteo di dicembre 2026 trovi molto legname spiaggiato. Qual è la procedura corretta?',
+            options: [
+              { text: 'Faccio un falò in spiaggia per smaltire velocemente il legno.', correct: false, feedback: 'Vietato! Occorre rispettare i paletti nazionali su rifiuti e combustione.' },
+              { text: 'Seguo l’aggiornamento regionale ligure di dicembre 2026 e l’ordinanza contingibile e urgente del Sindaco per la raccolta/riuso.', correct: true, feedback: 'Corretto! Le nuove regole regionali di dicembre 2026 danno maggiore autonomia ai Comuni con ordinanza sindacale nel rispetto dei limiti nazionali.' }
+            ]
+          },
+          {
+            question: 'Come puoi trasformare la presenza della Posidonia in un punto di forza per i clienti?',
+            options: [
+              { text: 'Spiegando con pannelli e QR code audio che la Posidonia è segno di mare pulito e protegge la costa dall’erosione.', correct: true, feedback: 'Ottimo! È storytelling ambientale autentico che educa gli ospiti e valorizza il punteggio Bandiera Blu.' },
+              { text: 'Dando la colpa al Comune se i clienti si lamentano.', correct: false, feedback: 'Lo scaricabarile danneggia la reputazione dello stabilimento e non trasmette competenza ambientale.' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'sim3',
+        title: 'Simulazione 3 — Accoglienza e comunicazione',
+        desc: 'Gestione simultanea di un ospite non vedente con cane guida, una persona sorda e un bambino con DOP.',
+        steps: [
+          {
+            question: 'Arriva una persona non vedente con cane guida. Qual è il comportamento corretto dello staff?',
+            options: [
+              { text: 'Prendergli il braccio e guidarlo subito all’ombrellone senza chiedere.', correct: false, feedback: 'Mai afferrare o spostare una persona senza prima aver concordato come accompagnarla!' },
+              { text: 'Chiedere se desidera supporto, descrivere eventuali ostacoli e cambi di terreno, coinvolgerla a voce e prevedere acqua/ombra per il cane guida.', correct: true, feedback: 'Perfetto! Rispetta autonomia, sicurezza e dignità della persona, includendo anche l’animale d’assistenza.' }
+            ]
+          },
+          {
+            question: 'Una persona sorda che utilizza la lettura labiale chiede informazioni sui servizi. Come comunichi?',
+            options: [
+              { text: 'Alzo la voce gridando per farmi sentire meglio anche girato di spalle.', correct: false, feedback: 'Gridare distorce il labiale e voltarsi impedisce completamente la comprensione.' },
+              { text: 'Mi metto di fronte a distanza max 1,5 metri, viso illuminato, tono normale, frasi brevi e offro supporto scritto/WhatsApp.', correct: true, feedback: 'Esatto! Queste regole garantiscono una lettura labiale chiara e una comunicazione rispettosa.' }
+            ]
+          },
+          {
+            question: 'Al bar rumoroso un bambino con DOP (Disturbo Oppositivo-Provocatorio) corre e sfida le regole. Come intervieni?',
+            options: [
+              { text: 'Gli dico con tono fermo e positivo: "Cammina piano verso il tavolo. Preferisci bere acqua o succo?" mantenendo la calma.', correct: true, feedback: 'Ottimo! Disinneschi lo scontro di potere usando frasi positive, tono neutro e scelta guidata.' },
+              { text: 'Alzo la voce dicendo: "Non correre subito qui, smettila!"', correct: false, feedback: 'Le negazioni e il tono alto alimentano l’escalation e lo scontro emotivo.' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'sim4',
+        title: 'Simulazione 4 — Il Bando per la Concessione 2026',
+        desc: 'Seleziona gli interventi più efficaci per massimizzare il punteggio in sede di gara.',
+        steps: [
+          {
+            question: 'Per il rinnovo della cabina bar e della terrazza, quale soluzione ottiene il punteggio migliore?',
+            options: [
+              { text: 'Struttura amovibile a secco in legno certificato con ancoraggi reversibili e superfici drenanti.', correct: true, feedback: 'Corretto! Amovibilità e basso impatto paesaggistico sono criteri premianti chiave nei bandi 2026.' },
+              { text: 'Platea permanente in cemento armato per resistere meglio.', correct: false, feedback: 'Il cemento permanente è fortemente penalizzato dalle normative su demanio e vincolo paesaggistico.' }
+            ]
+          },
+          {
+            question: 'Quale intervento sul bar rispetta la Direttiva SUP e riduce il greenwashing?',
+            options: [
+              { text: 'Scrivere "100% green" sul listino continuando a vendere bottigliette monouso.', correct: false, feedback: 'Questo è greenwashing: rischia di danneggiare la credibilità dello stabilimento.' },
+              { text: 'Eliminare la plastica monouso (D.Lgs. 196/2021) e installare un erogatore di acqua alla spina tracciando le bottigliette risparmiate.', correct: true, feedback: 'Ottimo! Fatti verificabili e dati concreti dimostrano sostenibilità reale.' }
+            ]
+          },
+          {
+            question: 'Quale strategia economica e di certificazione rafforza maggiormente la tua proposta?',
+            options: [
+              { text: 'Puntare a UNI/ISO 13009, UNI/PdR 125 (parità di genere) e destagionalizzare con mini-esperienze legate al Santuario Pelagos.', correct: true, feedback: 'Eccellente! Unisci certificazioni premianti e destagionalizzazione nei mesi spalla (primavera, settembre-ottobre).' },
+              { text: 'Lavorare solo ad agosto ignorando i mesi spalla.', correct: false, feedback: 'Così si perde l’effetto moltiplicatore e il potenziale economico del turismo inclusivo fuori stagione.' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'sim5',
+        title: 'Simulazione 5 — Micro-itinerario sensoriale e tattile',
+        desc: 'Progetta un percorso sensoriale inclusivo con elementi locali e QR code audio.',
+        steps: [
+          {
+            question: 'Quali elementi naturali liguri sono ideali da esplorare a occhi chiusi (approccio tattile e olfattivo)?',
+            options: [
+              { text: 'Egagropili e foglie essiccate di Posidonia, ciottoli lisci e ruvidi, rametti di piante aromatiche costiere.', correct: true, feedback: 'Perfetto! Sono elementi reali, locali, sicuri e ricchi di stimoli tattili e olfattivi.' },
+              { text: 'Oggetti appuntiti di plastica recuperati dal mare.', correct: false, feedback: 'Non sicuri e poco rappresentativi dell’ecosistema naturale.' }
+            ]
+          },
+          {
+            question: 'Come rendi accessibile la narrazione del percorso anche a persone ipovedenti o con dislessia?',
+            options: [
+              { text: 'Con pannelli tattili ad alto contrasto e QR code parlanti (audio-guide) con frasi brevi e dirette.', correct: true, feedback: 'Esatto! Rende l’esperienza autonoma e fruibile su più canali sensoriali.' },
+              { text: 'Solo con un cartello scritto in carattere molto piccolo e colore grigio chiaro.', correct: false, feedback: 'Il basso contrasto e il testo piccolo creano una barriera visiva e cognitiva.' }
+            ]
+          },
+          {
+            question: 'Secondo le 6 domande neuro-pedagogiche, cosa deve sempre prevedere il micro-itinerario?',
+            options: [
+              { text: 'Carico sensoriale calibrato, prevedibilità delle tappe, possibilità di movimento, tempi di recupero e sicurezza percepita.', correct: true, feedback: 'Complimenti! Hai centrato i principi neuro-pedagogici fondamentali per un’esperienza davvero inclusiva.' },
+              { text: 'Un ritmo serrato senza pause e senza spiegazioni preventive.', correct: false, feedback: 'Mancanza di prevedibilità e tempi di recupero genera ansia e sovraccarico attentivo.' }
+            ]
+          }
+        ]
+      }
+    ];
+
+    /* =====================================================================
+       DATI: LABORATORIO RISCRIVI LA FRASE
+       ===================================================================== */
+    const labData = [
+      {
+        id: 'lab1',
+        wrong: '«Da noi i diversamente abili non pagano e i nostri bagnini sono sempre pronti ad aiutarli a scendere in spiaggia!»',
+        problem: 'Pietismo ("diversamente abili", gratuità come beneficenza) e poca chiarezza oggettiva su come si scende realmente.',
+        criteria: ['Usa "persona con disabilità" o descrivi lo spazio', 'Descrive in modo oggettivo l’ausilio (es. rampa, passerella, sedia Job)', 'Evita toni pietistici'],
+        model: '«La nostra spiaggia è dotata di passerella amovibile, bagni accessibili e due sedie anfibie (Job) prenotabili senza costi aggiuntivi. Il nostro staff è formato per supportarti, se lo desideri, nell’accesso al mare.»'
+      },
+      {
+        id: 'lab2',
+        wrong: '«Spiaggia 100% green e amica della natura!»',
+        problem: 'Formula generica e non verificabile: alto rischio di greenwashing.',
+        criteria: ['Evita slogan assoluti ("100% green")', 'Riporta almeno un dato o un’azione concreta verificabile'],
+        model: '«Al nostro bar non usiamo plastica monouso (Direttiva SUP) e grazie all’erogatore d’acqua alla spina abbiamo evitato circa 5.000 bottigliette nell’ultima stagione.»'
+      },
+      {
+        id: 'lab3',
+        wrong: '«Non possiamo mettere la rampa per colpa del Comune che non ci lascia togliere le alghe.»',
+        problem: 'Scaricabarile verso il Comune e informazione scorretta (la Posidonia non è "alghe").',
+        criteria: ['Rimuove lo scaricabarile', 'Valorizza la Posidonia spiaggiata secondo la Legge SalvaMare', 'Spiega la soluzione alternativa adottata'],
+        model: '«Proteggiamo la Posidonia spiaggiata, risorsa naturale del nostro mare (Legge SalvaMare). Per garantire l’accesso utilizziamo passerelle modulari appoggiate che non alterano la spiaggia.»'
+      },
+      {
+        id: 'lab4',
+        wrong: '«Per prenotare o sapere se entri col passeggino o la sedia a rotelle, chiamaci.»',
+        problem: 'Barriera comunicativa per persone sorde, ipoacusiche o con ansia da telefonata; manca trasparenza preventiva.',
+        criteria: ['Offre un canale scritto (WhatsApp, SMS, email)', 'Rimanda a una guida visiva/fotografica preventiva'],
+        model: '«Consulta la nostra Guida Visiva online con foto reali di ingressi, rampe e distanze dalla battigia. Per prenotare o chiedere dettagli puoi scriverci su WhatsApp/SMS, inviarci un’email o chiamarci.»'
+      }
+    ];
+
+    /* =====================================================================
+       DATI: GLOSSARIO OPERATIVO
+       ===================================================================== */
+    const glossaryData = [
+      { term: 'Accessibilità', cat: 'Accessibilità & Design', def: 'Possibilità per tutte le persone di raggiungere, comprendere e utilizzare ambienti, servizi, informazioni e attività in autonomia o con ausili adeguati.' },
+      { term: 'Accomodamento ragionevole', cat: 'Accessibilità & Design', def: 'Modifica o adattamento necessario e appropriato, senza onere sproporzionato, per garantire pari diritti e partecipazione a una persona con disabilità.' },
+      { term: 'Autodeterminazione', cat: 'Inclusione & Disabilità', def: 'Diritto e possibilità di prendere decisioni riguardanti la propria vita, esprimere preferenze e partecipare attivamente alle scelte.' },
+      { term: 'Autonomia', cat: 'Inclusione & Disabilità', def: 'Capacità della persona di compiere scelte e agire in relazione alle proprie possibilità, con il supporto eventualmente necessario.' },
+      { term: 'Barriera', cat: 'Accessibilità & Design', def: 'Qualsiasi elemento fisico, sensoriale, comunicativo, cognitivo o culturale che ostacola o impedisce la partecipazione di una persona.' },
+      { term: 'Bisogni specifici di supporto', cat: 'Inclusione & Disabilità', def: 'Necessità individuali di aiuto, strumenti, strategie o adattamenti che permettono di partecipare in condizioni adeguate.' },
+      { term: 'Disabilità (modello bio-psico-sociale)', cat: 'Inclusione & Disabilità', def: 'Non dipende solo da una condizione individuale, ma nasce dall’interazione tra le caratteristiche della persona e le barriere presenti nell’ambiente.' },
+      { term: 'Equità', cat: 'Inclusione & Disabilità', def: 'Principio secondo cui ogni persona riceve le opportunità, le risorse e il supporto di cui ha bisogno per partecipare, riconoscendo punti di partenza diversi.' },
+      { term: 'Facilitatore', cat: 'Accessibilità & Design', def: 'Elemento, strumento, strategia o caratteristica dell’ambiente che favorisce partecipazione, comprensione e autonomia.' },
+      { term: 'Inclusione', cat: 'Inclusione & Disabilità', def: 'Processo con cui il contesto si organizza fin dall’inizio per accogliere le differenze, garantendo dignità, scelta e partecipazione attiva.' },
+      { term: 'Inclusività', cat: 'Inclusione & Disabilità', def: 'Caratteristica di un contesto o ambiente che considera e valorizza le differenze individuali.' },
+      { term: 'Integrazione (vs Inclusione)', cat: 'Inclusione & Disabilità', def: 'Nell’integrazione la persona deve adattarsi a un contesto già esistente; nell’inclusione è il contesto che viene progettato per accogliere tutti.' },
+      { term: 'Neurodivergenza', cat: 'Inclusione & Disabilità', def: 'Modalità di funzionamento neurologico che si discosta da quella neurotipica (es. autismo, ADHD, dislessia, disprassia, Tourette).' },
+      { term: 'Neurodiversità', cat: 'Inclusione & Disabilità', def: 'Variabilità naturale del funzionamento neurologico umano nel percepire, elaborare informazioni e comunicare.' },
+      { term: 'Pari opportunità', cat: 'Inclusione & Disabilità', def: 'Condizione in cui tutte le persone accedono alle stesse possibilità di partecipazione senza discriminazioni.' },
+      { term: 'Partecipazione', cat: 'Inclusione & Disabilità', def: 'Possibilità concreta di prendere parte attiva a un’esperienza secondo le proprie capacità, interessi e modalità comunicative.' },
+      { term: 'Personalizzazione', cat: 'Accessibilità & Design', def: 'Adattamento di un’attività o di un percorso alle caratteristiche, interessi e necessità della singola persona.' },
+      { term: 'Progettazione universale (Universal Design)', cat: 'Accessibilità & Design', def: 'Progettare ambienti, servizi e attività utilizzabili dal maggior numero possibile di persone fin dall’inizio, senza adattamenti successivi.' },
+      { term: 'Posidonia spiaggiata', cat: 'Normativa & Ambiente', def: 'Biomassa/risorsa marina protetta (Legge SalvaMare L. 60/2022 art. 5) che contrasta l’erosione costiera; richiede separazione manuale dai rifiuti e coordinamento comunale.' },
+      { term: 'Greenwashing', cat: 'Normativa & Ambiente', def: 'Comunicazione ambientale vaga o ingannevole (es. "100% green") non supportata da dati verificabili o azioni concrete.' },
+      { term: 'Amovibilità', cat: 'Normativa & Ambiente', def: 'Caratteristica delle strutture smontabili o a secco (ancoraggi reversibili) premiata nei bandi di concessione balneare 2026.' },
+      { term: 'Quiet Zone', cat: 'Accessibilità & Design', def: 'Area ombrelloni più silenziosa e lontana da musica o aree gioco, pensata per ridurre il carico sensoriale.' },
+      { term: 'CAA (Comunicazione Aumentativa Alternativa)', cat: 'Comunicazione', def: 'Insieme di simboli, pittogrammi e immagini che facilitano la comprensione e l’espressione dei bisogni (es. menu digitali in CAA).' }
+    ];
+
+    /* =====================================================================
+       DATI: CHECKLIST AUDIT CONCESSIONE
+       ===================================================================== */
+    const auditData = [
+      {
+        category: 'Sito Web & Trasparenza Preventiva',
+        items: [
+          'Guida visiva/fotografica reale di accessi, eventuali gradini, rampe e bagni',
+          'Indicazione chiara della distanza reale dall’ombrellone alla battigia',
+          'Font sans-serif puliti, alto contrasto e alt-text per le immagini',
+          'Canale di prenotazione e contatto scritto (WhatsApp / SMS / Email)'
+        ]
+      },
+      {
+        category: 'Accessibilità Fisica & Sensoriale',
+        items: [
+          'Soluzione adeguata per i dislivelli (rampa a norma max 8% o piattaforma elevatrice)',
+          'Passerelle modulari amovibili e pedane rigide sotto gli ombrelloni',
+          'Almeno una sedia anfibia (Job / Sand&Sea) o ausilio per ingresso in acqua',
+          'Area ombrelloni silenziosa (Quiet Zone) defilata dal bar',
+          'QR code parlanti (audio-guide) su servizi e patrimonio marino'
+        ]
+      },
+      {
+        category: 'Sostenibilità & Normativa 2026',
+        items: [
+          'Strutture amovibili / a secco con basso impatto paesaggistico (D.Lgs. 42/2004)',
+          'Stop plastica monouso al bar/chiosco (Direttiva SUP, D.Lgs. 196/2021)',
+          'Erogatore d’acqua alla spina con tracciamento bottigliette risparmiate',
+          'Procedura di separazione manuale e gestione Posidonia (L. 60/2022)',
+          'Piano di almeno 5 attività di educazione ambientale/anno (Bandiera Blu)'
+        ]
+      },
+      {
+        category: 'Comunicazione & Formazione Staff',
+        items: [
+          'Staff formato: chiedere sempre prima di aiutare, non afferrare senza consenso',
+          'Conoscenza delle regole di lettura labiale (distanza max 1,5 m, tono normale)',
+          'Uso di linguaggio centrato sulla persona (no "handicappato" o pietismo)',
+          'Menu o carte comunicative in CAA / alta leggibilità al bar'
+        ]
+      }
+    ];
+
+    /* =====================================================================
+       STATO APPLICAZIONE
+       ===================================================================== */
+    const state = {
+      completedSims: new Set(),
+      completedLabs: new Set(),
+      checkedAudit: new Set(),
+      currentSimId: null,
+      currentSimStep: 0,
+      currentSimScore: 0
+    };
+
+    /* =====================================================================
+       NAVIGAZIONE & CONTRASTO
+       ===================================================================== */
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const target = document.getElementById('tab-' + tabId);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        if (active) {
+          btn.className = 'tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition bg-white text-liguria-deep shadow';
+        } else {
+          btn.className = 'tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition bg-white/15 text-white hover:bg-white/25';
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // Toggle Alta Leggibilità / Alto Contrasto
+    const contrastToggle = document.getElementById('contrast-toggle');
+    contrastToggle.addEventListener('click', () => {
+      const isHC = document.body.classList.toggle('high-contrast');
+      contrastToggle.setAttribute('aria-pressed', isHC ? 'true' : 'false');
+      document.getElementById('contrast-label').textContent = isHC ? 'Disattiva Alto Contrasto' : 'Alta leggibilità / Alto contrasto';
+    });
+
+    /* =====================================================================
+       RENDER: NORMATIVA ACCORDION
+       ===================================================================== */
+    function renderNormativa() {
+      const container = document.getElementById('normativa-accordion');
+      container.innerHTML = normativaData.map((sec, idx) => `
+        <div class="hc-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <button
+            type="button"
+            onclick="toggleAccordion('${sec.id}')"
+            aria-expanded="${idx === 0 ? 'true' : 'false'}"
+            aria-controls="acc-${sec.id}"
+            class="w-full text-left px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50 transition"
+          >
+            <div>
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <h3 class="font-extrabold text-lg text-liguria-deep">${sec.title}</h3>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${sec.badgeColor}">${sec.badge}</span>
+              </div>
+              <p class="hc-muted text-sm text-slate-600">${sec.subtitle}</p>
+            </div>
+            <svg id="icon-${sec.id}" class="w-5 h-5 text-slate-500 shrink-0 transition-transform ${idx === 0 ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <div id="acc-${sec.id}" class="${idx === 0 ? '' : 'hidden'} px-6 pb-6 pt-2 border-t border-slate-100 space-y-3">
+            ${sec.items.map(item => `
+              <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+                <h4 class="font-bold text-slate-900 text-sm mb-1">${item.label}</h4>
+                <p class="hc-muted text-sm text-slate-700 leading-relaxed">${item.text}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleAccordion(id) {
+      const panel = document.getElementById('acc-' + id);
+      const icon = document.getElementById('icon-' + id);
+      const isHidden = panel.classList.toggle('hidden');
+      icon.classList.toggle('rotate-180', !isHidden);
+    }
+
+    /* =====================================================================
+       RENDER: 5 SIMULAZIONI GUIDATE
+       ===================================================================== */
+    function renderSimulationList() {
+      document.getElementById('sim-player').classList.add('hidden');
+      document.getElementById('sim-back-btn').classList.add('hidden');
+      const list = document.getElementById('sim-list');
+      list.classList.remove('hidden');
+
+      list.innerHTML = simulationsData.map((sim, idx) => {
+        const done = state.completedSims.has(sim.id);
+        return `
+          <div class="hc-card bg-white rounded-2xl p-6 border ${done ? 'border-liguria-posidonia' : 'border-slate-200'} shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full ${done ? 'bg-liguria-posidoniaLight text-liguria-posidonia' : 'bg-liguria-sky text-liguria-deep'}">
+                  ${done ? '✓ Completata' : 'Scenario ' + (idx + 1)}
+                </span>
+                <span class="text-xs text-slate-500 font-semibold">${sim.steps.length} passi</span>
+              </div>
+              <h3 class="font-extrabold text-lg text-slate-900 mb-2">${sim.title}</h3>
+              <p class="hc-muted text-sm text-slate-600 mb-5">${sim.desc}</p>
+            </div>
+            <button onclick="startSimulation('${sim.id}')" class="w-full hc-accent bg-liguria-deep hover:bg-liguria-sea text-white font-bold py-2.5 px-4 rounded-xl transition">
+              ${done ? 'Rigioca simulazione' : 'Avvia simulazione →'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function startSimulation(simId) {
+      state.currentSimId = simId;
+      state.currentSimStep = 0;
+      state.currentSimScore = 0;
+      document.getElementById('sim-list').classList.add('hidden');
+      document.getElementById('sim-back-btn').classList.remove('hidden');
+      document.getElementById('sim-player').classList.remove('hidden');
+      renderSimulationStep();
+    }
+
+    function renderSimulationStep() {
+      const sim = simulationsData.find(s => s.id === state.currentSimId);
+      const step = sim.steps[state.currentSimStep];
+      const player = document.getElementById('sim-player');
+
+      player.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-4 border-b border-slate-200">
+          <div>
+            <p class="text-xs font-bold text-liguria-sea uppercase tracking-wider">${sim.title}</p>
+            <h3 class="text-xl font-extrabold text-slate-900 mt-1">Passo ${state.currentSimStep + 1} di ${sim.steps.length}</h3>
+          </div>
+          <span class="bg-liguria-sand text-liguria-deep font-bold text-sm px-3 py-1.5 rounded-full">
+            Punteggio: ${state.currentSimScore} / ${sim.steps.length}
+          </span>
+        </div>
+
+        <p class="text-lg font-semibold text-slate-900 mb-6 leading-relaxed">${step.question}</p>
+
+        <div id="sim-options" class="space-y-3 mb-6">
+          ${step.options.map((opt, i) => `
+            <button
+              type="button"
+              onclick="answerSimulation(${i})"
+              class="sim-opt-btn w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-liguria-sea hover:bg-liguria-sky/40 transition font-medium text-slate-800"
+            >
+              ${opt.text}
+            </button>
+          `).join('')}
+        </div>
+
+        <div id="sim-feedback" class="hidden rounded-2xl p-5 mb-6"></div>
+
+        <div class="flex justify-end">
+          <button id="sim-next-btn" onclick="nextSimulationStep()" class="hidden hc-accent bg-liguria-deep hover:bg-liguria-sea text-white font-bold px-6 py-3 rounded-xl transition">
+            ${state.currentSimStep + 1 < sim.steps.length ? 'Prossimo passo →' : 'Vedi risultato finale →'}
+          </button>
+        </div>
+      `;
+    }
+
+    function answerSimulation(optionIdx) {
+      const sim = simulationsData.find(s => s.id === state.currentSimId);
+      const step = sim.steps[state.currentSimStep];
+      const chosen = step.options[optionIdx];
+
+      document.querySelectorAll('.sim-opt-btn').forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === optionIdx) {
+          btn.classList.add(chosen.correct ? 'border-emerald-600' : 'border-rose-600', chosen.correct ? 'bg-emerald-50' : 'bg-rose-50');
+        }
+      });
+
+      if (chosen.correct) state.currentSimScore++;
+
+      const fb = document.getElementById('sim-feedback');
+      fb.className = `rounded-2xl p-5 mb-6 border ${chosen.correct ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-rose-50 border-rose-300 text-rose-950'}`;
+      fb.innerHTML = `<strong class="block mb-1">${chosen.correct ? '✓ Scelta corretta!' : '✕ Attenzione:'}</strong> ${chosen.feedback}`;
+      fb.classList.remove('hidden');
+
+      document.getElementById('sim-next-btn').classList.remove('hidden');
+    }
+
+    function nextSimulationStep() {
+      const sim = simulationsData.find(s => s.id === state.currentSimId);
+      if (state.currentSimStep + 1 < sim.steps.length) {
+        state.currentSimStep++;
+        renderSimulationStep();
+      } else {
+        state.completedSims.add(sim.id);
+        updateDashboard();
+        const player = document.getElementById('sim-player');
+        player.innerHTML = `
+          <div class="text-center py-6 space-y-4">
+            <div class="w-16 h-16 mx-auto rounded-full bg-liguria-posidoniaLight text-liguria-posidonia flex items-center justify-center text-3xl font-extrabold">
+              ${state.currentSimScore === sim.steps.length ? '★' : '✓'}
+            </div>
+            <h3 class="text-2xl font-extrabold text-liguria-deep">Simulazione completata!</h3>
+            <p class="text-lg text-slate-700">
+              Hai totalizzato <strong>${state.currentSimScore} su ${sim.steps.length}</strong> risposte corrette in <em>${sim.title}</em>.
+            </p>
+            <div class="flex justify-center gap-3 pt-4">
+              <button onclick="startSimulation('${sim.id}')" class="bg-slate-200 hover:bg-slate-300 text-slate-900 font-bold px-5 py-2.5 rounded-xl">
+                Riprova
+              </button>
+              <button onclick="renderSimulationList()" class="hc-accent bg-liguria-deep hover:bg-liguria-sea text-white font-bold px-6 py-2.5 rounded-xl">
+                Torna alle simulazioni
+              </button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    /* =====================================================================
+       RENDER: LABORATORIO RISCRIVI LA FRASE
+       ===================================================================== */
+    function renderLab() {
+      const container = document.getElementById('lab-container');
+      container.innerHTML = labData.map((item, idx) => `
+        <div class="hc-card bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-rose-800 bg-rose-100 px-2.5 py-1 rounded-full">
+                Frase ${idx + 1} da riscrivere
+              </span>
+              <h3 class="text-lg font-extrabold text-slate-900 mt-2">${item.wrong}</h3>
+              <p class="hc-muted text-sm text-slate-600 mt-1"><strong>Criticità:</strong> ${item.problem}</p>
+            </div>
+          </div>
+
+          <div>
+            <label for="lab-input-${item.id}" class="block text-sm font-bold text-slate-800 mb-1">La tua riscrittura inclusiva e sostenibile:</label>
+            <textarea
+              id="lab-input-${item.id}"
+              rows="3"
+              placeholder="Scrivi qui la tua versione migliorata..."
+              class="w-full p-3.5 rounded-xl border border-slate-300 focus:border-liguria-sea outline-none text-slate-900"
+            ></textarea>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+            <p class="text-xs font-bold uppercase text-slate-500 mb-2">Checklist di autovalutazione:</p>
+            <div class="space-y-1.5">
+              ${item.criteria.map(c => `
+                <label class="flex items-center gap-2 text-sm text-slate-800 cursor-pointer">
+                  <input type="checkbox" class="w-4 h-4 accent-liguria-posidonia rounded" />
+                  <span>${c}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <button onclick="revealLabModel('${item.id}')" class="hc-accent bg-liguria-posidonia hover:opacity-90 text-white font-bold px-5 py-2.5 rounded-xl text-sm transition">
+              Mostra versione modello commentata
+            </button>
+          </div>
+
+          <div id="lab-model-${item.id}" class="hidden rounded-xl p-4 bg-liguria-posidoniaLight border border-liguria-posidonia/30 text-slate-900">
+            <p class="text-xs font-bold uppercase text-liguria-posidonia mb-1">Versione modello:</p>
+            <p class="font-medium leading-relaxed">${item.model}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function revealLabModel(id) {
+      document.getElementById('lab-model-' + id).classList.remove('hidden');
+      state.completedLabs.add(id);
+      updateDashboard();
+    }
+
+    /* =====================================================================
+       RENDER: GLOSSARIO
+       ===================================================================== */
+    let currentGlosCat = 'Tutti';
+
+    function renderGlossary() {
+      const q = document.getElementById('glossary-search').value.toLowerCase().trim();
+      const filtered = glossaryData.filter(item => {
+        const matchCat = currentGlosCat === 'Tutti' || item.cat === currentGlosCat;
+        const matchQ = item.term.toLowerCase().includes(q) || item.def.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      const grid = document.getElementById('glossary-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<p class="col-span-full text-center text-slate-500 py-8">Nessun termine trovato per "${q}".</p>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => `
+        <div class="hc-card bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col">
+          <span class="text-xs font-bold text-liguria-sea bg-liguria-sky px-2.5 py-1 rounded-full w-fit mb-2">${item.cat}</span>
+          <h3 class="font-extrabold text-lg text-slate-900 mb-2">${item.term}</h3>
+          <p class="hc-muted text-sm text-slate-700 leading-relaxed">${item.def}</p>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('glossary-search').addEventListener('input', renderGlossary);
+    document.querySelectorAll('.glos-filter').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentGlosCat = btn.dataset.cat;
+        document.querySelectorAll('.glos-filter').forEach(b => {
+          b.className = 'glos-filter px-3.5 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-800 hover:bg-slate-200';
+        });
+        btn.className = 'glos-filter px-3.5 py-2 rounded-xl text-sm font-semibold bg-liguria-deep text-white';
+        renderGlossary();
+      });
+    });
+
+    /* =====================================================================
+       RENDER: CHECKLIST AUDIT CONCESSIONE
+       ===================================================================== */
+    const totalAuditItems = auditData.reduce((acc, c) => acc + c.items.length, 0);
+
+    function renderAudit() {
+      const container = document.getElementById('audit-categories');
+      container.innerHTML = auditData.map((cat, cIdx) => `
+        <div class="hc-card bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+          <h3 class="font-extrabold text-lg text-liguria-deep mb-4">${cat.category}</h3>
+          <div class="space-y-3">
+            ${cat.items.map((item, iIdx) => {
+              const id = `audit-${cIdx}-${iIdx}`;
+              const checked = state.checkedAudit.has(id);
+              return `
+                <label class="flex items-start gap-3 p-3 rounded-xl hover:bg-slate-50 border border-transparent hover:border-slate-200 cursor-pointer transition">
+                  <input
+                    type="checkbox"
+                    ${checked ? 'checked' : ''}
+                    onchange="toggleAuditItem('${id}', this.checked)"
+                    class="w-5 h-5 mt-0.5 accent-liguria-posidonia rounded shrink-0"
+                  />
+                  <span class="text-sm sm:text-base text-slate-800 ${checked ? 'line-through text-slate-500' : ''}">${item}</span>
+                </label>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+      updateAuditScore();
+    }
+
+    function toggleAuditItem(id, isChecked) {
+      if (isChecked) state.checkedAudit.add(id);
+      else state.checkedAudit.delete(id);
+      updateAuditScore();
+      updateDashboard();
+    }
+
+    function resetAudit() {
+      state.checkedAudit.clear();
+      renderAudit();
+      updateDashboard();
+    }
+
+    function updateAuditScore() {
+      const count = state.checkedAudit.size;
+      const pct = Math.round((count / totalAuditItems) * 100);
+      document.getElementById('audit-score-text').textContent = `${pct}% (${count} / ${totalAuditItems})`;
+      document.getElementById('audit-progress-bar').style.width = `${pct}%`;
+
+      const msg = document.getElementById('audit-message');
+      if (pct === 0) msg.textContent = 'Inizia a spuntare i requisiti presenti nella tua struttura per calcolare il punteggio.';
+      else if (pct < 40) msg.textContent = 'Buon punto di partenza: parti subito dalle 3 azioni a costo quasi zero nella Dashboard.';
+      else if (pct < 80) msg.textContent = 'Ottimo livello! Sei sulla buona strada per presentare una relazione competitiva al bando.';
+      else msg.textContent = 'Eccellente! Il tuo stabilimento dimostra piena maturità su sostenibilità, accessibilità e inclusione.';
+    }
+
+    /* =====================================================================
+       AGGIORNAMENTO DASHBOARD
+       ===================================================================== */
+    function updateDashboard() {
+      const simCount = state.completedSims.size;
+      const simPct = Math.round((simCount / simulationsData.length) * 100);
+      document.getElementById('dash-sim-badge').textContent = `${simCount} / ${simulationsData.length}`;
+      document.getElementById('dash-sim-bar').style.width = `${simPct}%`;
+
+      const labCount = state.completedLabs.size;
+      const labPct = Math.round((labCount / labData.length) * 100);
+      document.getElementById('dash-lab-badge').textContent = `${labCount} / ${labData.length}`;
+      document.getElementById('dash-lab-bar').style.width = `${labPct}%`;
+
+      const auditPct = Math.round((state.checkedAudit.size / totalAuditItems) * 100);
+      document.getElementById('dash-audit-badge').textContent = `${auditPct}%`;
+      document.getElementById('dash-audit-bar').style.width = `${auditPct}%`;
+    }
+
+    /* =====================================================================
+       INIZIALIZZAZIONE
+       ===================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      renderNormativa();
+      renderSimulationList();
+      renderLab();
+      renderGlossary();
+      renderAudit();
+      updateDashboard();
+    });
+  </script>
+</body>
+</html>
