@@ -1,0 +1,1671 @@
+<!DOCTYPE html>
+<html lang="it" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BioHPP · Guida Biomimetica Accessibile (IT / ES / EN)</title>
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS & ACCESSIBILITY VARIABLES
+       Self-contained CSS (zero external API/CDN dependencies)
+       ===================================================================== */
+    :root {
+      --base-font-size: 16px;
+      --bg-page: #f4f7f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #eef3f7;
+      --bg-accent-soft: #e6f6f4;
+      --text-main: #0f2942;
+      --text-muted: #334e68;
+      --border-color: #cbd5e1;
+      --accent-teal: #0d9488;
+      --accent-teal-dark: #0f766e;
+      --accent-navy: #0f2942;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --warning: #b45309;
+      --warning-soft: #fffbeb;
+      --success: #047857;
+      --success-soft: #ecfdf5;
+      --focus-ring: #0d9488;
+      --shadow-sm: 0 1px 3px rgba(15, 41, 66, 0.08);
+      --shadow-md: 0 8px 24px rgba(15, 41, 66, 0.08);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+    }
+
+    /* High Contrast Mode */
+    body.high-contrast {
+      --bg-page: #000000;
+      --bg-surface: #0a0a0a;
+      --bg-subtle: #141414;
+      --bg-accent-soft: #002b27;
+      --text-main: #ffffff;
+      --text-muted: #e2e8f0;
+      --border-color: #ffffff;
+      --accent-teal: #2dd4bf;
+      --accent-teal-dark: #5eead4;
+      --accent-navy: #ffffff;
+      --danger: #ff8a80;
+      --danger-soft: #2a0a0a;
+      --warning: #ffd54f;
+      --warning-soft: #2b2100;
+      --success: #69f0ae;
+      --success-soft: #002614;
+      --focus-ring: #ffeb3b;
+      --shadow-sm: none;
+      --shadow-md: none;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: var(--base-font-size);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.65;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Accessible Focus Outline */
+    :focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+      border-radius: 6px;
+    }
+
+    .skip-link {
+      position: absolute;
+      top: -120px;
+      left: 16px;
+      background: var(--accent-navy);
+      color: var(--bg-surface);
+      padding: 12px 18px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      text-decoration: none;
+      z-index: 1000;
+    }
+    .skip-link:focus {
+      top: 16px;
+    }
+
+    /* Layout Container */
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    /* Sticky Top Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.85rem 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--accent-navy);
+      color: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+    body.high-contrast .brand-badge {
+      background: #ffffff;
+      color: #000000;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--text-main);
+    }
+
+    .brand-subtitle {
+      margin: 0.1rem 0 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Header Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-group {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .tool-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-main);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 0.45rem 0.75rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tool-btn:hover {
+      background: var(--bg-surface);
+    }
+
+    .tool-btn[aria-pressed="true"] {
+      background: var(--accent-navy);
+      color: var(--bg-surface);
+    }
+    body.high-contrast .tool-btn[aria-pressed="true"] {
+      background: #2dd4bf;
+      color: #000000;
+    }
+
+    .contrast-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      border: 2px solid var(--text-main);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 0.42rem 0.8rem;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .contrast-btn[aria-pressed="true"] {
+      background: var(--accent-teal);
+      color: #000000;
+      border-color: var(--accent-teal);
+    }
+
+    /* Section Navigation Tabs */
+    .nav-strip {
+      display: flex;
+      gap: 0.45rem;
+      overflow-x: auto;
+      padding: 0.35rem 0 0.75rem;
+      scrollbar-width: thin;
+    }
+
+    .nav-tab {
+      appearance: none;
+      flex: 0 0 auto;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.5rem 0.85rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .nav-tab:hover {
+      border-color: var(--accent-teal);
+      background: var(--bg-surface);
+    }
+
+    .nav-tab[aria-selected="true"] {
+      background: var(--accent-teal);
+      color: #ffffff;
+      border-color: var(--accent-teal);
+      font-weight: 700;
+    }
+    body.high-contrast .nav-tab[aria-selected="true"] {
+      background: #2dd4bf;
+      color: #000000;
+      border-color: #2dd4bf;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: var(--bg-subtle);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent-teal);
+      transition: width 0.3s ease;
+    }
+
+    /* Main Content */
+    main {
+      padding: 1.75rem 0 2.5rem;
+      min-height: 68vh;
+    }
+
+    .section-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 1.25rem;
+    }
+
+    .kicker {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent-teal-dark);
+      background: var(--bg-accent-soft);
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 0.85rem;
+      border: 1px solid transparent;
+    }
+    body.high-contrast .kicker {
+      border-color: var(--accent-teal);
+      color: var(--accent-teal);
+    }
+
+    h2.section-title {
+      margin: 0 0 0.65rem;
+      font-size: 1.75rem;
+      line-height: 1.25;
+      color: var(--text-main);
+    }
+
+    .lead-text {
+      margin: 0 0 1.5rem;
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      max-width: 72ch;
+    }
+
+    /* Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.1rem;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 1rem;
+    }
+
+    /* Info Box / Sub-card */
+    .sub-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+    }
+
+    .sub-card h3 {
+      margin: 0 0 0.5rem;
+      font-size: 1.1rem;
+      color: var(--text-main);
+    }
+
+    .sub-card p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.96rem;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      margin-bottom: 0.6rem;
+    }
+    .badge-ok { background: var(--success-soft); color: var(--success); border: 1px solid var(--success); }
+    .badge-warn { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger); }
+    .badge-teal { background: var(--bg-accent-soft); color: var(--accent-teal-dark); border: 1px solid var(--accent-teal); }
+
+    .callout {
+      margin-top: 1.25rem;
+      padding: 1.15rem 1.25rem;
+      border-left: 5px solid var(--accent-teal);
+      background: var(--bg-accent-soft);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    }
+    .callout strong {
+      display: block;
+      margin-bottom: 0.25rem;
+      color: var(--text-main);
+    }
+    .callout p {
+      margin: 0;
+      color: var(--text-muted);
+    }
+
+    .stat-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      text-align: center;
+    }
+    .stat-val {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--accent-teal-dark);
+      line-height: 1.15;
+    }
+    body.high-contrast .stat-val {
+      color: var(--accent-teal);
+    }
+    .stat-label {
+      font-weight: 700;
+      margin: 0.4rem 0 0.25rem;
+      color: var(--text-main);
+      font-size: 0.98rem;
+    }
+    .stat-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* Interactive Bar Chart */
+    .chart-row {
+      margin-bottom: 1rem;
+    }
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin-bottom: 0.35rem;
+      flex-wrap: wrap;
+    }
+    .chart-name {
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--text-main);
+    }
+    .chart-meta {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .bar-bg {
+      width: 100%;
+      height: 22px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+    .bar-soft { background: #64748b; }
+    .bar-match { background: var(--accent-teal); }
+    .bar-navy { background: #0f2942; }
+    .bar-amber { background: #b45309; }
+    .bar-red { background: #b91c1c; }
+    body.high-contrast .bar-soft { background: #94a3b8; }
+    body.high-contrast .bar-match { background: #2dd4bf; }
+    body.high-contrast .bar-navy { background: #ffffff; }
+    body.high-contrast .bar-amber { background: #ffd54f; }
+    body.high-contrast .bar-red { background: #ff8a80; }
+
+    /* Accessible Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.94rem;
+    }
+    th, td {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--border-color);
+      vertical-align: middle;
+    }
+    thead th {
+      background: var(--accent-navy);
+      color: var(--bg-surface);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    body.high-contrast thead th {
+      background: #1a1a1a;
+      color: #ffffff;
+      border-bottom: 2px solid #ffffff;
+    }
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+    tbody tr:nth-child(even) {
+      background: var(--bg-subtle);
+    }
+    .col-highlight {
+      background: var(--bg-accent-soft) !important;
+      font-weight: 700;
+    }
+
+    /* 2x2 Decision Matrix */
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .matrix-cell {
+      appearance: none;
+      text-align: left;
+      background: var(--bg-subtle);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      color: var(--text-main);
+    }
+    .matrix-cell:hover {
+      border-color: var(--accent-teal);
+    }
+    .matrix-cell.featured {
+      background: var(--bg-accent-soft);
+      border-color: var(--accent-teal);
+    }
+    .matrix-cell[aria-pressed="true"] {
+      box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+    .matrix-axes {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--accent-teal-dark);
+      margin-bottom: 0.35rem;
+    }
+    body.high-contrast .matrix-axes {
+      color: var(--accent-teal);
+    }
+    .matrix-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      margin: 0 0 0.45rem;
+      color: var(--text-main);
+    }
+    .matrix-desc {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--text-muted);
+    }
+
+    /* Accordion Glossary */
+    .glossary-item {
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      margin-bottom: 0.75rem;
+      overflow: hidden;
+      background: var(--bg-surface);
+    }
+    .glossary-trigger {
+      appearance: none;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 1.2rem;
+      background: var(--bg-subtle);
+      border: none;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: left;
+    }
+    .glossary-trigger:hover {
+      background: var(--bg-accent-soft);
+    }
+    .glossary-panel {
+      padding: 1rem 1.2rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-color);
+      display: none;
+    }
+    .glossary-panel.open {
+      display: block;
+    }
+
+    /* Quiz */
+    .quiz-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      margin-bottom: 1.15rem;
+    }
+    .quiz-q {
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin: 0 0 0.85rem;
+      color: var(--text-main);
+    }
+    .quiz-opt {
+      appearance: none;
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 0.75rem 1rem;
+      margin-bottom: 0.5rem;
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 0.96rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .quiz-opt:hover {
+      border-color: var(--accent-teal);
+    }
+    .quiz-opt.selected-ok {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--text-main);
+      font-weight: 700;
+    }
+    .quiz-opt.selected-no {
+      background: var(--warning-soft);
+      border-color: var(--warning);
+      color: var(--text-main);
+      font-weight: 700;
+    }
+    .quiz-feedback {
+      margin-top: 0.65rem;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.94rem;
+      background: var(--bg-surface);
+      border-left: 4px solid var(--accent-teal);
+      color: var(--text-muted);
+    }
+
+    /* Prev/Next Footer Controls */
+    .step-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+    .btn-nav {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.35rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-prev {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border: 2px solid var(--text-main);
+    }
+    .btn-next {
+      background: var(--accent-navy);
+      color: var(--bg-surface);
+      border: 2px solid var(--accent-navy);
+    }
+    body.high-contrast .btn-next {
+      background: #2dd4bf;
+      color: #000000;
+      border-color: #2dd4bf;
+    }
+    .btn-nav:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      padding: 1.5rem 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 640px) {
+      .section-card { padding: 1.25rem; }
+      h2.section-title { font-size: 1.4rem; }
+      .step-nav { flex-direction: column; align-items: stretch; }
+      .step-indicator { text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link" id="skip-link">Salta al contenuto principale</a>
+
+  <!-- Sticky Header -->
+  <header class="site-header">
+    <div class="container">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-badge" aria-hidden="true">HPP</div>
+          <div>
+            <h1 class="brand-title" id="ui-app-title">BioHPP · Guida Biomimetica Accessibile</h1>
+            <p class="brand-subtitle" id="ui-app-subtitle">Linguaggio chiaro · Metodo PUENTE (ClarIA)</p>
+          </div>
+        </div>
+
+        <div class="toolbar" role="toolbar" aria-label="Controlli di lingua e accessibilità">
+          <!-- Language Switcher: IT (default), ES, EN -->
+          <div class="btn-group" role="group" aria-label="Selettore lingua">
+            <button type="button" class="tool-btn" id="btn-lang-it" aria-pressed="true" onclick="setLanguage('it')">IT</button>
+            <button type="button" class="tool-btn" id="btn-lang-es" aria-pressed="false" onclick="setLanguage('es')">ES</button>
+            <button type="button" class="tool-btn" id="btn-lang-en" aria-pressed="false" onclick="setLanguage('en')">EN</button>
+          </div>
+
+          <!-- Font Size Controls -->
+          <div class="btn-group" role="group" aria-label="Dimensione testo">
+            <button type="button" class="tool-btn" onclick="changeFontSize(-2)" aria-label="Riduci testo">A-</button>
+            <button type="button" class="tool-btn" onclick="resetFontSize()" aria-label="Ripristina testo">A</button>
+            <button type="button" class="tool-btn" onclick="changeFontSize(2)" aria-label="Aumenta testo">A+</button>
+          </div>
+
+          <!-- High Contrast Toggle -->
+          <button type="button" class="contrast-btn" id="btn-contrast" aria-pressed="false" onclick="toggleContrast()">
+            <span aria-hidden="true">◐</span>
+            <span id="ui-contrast-label">Alto contrasto</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav aria-label="Sezioni della guida">
+        <div class="nav-strip" role="tablist" id="section-tabs"></div>
+      </nav>
+    </div>
+    <div class="progress-track" aria-hidden="true">
+      <div class="progress-fill" id="progress-fill" style="width: 10%;"></div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="main-content" class="container">
+    <div id="section-mount" aria-live="polite"></div>
+
+    <div class="step-nav">
+      <button type="button" class="btn-nav btn-prev" id="btn-prev" onclick="moveStep(-1)">
+        <span aria-hidden="true">←</span> <span id="ui-prev">Precedente</span>
+      </button>
+      <div class="step-indicator" id="step-indicator" style="font-weight:700; color:var(--text-muted);">
+        Sezione 1 di 10
+      </div>
+      <button type="button" class="btn-nav btn-next" id="btn-next" onclick="moveStep(1)">
+        <span id="ui-next">Successiva</span> <span aria-hidden="true">→</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <strong id="ui-footer-title" style="color:var(--text-main);">Nota di accessibilità · ClarIA (Metodo PUENTE)</strong>
+      <p id="ui-footer-body" style="margin:0.35rem 0 0;"></p>
+    </div>
+  </footer>
+
+  <script>
+    /* =====================================================================
+       STATE
+       ===================================================================== */
+    let currentLang = 'it'; // Italian as default base language
+    let currentStep = 0;
+    let fontSize = 16;
+    let highContrast = false;
+    let selectedMatrix = 3; // Default highlight: Toronto Bridge (zone of election)
+    let openGlossary = {};
+    let quizAnswers = {};
+
+    /* =====================================================================
+       TRILINGUAL CONTENT DICTIONARY (IT, ES, EN)
+       ===================================================================== */
+    const content = {
+      it: {
+        htmlLang: 'it',
+        skip: 'Salta al contenuto principale',
+        appTitle: 'BioHPP · Guida Biomimetica Accessibile',
+        appSubtitle: 'Linguaggio chiaro · Metodo PUENTE (ClarIA)',
+        contrast: 'Alto contrasto',
+        prev: 'Precedente',
+        next: 'Successiva',
+        stepLabel: (i, n) => `Sezione ${i} di ${n}`,
+        footerTitle: 'Nota di accessibilità · ClarIA (Metodo PUENTE)',
+        footerBody: 'Risorsa educativa semplificata tratta dalla presentazione "Oltre la Rigidità: L’Era Biomimetica del BioHPP" (12 slide, Prof. Alessandro Conti). Adattata secondo principi di accessibilità e linguaggio chiaro: si raccomanda revisione umana prima di uso clinico o didattico formale. Usa le frecce ← / → della tastiera per navigare.',
+        tabs: [
+          '1. Panoramica',
+          '2. Cos’è BioHPP',
+          '3. Elasticità',
+          '4. Confronto',
+          '5. Superficie',
+          '6. Clinica (12m)',
+          '7. Lavorazione',
+          '8. Matrice 2×2',
+          '9. Glossario',
+          '10. Quiz'
+        ],
+        s1: {
+          kicker: 'Sezione 1 · Slide 1–2',
+          title: 'Perché serve il BioHPP?',
+          lead: 'L’impianto dentale tradizionale non ha un ammortizzatore naturale. Il BioHPP imita l’elasticità dell’osso per proteggere la bocca dai carichi masticatori.',
+          c1Badge: 'Con ammortizzatore',
+          c1Title: 'Il dente naturale',
+          c1Text: 'È unito all’osso dal legamento parodontale, un tessuto sottile che assorbe le forze quando mastichiamo e distribuisce il carico senza traumi.',
+          c2Badge: 'Senza ammortizzatore',
+          c2Title: 'L’impianto tradizionale rigido',
+          c2Text: 'Non possiede legamento parodontale. Con materiali molto rigidi (Titanio, Zirconia) i picchi di forza arrivano direttamente all’osso.',
+          callTitle: 'Cosa provoca la rigidità eccessiva?',
+          callText: 'I picchi di stress meccanico si concentrano all’interfaccia ossea, accelerando il riassorbimento dell’osso e aumentando il rischio di complicanze.'
+        },
+        s2: {
+          kicker: 'Sezione 2 · Slide 3–4',
+          title: 'Cos’è esattamente il BioHPP?',
+          lead: 'È un polimero ad alte prestazioni (PEEK rinforzato) pensato per agire come un ammortizzatore biologico: leggero, resistente e senza metalli.',
+          stats: [
+            { val: '20%', label: 'Micro-riempitivo ceramico', desc: 'In matrice PEEK (granulometria 0.3–0.5 µm) per una struttura omogenea.' },
+            { val: '1.49 g/cm³', label: 'Densità ultraleggera', desc: 'Molto più leggero dei metalli (10–12 g/cm³), migliora il comfort.' },
+            { val: '<0.02 µm', label: 'Lucidabilità superficiale', desc: 'Superficie liscia che riduce l’accumulo di placca batterica.' },
+            { val: '>150 MPa', label: 'Resistenza a flessione', desc: 'Alta resistenza meccanica mantenendo elasticità fisiologica (~4 GPa).' }
+          ],
+          callTitle: 'Biocompatibilità assoluta',
+          callText: 'Il BioHPP è chimicamente inerte e privo di metalli: è indicato anche per pazienti con allergie o sensibilità.'
+        },
+        s3: {
+          kicker: 'Sezione 3 · Slide 5',
+          title: 'Confronto del Modulo Elastico (GPa)',
+          lead: 'Il modulo elastico misura quanto è rigido un materiale. Un valore simile all’osso corticale (~4 GPa) permette di lavorare in armonia con la mandibola.',
+          bars: [
+            { name: 'PMMA (Resina acrilica)', val: '~2.5 GPa', pct: 8, cls: 'bar-soft', note: 'Più morbido dell’osso' },
+            { name: 'Osso Corticale Umano', val: '~4 GPa', pct: 16, cls: 'bar-match', note: 'Riferimento fisiologico' },
+            { name: 'BioHPP', val: '~4 GPa', pct: 16, cls: 'bar-match', note: 'Equilibrio biomimetico perfetto' },
+            { name: 'Titanio', val: '~110 GPa', pct: 55, cls: 'bar-navy', note: 'Alta rigidità' },
+            { name: 'Cromo-Cobalto', val: '~200 GPa', pct: 95, cls: 'bar-amber', note: 'Estrema rigidità' },
+            { name: 'Zirconia', val: '~210 GPa', pct: 100, cls: 'bar-red', note: 'Estrema rigidità' }
+          ],
+          callTitle: 'Principio del carico osseo progressivo',
+          callText: 'A differenza dei materiali ultra-rigidi che si oppongono alla torsione naturale della mandibola, il BioHPP assorbe gli urti ed elimina lo stress shielding.'
+        },
+        s4: {
+          kicker: 'Sezione 4 · Slide 6',
+          title: 'Tabella comparativa dei materiali',
+          lead: 'Confronto sintetico tra BioHPP e i principali materiali protesici. Ogni valore riporta testo esplicito e indicatore visivo (non solo colore).',
+          headers: ['Proprietà', 'BioHPP', 'Titanio', 'Zirconia', 'Cromo-Cobalto', 'PMMA (Resina)'],
+          rows: [
+            ['Assorbimento urti', '●●●● Alto', '○ Basso', '○ Molto basso', '○ Molto basso', '●● Medio'],
+            ['Leggerezza / Comfort', '●●●● Alto', '●● Medio', '● Basso', '○ Molto basso', '●●●● Alto'],
+            ['Resistenza frattura', '●●● Buona', '●●●● Alta', '●●●● Alta', '●●●● Alta', '● Bassa'],
+            ['Ipoallergenicità', '●●●● Alta', '●●●● Alta', '●●●● Alta', '●● Medio', '● Bassa'],
+            ['Estetica integrata', '●●● Buona', '○ Bassa', '●●●● Alta', '○ Molto basso', '●● Media']
+          ]
+        },
+        s5: {
+          kicker: 'Sezione 5 · Slide 7–8',
+          title: 'BioHPP vs Biocetal e Difesa Superficiale',
+          lead: 'L’energia superficiale e la bassissima porosità del BioHPP ostacolano i batteri e garantiscono stabilità dimensionale nel tempo.',
+          stats: [
+            { val: '0.11%', label: 'Assorbimento acqua BioHPP', desc: 'Molto inferiore al Biocetal (0.63%): maggiore stabilità.' },
+            { val: '84.1°', label: 'Angolo di contatto', desc: 'Comportamento idrofilo bilanciato contro i microrganismi.' },
+            { val: '42 mJ/m²', label: 'Energia superficiale', desc: 'Ostacola l’ancoraggio selettivo dei batteri.' },
+            { val: '<0.3 µg/mm³', label: 'Solubilità in acqua', desc: 'Non degrada, non cambia colore e previene la stomatite.' }
+          ],
+          callTitle: 'Resistenza microbiologica (Candida & Streptococcus)',
+          callText: 'Il BioHPP mostra una minore adesione di colonie di Candida e Streptococcus rispetto al Biocetal. Dopo la lucidatura finale, la rugosità superficiale si azzera.'
+        },
+        s6: {
+          kicker: 'Sezione 6 · Slide 9',
+          title: 'Evidenza clinica a 12 mesi (35 pazienti)',
+          lead: 'Risultati dello studio clinico multicentrico con follow-up a 1 anno su 35 pazienti.',
+          stats: [
+            { val: '100%', label: 'Integrità strutturale', desc: '0 fratture registrate. Resiste a carichi fino a 1200 N.' },
+            { val: '100%', label: 'Tolleranza biologica', desc: '0% reazioni allergiche o lesioni sui tessuti molli.' },
+            { val: '100%', label: 'Stabilità estetica', desc: '0% alterazioni di colore o invecchiamento precoce.' }
+          ],
+          noteTitle: 'Nota clinica trasparente',
+          noteText: 'Un solo paziente (2.8%) ha segnalato alterazioni del gusto, correlate esclusivamente a comorbilità sistemiche preesistenti (diabete) e scarsa igiene orale.'
+        },
+        s7: {
+          kicker: 'Sezione 7 · Slide 10',
+          title: 'Due percorsi di fabbricazione',
+          lead: 'Il BioHPP può essere lavorato sia in digitale che con tecnica tradizionale, mantenendo invariate le proprietà meccaniche.',
+          w1Badge: 'Sistemi Aperti (Digitale)',
+          w1Title: 'Fresatura CAD/CAM a 5 assi',
+          w1Text: 'Eseguita su dischi prefabbricati (breCAM.BioHPP). Garantisce massima precisione marginale e rapidità di esecuzione.',
+          w2Badge: 'Tecnica Tradizionale',
+          w2Title: 'Termopressatura sottovuoto',
+          w2Text: 'Granulato fuso sottovuoto a 400°C (for 2 press). Assenza totale di porosità anche nei laboratori standard.',
+          callTitle: 'Forza di adesione garantita',
+          callText: 'Entrambe le tecniche garantiscono una forza di adesione ai compositi di rivestimento superiore a 25 MPa (con l’uso di primer specifici).'
+        },
+        s8: {
+          kicker: 'Sezione 8 · Slide 11–12',
+          title: 'Matrice Decisionale Clinica (2×2)',
+          lead: 'Seleziona un quadrante per vedere l’indicazione protesica consigliata in base a carico meccanico e profilo del paziente.',
+          cells: [
+            { axes: 'Singolo Elemento · Paziente Standard', title: 'Endocrowns & Intarsi', desc: 'Perfetta accuratezza marginale. Il metodo pressato è preferito per la massima precisione.' },
+            { axes: 'Singolo Elemento · Paziente Complesso', title: 'Maryland Bridges & Overdentures', desc: 'Modulazione dello stress occlusale, zero corrosione galvanica e ganci delicati sullo smalto.' },
+            { axes: 'Arcata Completa · Paziente Standard', title: 'Ponti su Impianti', desc: 'Massimo 2 elementi intermedi. Sostituisce il metallo e riduce drasticamente il peso della protesi.' },
+            { axes: 'Arcata Completa · Paziente Complesso (Bruxismo/Allergie)', title: 'Toronto Bridge & Carico Immediato', desc: 'Zona d’elezione assoluta. L’assorbimento degli urti protegge l’osteointegrazione precoce.' }
+          ],
+          detailPrefix: 'Selezione attiva:'
+        },
+        s9: {
+          kicker: 'Sezione 9 · Linguaggio chiaro',
+          title: 'Glossario accessibile',
+          lead: 'Clicca su ogni termine per leggere una spiegazione semplice e diretta.',
+          terms: [
+            { term: 'Legamento parodontale', def: 'Tessuto fibroso che collega il dente naturale all’osso. Funge da ammortizzatore durante la masticazione.' },
+            { term: 'Stress shielding', def: 'Fenomeno in cui un materiale troppo rigido assorbe tutto il carico e impedisce all’osso di ricevere lo stimolo fisiologico corretto.' },
+            { term: 'Modulo elastico (GPa)', def: 'Misura la rigidità di un materiale. Più il valore è alto, più il materiale è rigido e meno si flette sotto carico.' },
+            { term: 'PEEK', def: 'Polimero ad alte prestazioni, molto resistente, leggero e biocompatible. Nel BioHPP è rinforzato con il 20% di ceramica.' },
+            { term: 'Osteointegrazione', def: 'Processo biologico di unione stabile e diretta tra l’osso e un impianto dentale.' },
+            { term: 'Biocompatibilità', def: 'Capacità di un materiale di stare a contatto con il corpo umano senza provocare allergie o rigetto.' }
+          ]
+        },
+        s10: {
+          kicker: 'Sezione 10 · Autovalutazione',
+          title: 'Quiz di autovalutazione (senza voto)',
+          lead: 'Verifica la tua comprensione con 4 brevi domande. Riceverai subito un feedback costruttivo.',
+          questions: [
+            {
+              q: '1. Perché un impianto tradizionale trasmette più stress all’osso rispetto a un dente naturale?',
+              opts: ['Perché non ha il legamento parodontale', 'Perché è troppo leggero', 'Perché assorbe troppa acqua'],
+              correct: 0,
+              ok: 'Esatto! Senza il legamento parodontale manca il naturale effetto ammortizzatore.',
+              no: 'Quasi: il motivo principale è l’assenza del legamento parodontale che ammortizza i carichi.'
+            },
+            {
+              q: '2. Qual è il modulo elastico del BioHPP rispetto all’osso corticale umano?',
+              opts: ['~210 GPa (come la Zirconia)', '~4 GPa (simile all’osso corticale)', '~110 GPa (come il Titanio)'],
+              correct: 1,
+              ok: 'Corretto! Il modulo di ~4 GPa rende il BioHPP un materiale biomimetico.',
+              no: 'Ricorda: il BioHPP ha un modulo elastico di circa 4 GPa, proprio come l’osso corticale.'
+            },
+            {
+              q: '3. Quale percentuale di micro-riempitivo ceramico contiene il BioHPP?',
+              opts: ['20%', '80%', '2%'],
+              correct: 0,
+              ok: 'Benissimo! Il 20% di riempitivo ceramico ottimizza resistenza ed elasticità.',
+              no: 'La risposta corretta è 20% di micro-riempitivo ceramico nella matrice PEEK.'
+            },
+            {
+              q: '4. Qual è la zona d’elezione assoluta nella Matrice Clinica 2×2?',
+              opts: ['Toronto Bridge e carico immediato in pazienti complessi', 'Corona provvisoria in resina standard', 'Solo protesi in cromo-cobalto'],
+              correct: 0,
+              ok: 'Esatto! L’assorbimento degli urti protegge l’osteointegrazione precoce.',
+              no: 'Il BioHPP dà il meglio nei casi di Toronto Bridge e carico immediato su pazienti complessi.'
+            }
+          ]
+        }
+      },
+
+      es: {
+        htmlLang: 'es',
+        skip: 'Saltar al contenido principal',
+        appTitle: 'BioHPP · Guía Biomimética Accesible',
+        appSubtitle: 'Lenguaje claro · Método PUENTE (ClarIA)',
+        contrast: 'Alto contraste',
+        prev: 'Anterior',
+        next: 'Siguiente',
+        stepLabel: (i, n) => `Sección ${i} de ${n}`,
+        footerTitle: 'Nota de accesibilidad · ClarIA (Método PUENTE)',
+        footerBody: 'Recurso educativo simplificado basado en la presentación "Oltre la Rigidità: L’Era Biomimetica del BioHPP" (12 diapositivas, Prof. Alessandro Conti). Adaptado con principios de accesibilidad y lenguaje claro: se recomienda revisión humana antes de uso clínico o docente formal. Usa las flechas ← / → del teclado para navegar.',
+        tabs: [
+          '1. Resumen',
+          '2. Qué es BioHPP',
+          '3. Elasticidad',
+          '4. Comparativa',
+          '5. Superficie',
+          '6. Clínica (12m)',
+          '7. Fabricación',
+          '8. Matriz 2×2',
+          '9. Glosario',
+          '10. Quiz'
+        ],
+        s1: {
+          kicker: 'Sección 1 · Diapositivas 1–2',
+          title: '¿Por qué necesitamos BioHPP?',
+          lead: 'El implante dental tradicional no tiene amortiguador natural. El BioHPP imita la elasticidad del hueso para proteger la boca al masticar.',
+          c1Badge: 'Con amortiguador',
+          c1Title: 'El diente natural',
+          c1Text: 'Está unido al hueso por el ligamento periodontal, un tejido fino que absorbe las fuerzas al masticar y reparte la carga sin traumas.',
+          c2Badge: 'Sin amortiguador',
+          c2Title: 'El implante tradicional rígido',
+          c2Text: 'Carece de ligamento periodontal. Con materiales muy rígidos (Titanio, Zirconia) los golpes llegan directamente al hueso.',
+          callTitle: '¿Qué provoca la rigidez excesiva?',
+          callText: 'Los picos de estrés mecánico se concentran en el hueso, acelerando su reabsorción y aumentando el riesgo de complicaciones.'
+        },
+        s2: {
+          kicker: 'Sección 2 · Diapositivas 3–4',
+          title: '¿Qué es exactamente el BioHPP?',
+          lead: 'Es un polímero de alto rendimiento (PEEK reforzado) creado como amortiguador biológico: ligero, resistente y sin metales.',
+          stats: [
+            { val: '20%', label: 'Micro-relleno cerámico', desc: 'En matriz PEEK (tamaño 0.3–0.5 µm) para una estructura homogénea.' },
+            { val: '1.49 g/cm³', label: 'Densidad ultraligera', desc: 'Mucho más ligero que los metales (10–12 g/cm³), mejora el confort.' },
+            { val: '<0.02 µm', label: 'Pulido superficial', desc: 'Superficie lisa que reduce la acumulación de placa bacteriana.' },
+            { val: '>150 MPa', label: 'Resistencia a flexión', desc: 'Alta resistencia mecánica manteniendo elasticidad fisiológica (~4 GPa).' }
+          ],
+          callTitle: 'Biocompatibilidad total',
+          callText: 'El BioHPP es químicamente inerte y no contiene metales: ideal también para pacientes con alergias o sensibilidad.'
+        },
+        s3: {
+          kicker: 'Sección 3 · Diapositiva 5',
+          title: 'Comparativa del Módulo Elástico (GPa)',
+          lead: 'El módulo elástico mide la rigidez de un material. Un valor similar al hueso cortical (~4 GPa) permite trabajar en armonía con la mandíbula.',
+          bars: [
+            { name: 'PMMA (Resina acrílica)', val: '~2.5 GPa', pct: 8, cls: 'bar-soft', note: 'Más blando que el hueso' },
+            { name: 'Hueso Cortical Humano', val: '~4 GPa', pct: 16, cls: 'bar-match', note: 'Referencia fisiológica' },
+            { name: 'BioHPP', val: '~4 GPa', pct: 16, cls: 'bar-match', note: 'Equilibrio biomimético perfecto' },
+            { name: 'Titanio', val: '~110 GPa', pct: 55, cls: 'bar-navy', note: 'Alta rigidez' },
+            { name: 'Cromo-Cobalto', val: '~200 GPa', pct: 95, cls: 'bar-amber', note: 'Extrema rigidez' },
+            { name: 'Zirconia', val: '~210 GPa', pct: 100, cls: 'bar-red', note: 'Extrema rigidez' }
+          ],
+          callTitle: 'Principio de carga ósea progresiva',
+          callText: 'A diferencia de los materiales ultra-rígidos que resisten la torsión natural mandibular, el BioHPP absorbe impactos y evita el stress shielding.'
+        },
+        s4: {
+          kicker: 'Sección 4 · Diapositiva 6',
+          title: 'Tabla comparativa de materiales',
+          lead: 'Comparación sintética entre BioHPP y otros materiales protésicos. Cada celda combina texto claro e indicador visual.',
+          headers: ['Propiedad', 'BioHPP', 'Titanio', 'Zirconia', 'Cromo-Cobalto', 'PMMA (Resina)'],
+          rows: [
+            ['Absorción impactos', '●●●● Alta', '○ Baja', '○ Muy baja', '○ Muy baja', '●● Media'],
+            ['Ligereza / Confort', '●●●● Alta', '●● Media', '● Baja', '○ Muy baja', '●●●● Alta'],
+            ['Resistencia fractura', '●●● Buena', '●●●● Alta', '●●●● Alta', '●●●● Alta', '● Baja'],
+            ['Hipoalergenicidad', '●●●● Alta', '●●●● Alta', '●●●● Alta', '●● Media', '● Baja'],
+            ['Estética integrada', '●●● Buena', '○ Baja', '●●●● Alta', '○ Muy baja', '●● Media']
+          ]
+        },
+        s5: {
+          kicker: 'Sección 5 · Diapositivas 7–8',
+          title: 'BioHPP vs Biocetal y Defensa Superficial',
+          lead: 'La energía superficial y la bajísima porosidad del BioHPP frenan las bacterias y aseguran estabilidad en el tiempo.',
+          stats: [
+            { val: '0.11%', label: 'Absorción de agua BioHPP', desc: 'Muy inferior a Biocetal (0.63%): mayor estabilidad.' },
+            { val: '84.1°', label: 'Ángulo de contacto', desc: 'Equilibrio hidrófilo frente a microorganismos.' },
+            { val: '42 mJ/m²', label: 'Energía superficial', desc: 'Dificulta el anclaje selectivo de bacterias.' },
+            { val: '<0.3 µg/mm³', label: 'Solubilidad en agua', desc: 'No se degrada, no altera el color y previene estomatitis.' }
+          ],
+          callTitle: 'Resistencia microbiológica (Candida y Streptococcus)',
+          callText: 'BioHPP presenta menor adhesión de colonias de Candida y Streptococcus que Biocetal. Tras el pulido final se elimina la rugosidad.'
+        },
+        s6: {
+          kicker: 'Sección 6 · Diapositiva 9',
+          title: 'Evidencia clínica a 12 meses (35 pacientes)',
+          lead: 'Resultados del estudio clínico multicéntrico con seguimiento de 1 año en 35 pacientes.',
+          stats: [
+            { val: '100%', label: 'Integridad estructural', desc: '0 fracturas registradas. Soporta cargas de hasta 1200 N.' },
+            { val: '100%', label: 'Tolerancia biológica', desc: '0% reacciones alérgicas o lesiones en tejidos blandos.' },
+            { val: '100%', label: 'Estabilidad estética', desc: '0% cambios de color o envejecimiento precoz.' }
+          ],
+          noteTitle: 'Nota clínica transparente',
+          noteText: 'Un solo paciente (2.8%) informó alteraciones del gusto, relacionadas únicamente con comorbilidad sistémica previa (diabetes) y mala higiene oral.'
+        },
+        s7: {
+          kicker: 'Sección 7 · Diapositiva 10',
+          title: 'Dos flujos de fabricación',
+          lead: 'El BioHPP puede procesarse tanto en digital como de forma tradicional manteniendo sus propiedades mecánicas.',
+          w1Badge: 'Sistemas Abiertos (Digital)',
+          w1Title: 'Fresado CAD/CAM de 5 ejes',
+          w1Text: 'Sobre discos prefabricados (breCAM.BioHPP). Máxima precisión marginal y rapidez de ejecución.',
+          w2Badge: 'Técnica Tradicional',
+          w2Title: 'Termoprensado al vacío',
+          w2Text: 'Granulado fundido al vacío a 400°C (for 2 press). Sin porosidad incluso en laboratorios estándar.',
+          callTitle: 'Fuerza de adhesión garantizada',
+          callText: 'Ambas técnicas logran una adhesión a los composites de recubrimiento superior a 25 MPa (usando primers específicos).'
+        },
+        s8: {
+          kicker: 'Sección 8 · Diapositivas 11–12',
+          title: 'Matriz de Decisión Clínica (2×2)',
+          lead: 'Selecciona un cuadrante para ver la indicación recomendada según carga mecánica y perfil del paciente.',
+          cells: [
+            { axes: 'Diente Único · Paciente Estándar', title: 'Endocrowns e Incrustaciones', desc: 'Perfecta precisión marginal. El método prensado es preferido para exactitud máxima.' },
+            { axes: 'Diente Único · Paciente Complejo', title: 'Puentes Maryland y Sobredentaduras', desc: 'Modulación del estrés oclusal, cero corrosión galvánica y ganchos suaves sobre el esmalte.' },
+            { axes: 'Arcada Completa · Paciente Estándar', title: 'Puentes sobre Implantes', desc: 'Máximo 2 pónticos. Sustituye el metal y reduce notablemente el peso de la prótesis.' },
+            { axes: 'Arcada Completa · Paciente Complejo (Bruxismo/Alergias)', title: 'Toronto Bridge y Carga Inmediata', desc: 'Zona de elección absoluta. La absorción de impactos protege la osteointegración temprana.' }
+          ],
+          detailPrefix: 'Selección activa:'
+        },
+        s9: {
+          kicker: 'Sección 9 · Lenguaje claro',
+          title: 'Glosario accesible',
+          lead: 'Haz clic en cada término para leer una explicación sencilla y directa.',
+          terms: [
+            { term: 'Ligamento periodontal', def: 'Tejido fibroso que une el diente natural al hueso. Actúa como amortiguador al masticar.' },
+            { term: 'Stress shielding', def: 'Fenómeno donde un material muy rígido absorbe toda la carga e impide al hueso recibir estímulo fisiológico.' },
+            { term: 'Módulo elástico (GPa)', def: 'Mide la rigidez de un material. A mayor valor, más rígido es y menos se flexiona bajo carga.' },
+            { term: 'PEEK', def: 'Polímero de alto rendimiento, muy resistente, ligero y biocompatible. En BioHPP está reforzado con un 20% de cerámica.' },
+            { term: 'Osteointegración', def: 'Proceso biológico de unión estable y directa entre el hueso y un implante dental.' },
+            { term: 'Biocompatibilidad', def: 'Capacidad de un material de estar en contacto con el cuerpo humano sin causar alergias ni rechazo.' }
+          ]
+        },
+        s10: {
+          kicker: 'Sección 10 · Autoevaluación',
+          title: 'Quiz de autoevaluación (sin nota)',
+          lead: 'Comprueba lo aprendido con 4 preguntas sencillas. Recibirás feedback inmediato y constructivo.',
+          questions: [
+            {
+              q: '1. ¿Por qué un implante tradicional transmite más estrés al hueso que un diente natural?',
+              opts: ['Porque no tiene ligamento periodontal', 'Porque es demasiado ligero', 'Porque absorbe demasiada agua'],
+              correct: 0,
+              ok: '¡Exacto! Sin ligamento periodontal falta el amortiguador natural.',
+              no: 'Casi: el motivo principal es la ausencia del ligamento periodontal.'
+            },
+            {
+              q: '2. ¿Cuál es el módulo elástico del BioHPP frente al hueso cortical humano?',
+              opts: ['~210 GPa (como la Zirconia)', '~4 GPa (similar al hueso cortical)', '~110 GPa (como el Titanio)'],
+              correct: 1,
+              ok: '¡Correcto! Con ~4 GPa el BioHPP es verdaderamente biomimético.',
+              no: 'Recuerda: el BioHPP tiene un módulo elástico cercano a 4 GPa, igual que el hueso cortical.'
+            },
+            {
+              q: '3. ¿Qué porcentaje de micro-relleno cerámico contiene el BioHPP?',
+              opts: ['20%', '80%', '2%'],
+              correct: 0,
+              ok: '¡Muy bien! El 20% de relleno cerámico optimiza resistencia y elasticidad.',
+              no: 'La respuesta correcta es 20% de micro-relleno cerámico en matriz PEEK.'
+            },
+            {
+              q: '4. ¿Cuál es la zona de elección absoluta en la Matriz Clínica 2×2?',
+              opts: ['Toronto Bridge y carga inmediata en pacientes complejos', 'Corona provisional estándar de resina', 'Solo prótesis de cromo-cobalto'],
+              correct: 0,
+              ok: '¡Exacto! La absorción de impactos protege la osteointegración temprana.',
+              no: 'BioHPP destaca especialmente en Toronto Bridge y carga inmediata en pacientes complejos.'
+            }
+          ]
+        }
+      },
+
+      en: {
+        htmlLang: 'en',
+        skip: 'Skip to main content',
+        appTitle: 'BioHPP · Accessible Biomimetic Guide',
+        appSubtitle: 'Plain language · PUENTE Method (ClarIA)',
+        contrast: 'High contrast',
+        prev: 'Previous',
+        next: 'Next',
+        stepLabel: (i, n) => `Section ${i} of ${n}`,
+        footerTitle: 'Accessibility note · ClarIA (PUENTE Method)',
+        footerBody: 'Simplified educational resource adapted from "Oltre la Rigidità: L’Era Biomimetica del BioHPP" (12 slides, Prof. Alessandro Conti). Designed with accessibility and plain-language principles: human review is recommended before clinical or formal educational use. Use ← / → arrow keys to navigate.',
+        tabs: [
+          '1. Overview',
+          '2. What is BioHPP',
+          '3. Elasticity',
+          '4. Comparison',
+          '5. Surface',
+          '6. Clinical (12m)',
+          '7. Workflows',
+          '8. Matrix 2×2',
+          '9. Glossary',
+          '10. Quiz'
+        ],
+        s1: {
+          kicker: 'Section 1 · Slides 1–2',
+          title: 'Why do we need BioHPP?',
+          lead: 'Traditional dental implants lack a natural shock absorber. BioHPP mimics human bone elasticity to protect the jaw during chewing.',
+          c1Badge: 'With shock absorber',
+          c1Title: 'The natural tooth',
+          c1Text: 'Attached to bone via the periodontal ligament, a thin tissue that absorbs chewing forces and distributes loads smoothly.',
+          c2Badge: 'No shock absorber',
+          c2Title: 'Rigid traditional implant',
+          c2Text: 'Lacks a periodontal ligament. When rigid materials (Titanium, Zirconia) are used, stress peaks pass directly into the bone.',
+          callTitle: 'What does excessive rigidity cause?',
+          callText: 'Mechanical stress peaks concentrate at the bone interface, accelerating bone resorption and raising the risk of complications.'
+        },
+        s2: {
+          kicker: 'Section 2 · Slides 3–4',
+          title: 'What exactly is BioHPP?',
+          lead: 'It is a high-performance polymer (reinforced PEEK) designed as a biological shock absorber: light, strong, and metal-free.',
+          stats: [
+            { val: '20%', label: 'Ceramic micro-filler', desc: 'Inside a PEEK matrix (0.3–0.5 µm grain size) for homogeneity.' },
+            { val: '1.49 g/cm³', label: 'Ultra-light density', desc: 'Much lighter than metal alloys (10–12 g/cm³), improving comfort.' },
+            { val: '<0.02 µm', label: 'Surface polishability', desc: 'Very smooth surface that lowers plaque adhesion.' },
+            { val: '>150 MPa', label: 'Flexural strength', desc: 'High mechanical strength while keeping bone-like elasticity (~4 GPa).' }
+          ],
+          callTitle: 'Absolute biocompatibility',
+          callText: 'BioHPP is chemically inert and metal-free, making it ideal even for patients with allergies or sensitivities.'
+        },
+        s3: {
+          kicker: 'Section 3 · Slide 5',
+          title: 'Elastic Modulus Comparison (GPa)',
+          lead: 'Elastic modulus measures stiffness. A value close to human cortical bone (~4 GPa) lets the material move in harmony with the jaw.',
+          bars: [
+            { name: 'PMMA (Acrylic resin)', val: '~2.5 GPa', pct: 8, cls: 'bar-soft', note: 'Softer than bone' },
+            { name: 'Human Cortical Bone', val: '~4 GPa', pct: 16, cls: 'bar-match', note: 'Natural reference' },
+            { name: 'BioHPP', val: '~4 GPa', pct: 16, cls: 'bar-match', note: 'Ideal biomimetic match' },
+            { name: 'Titanium', val: '~110 GPa', pct: 55, cls: 'bar-navy', note: 'High rigidity' },
+            { name: 'Chrome-Cobalt', val: '~200 GPa', pct: 95, cls: 'bar-amber', note: 'Extreme rigidity' },
+            { name: 'Zirconia', val: '~210 GPa', pct: 100, cls: 'bar-red', note: 'Extreme rigidity' }
+          ],
+          callTitle: 'Progressive bone loading principle',
+          callText: 'Unlike ultra-rigid materials that fight natural jaw flexing, BioHPP absorbs shocks and eliminates stress shielding.'
+        },
+        s4: {
+          kicker: 'Section 4 · Slide 6',
+          title: 'Material Comparison Table',
+          lead: 'Overview comparing BioHPP against key prosthetic materials. Every cell uses both clear text and visual indicators (never color alone).',
+          headers: ['Property', 'BioHPP', 'Titanium', 'Zirconia', 'Chrome-Cobalt', 'PMMA (Resin)'],
+          rows: [
+            ['Shock Absorption', '●●●● High', '○ Low', '○ Very low', '○ Very low', '●● Medium'],
+            ['Lightness / Comfort', '●●●● High', '●● Medium', '● Low', '○ Very low', '●●●● High'],
+            ['Fracture Resistance', '●●● Good', '●●●● High', '●●●● High', '●●●● High', '● Low'],
+            ['Hypoallergenicity', '●●●● High', '●●●● High', '●●●● High', '●● Medium', '● Low'],
+            ['Integrated Aesthetics', '●●● Good', '○ Low', '●●●● High', '○ Very low', '●● Medium']
+          ]
+        },
+        s5: {
+          kicker: 'Section 5 · Slides 7–8',
+          title: 'BioHPP vs Biocetal & Surface Defense',
+          lead: 'BioHPP’s surface energy and ultra-low porosity inhibit bacteria and maintain long-term dimensional stability.',
+          stats: [
+            { val: '0.11%', label: 'Water absorption (BioHPP)', desc: 'Far lower than Biocetal (0.63%): superior stability.' },
+            { val: '84.1°', label: 'Contact angle', desc: 'Balanced hydrophilic surface resisting microbes.' },
+            { val: '42 mJ/m²', label: 'Surface energy', desc: 'Actively hinders selective bacterial anchoring.' },
+            { val: '<0.3 µg/mm³', label: 'Water solubility', desc: 'No degradation, no discoloration, prevents stomatitis.' }
+          ],
+          callTitle: 'Microbiological resistance (Candida & Streptococcus)',
+          callText: 'BioHPP shows lower adhesion of Candida and Streptococcus colonies than Biocetal. Final polishing eliminates initial roughness.'
+        },
+        s6: {
+          kicker: 'Section 6 · Slide 9',
+          title: 'Clinical Evidence at 12 Months (35 patients)',
+          lead: 'Results from the multicenter clinical study with 1-year follow-up across 35 patients.',
+          stats: [
+            { val: '100%', label: 'Structural Integrity', desc: '0 fractures recorded. Withstands loads up to 1200 N.' },
+            { val: '100%', label: 'Biological Tolerance', desc: '0% allergic reactions or soft tissue lesions.' },
+            { val: '100%', label: 'Aesthetic Stability', desc: '0% color changes or premature polymer aging.' }
+          ],
+          noteTitle: 'Transparent clinical footnote',
+          noteText: 'One patient (2.8%) reported taste alteration, linked exclusively to pre-existing systemic comorbidity (diabetes) and poor oral hygiene.'
+        },
+        s7: {
+          kicker: 'Section 7 · Slide 10',
+          title: 'Manufacturing Workflows',
+          lead: 'BioHPP can be processed digitally or traditionally while preserving its mechanical properties.',
+          w1Badge: 'Digital / Open Systems',
+          w1Title: 'CAD/CAM 5-axis milling',
+          w1Text: 'Milled on prefabricated breCAM.BioHPP discs. Delivers peak marginal precision and fast turnaround.',
+          w2Badge: 'Traditional Technique',
+          w2Title: 'Vacuum thermo-pressing',
+          w2Text: 'Granulate melted under vacuum at 400°C (for 2 press). Zero porosity even in standard labs.',
+          callTitle: 'Guaranteed bonding strength',
+          callText: 'Both workflows achieve veneering composite bond strength above 25 MPa (using specific primers).'
+        },
+        s8: {
+          kicker: 'Section 8 · Slides 11–12',
+          title: 'Clinical Decision Matrix (2×2)',
+          lead: 'Select a quadrant to see the recommended indication based on mechanical load and patient profile.',
+          cells: [
+            { axes: 'Single Element · Standard Patient', title: 'Endocrowns & Inlays', desc: 'Excellent marginal accuracy. Pressed method is preferred for maximum precision.' },
+            { axes: 'Single Element · Complex Patient', title: 'Maryland Bridges & Overdentures', desc: 'Occlusal stress modulation, zero galvanic corrosion, gentle clasps on residual enamel.' },
+            { axes: 'Full Arch · Standard Patient', title: 'Implant-Supported Bridges', desc: 'Max 2 pontics. Replaces metal and dramatically lowers overall superstructure weight.' },
+            { axes: 'Full Arch · Complex Patient (Bruxism/Allergies)', title: 'Toronto Bridge & Immediate Loading', desc: 'Zone of absolute election. Shock absorption protects early osseointegration.' }
+          ],
+          detailPrefix: 'Active selection:'
+        },
+        s9: {
+          kicker: 'Section 9 · Plain language',
+          title: 'Clear Glossary',
+          lead: 'Click any term to read a simple, jargon-free explanation.',
+          terms: [
+            { term: 'Periodontal ligament', def: 'Fibrous tissue linking the natural tooth to bone. Acts as a cushion during chewing.' },
+            { term: 'Stress shielding', def: 'When an overly rigid material takes all the load, preventing bone from receiving normal healthy stimulation.' },
+            { term: 'Elastic modulus (GPa)', def: 'Measures how stiff a material is. Higher numbers mean stiffer materials that flex less.' },
+            { term: 'PEEK', def: 'High-performance polymer that is strong, lightweight, and biocompatible. Reinforced with 20% ceramic in BioHPP.' },
+            { term: 'Osseointegration', def: 'Biological process creating a direct, stable bond between living bone and a dental implant.' },
+            { term: 'Biocompatibility', def: 'A material’s ability to contact human tissue safely without causing allergies or rejection.' }
+          ]
+        },
+        s10: {
+          kicker: 'Section 10 · Self-check',
+          title: 'Self-Assessment Quiz (ungraded)',
+          lead: 'Check your understanding with 4 quick questions and instant, constructive feedback.',
+          questions: [
+            {
+              q: '1. Why does a traditional implant transmit more stress to bone than a natural tooth?',
+              opts: ['It lacks a periodontal ligament', 'It is too lightweight', 'It absorbs too much water'],
+              correct: 0,
+              ok: 'Correct! Without the periodontal ligament there is no natural shock absorber.',
+              no: 'Almost: the main reason is the lack of the periodontal ligament.'
+            },
+            {
+              q: '2. What is BioHPP’s elastic modulus compared to human cortical bone?',
+              opts: ['~210 GPa (like Zirconia)', '~4 GPa (same as cortical bone)', '~110 GPa (like Titanium)'],
+              correct: 1,
+              ok: 'Correct! At ~4 GPa, BioHPP is truly biomimetic.',
+              no: 'Remember: BioHPP has an elastic modulus of about 4 GPa, matching cortical bone.'
+            },
+            {
+              q: '3. What percentage of ceramic micro-filler does BioHPP contain?',
+              opts: ['20%', '80%', '2%'],
+              correct: 0,
+              ok: 'Great job! The 20% ceramic filler balances strength and elasticity.',
+              no: 'The correct answer is 20% ceramic micro-filler inside the PEEK matrix.'
+            },
+            {
+              q: '4. What is the zone of absolute election in the 2×2 Clinical Matrix?',
+              opts: ['Toronto Bridge & immediate loading in complex patients', 'Standard resin temporary crown', 'Chrome-cobalt only'],
+              correct: 0,
+              ok: 'Exact! Shock absorption protects early osseointegration.',
+              no: 'BioHPP excels in Toronto Bridge and immediate loading cases for complex patients.'
+            }
+          ]
+        }
+      }
+    };
+
+    /* =====================================================================
+       RENDER FUNCTIONS
+       ===================================================================== */
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = content[lang].htmlLang;
+      ['it', 'es', 'en'].forEach(code => {
+        document.getElementById(`btn-lang-${code}`).setAttribute('aria-pressed', code === lang ? 'true' : 'false');
+      });
+      renderAll();
+    }
+
+    function changeFontSize(delta) {
+      fontSize = Math.min(22, Math.max(14, fontSize + delta));
+      document.documentElement.style.setProperty('--base-font-size', `${fontSize}px`);
+    }
+
+    function resetFontSize() {
+      fontSize = 16;
+      document.documentElement.style.setProperty('--base-font-size', '16px');
+    }
+
+    function toggleContrast() {
+      highContrast = !highContrast;
+      document.body.classList.toggle('high-contrast', highContrast);
+      document.getElementById('btn-contrast').setAttribute('aria-pressed', highContrast ? 'true' : 'false');
+    }
+
+    function goToStep(index) {
+      if (index < 0 || index >= 10) return;
+      currentStep = index;
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function moveStep(delta) {
+      goToStep(currentStep + delta);
+    }
+
+    function toggleGlossary(i) {
+      openGlossary[i] = !openGlossary[i];
+      renderSection();
+    }
+
+    function answerQuiz(qIdx, optIdx) {
+      quizAnswers[qIdx] = optIdx;
+      renderSection();
+    }
+
+    function selectMatrix(idx) {
+      selectedMatrix = idx;
+      renderSection();
+    }
+
+    function renderAll() {
+      const t = content[currentLang];
+      document.getElementById('skip-link').textContent = t.skip;
+      document.getElementById('ui-app-title').textContent = t.appTitle;
+      document.getElementById('ui-app-subtitle').textContent = t.appSubtitle;
+      document.getElementById('ui-contrast-label').textContent = t.contrast;
+      document.getElementById('ui-prev').textContent = t.prev;
+      document.getElementById('ui-next').textContent = t.next;
+      document.getElementById('ui-footer-title').textContent = t.footerTitle;
+      document.getElementById('ui-footer-body').textContent = t.footerBody;
+      document.getElementById('step-indicator').textContent = t.stepLabel(currentStep + 1, 10);
+
+      document.getElementById('btn-prev').disabled = currentStep === 0;
+      document.getElementById('btn-next').disabled = currentStep === 9;
+      document.getElementById('progress-fill').style.width = `${((currentStep + 1) / 10) * 100}%`;
+
+      // Render tabs
+      const tabsEl = document.getElementById('section-tabs');
+      tabsEl.innerHTML = t.tabs.map((label, idx) => `
+        <button type="button" class="nav-tab" role="tab"
+          aria-selected="${idx === currentStep ? 'true' : 'false'}"
+          onclick="goToStep(${idx})">${label}</button>
+      `).join('');
+
+      renderSection();
+    }
+
+    function renderSection() {
+      const t = content[currentLang];
+      const mount = document.getElementById('section-mount');
+      let html = '';
+
+      if (currentStep === 0) {
+        const s = t.s1;
+        html = `
+          <section class="section-card">
+            <span class="kicker">${s.kicker}</span>
+            <h2 class="section-title">${s.title}</h2>
+            <p class="lead-text">${s.lead}</p>
+            <div class="grid-2">
+              <div class="sub-card">
+                <span class="badge badge-ok">${s.c1Badge}</span>
+                <h3>${s.c1Title}</h3>
+                <p>${s.c1Text}</p>
+              </div>
+              <div class="sub-card">
+                <span class="badge badge-warn">${s.c2Badge}</span>
+                <h3>${s.c2Title}</h3>
+                <p>${s.c2Text}</p>
+              </div>
+            </div>
+            <div class="callout">
+              <strong>${s.callTitle}</strong>
+              <p>${s.callText}</p>
+            </div>
+          </section>`;
+      } else if (currentStep === 1) {
+        const s = t.s2;
+        html = `
+          <section class="section-card">
+            <span class="kicker">${s.kicker}</span>
+            <h2 class="section-title">${s.title}</h2>
+            <p class="lead-text">${s.lead}</p>
+            <div class="grid-4">
+              ${s.stats.map(st => `
+                <div class="stat-box">
+                  <div class="stat-val">${st.val}</div>
+                  <div class="stat-label">${st.label}</div>
+                  <p class="stat-desc">${st.desc}</p>
+                </div>
+              `).join('')}
+            </div>
+            <div class="callout">
+              <strong>${s.callTitle}</strong>
+              <p>${s.callText}</p>
+            </div>
+          </section>`;
+      } else if (currentStep === 2) {
+        const s = t.s3;
+        html = `
+          <section class="section-card">
+            <span class="kicker">${s.kicker}</span>
+            <h2 class="section-title">${s.title}</h2>
+            <p class="lead-text">${s.lead}</p>
+            <div>
+              ${s.bars.map(b => `
+                <div class="chart-row">
+                  <div class="chart-header">
+                    <span class="chart-name">${b.name}</span>
+                    <span class="chart-meta">${b.val} · ${b.note}</span>
+                  </div>
+                  <div class="bar-bg" role="img" aria-label="${b.name}: ${b.val}">
+                    <div class="bar-fill ${b.cls}" style="width: ${b.pct}%;"></div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            <div class="callout">
+              <strong>${s.callTitle}</strong>
+              <p>${s.callText}</p>
+            </div>
+          </section>`;
+      } else if (currentStep === 3) {
+        const s = t.s4;
+        html = `
+          <section class="section-card">
+            <span class="kicker">${s.kicker}</span>
+            <h2 class="section-title">${s.title}</h2>
+            <p class="lead-text">${s.lead}</p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>${s.headers.map(h => `<th scope="col">${h}</th>`).join('')}</tr>
+                </thead>
+                <tbody>
+                  ${s.rows.map(r => `
+                    <tr>
+                      ${r.map((cell, ci) => `<td class="${ci === 1 ? 'col-highlight' : ''}">${ci === 0 ? `<strong>${cell}</strong>` : cell}</td>`).join('')}
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </section>`;
+      } else if (currentStep === 4) {
+        const s = t.s5;
+        html = `
+          <section class="section-card">
+            <span class="kicker">${s.kicker}</span>
+            <h2 class="section-title">${s.title}</h2>
+            <p class="lead-text">${s.lead}</p>
+            <div class="grid-4">
+              ${s.stats.map(st => `
+                <div class="stat-box">
+                  <div class="stat-val">${st.val}</div>
+                  <div class="stat-label">${st.label}</div>
+                  <p class="stat-desc">${st.desc}</p>
+                </div>
+              `).join('')}
+            </div>
+            <div class="callout">
+              <strong>${s.callTitle}</strong>
+              <p>${s.callText}</p>
+            </div>
+          </section>`;
+      } else if (currentStep === 5) {
+        const s = t.s6;
+        html = `
+          <section class="section-card">
+            <span class="kicker">${s.kicker}</span>
+            <h2 class="section-title">${s.title}</h2>
+            <p class="lead-text">${s.lead}</p>
+            <div class="grid-3">
+              ${s.stats.map(st => `
+                <div class="stat-box">
+                  <div class="stat-val">${st.val}</div>
+                  <div class="stat-label">${st.label}</div>
+                  <p class="stat-desc">${st.desc}</p>
+                </div>
+              `).join('')}
+            </div>
+            <div class="callout">
+              <strong>${s.noteTitle}</strong>
+              <p>${s.noteText}</p>
+            </div>
+          </section>`;
+      } else if (currentStep === 6) {
+        const s = t.s7;
+        html = `
+          <section class="section-card">
+            <span class="kicker">${s.kicker}</span>
+            <h2 class="section-title">${s.title}</h2>
+            <p class="lead-text">${s.lead}</p>
+            <div class="grid-2">
+              <div class="sub-card">
+                <span class="badge badge-teal">${s.w1Badge}</span>
+                <h3>${s.w1Title}</h3>
+                <p>${s.w1Text}</p>
+              </div>
+              <div class="sub-card">
+                <span class="badge badge-teal">${s.w2Badge}</span>
+                <h3>${s.w2Title}</h3>
+                <p>${s.w2Text}</p>
+              </div>
+            </div>
+            <div class="callout">
+              <strong>${s.callTitle}</strong>
+              <p>${s.callText}</p>
+            </div>
+          </section>`;
+      } else if (currentStep === 7) {
+        const s = t.s8;
+        const activeCell = s.cells[selectedMatrix];
+        html = `
+          <section class="section-card">
+            <span class="kicker">${s.kicker}</span>
+            <h2 class="section-title">${s.title}</h2>
+            <p class="lead-text">${s.lead}</p>
+            <div class="matrix-grid">
+              ${s.cells.map((c, idx) => `
+                <button type="button" class="matrix-cell ${idx === 3 ? 'featured' : ''}"
+                  aria-pressed="${selectedMatrix === idx ? 'true' : 'false'}"
+                  onclick="selectMatrix(${idx})">
+                  <div class="matrix-axes">${c.axes}</div>
+                  <div class="matrix-title">${c.title}</div>
+                  <p class="matrix-desc">${c.desc}</p>
+                </button>
+              `).join('')}
+            </div>
+            <div class="callout">
+              <strong>${s.detailPrefix} ${activeCell.title}</strong>
+              <p>${activeCell.desc}</p>
+            </div>
+          </section>`;
+      } else if (currentStep === 8) {
+        const s = t.s9;
+        html = `
+          <section class="section-card">
+            <span class="kicker">${s.kicker}</span>
+            <h2 class="section-title">${s.title}</h2>
+            <p class="lead-text">${s.lead}</p>
+            <div>
+              ${s.terms.map((item, idx) => {
+                const isOpen = !!openGlossary[idx];
+                return `
+                  <div class="glossary-item">
+                    <button type="button" class="glossary-trigger" aria-expanded="${isOpen}" onclick="toggleGlossary(${idx})">
+                      <span>${item.term}</span>
+                      <span aria-hidden="true">${isOpen ? '−' : '+'}</span>
+                    </button>
+                    <div class="glossary-panel ${isOpen ? 'open' : ''}">
+                      <p style="margin:0;">${item.def}</p>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>`;
+      } else if (currentStep === 9) {
+        const s = t.s10;
+        html = `
+          <section class="section-card">
+            <span class="kicker">${s.kicker}</span>
+            <h2 class="section-title">${s.title}</h2>
+            <p class="lead-text">${s.lead}</p>
+            <div>
+              ${s.questions.map((qObj, qIdx) => {
+                const chosen = quizAnswers[qIdx];
+                return `
+                  <div class="quiz-card">
+                    <p class="quiz-q">${qObj.q}</p>
+                    ${qObj.opts.map((opt, optIdx) => {
+                      let cls = 'quiz-opt';
+                      if (chosen === optIdx) {
+                        cls += (optIdx === qObj.correct) ? ' selected-ok' : ' selected-no';
+                      }
+                      return `<button type="button" class="${cls}" onclick="answerQuiz(${qIdx}, ${optIdx})">${opt}</button>`;
+                    }).join('')}
+                    ${chosen !== undefined ? `
+                      <div class="quiz-feedback">
+                        ${chosen === qObj.correct ? qObj.ok : qObj.no}
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>`;
+      }
+
+      mount.innerHTML = html;
+    }
+
+    // Keyboard navigation (← / →)
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      if (e.key === 'ArrowRight') moveStep(1);
+      if (e.key === 'ArrowLeft') moveStep(-1);
+    });
+
+    // Initial render
+    renderAll();
+  </script>
+</body>
+</html>
